@@ -9,10 +9,10 @@
 | --- | --- |
 | Repository | assurapay |
 | Version | 0.1.0 |
-| Branch | feat/email-notifications |
-| HEAD | 944e9af4537a975bb02aceabcc93eedced70c5ce |
+| Branch | feat/gap-harmonization |
+| HEAD | adfbfa9d1bb29f9e256b9e186f21a2a7f1c5304c |
 | Worktree clean | no |
-| Manifest digest | 4359858e55e2 |
+| Manifest digest | 575da0500f6f |
 | REOS version | 1.0.0 |
 
 ## Architecture
@@ -27,6 +27,7 @@
 | Lifecycle | Count |
 | --- | --- |
 | implementing | 2 |
+| certified | 3 |
 | released | 76 |
 | deferred | 2 |
 
@@ -102,6 +103,7 @@ from repository evidence: package presence, test files, and certification wiring
 
 | Capability | Title | Status | Lifecycle | Probes | Rationale |
 | --- | --- | --- | --- | --- | --- |
+| delivery.repository-harmonization | Harmonized credential tooling, delivery retries and lifecycle workspaces | implemented | certified | 19/19 | All 19 evidence probes satisfied at HEAD. |
 | persistence.async-domain-repository-interface | Asynchronous domain repository interface (satisfied by removal) | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
 | persistence.async-repository-interface | Asynchronous repository interface | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
 | persistence.domain-store-durability | Domain store durability for Engines 06-70 | implemented | released | 8/8 | All 8 evidence probes satisfied at HEAD. |
@@ -113,6 +115,7 @@ from repository evidence: package presence, test files, and certification wiring
 | persistence.schema-ownership-reconciliation | Trust schema ownership reconciliation | implemented | released | 8/8 | All 8 evidence probes satisfied at HEAD. |
 | reos.execution-os | Repository Execution Operating System | implemented | released | 7/7 | All 7 evidence probes satisfied at HEAD. |
 | runtime.agent-registration | Agent Runtime registration | implemented | released | 3/3 | All 3 evidence probes satisfied at HEAD. |
+| runtime.migration-directory | Configured migration directory for deployment readiness | implemented | certified | 3/3 | All 3 evidence probes satisfied at HEAD. |
 | settlement.non-custody-guard | Non-custody architectural guard | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
 | trust.grant-administration-api | HTTP surface for workspace founding and role assignment | implemented | released | 6/6 | All 6 evidence probes satisfied at HEAD. |
 | trust.identity-assertions | HMAC identity assertions | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
@@ -122,6 +125,7 @@ from repository evidence: package presence, test files, and certification wiring
 | trust.route-permission-integration | Route-level permission mapping | implemented | released | 6/6 | All 6 evidence probes satisfied at HEAD. |
 | trust.route-permission-rollout | Route migration to authorized context | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
 | trust.session-assertion-issuance | Identity assertion issuance from an authenticated session | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
+| trust.supabase-authentication | Supabase credential verification before session issuance | implemented | certified | 6/6 | All 6 evidence probes satisfied at HEAD. |
 
 ## Reconciliation findings
 

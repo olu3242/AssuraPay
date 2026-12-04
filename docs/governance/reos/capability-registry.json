@@ -1,15 +1,6 @@
 {
   "version": "1.0.0",
   "enginePackages": {
-    "01": "packages/identity",
-    "02": "packages/organizations",
-    "03": "packages/permissions",
-    "04": "packages/parties",
-    "05": "packages/legal",
-    "06": "packages/progressive-trust",
-    "07": null,
-    "08": "packages/audit-ledger",
-    "09": "packages/notifications",
     "10": null,
     "11": "packages/agreement-creation",
     "12": "packages/agreement-creation",
@@ -60,7 +51,16 @@
     "57": "packages/enterprise-analytics",
     "58": "packages/enterprise-analytics",
     "59": "packages/enterprise-analytics",
-    "60": "packages/enterprise-analytics"
+    "60": "packages/enterprise-analytics",
+    "01": "packages/identity",
+    "02": "packages/organizations",
+    "03": "packages/permissions",
+    "04": "packages/parties",
+    "05": "packages/legal",
+    "06": "packages/progressive-trust",
+    "07": null,
+    "08": "packages/audit-ledger",
+    "09": "packages/notifications"
   },
   "capabilities": [
     {
@@ -329,7 +329,7 @@
         "files": 2,
         "tests": 1
       },
-      "notes": "Declares the authorization policy for the whole HTTP surface as a route table keyed on template|METHOD, resolves a requirement from a live request path and method, and applies it at the composition root through authorizedContextForRoute. Fails closed: an unmapped route or method throws rather than defaulting to allow. This capability is the policy and the enforcement entry point, not the per-route migration \u2014 see trust.permission-grant-catalogue and trust.route-permission-rollout, which cannot precede it."
+      "notes": "Declares the authorization policy for the whole HTTP surface as a route table keyed on template|METHOD, resolves a requirement from a live request path and method, and applies it at the composition root through authorizedContextForRoute. Fails closed: an unmapped route or method throws rather than defaulting to allow. This capability is the policy and the enforcement entry point, not the per-route migration — see trust.permission-grant-catalogue and trust.route-permission-rollout, which cannot precede it."
     },
     {
       "id": "trust.permission-grant-catalogue",
@@ -604,6 +604,92 @@
       "certify": "certify:postgres",
       "requiresLiveInfrastructure": true,
       "notes": "DELIVERED AND CLOSED by Batches A-M (migrations 202608090001 through 202608110017). Every collection any canonical engine writes has a durable relational home: 132 written, 132 mapped, and the baseline in durability-coverage.test.ts is an empty list. Thirteen batches activated the aggregates of Engines 06-70 with canonical Zod schemas and compile-time conformance proofs, relational repositories per batch (BATCH_A_RELATIONS through BATCH_M_RELATIONS), store routing, tenant-composite foreign keys, FORCE row-level security on 114 of 117 tables with ZERO carrying ENABLE without FORCE (from 59), governed mutation boundaries, and database-enforced invariants including double entry via a deferred constraint trigger and dispute-hold enforcement at three release points. Batch J retired FileAssuraStore and AssuraPayService; 202608110016 retired workspaces, workspace_memberships and user_identities, the retirement this capability was the named condition for; 202608110017 retired agent_runtime.records. ON THE DECLARED EVIDENCE, and why it changed: the probes previously named packages/database/src/domain-store.ts, PostgresDomainStore, DOMAIN_AGGREGATE_OWNERSHIP and domain-store.postgres.test.ts. None of those has ever existed - git records no commit creating or deleting any of them. They described a single-store shape the accepted batch decision superseded before it was built, and the previous note deliberately left them pointing there, reasoning that repointing would flip the derived lifecycle without changing what exists while sixty-seven aggregates had no durable home. That reasoning was sound then and expired when the register closed: zero aggregates are unmapped. The cost of leaving them was measured before they were changed - fourteen execution-ledger entries recorded work for this capability, THIRTEEN of them with a passing full certification against a derived lifecycle of `planned` or `missing`, which is the lifecycle for `no evidence exists`. So repo:next selected this capability thirteen times by measuring against paths that were never real. The probes now name the artifacts that are the capability: the routing table, the required-table contract and the coverage gate whose baseline is empty. reos.governance.test.ts now fails certification for any capability whose ledger records a passing certification while its lifecycle says no evidence exists, so this class of drift cannot recur silently. NOT CLAIMED: one gap is open and recorded in docs/persistence/DURABILITY_GAP_ANALYSIS.md - an integer money column rounds a fractional value rather than refusing it, because the cast to BIGINT precedes any CHECK. Closing it means NUMERIC with an integrality CHECK on every money column, which is its own change."
+    },
+    {
+      "id": "runtime.migration-directory",
+      "title": "Configured migration directory for deployment readiness",
+      "kind": "platform",
+      "priority": 1,
+      "dependsOn": [
+        "persistence.production-runtime-wiring"
+      ],
+      "evidence": {
+        "paths": [
+          "packages/runtime/src/migrations-directory.ts"
+        ],
+        "symbols": [
+          "resolveMigrationsDirectory"
+        ],
+        "tests": [
+          "packages/runtime/src/migrations-directory.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "notes": "Close the RC1 readiness working-directory defect; explicit absolute configuration takes precedence and repository launches discover the migration set from ancestor directories."
+    },
+    {
+      "id": "trust.supabase-authentication",
+      "title": "Supabase credential verification before session issuance",
+      "kind": "platform",
+      "priority": 2,
+      "dependsOn": [
+        "runtime.migration-directory"
+      ],
+      "evidence": {
+        "paths": [
+          "packages/identity/src/supabase-auth.ts",
+          "docs/security/SUPABASE_AUTHENTICATION.md"
+        ],
+        "symbols": [
+          "SupabaseAuthenticationProvider",
+          "AuthenticationProvider"
+        ],
+        "tests": [
+          "packages/identity/src/supabase-auth.test.ts",
+          "packages/identity/src/credential-login.test.ts"
+        ]
+      },
+      "certify": "certify:identity",
+      "notes": "Replace email-only login with Supabase password verification, confirmed-email identity binding and denial of legacy unverified sessions. Live provider and browser certification are tracked separately from local contract validation."
+    },
+    {
+      "id": "delivery.repository-harmonization",
+      "title": "Harmonized credential tooling, delivery retries and lifecycle workspaces",
+      "kind": "platform",
+      "priority": 3,
+      "dependsOn": [
+        "trust.supabase-authentication",
+        "runtime.migration-directory"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/lifecycle-actions.ts",
+          "apps/web/app/components/lifecycle-console.tsx",
+          "scripts/persona-authentication.mjs",
+          "packages/settlement-execution/src/paystack.ts",
+          "packages/settlement-execution/src/performance-assurance-gateway.ts",
+          "apps/web/lib/provider-events.ts",
+          "apps/web/lib/settlement-facts.ts",
+          "packages/notifications/src/resend-transport.ts"
+        ],
+        "symbols": [
+          "LIFECYCLE_ACTIONS",
+          "LifecycleConsole",
+          "authenticatePersonaTester"
+        ],
+        "tests": [
+          "apps/web/lib/lifecycle-actions.test.ts",
+          "packages/notifications/src/notification-retry.test.ts",
+          "apps/web/lib/persona-authentication.test.ts",
+          "packages/settlement-execution/src/paystack.test.ts",
+          "apps/web/lib/provider-events.postgres.test.ts",
+          "apps/web/lib/provider-operations.test.ts",
+          "apps/web/lib/settlement-facts.test.ts",
+          "packages/notifications/src/resend-webhook.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "notes": "Reconcile upstream SMTP/flow-worker/design changes with credential-backed authentication, add bounded notification recovery, and expose canonical customer lifecycle mutations. Live provider configuration and regulated-provider certification remain explicit external dependencies. FP01-FP08: Paystack sandbox and Resend adapters, signature-authenticated durable callback inbox, server-derived performance facts, financial-gateway guards, institutional adapter contracts, configuration/status reporting and workflow forms. Live activation is intentionally unavailable pending credentials, partner approval and explicit production authorization."
     }
   ]
 }

@@ -2,6 +2,7 @@
   "awaitingInfrastructure": [],
   "blocked": [],
   "completed": [
+    "delivery.repository-harmonization",
     "engine:01",
     "engine:02",
     "engine:03",
@@ -69,6 +70,7 @@
     "persistence.schema-ownership-reconciliation",
     "reos.execution-os",
     "runtime.agent-registration",
+    "runtime.migration-directory",
     "settlement.non-custody-guard",
     "trust.grant-administration-api",
     "trust.identity-assertions",
@@ -77,7 +79,8 @@
     "trust.permission-grant-catalogue",
     "trust.route-permission-integration",
     "trust.route-permission-rollout",
-    "trust.session-assertion-issuance"
+    "trust.session-assertion-issuance",
+    "trust.supabase-authentication"
   ],
   "executable": [
     {
@@ -226,7 +229,7 @@
       "title": "Engine 09 — Notification & Communication"
     }
   ],
-  "head": "944e9af4537a975bb02aceabcc93eedced70c5ce",
+  "head": "adfbfa9d1bb29f9e256b9e186f21a2a7f1c5304c",
   "rejected": [
     {
       "id": "engine:09",

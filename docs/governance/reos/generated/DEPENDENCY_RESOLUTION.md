@@ -33,8 +33,9 @@ Nothing blocked.
 
 None.
 
-## Completed (76)
+## Completed (79)
 
+- delivery.repository-harmonization
 - engine:01
 - engine:02
 - engine:03
@@ -102,6 +103,7 @@ None.
 - persistence.schema-ownership-reconciliation
 - reos.execution-os
 - runtime.agent-registration
+- runtime.migration-directory
 - settlement.non-custody-guard
 - trust.grant-administration-api
 - trust.identity-assertions
@@ -111,3 +113,4 @@ None.
 - trust.route-permission-integration
 - trust.route-permission-rollout
 - trust.session-assertion-issuance
+- trust.supabase-authentication
