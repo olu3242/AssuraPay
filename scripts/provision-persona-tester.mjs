@@ -35,14 +35,11 @@
  * Re-running is safe. Registration of an existing address is reported and stepped over, and a repeated
  * role assignment grants nothing new — the route answers `{ granted: 0 }`.
  *
- * ## It needs a deployment that returns the verification token
- *
- * Engine 09 is deferred, so a deployment with no mail channel declares
- * `ASSURAPAY_IDENTITY_VERIFICATION_CHANNEL=DIRECT_RETURN` and `POST /v1/auth/register` returns the
- * token to the caller instead of emailing it. Without that, this script cannot complete verification
- * and says so rather than pretending the account is ready.
+ * Supply ASSURAPAY_TESTER_PASSWORD through the environment. The account must already be confirmed
+ * through Supabase. --register requests a confirmation email and exits; confirm it before rerunning.
  */
 
+import { authenticatePersonaTester } from './persona-authentication.mjs';
 import { FOUNDING_ROLE, PERSONA_TEST_WORKSPACES } from './persona-test-roles.mjs';
 
 const args = new Map();
@@ -134,34 +131,7 @@ async function main() {
   if (!ready.ok) fail('the deployment is not ready', ready);
 
   // ---- identity -----------------------------------------------------------
-  const registered = await call('POST', '/api/v1/auth/register', {
-    email: EMAIL,
-    displayName: 'Persona Tester',
-  });
-
-  if (registered.ok) {
-    const token = registered.body?.emailVerificationToken;
-    if (!token) {
-      console.error(
-        '\n  ✗ this deployment delivers the verification token by mail, so the address must be\n' +
-          '    verified from the inbox before the rest of this can run. Set\n' +
-          '    ASSURAPAY_IDENTITY_VERIFICATION_CHANNEL=DIRECT_RETURN to provision without a mail channel.',
-      );
-      process.exit(1);
-    }
-    const verified = await call('POST', '/api/v1/auth/verify-email', {
-      userId: registered.body.id,
-      token,
-    });
-    if (!verified.ok) fail('verifying the address', verified);
-    console.log('  ✓ registered and verified');
-  } else {
-    // Already registered is the ordinary case on a re-run, not an error.
-    console.log(`  · registration skipped (${reasonOf(registered)})`);
-  }
-
-  const signedIn = await call('POST', '/api/v1/auth/login', { email: EMAIL });
-  if (!signedIn.ok) fail('signing in', signedIn);
+  await authenticatePersonaTester({ call, email: EMAIL, password: process.env.ASSURAPAY_TESTER_PASSWORD, register: args.has('register') });
   const session = await call('GET', '/api/v1/auth/session');
   if (!session.ok) fail('reading the session', session);
   const userId = session.body.userId;

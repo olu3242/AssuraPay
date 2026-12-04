@@ -1,4 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
+export * from './paystack';
+export * from './paystack-webhook';
+export * from './performance-assurance-gateway';
 import type { RequestContext, TrustPersistence } from '@assurapay/shared';
 import { requireActiveWorkspace } from '@assurapay/shared';
 
@@ -207,13 +210,14 @@ export class FinancialApprovalAuthorityEngine {
 
 export interface PaymentProviderGateway {
   submitPayment(input: {
+    workspaceId?: string;
     providerKey: string;
     idempotencyKey: string;
     beneficiaryReference: string;
     amountMinor: number;
     currency: string;
   }): Promise<{ providerReference: string; status: 'ACCEPTED' | 'REJECTED' }>;
-  getStatus(input: { providerKey: string; providerReference: string }): Promise<{
+  getStatus(input: { providerKey: string; providerReference: string; amountMinor?: number; currency?: string }): Promise<{
     status: 'PENDING' | 'SETTLED' | 'FAILED' | 'REVERSED';
   }>;
 }
@@ -311,6 +315,7 @@ export class PaymentExecutionEngine {
       throw new Error('PAYMENT_INSTRUCTION_NOT_SUBMITTABLE');
     if (!this.gateway) throw new Error('PAYMENT_PROVIDER_GATEWAY_REQUIRED');
     const result = await this.gateway.submitPayment({
+      workspaceId: instruction.workspaceId,
       providerKey: instruction.providerKey,
       idempotencyKey: instruction.idempotencyKey,
       beneficiaryReference: instruction.beneficiaryReference,
@@ -344,6 +349,8 @@ export class PaymentExecutionEngine {
     const result = await this.gateway.getStatus({
       providerKey: instruction.providerKey,
       providerReference: instruction.providerReference!,
+      amountMinor: instruction.amountMinor,
+      currency: instruction.currency,
     });
     if (result.status === 'PENDING') return instruction;
     const updated: PaymentInstruction = {
@@ -360,6 +367,9 @@ export class PaymentExecutionEngine {
     const instruction = await get<PaymentInstruction>(this.store, 'paymentInstructions', context, input.id);
     if (instruction.status !== 'SETTLED') throw new Error('PAYMENT_INSTRUCTION_NOT_SETTLED');
     if (!input.reason.trim()) throw new Error('REVERSAL_REASON_REQUIRED');
+    if (!this.gateway || !instruction.providerReference) throw new Error('PAYMENT_PROVIDER_GATEWAY_REQUIRED');
+    const provider = await this.gateway.getStatus({ providerKey: instruction.providerKey, providerReference: instruction.providerReference, amountMinor: instruction.amountMinor, currency: instruction.currency });
+    if (provider.status !== 'REVERSED') throw new Error('PROVIDER_REVERSAL_NOT_CONFIRMED');
     const reversed: PaymentInstruction = { ...instruction, status: 'REVERSED' };
     await this.store.replace('paymentInstructions', reversed);
     await emit(this.store, context, 'PaymentInstructionReversed', 'PaymentInstruction', input.id, { reason: input.reason });

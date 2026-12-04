@@ -74,7 +74,7 @@ function correlation(): string {
 }
 
 /** What one drain of one workspace does, injected so the loop can be tested without a flow engine. */
-export type DrainWorkspace = (context: RequestContext) => Promise<void>;
+export type DrainWorkspace = (context: RequestContext) => Promise<void | { nextDueAt?: string }>;
 
 export type WorkerPass = {
   claimed: number;
@@ -165,11 +165,13 @@ export class FlowRelayWorker {
     claim: ClaimedWorkspace,
   ): Promise<{ ok: boolean; error?: string; deadLettered?: boolean }> {
     const context = systemContext(claim.tenantId, claim.workspaceId);
+    let nextDueAt: string | undefined;
     try {
-      await withTrustScope(
+      const result = await withTrustScope(
         { tenantId: claim.tenantId, workspaceId: claim.workspaceId, actorId: FLOW_RELAY_SYSTEM_ACTOR },
         () => this.drain(context),
       );
+      nextDueAt = result && typeof result === 'object' ? result.nextDueAt : undefined;
     } catch (error) {
       const message = error instanceof Error ? error.message : 'FLOW_RELAY_DRAIN_FAILED';
       // Settling the failure must not itself throw out of the loop, or one unreachable database
@@ -181,7 +183,7 @@ export class FlowRelayWorker {
     }
 
     try {
-      await this.queue.complete(claim);
+      await this.queue.complete(claim, nextDueAt);
     } catch (error) {
       // The drain succeeded and the bookkeeping did not. Reported as a failure because the queue row
       // is now wrong, and the lease will expire and the workspace be drained again — which is safe,

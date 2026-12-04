@@ -26,6 +26,8 @@ const API_ROOT = join(process.cwd(), 'apps', 'web', 'app', 'api');
  * act; forgetting to authorize a route is not, because it fails instead.
  */
 export const ROUTE_COVERAGE_PUBLIC_ALLOWLIST: Readonly<Record<string, string>> = Object.freeze({
+  'providers/paystack/webhook/route.ts': 'Provider-authenticated. Raw-body Paystack signatures are verified before durable acceptance; tenant/workspace scope comes exclusively from server configuration.',
+  'providers/resend/webhook/route.ts': 'Provider-authenticated. Svix verifies the raw body, timestamp and signature before durable acceptance; tenant/workspace scope comes exclusively from server configuration.',
   'v1/auth/login/route.ts':
     'Public. Sign-in is how a caller obtains a credential, so it cannot require one.',
   'v1/auth/register/route.ts':
@@ -132,7 +134,8 @@ describe('route authorization coverage — every handler authorizes', () => {
     // credential to obtain one, and two health probes an orchestrator polls without a
     // session. The fifth is `verify-email`, added because registration produced an identity
     // that could never become ACTIVE and therefore could never sign in.
-    expect(Object.keys(ROUTE_COVERAGE_PUBLIC_ALLOWLIST)).toHaveLength(7);
+    // Two additional endpoints authenticate provider signatures instead of user sessions.
+    expect(Object.keys(ROUTE_COVERAGE_PUBLIC_ALLOWLIST)).toHaveLength(9);
   });
 
   it('allowlists only routes the policy table classes as public or identity', () => {

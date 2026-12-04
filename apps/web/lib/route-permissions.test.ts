@@ -80,6 +80,8 @@ describe('route permission policy — public and identity classes', () => {
       // hostname.
       '/api/health/live|GET',
       '/api/health/ready|GET',
+      '/api/providers/paystack/webhook|POST',
+      '/api/providers/resend/webhook|POST',
       // Assertion issuance is public for the same reason as sign-in: it authenticates the
       // session cookie, and requiring an assertion to mint one is circular.
       '/api/v1/auth/assertion|POST',
@@ -103,7 +105,7 @@ describe('route permission policy — public and identity classes', () => {
 
     for (const route of publicRoutes)
       expect(
-        route.startsWith('/api/health/') || route.startsWith('/api/v1/auth/'),
+        route.startsWith('/api/health/') || route.startsWith('/api/v1/auth/') || ['/api/providers/paystack/webhook', '/api/providers/resend/webhook'].includes(route),
         `${route} is public but is neither a health probe nor credential acquisition`,
       ).toBe(true);
   });

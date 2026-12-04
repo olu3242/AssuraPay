@@ -2,6 +2,16 @@
 
 The roadmap advances AssuraPay through the maturity gates defined in `EXECUTION_ASSURANCE_MATURITY_MODEL.md`.
 
+## Gap implementation — December 4, 2026
+
+The historical stage labels below are planning milestones. Current source includes durable PostgreSQL repositories, Supabase credential authentication, protected lifecycle forms, Paystack sandbox adapters, Resend delivery and durable callback processing.
+
+See [HARMONIZATION_REPORT.md](HARMONIZATION_REPORT.md) for the FP01–FP08 implementation, validation boundaries, required credentials and remaining release conditions. Source implementation is distinct from live provider and production certification.
+
+The approved Supabase target is `https://xzxiskrklmwwglobhgay.supabase.co`; connected accounts currently lack access. Paystack and Resend remain unconfigured without their secrets and verified accounts. Institutional custody, sovereign settlement, a collection-bound refund policy, full authenticated buyer/seller browser certification and production recovery drills remain open. Live payments are disabled.
+
+The main browser gate uses a dedicated Supabase test project with SMTP routed to Mailpit. It reads the actual confirmation email and follows the provider verification link. Local UI preview and disposable PostgreSQL testing do not substitute for that gate.
+
 ## Stage 1 — Execution Assurance Prototype
 
 **Status: Functionally proven; hardening continues.**

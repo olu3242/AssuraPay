@@ -15,3 +15,10 @@ apps/web/apps/
 /test-results/
 /playwright-report/
 /blob-report/
+
+# Local package-manager download cache.
+.npm-cache/
+
+/artifacts/local-verification/
+.env.*.local
+/supabase/.temp/

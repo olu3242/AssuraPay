@@ -69,6 +69,10 @@ const PINNED_CHROMIUM = ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].f
 // `&&` removes the race instead of timing it: the application cannot start until the schema it
 // verifies at startup exists. It also runs exactly once, which is what `globalSetup` was chosen for
 // over module scope in the first place.
+for (const variable of ['ASSURAPAY_E2E_SUPABASE_URL', 'ASSURAPAY_E2E_SUPABASE_PUBLISHABLE_KEY', 'ASSURAPAY_E2E_MAILPIT_URL']) {
+  if (!process.env[variable]) throw new Error('E2E_AUTH_CONFIGURATION_REQUIRED: ' + variable);
+}
+
 const PROVISION_COMMAND =
   'pnpm vitest run --config vitest.postgres.config.ts e2e/e2e-database.postgres.test.ts';
 const START_COMMAND = `pnpm build && ${PROVISION_COMMAND} && pnpm exec next start apps/web --hostname 127.0.0.1 --port ${PORT}`;
@@ -138,13 +142,9 @@ export default defineConfig({
       // certificate is self-signed, which `require` accepts and `verify-full` would not — the distinction the
       // config already draws.
       ASSURAPAY_DATABASE_SSL: process.env.ASSURAPAY_E2E_DATABASE_SSL ?? 'require',
-      // Stated for the same reason TLS is, and it is a deployment property rather than a test
-      // switch: Engine 09 (Notification & Communication) is deferred, so this deployment has no way
-      // to email a verification token and declares that `POST /v1/auth/register` returns it to the
-      // caller instead. A staging deployment without SMTP sets exactly this. The business rule does
-      // not change with it — the token is still required, single-use and expiring — which is what
-      // keeps this on the allowed side of §19's line between infrastructure and business truth.
-      ASSURAPAY_IDENTITY_VERIFICATION_CHANNEL: 'DIRECT_RETURN',
+      // Dedicated test-provider configuration. Confirmation email is read from Mailpit by the browser fixtures.
+      SUPABASE_URL: process.env.ASSURAPAY_E2E_SUPABASE_URL ?? '',
+      SUPABASE_PUBLISHABLE_KEY: process.env.ASSURAPAY_E2E_SUPABASE_PUBLISHABLE_KEY ?? '',
       // The assertion keyring, which every deployment must supply and this one had not.
       //
       // Found the same way the other two blockers were — by clicking. `POST /v1/tenants` and

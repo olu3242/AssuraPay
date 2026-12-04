@@ -1,3 +1,5 @@
+import { FinancialProviderError, PaystackAdapter, PerformanceAssuranceGateway } from '@assurapay/settlement-execution';
+import { SupabaseAuthenticationProvider } from '@assurapay/identity';
 import {
   IdentityAssertionService,
   IdentityGateway,
@@ -44,9 +46,7 @@ import {
   ClauseIntelligenceEngine,
   ContractAuthoringEngine,
   DigitalExecutionEngine,
-  NegotiationEngine,
-  deterministicSignatureProvider,
-} from '@assurapay/agreement-creation';
+  NegotiationEngine,} from '@assurapay/agreement-creation';
 import {
   AgreementIntelligenceEngine,
   ContractRepositoryEngine,
@@ -87,17 +87,13 @@ import {
   EscrowFundingAssuranceEngine,
   FinancialEntitlementEngine,
   InvoiceClaimEngine,
-  PaymentEligibilityEngine,
-  deterministicCustodyGateway,
-} from '@assurapay/settlement-assurance';
+  PaymentEligibilityEngine,} from '@assurapay/settlement-assurance';
 import {
   DisputeResolutionEngine,
   FinalSettlementEngine,
   FinancialApprovalAuthorityEngine,
   PaymentExecutionEngine,
-  ReconciliationLedgerEngine,
-  deterministicPaymentGateway,
-} from '@assurapay/settlement-execution';
+  ReconciliationLedgerEngine,} from '@assurapay/settlement-execution';
 import {
   EnterpriseKpiEngine,
   ExecutionAssuranceIndexEngine,
@@ -224,8 +220,10 @@ export function getIdentityGateway(): Promise<IdentityGateway> {
   });
   return identityGateway;
 }
+export const supabaseAuthentication = new SupabaseAuthenticationProvider(() => process.env);
+
 export const trust = {
-  identity: new IdentityService(trustStore),
+  identity: new IdentityService(trustStore, supabaseAuthentication),
   // Engine 06. The «policy evaluates» link of the governing rule: an advisory recommendation is
   // bounded against a deterministic level computed from governed facts, and can only ever raise
   // scrutiny. Composed here rather than beside the agent runtime deliberately — Progressive Trust
@@ -256,8 +254,8 @@ export const agreements = {
   approvals: new ApprovalWorkflowEngine(trustStore),
   execution: new DigitalExecutionEngine(
     trustStore,
-    deterministicSignatureProvider,
-    process.env.SIGNATURE_WEBHOOK_SECRET ?? 'development-signature-secret',
+    { providerKey: 'unconfigured', async send() { throw new Error('SIGNATURE_PROVIDER_REQUIRED'); } },
+    process.env.SIGNATURE_WEBHOOK_SECRET ?? '',
   ),
 };
 export const intelligence = {
@@ -306,13 +304,13 @@ export const settlement = {
   invoices: new InvoiceClaimEngine(trustStore),
   funding: new EscrowFundingAssuranceEngine(
     trustStore,
-    deterministicCustodyGateway,
+    { async confirmFunding() { throw new Error('INSTITUTIONAL_CUSTODY_PROVIDER_REQUIRED'); } },
   ),
   release: new ConditionalReleaseOrchestrationEngine(trustStore),
 };
 export const treasury = {
   approvals: new FinancialApprovalAuthorityEngine(trustStore),
-  payments: new PaymentExecutionEngine(trustStore, deterministicPaymentGateway),
+  payments: new PaymentExecutionEngine(trustStore, new PerformanceAssuranceGateway(trustStore, new PaystackAdapter(() => process.env))),
   ledger: new ReconciliationLedgerEngine(trustStore),
   disputes: new DisputeResolutionEngine(trustStore),
   closure: new FinalSettlementEngine(trustStore),
@@ -682,6 +680,11 @@ const CONFLICT_CODES = new Set([
 
 export function errorResponse(error: unknown) {
   const message = error instanceof Error ? error.message : 'UNKNOWN_ERROR';
+  if (error instanceof FinancialProviderError) return Response.json({ error: error.code }, { status: error.retryable || error.code.endsWith('_KEY_REQUIRED') ? 503 : 400 });
+  if (message === 'IDEMPOTENCY_KEY_PAYLOAD_MISMATCH' || message === 'PROVIDER_OUTCOME_REQUIRES_RECONCILIATION') return Response.json({ error: message }, { status: 409 });
+  if (message === 'AUTHENTICATION_PROVIDER_UNCONFIGURED' || message === 'AUTHENTICATION_PROVIDER_UNAVAILABLE') return Response.json({ error: message }, { status: 503 });
+  if (message === 'AUTHENTICATION_RATE_LIMITED') return Response.json({ error: message }, { status: 429, headers: { 'Retry-After': '60' } });
+  if (message === 'AUTHENTICATION_DENIED') return Response.json({ error: message }, { status: 401 });
   // Assertion and gateway failures are authentication failures, not bad requests.
   const status =
     message.includes('UNAUTHENTICATED') ||

@@ -184,6 +184,9 @@ jobs:
       - name: Certify the product through a real browser
         run: pnpm certify:browser
         env:
+          ASSURAPAY_E2E_SUPABASE_URL: ${{ secrets.ASSURAPAY_E2E_SUPABASE_URL }}
+          ASSURAPAY_E2E_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.ASSURAPAY_E2E_SUPABASE_PUBLISHABLE_KEY }}
+          ASSURAPAY_E2E_MAILPIT_URL: ${{ secrets.ASSURAPAY_E2E_MAILPIT_URL }}
           ASSURAPAY_TEST_DATABASE_URL: postgres://assurapay_ci:assurapay_ci@127.0.0.1:5432/assurapay_test
           # Deliberately *no* deployment, adapter or TLS overrides.
           #

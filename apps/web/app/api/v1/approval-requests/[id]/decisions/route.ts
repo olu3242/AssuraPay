@@ -3,16 +3,18 @@ import {
   errorResponse,
   authorizedContextForRoute,
 } from '../../../../../../lib/trust-app';
+import { approvalRoles } from '../../../../../../lib/approval-authority';
 export async function POST(r: Request, { params }: { params: { id: string } }) {
   try {
     const b = await r.json();
+    const context = await authorizedContextForRoute(r);
     return Response.json(
       await agreements.approvals.decide(
-        await authorizedContextForRoute(r),
+        context,
         params.id,
         b.decision,
-        b.conditions,
-        b.roles,
+        b.conditions ?? [],
+        await approvalRoles(context),
       ),
       { status: 201 },
     );

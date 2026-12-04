@@ -18,6 +18,20 @@ const ctx = {
   memberships: ['w'],
   correlationId: 'c',
 };
+describe('unconfigured signing callbacks fail closed', () => {
+  for (const configuredProvider of [false, true]) {
+    it(configuredProvider ? 'refuses an empty signing secret' : 'refuses an unconfigured provider even with a matching HMAC', async () => {
+      const store = new InMemoryTrustStore();
+      const secret = configuredProvider ? '' : 'test-signing-secret';
+      const provider = configuredProvider ? deterministicSignatureProvider : { ...deterministicSignatureProvider, providerKey: 'unconfigured' };
+      const engine = new DigitalExecutionEngine(store, provider, secret);
+      const payload = { eventId: 'event', userId: 'signer', action: 'SIGNED' as const, documentHash: 'document' };
+      const signature = createHmac('sha256', secret).update(JSON.stringify(payload)).digest('hex');
+      await expect(engine.callback(ctx, 'package', payload, signature)).rejects.toThrow('SIGNATURE_PROVIDER_CONFIGURATION_REQUIRED');
+      expect(await store.list('signatureCallbacks')).toEqual([]);
+    });
+  }
+});
 async function draft(store: InMemoryTrustStore) {
   const a = new ContractAuthoringEngine(store),
     contract = await a.create(ctx, {

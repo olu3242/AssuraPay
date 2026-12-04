@@ -5,10 +5,13 @@ import { requireActiveWorkspace } from '@assurapay/shared';
 export * from './flow-notifications';
 export * from './templates';
 export * from './transport';
+export * from './resend-transport';
+export * from './resend-webhook';
 export * from './smtp-transport';
 
 import { NOTIFICATION_TEMPLATES, renderTemplate, type NotificationTemplateId } from './templates';
 import type { NotificationTransport } from './transport';
+import { NotificationDeliveryError } from './resend-transport';
 
 /**
  * Engine 09 — Notification & Communication, for the email channel.
@@ -81,6 +84,8 @@ export type NotificationRecord = {
   correlationId: string;
   createdAt: string;
   sentAt?: string;
+  lastAttemptAt?: string;
+  nextAttemptAt?: string;
 };
 
 export type NotificationErrorCode =
@@ -223,19 +228,32 @@ export class NotificationEngine {
    * with no transport configured therefore accumulates honest `FAILED` records naming
    * `NOTIFICATION_TRANSPORT_NOT_CONFIGURED`, which is the truth and is visible, rather than silence.
    */
-  async deliverPending(context: RequestContext): Promise<{ sent: number; failed: number }> {
+  async deliverPending(context: RequestContext, clock = new Date()): Promise<{ sent: number; failed: number }> {
     requireActiveWorkspace(context);
     const workspaceId = context.activeWorkspaceId;
 
     const pending = (await this.store.list<NotificationRecord>('notifications')).filter(
-      (entry) => entry.workspaceId === workspaceId && entry.status === 'PENDING',
+      (entry) => entry.workspaceId === workspaceId && (entry.status === 'PENDING' ||
+        (entry.status === 'FAILED' && ((entry.failureReason === 'NOTIFICATION_TRANSPORT_NOT_CONFIGURED' && this.transport.id !== 'unconfigured') || (entry.attempts < 5 && entry.nextAttemptAt !== undefined && Date.parse(entry.nextAttemptAt) <= clock.getTime())))),
     );
 
     let sent = 0;
     let failed = 0;
     for (const notification of pending) {
       const identity = await this.identity(notification.recipientIdentityId);
-      const attempts = notification.attempts + 1;
+      const attempts = notification.attempts + (this.transport.id === 'unconfigured' ? 0 : 1);
+
+      // Resend's deduplication horizon is 24 hours. Never replay an uncertain send beyond it.
+      if (notification.lastAttemptAt && clock.getTime() - Date.parse(notification.lastAttemptAt) >= 23 * 60 * 60 * 1000) {
+        await this.store.replace('notifications', { ...notification, nextAttemptAt: undefined, failureReason: 'NOTIFICATION_REPLAY_WINDOW_EXPIRED' });
+        failed++;
+        continue;
+      }
+
+      if (identity && this.suppressionFor(identity)) {
+        await this.store.replace('notifications', { ...notification, status: 'SUPPRESSED', failureReason: this.suppressionFor(identity), nextAttemptAt: undefined });
+        continue;
+      }
 
       if (!identity) {
         await this.store.replace('notifications', {
@@ -253,6 +271,7 @@ export class NotificationEngine {
           to: identity.email,
           subject: notification.subject,
           body: notification.body,
+          idempotencyKey: notification.id,
         });
         await this.store.replace('notifications', {
           ...notification,
@@ -261,6 +280,9 @@ export class NotificationEngine {
           transportId: this.transport.id,
           providerMessageId: result.providerMessageId,
           sentAt: timestamp(),
+          lastAttemptAt: clock.toISOString(),
+          nextAttemptAt: undefined,
+          failureReason: undefined,
         });
         await this.store.audit({
           actorId: context.actorUserId,
@@ -278,13 +300,19 @@ export class NotificationEngine {
         });
         sent++;
       } catch (error) {
+        const retryable = error instanceof NotificationDeliveryError ? error.retryable : true;
+        const failureReason = error instanceof NotificationDeliveryError ? error.code :
+          (error instanceof Error && error.message === 'NOTIFICATION_TRANSPORT_NOT_CONFIGURED' ? error.message : 'NOTIFICATION_SEND_FAILED');
         await this.store.replace('notifications', {
           ...notification,
           status: 'FAILED',
           attempts,
           transportId: this.transport.id,
-          failureReason: error instanceof Error ? error.message : 'NOTIFICATION_SEND_FAILED',
+          failureReason,
+          lastAttemptAt: this.transport.id === 'unconfigured' ? undefined : notification.lastAttemptAt ?? clock.toISOString(),
+          nextAttemptAt: retryable && attempts < 5 ? new Date(clock.getTime() + Math.min(30 * 2 ** Math.max(0, attempts - 1), 600) * 1000).toISOString() : undefined,
         });
+        await this.store.audit({ actorId: context.actorUserId, workspaceId, tenantId: context.tenantId, eventType: 'NotificationDeliveryFailed', aggregateType: 'Notification', aggregateId: notification.id, correlationId: notification.correlationId, metadata: { failureReason, attempts, retryable: retryable && attempts < 5 } });
         failed++;
       }
     }

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import path from 'node:path';
+import { resolveMigrationsDirectory } from './migrations-directory';
 import type { TrustPersistence } from '@assurapay/shared';
 import {
   InMemoryTrustStore,
@@ -143,10 +143,6 @@ export class RuntimeStartupError extends Error {
   }
 }
 
-function defaultMigrationsDirectory(): string {
-  return path.resolve(process.cwd(), 'supabase/migrations');
-}
-
 /**
  * Fails a promise that takes too long, so a hanging connect cannot hold startup open.
  *
@@ -190,7 +186,6 @@ export async function createPersistenceRuntime(
   const config = options.config ?? loadPersistenceConfig(options.environment);
   const emit = (event: string, detail?: Record<string, unknown>) =>
     options.onEvidence?.({ runtimeId, event, at: new Date().toISOString(), detail });
-  const migrations = options.migrationsDirectory ?? defaultMigrationsDirectory();
 
   emit('runtime.initializing', describePersistenceConfig(config));
 
@@ -204,6 +199,7 @@ export async function createPersistenceRuntime(
 
   let pool: PostgresPool | undefined;
   try {
+    const migrations = resolveMigrationsDirectory(options.migrationsDirectory ?? config.migrationsDirectory);
     pool = createPostgresPool({
       databaseUrl: config.databaseUrl ?? '',
       max: config.poolMax,

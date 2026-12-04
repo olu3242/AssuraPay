@@ -21,7 +21,7 @@ AssuraPay is not a traditional contract-management system, project-management to
 
 ## Current maturity
 
-AssuraPay is at **Stage 1 — Execution Assurance Prototype**. The repository contains working and tested domain flows for execution assurance, deterministic settlement preparation, and intelligence foundations. It uses a file-backed repository and demonstration UI/API surfaces; production identity, PostgreSQL persistence, certified financial-provider connectivity, and operational hardening remain Stage 2 work.
+AssuraPay is progressing from the Execution Assurance Prototype into the Enterprise Execution Platform MVP. The repository now includes a durable PostgreSQL runtime, governed domain APIs, selected browser workflows, and Supabase credential-verification integration. Live authentication validation, the complete browser lifecycle, live provider certification, institutional custody connectivity, and operational hardening remain open. Paystack sandbox and Resend adapters, durable signed callbacks, notification retries and canonical lifecycle forms are implemented; see docs/product/HARMONIZATION_REPORT.md. See docs/product/IMPLEMENTATION_ROADMAP.md and docs/security/SUPABASE_AUTHENTICATION.md for current evidence and deployment requirements.
 
 See [the maturity model](docs/product/EXECUTION_ASSURANCE_MATURITY_MODEL.md) for the evidence-based progression:
 
@@ -52,8 +52,8 @@ AssuraPay never holds, pools, or has signing authority over customer funds. Cert
 ## Local validation
 
 ```bash
-npm install
-npm run certify
+pnpm install --frozen-lockfile
+pnpm repo:certify
 ```
 
 Trust Foundation Engines 01–05 live in bounded `identity`, `organizations`, `permissions`, `parties`, and `legal` workspaces. Run `npm run certify:batch1` for deterministic validation. Production certification additionally requires a live PostgreSQL/Supabase RLS test target and durable provider-backed persistence.

@@ -821,6 +821,8 @@ export class DigitalExecutionEngine {
     },
     signature: string,
   ) {
+    if (!this.webhookSecret || this.provider.providerKey === 'unconfigured')
+      throw new Error('SIGNATURE_PROVIDER_CONFIGURATION_REQUIRED');
     const expected = createHmac('sha256', this.webhookSecret)
       .update(JSON.stringify(payload))
       .digest();

@@ -9,6 +9,7 @@ import {
   FlowNotificationDispatcher,
   NotificationEngine,
   createSmtpTransport,
+  createResendTransport,
   loadSmtpConfig,
   unconfiguredEmailTransport,
   type NotificationTransport,
@@ -17,6 +18,7 @@ import type { RequestContext } from '@assurapay/shared';
 import { getPersistenceRuntime, trustStore } from './persistence';
 import { DurableFlowRelayQueue } from './flow-relay-queue';
 import { DEFAULT_INTERVAL_MS, FlowRelayWorker } from './flow-relay-worker';
+import { processProviderEvents } from './provider-events';
 
 /**
  * Production Flow OS composition root.
@@ -60,16 +62,10 @@ export const flowSignalRelay = new FlowSignalRelay(
  * `NOTIFICATION_TRANSPORT_NOT_CONFIGURED`, so an operator can see exactly how many obligations are
  * waiting on a relay nobody configured.
  *
- * **It does not catch up.** `deliverPending` selects `status === 'PENDING'` only, so a notification
- * that failed is never attempted again — configuring a relay makes *subsequent* notifications
- * deliverable and leaves the earlier ones failed for ever. `transport.ts` and an earlier version of
- * this comment both claimed the backlog became deliverable on the next pass; it does not, and
- * `notifications.test.ts` has always asserted the narrower truth ("does not resend an already
- * delivered notification") without anyone noticing the gap between it and the prose.
- *
- * Closing it means a bounded retry — a delivery-attempt count on the record, so a relay outage is
- * retried and a recipient the relay permanently rejected is not. That is a change to the engine's
- * record shape and is deliberately not smuggled in here.
+ * Failed deliveries now retry with bounded exponential backoff. Permanent Resend rejection is
+ * not retried, a changed recipient is checked again, and stable provider idempotency keys prevent
+ * duplicate Resend sends within the retry horizon. The durable workspace queue keeps the next
+ * attempt deadline after a successful flow pass.
  *
  * A *half*-configured relay throws instead, from `loadSmtpConfig`. That is deliberate and it is the
  * one case that stops the module loading: an operator who set two of the four variables believes
@@ -77,6 +73,8 @@ export const flowSignalRelay = new FlowSignalRelay(
  * until someone noticed nothing had arrived.
  */
 function emailTransport(): NotificationTransport {
+  if (process.env.EMAIL_PROVIDER === 'resend') return createResendTransport(process.env);
+  if (process.env.EMAIL_PROVIDER && !['smtp', 'unconfigured'].includes(process.env.EMAIL_PROVIDER)) throw new Error('EMAIL_PROVIDER_UNKNOWN');
   const smtp = loadSmtpConfig(process.env);
   return smtp ? createSmtpTransport(smtp) : unconfiguredEmailTransport;
 }
@@ -166,12 +164,15 @@ export async function runWorkspacePass(phases: {
   if (drainFailure !== undefined) throw drainFailure;
 }
 
-export async function advanceWorkspace(context: RequestContext): Promise<void> {
+export async function advanceWorkspace(context: RequestContext): Promise<{ nextDueAt?: string }> {
+  const providerRetry = await processProviderEvents(context);
   await runWorkspacePass({
     drain: () => flowSignalRelay.drain(context),
     dispatch: () => flowNotifications.dispatch(context),
     deliver: () => notificationEngine.deliverPending(context),
   });
+  const due = (await trustStore.list<{ workspaceId: string; status: string; nextAttemptAt?: string }>('notifications')).filter((record) => record.workspaceId === context.activeWorkspaceId && record.status === 'FAILED' && record.nextAttemptAt).map((record) => record.nextAttemptAt!).sort();
+  return { nextDueAt: [...due, ...(providerRetry.nextDueAt ? [providerRetry.nextDueAt] : [])].sort()[0] };
 }
 
 /**

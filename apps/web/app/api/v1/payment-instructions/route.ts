@@ -1,5 +1,12 @@
 import { readCollection } from '../../../../lib/financial-reads';
-import {errorResponse,authorizedContextForRoute,treasury} from '../../../../lib/trust-app';export async function POST(r:Request){try{return Response.json(await treasury.payments.issue(await authorizedContextForRoute(r),await r.json()),{status:201})}catch(e){return errorResponse(e)}}
+import { errorResponse, authorizedContextForRoute, treasury, trustStore } from '../../../../lib/trust-app';
+export async function POST(request: Request) {
+  try {
+    const context = await authorizedContextForRoute(request); const body = await request.json();
+    const authorized = (await trustStore.list<{workspaceId:string;releaseRequestId:string;amountMinor:number;currency:string;status:string}>('authorizationDecisions')).some((row) => row.workspaceId === context.activeWorkspaceId && row.releaseRequestId === body.releaseRequestId && row.amountMinor === body.amountMinor && row.currency === body.currency && row.status === 'AUTHORIZED');
+    return Response.json(await treasury.payments.issue(context, { ...body, authorized }), { status: 201 });
+  } catch (error) { return errorResponse(error); }
+}
 
 /**
  * Instructions sent to the provider, and what it reported back.

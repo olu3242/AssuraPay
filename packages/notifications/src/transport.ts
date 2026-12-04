@@ -17,6 +17,7 @@ export type NotificationTransport = {
     to: string;
     subject: string;
     body: string;
+    idempotencyKey?: string;
   }): Promise<{ providerMessageId?: string }>;
 };
 
@@ -27,13 +28,9 @@ export type NotificationTransport = {
  * this reason. The obligation stays durable and visible: an operator can see exactly how many
  * notifications were raised while no transport was configured.
  *
- * This comment used to end "and configuring one makes them deliverable on the next pass rather than
- * lost". That was false. `deliverPending` selects `status === 'PENDING'`, so a record it marked
- * `FAILED` is never attempted again: configuring a relay makes *later* notifications deliverable and
- * leaves the earlier ones failed for ever. Corrected rather than fixed, because fixing it means a
- * bounded retry with a delivery-attempt count on the record — so that a relay outage is retried and a
- * recipient the relay permanently rejected is not — which is a change to this engine's record shape
- * and deserves its own change.
+ * Delivery failures retain a next-attempt deadline. Once configured, a relay can recover the
+ * previously unsent backlog. Resend requests carry a stable provider idempotency key; SMTP is
+ * an at-least-once transport and cannot offer the same provider deduplication guarantee.
  */
 export const unconfiguredEmailTransport: NotificationTransport = {
   id: 'unconfigured',

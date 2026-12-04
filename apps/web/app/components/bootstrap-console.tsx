@@ -86,6 +86,7 @@ async function failureOf(response: Response): Promise<string> {
 
 export function BootstrapConsole() {
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [organizationName, setOrganizationName] = useState('');
   const [session, setSession] = useState<Session | null>(null);
@@ -220,43 +221,11 @@ export function BootstrapConsole() {
     [],
   );
 
-  /**
-   * Registers, then verifies with the token registration returned.
-   *
-   * Two calls behind one button, and the reason is a real property of the platform rather than a
-   * convenience. A registered identity is `PENDING_VERIFICATION` and sign-in refuses anything that
-   * is not `ACTIVE`, so registration alone leaves a user in a state they can do nothing with. In a
-   * deployment with Engine 09 the token would arrive by email and this second call would happen
-   * when the user clicked the link in it; with `ASSURAPAY_IDENTITY_VERIFICATION_CHANNEL=DIRECT_RETURN`
-   * the deployment has declared it has no such channel and returns the token here instead.
-   *
-   * The button is honest about which of the two failed, because they fail for different reasons and
-   * a user who is already registered needs to see that rather than a generic refusal.
-   */
-  const register = () =>
-    run('Registration', async () => {
-      const response = await fetch('/api/v1/auth/register', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, displayName }),
-      });
-      if (!response.ok) return response;
-
-      const registered = (await response.json()) as { id: string; emailVerificationToken?: string };
-      if (!registered.emailVerificationToken) {
-        // The deployment has a delivery channel, so the token went to the address and the journey
-        // continues in the user's inbox. Reported rather than treated as a failure.
-        setVerificationPending(true);
-        return response;
-      }
-
-      setVerificationPending(false);
-      return await fetch('/api/v1/auth/verify-email', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ userId: registered.id, token: registered.emailVerificationToken }),
-      });
-    });
+  /** Supabase emails the confirmation link; possession is checked again at sign-in. */
+  const register = () => run('Registration', () => fetch('/api/v1/auth/register', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password, displayName }),
+  }), async () => { setVerificationPending(true); setPassword(''); });
 
   const signIn = () =>
     run(
@@ -265,7 +234,7 @@ export function BootstrapConsole() {
         fetch('/api/v1/auth/login', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({ email, password }),
         }),
       refreshSession,
     );
@@ -397,6 +366,8 @@ export function BootstrapConsole() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
+        <label htmlFor="password">Password (at least 12 characters for registration)</label>
+        <input id="password" name="password" type="password" autoComplete="current-password" data-testid="password" value={password} onChange={(event) => setPassword(event.target.value)} />
         <label htmlFor="displayName">Display name</label>
         <input
           id="displayName"

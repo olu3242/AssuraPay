@@ -56,6 +56,14 @@ function claim(workspaceId: string, attempts = 0): ClaimedWorkspace {
 }
 
 describe('one pass drains what it claimed', () => {
+  it('preserves a deferred notification deadline after a successful pass', async () => {
+    const { queue } = fakeQueue([claim('ws-retry')]);
+    let scheduled: string | undefined;
+    queue.complete = async (_claim, nextDueAt) => { scheduled = nextDueAt; };
+    const nextDueAt = new Date(Date.now() + 30_000).toISOString();
+    await new FlowRelayWorker(queue, async () => ({ nextDueAt })).runOnce();
+    expect(scheduled).toBe(nextDueAt);
+  });
   it('drains every claimed workspace and completes each one', async () => {
     const { queue, completed, failed } = fakeQueue([claim('ws-1'), claim('ws-2'), claim('ws-3')]);
     const drained: string[] = [];

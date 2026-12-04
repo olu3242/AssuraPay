@@ -850,3 +850,13 @@ main,
     scroll-behavior: auto !important;
   }
 }
+
+/* Canonical lifecycle forms share the application palette in both themes. */
+.lifecycle-console { display: grid; gap: 1rem; margin-top: 2rem; }
+.lifecycle-console select, .lifecycle-field input, .lifecycle-field textarea { width: 100%; padding: .75rem; border: 1px solid var(--ap-line); border-radius: var(--ap-radius-sm); background: var(--ap-surface); color: var(--ap-text); font: inherit; }
+.lifecycle-form fieldset { border: 1px solid var(--ap-line); border-radius: var(--ap-radius-sm); padding: 1rem; margin: 1rem 0; min-width: 0; }
+.lifecycle-field { display: grid; gap: .4rem; margin-bottom: 1rem; }
+.lifecycle-check { display: flex; gap: .6rem; align-items: center; margin: 1rem 0; }
+.lifecycle-check input { width: auto; }
+.lifecycle-console code { overflow-wrap: anywhere; }
+.lifecycle-form [role="alert"] { border-inline-start: 3px solid var(--ap-primary); padding: 1rem; }

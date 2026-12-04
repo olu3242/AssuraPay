@@ -36,9 +36,8 @@ import { PostgresStoreError } from './store-error';
  * `NUMERIC` arrives from the driver as a **string**, to avoid the precision loss a float conversion would
  * cause — every score, threshold, confidence and percentage here is one. `BIGINT` does the same, and
  * `unpaid_amount_minor` and `retained_amount_minor` are integer minor units per CLAUDE.md's fourth
- * constraint. And `period_start` / `period_end` are `DATE`, which the driver hands back as a `Date` at local
- * midnight — so they are formatted back to `YYYY-MM-DD` rather than passed through an ISO conversion that
- * would shift the day in any zone behind UTC.
+ * constraint. The `DATE` fields `period_start` / `period_end` are projected as SQL text so their calendar
+ * meaning does not depend on the driver's Date conversion or the host time zone.
  *
  * One statement per table, written out rather than generated: `persistence/unsafe-sql` confines the driver's
  * escape hatch to DDL.
@@ -305,7 +304,8 @@ const financialForecasts = relation('financialForecasts', 'financial_forecasts',
 const performanceScorecards = relation('performanceScorecards', 'performance_scorecards', {
   async list(sql) {
     const rows = await sql<Row[]>`
-      SELECT id, workspace_id, party_id, party_role, period_start, period_end, metrics, overall_score,
+      SELECT id, workspace_id, party_id, party_role, period_start::text AS period_start,
+             period_end::text AS period_end, metrics, overall_score,
              computed_at, schema_version
       FROM performance_scorecards ORDER BY computed_at ASC, id ASC
     `;

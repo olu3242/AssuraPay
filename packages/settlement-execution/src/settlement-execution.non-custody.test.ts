@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { paystackConfiguration } from './paystack';
+
+describe('provider activation preserves non-custody', () => {
+  it('cannot activate live merchant-balance payments without institutional certification', () => {
+    expect(() => paystackConfiguration({ PAYMENT_MODE: 'live', PAYSTACK_SECRET_KEY: 'sk_live_forbidden', LIVE_PAYMENTS_ENABLED: 'true' })).toThrow('LIVE_PAYMENTS_NOT_AUTHORIZED');
+  });
+});
 import { InMemoryTrustStore } from '@assurapay/database';
 import type { TrustPersistence } from '@assurapay/shared';
 import { PaymentExecutionEngine, ReconciliationLedgerEngine } from './index';

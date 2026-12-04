@@ -1,3 +1,4 @@
+import { registerAndConfirm } from './authentication';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -22,7 +23,7 @@ async function register(page: Page, label: string): Promise<void> {
   await page.goto('/start');
   await page.getByTestId('email').fill(uniqueEmail(label));
   await page.getByTestId('display-name').fill(`Chrome ${label}`);
-  await page.getByTestId('register').click();
+  await registerAndConfirm(page);
   await expect(page.getByTestId('outcome-ok')).toBeVisible();
   await page.getByTestId('sign-in').click();
   await expect(page.getByTestId('session-summary')).toBeVisible();

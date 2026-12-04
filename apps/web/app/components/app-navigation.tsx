@@ -55,6 +55,7 @@ const SECTIONS: readonly { label: string; href: string }[] = Object.freeze([
   { label: 'Execution', href: '/execution' },
   { label: 'Settlements', href: '/settlements' },
   { label: 'Approvals', href: '/approvals' },
+  { label: 'Provider sandbox', href: '/providers' },
   { label: 'Workflow', href: '/workflow-intelligence' },
 ]);
 

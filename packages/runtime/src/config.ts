@@ -72,6 +72,8 @@ export type PersistenceRuntimeConfig = {
   /** Whether startup verifies the required tables exist. On by default. */
   verifySchema: boolean;
   applicationName: string;
+  /** Absolute path for packaged deployments that do not include the repository tree. */
+  migrationsDirectory?: string;
 };
 
 export type PersistenceConfigErrorCode =
@@ -294,6 +296,7 @@ export function loadPersistenceConfig(
     verifyMigrations: boolean(environment, 'ASSURAPAY_VERIFY_MIGRATIONS', true),
     verifySchema: boolean(environment, 'ASSURAPAY_VERIFY_SCHEMA', true),
     applicationName: environment.ASSURAPAY_APPLICATION_NAME?.trim() || 'assurapay-web',
+    migrationsDirectory: environment.ASSURAPAY_MIGRATIONS_DIRECTORY?.trim() || undefined,
   };
 
   if (adapter === 'postgres') config.databaseUrl = databaseUrl;
