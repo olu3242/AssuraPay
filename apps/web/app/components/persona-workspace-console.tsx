@@ -1,5 +1,7 @@
 'use client';
 
+import { scopedGet } from './scoped-fetch';
+import { ProductWorkspaceTools } from './product-workspace-tools';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -47,7 +49,11 @@ async function failureOf(response: Response): Promise<string> {
   }
 }
 
-export function PersonaWorkspaceConsole({ workspace }: { workspace: PersonaWorkspace }) {
+export function PersonaWorkspaceConsole({
+  workspace,
+}: {
+  workspace: PersonaWorkspace;
+}) {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
 
   const load = useCallback(async () => {
@@ -57,7 +63,9 @@ export function PersonaWorkspaceConsole({ workspace }: { workspace: PersonaWorks
       setPhase({ kind: 'signed-out' });
       return;
     }
-    const { activeWorkspaceId } = (await session.json()) as { activeWorkspaceId?: string };
+    const { activeWorkspaceId } = (await session.json()) as {
+      activeWorkspaceId?: string;
+    };
     if (!activeWorkspaceId) {
       // Signed in without a tenant workspace activated. A distinct fact from holding no permissions, and the
       // remedy differs: activate a workspace rather than ask for authority.
@@ -94,7 +102,10 @@ export function PersonaWorkspaceConsole({ workspace }: { workspace: PersonaWorks
         open: new Set(body.workspaces),
       });
     } catch (error) {
-      setPhase({ kind: 'error', detail: error instanceof Error ? error.message : 'Request failed' });
+      setPhase({
+        kind: 'error',
+        detail: error instanceof Error ? error.message : 'Request failed',
+      });
     }
   }, []);
 
@@ -113,7 +124,10 @@ export function PersonaWorkspaceConsole({ workspace }: { workspace: PersonaWorks
     return (
       <section className="card" data-testid="workspace-signed-out">
         <h2>Sign in to use this workspace</h2>
-        <p>A workspace shows what you can do, so there is nothing to show until you sign in.</p>
+        <p>
+          A workspace shows what you can do, so there is nothing to show until
+          you sign in.
+        </p>
         <p>
           <a className="button button--primary" href="/auth/sign-in">
             Sign in
@@ -126,7 +140,10 @@ export function PersonaWorkspaceConsole({ workspace }: { workspace: PersonaWorks
     return (
       <section className="card" data-testid="workspace-none-active">
         <h2>No workspace is active</h2>
-        <p>Choose the organization workspace you are working in, and this page will show what you can do there.</p>
+        <p>
+          Choose the organization workspace you are working in, and this page
+          will show what you can do there.
+        </p>
         <p>
           <Link className="button button--primary" href="/start">
             Choose a workspace
@@ -141,7 +158,11 @@ export function PersonaWorkspaceConsole({ workspace }: { workspace: PersonaWorks
         <h2>We could not load your workspace</h2>
         <p>{phase.detail}</p>
         <p>
-          <button className="button button--secondary" type="button" onClick={() => void load()}>
+          <button
+            className="button button--secondary"
+            type="button"
+            onClick={() => void load()}
+          >
             Try again
           </button>
         </p>
@@ -165,12 +186,14 @@ export function PersonaWorkspaceConsole({ workspace }: { workspace: PersonaWorks
           {/* Named rather than hidden. Someone following a link needs to know they lack the authority, not to
               meet a blank page. */}
           <p>
-            Nothing here is available to you yet. Ask a workspace administrator for the role this work needs,
-            or switch to a workspace you hold authority in.
+            Nothing here is available to you yet. Ask a workspace administrator
+            for the role this work needs, or switch to a workspace you hold
+            authority in.
           </p>
         </section>
       )}
 
+      <ProductWorkspaceTools held={phase.held} />
       {dashboard}
 
       {reachable.length > 0 && (
@@ -187,7 +210,8 @@ export function PersonaWorkspaceConsole({ workspace }: { workspace: PersonaWorks
 
       {withheld.length > 0 && (
         <p className="lead" data-testid="workspace-withheld">
-          {withheld.length} further area{withheld.length === 1 ? '' : 's'} in this workspace need
+          {withheld.length} further area{withheld.length === 1 ? '' : 's'} in
+          this workspace need
           {withheld.length === 1 ? 's' : ''} authority you do not hold.
         </p>
       )}
@@ -196,19 +220,37 @@ export function PersonaWorkspaceConsole({ workspace }: { workspace: PersonaWorks
 }
 
 /** The workspaces this caller can enter, for the switcher. Rendered from the same single source. */
-export function PersonaWorkspaceSwitcher({ current }: { current: PersonaWorkspaceId }) {
+export function PersonaWorkspaceSwitcher({
+  current,
+}: {
+  current: PersonaWorkspaceId;
+}) {
+  const [allowed, setAllowed] = useState<string[]>([]);
+  useEffect(() => {
+    void scopedGet<{ workspaces: string[] }>('/api/v1/product-context').then(
+      (result) => {
+        if (result.kind === 'ok') setAllowed(result.value.workspaces);
+      },
+    );
+  }, []);
   return (
-    <nav aria-label="Workspace" className="workspace-switcher" data-testid="workspace-switcher">
-      {PERSONA_WORKSPACES.map((entry) => (
-        <Link
-          key={entry.id}
-          href={`/workspace/${entry.id}`}
-          aria-current={entry.id === current ? 'page' : undefined}
-          data-persona={entry.id}
-        >
-          {entry.title}
-        </Link>
-      ))}
+    <nav
+      aria-label="Workspace"
+      className="workspace-switcher"
+      data-testid="workspace-switcher"
+    >
+      {PERSONA_WORKSPACES.filter((entry) => allowed.includes(entry.id)).map(
+        (entry) => (
+          <Link
+            key={entry.id}
+            href={`/workspace/${entry.id}`}
+            aria-current={entry.id === current ? 'page' : undefined}
+            data-persona={entry.id}
+          >
+            {entry.title}
+          </Link>
+        ),
+      )}
     </nav>
   );
 }
@@ -250,8 +292,12 @@ type PositionRow = {
  * rather than a plausible-looking wrong one.
  */
 function WorkspaceDashboard({ held }: { held: Set<string> }) {
-  const [positions, setPositions] = useState<PositionRow[] | 'loading' | 'unavailable'>('loading');
-  const [waiting, setWaiting] = useState<number | 'loading' | 'unavailable'>('loading');
+  const [positions, setPositions] = useState<
+    PositionRow[] | 'loading' | 'unavailable'
+  >('loading');
+  const [waiting, setWaiting] = useState<number | 'loading' | 'unavailable'>(
+    'loading',
+  );
 
   const mayReadPosition = held.has('financial-position:read');
   const mayReadApprovals = held.has('executions:read');
@@ -261,9 +307,13 @@ function WorkspaceDashboard({ held }: { held: Set<string> }) {
 
     const read = async <T,>(path: string): Promise<T | undefined> => {
       try {
-        const session = await fetch('/api/v1/auth/session', { cache: 'no-store' });
+        const session = await fetch('/api/v1/auth/session', {
+          cache: 'no-store',
+        });
         if (!session.ok) return undefined;
-        const { activeWorkspaceId } = (await session.json()) as { activeWorkspaceId?: string };
+        const { activeWorkspaceId } = (await session.json()) as {
+          activeWorkspaceId?: string;
+        };
         if (!activeWorkspaceId) return undefined;
         const minted = await fetch('/api/v1/auth/assertion', {
           method: 'POST',
@@ -285,7 +335,9 @@ function WorkspaceDashboard({ held }: { held: Set<string> }) {
 
     void (async () => {
       if (mayReadPosition) {
-        const body = await read<{ positions: PositionRow[] }>('/api/v1/financial-position');
+        const body = await read<{ positions: PositionRow[] }>(
+          '/api/v1/financial-position',
+        );
         // `undefined` is "we could not find out", which is not the same as "there is nothing" — an empty
         // `positions` array is a real answer and renders as one.
         if (!cancelled) setPositions(body ? body.positions : 'unavailable');
@@ -332,7 +384,8 @@ function WorkspaceDashboard({ held }: { held: Set<string> }) {
           ) : positions.length === 0 ? (
             // An empty workspace has no position, not a position of zeroes.
             <p data-testid="tile-position-empty">
-              No funding, reservation or settlement has been recorded in this workspace.
+              No funding, reservation or settlement has been recorded in this
+              workspace.
             </p>
           ) : (
             <dl data-testid="tile-position-rows">
@@ -340,8 +393,9 @@ function WorkspaceDashboard({ held }: { held: Set<string> }) {
                 <div key={row.currency}>
                   <dt>{row.currency}</dt>
                   <dd>
-                    {row.confirmedCommittedMinor} confirmed · {row.reservedMinor} reserved ·{' '}
-                    {row.unreservedMinor} unreserved · {row.settledMinor} settled
+                    {row.confirmedCommittedMinor} confirmed ·{' '}
+                    {row.reservedMinor} reserved · {row.unreservedMinor}{' '}
+                    unreserved · {row.settledMinor} settled
                     {row.unmatchedReconciliations > 0
                       ? ` · ${row.unmatchedReconciliations} unmatched`
                       : ''}
@@ -352,8 +406,8 @@ function WorkspaceDashboard({ held }: { held: Set<string> }) {
             </dl>
           )}
           <p>
-            AssuraPay holds no funds. These are this workspace’s records of what a certified provider
-            confirmed and settled.
+            AssuraPay holds no funds. These are this workspace’s records of what
+            a certified provider confirmed and settled.
           </p>
         </article>
       )}

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { PRODUCT_PILLARS, productPillarForPath } from '../../lib/product-model';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { scopedGet } from './scoped-fetch';
@@ -37,7 +38,11 @@ import { ThemeToggle } from './theme';
 
 type Workspace = { id: string; name?: string; tenantId?: string };
 
-type Session = { activeWorkspaceId?: string; workspaceId?: string; userId?: string };
+type Session = {
+  activeWorkspaceId?: string;
+  workspaceId?: string;
+  userId?: string;
+};
 
 /**
  * The sections, and why one of them is not the obvious path.
@@ -48,16 +53,11 @@ type Session = { activeWorkspaceId?: string; workspaceId?: string; userId?: stri
  * those are these labels, not paths. Keeping label and href side by side here is what makes that
  * mistake visible rather than repeatable.
  */
-const SECTIONS: readonly { label: string; href: string }[] = Object.freeze([
-  { label: 'Account & workspace', href: '/start' },
-  { label: 'Agreements', href: '/contracts' },
-  { label: 'Performance', href: '/performance-blueprint' },
-  { label: 'Execution', href: '/execution' },
-  { label: 'Settlements', href: '/settlements' },
-  { label: 'Approvals', href: '/approvals' },
-  { label: 'Provider sandbox', href: '/providers' },
-  { label: 'Workflow', href: '/workflow-intelligence' },
-]);
+const SECTIONS = PRODUCT_PILLARS.map((pillar) => ({
+  id: pillar.id,
+  label: pillar.title,
+  href: pillar.href,
+}));
 
 export function AppNavigation() {
   const pathname = usePathname();
@@ -88,7 +88,11 @@ export function AppNavigation() {
     const mine = await scopedGet<unknown>('/api/v1/me/workspaces');
     // The route answers with the array itself, not an object wrapping it — read from the route
     // rather than assumed, which is the other half of the same mistake.
-    setWorkspaces(mine.kind === 'ok' && Array.isArray(mine.value) ? (mine.value as Workspace[]) : []);
+    setWorkspaces(
+      mine.kind === 'ok' && Array.isArray(mine.value)
+        ? (mine.value as Workspace[])
+        : [],
+    );
   }, []);
 
   useEffect(() => {
@@ -113,11 +117,18 @@ export function AppNavigation() {
         // minted for this workspace and refused for one the caller is not an active member of.
         if (minted.ok) {
           const { assertion } = (await minted.json()) as { assertion: string };
-          await fetch(`/api/v1/workspaces/${encodeURIComponent(workspaceId)}/activate-context`, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json', 'x-assurapay-identity-assertion': assertion },
-            body: JSON.stringify({}),
-          });
+          const activation = await fetch(
+            `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/activate-context`,
+            {
+              method: 'POST',
+              headers: {
+                'content-type': 'application/json',
+                'x-assurapay-identity-assertion': assertion,
+              },
+              body: JSON.stringify({}),
+            },
+          );
+          if (activation.ok) window.location.reload();
         }
         await load();
       } finally {
@@ -152,7 +163,7 @@ export function AppNavigation() {
             // Marked current for the section root and everything under it, so a record page opened
             // from Settlements still shows where the reader is.
             aria-current={
-              pathname === section.href || pathname.startsWith(`${section.href}/`) ? 'page' : undefined
+              productPillarForPath(pathname) === section.id ? 'page' : undefined
             }
           >
             {section.label}
@@ -182,7 +193,11 @@ export function AppNavigation() {
             with no workspace active would lead to a route that refuses, which is worse than not
             offering it — `authoring.create` needs a workspace to create the agreement in. */}
         {activeWorkspaceId && (
-          <Link className="button button--primary app-navigation__cta" href="/contracts" data-testid="new-agreement">
+          <Link
+            className="button button--primary app-navigation__cta"
+            href="/contracts"
+            data-testid="new-agreement"
+          >
             New agreement
           </Link>
         )}

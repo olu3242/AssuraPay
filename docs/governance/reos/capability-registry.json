@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "enginePackages": {
-    "10": null,
+    "10": "packages/configuration",
     "11": "packages/agreement-creation",
     "12": "packages/agreement-creation",
     "13": "packages/agreement-creation",
@@ -80,9 +80,7 @@
           "resolveDependencies",
           "buildExecutionManifest"
         ],
-        "tests": [
-          "packages/reos/src/reos.test.ts"
-        ]
+        "tests": ["packages/reos/src/reos.test.ts"]
       },
       "certify": "repo:certify",
       "notes": "Stages 1-7 plus the repo:* command surface."
@@ -92,20 +90,11 @@
       "title": "HMAC identity assertions",
       "kind": "platform",
       "priority": 10,
-      "dependsOn": [
-        "reos.execution-os"
-      ],
+      "dependsOn": ["reos.execution-os"],
       "evidence": {
-        "paths": [
-          "packages/identity/src/assertions.ts"
-        ],
-        "symbols": [
-          "createIdentityAssertion",
-          "verifyIdentityAssertion"
-        ],
-        "tests": [
-          "packages/identity/src/assertions.test.ts"
-        ]
+        "paths": ["packages/identity/src/assertions.ts"],
+        "symbols": ["createIdentityAssertion", "verifyIdentityAssertion"],
+        "tests": ["packages/identity/src/assertions.test.ts"]
       },
       "certify": "certify:identity",
       "notes": "Signed, replay-resistant assertions carrying subject, workspace and assurance level."
@@ -115,20 +104,11 @@
       "title": "Production identity gateway",
       "kind": "platform",
       "priority": 11,
-      "dependsOn": [
-        "trust.identity-assertions"
-      ],
+      "dependsOn": ["trust.identity-assertions"],
       "evidence": {
-        "paths": [
-          "packages/identity/src/gateway.ts"
-        ],
-        "symbols": [
-          "IdentityGateway",
-          "resolveRequestContext"
-        ],
-        "tests": [
-          "packages/identity/src/gateway.test.ts"
-        ]
+        "paths": ["packages/identity/src/gateway.ts"],
+        "symbols": ["IdentityGateway", "resolveRequestContext"],
+        "tests": ["packages/identity/src/gateway.test.ts"]
       },
       "certify": "certify:identity",
       "notes": "Turns a transport request into a verified RequestContext. Authentication never implies authorization."
@@ -138,20 +118,11 @@
       "title": "Permission enforcement middleware",
       "kind": "platform",
       "priority": 12,
-      "dependsOn": [
-        "trust.identity-gateway"
-      ],
+      "dependsOn": ["trust.identity-gateway"],
       "evidence": {
-        "paths": [
-          "packages/permissions/src/enforcement.ts"
-        ],
-        "symbols": [
-          "enforcePermission",
-          "PermissionEnforcementError"
-        ],
-        "tests": [
-          "packages/permissions/src/enforcement.test.ts"
-        ]
+        "paths": ["packages/permissions/src/enforcement.ts"],
+        "symbols": ["enforcePermission", "PermissionEnforcementError"],
+        "tests": ["packages/permissions/src/enforcement.test.ts"]
       },
       "certify": "certify:authorization",
       "notes": "Deny-by-default enforcement applied at the composition root, not inside engines."
@@ -161,16 +132,10 @@
       "title": "Agent Runtime registration",
       "kind": "platform",
       "priority": 20,
-      "dependsOn": [
-        "trust.permission-enforcement"
-      ],
+      "dependsOn": ["trust.permission-enforcement"],
       "evidence": {
-        "paths": [
-          "apps/web/lib/agent-runtime-app.ts"
-        ],
-        "symbols": [
-          "registerAgentRuntime"
-        ],
+        "paths": ["apps/web/lib/agent-runtime-app.ts"],
+        "symbols": ["registerAgentRuntime"],
         "tests": [
           "packages/agent-runtime/src/agent-runtime.registration.test.ts"
         ]
@@ -183,20 +148,11 @@
       "title": "Non-custody architectural guard",
       "kind": "platform",
       "priority": 30,
-      "dependsOn": [
-        "reos.execution-os"
-      ],
+      "dependsOn": ["reos.execution-os"],
       "evidence": {
-        "paths": [
-          "packages/reos/src/validators/security.ts"
-        ],
-        "symbols": [
-          "validateSecurity",
-          "CUSTODY_PRIMITIVES"
-        ],
-        "tests": [
-          "packages/reos/src/reos.security.test.ts"
-        ]
+        "paths": ["packages/reos/src/validators/security.ts"],
+        "symbols": ["validateSecurity", "CUSTODY_PRIMITIVES"],
+        "tests": ["packages/reos/src/reos.security.test.ts"]
       },
       "certify": "repo:certify",
       "notes": "Static guard enforcing hard constraints 1 and 2 across every future change."
@@ -206,9 +162,7 @@
       "title": "PostgreSQL repository implementation",
       "kind": "platform",
       "priority": 40,
-      "dependsOn": [
-        "persistence.async-repository-interface"
-      ],
+      "dependsOn": ["persistence.async-repository-interface"],
       "evidence": {
         "paths": [
           "packages/database/src/postgres-store.ts",
@@ -240,9 +194,7 @@
       "title": "Production persistence runtime wiring",
       "kind": "platform",
       "priority": 41,
-      "dependsOn": [
-        "persistence.postgres-repository"
-      ],
+      "dependsOn": ["persistence.postgres-repository"],
       "evidence": {
         "paths": [
           "packages/runtime/src/persistence-runtime.ts",
@@ -307,9 +259,7 @@
       "title": "Route-level permission mapping",
       "kind": "platform",
       "priority": 30,
-      "dependsOn": [
-        "trust.permission-enforcement"
-      ],
+      "dependsOn": ["trust.permission-enforcement"],
       "evidence": {
         "paths": [
           "apps/web/lib/route-permissions.ts",
@@ -320,9 +270,7 @@
           "requirementForRoute",
           "authorizedContextForRoute"
         ],
-        "tests": [
-          "apps/web/lib/route-permissions.test.ts"
-        ]
+        "tests": ["apps/web/lib/route-permissions.test.ts"]
       },
       "certify": "certify:authorization",
       "scope": {
@@ -336,9 +284,7 @@
       "title": "Permission grant catalogue and workspace bootstrap",
       "kind": "platform",
       "priority": 31,
-      "dependsOn": [
-        "trust.route-permission-integration"
-      ],
+      "dependsOn": ["trust.route-permission-integration"],
       "evidence": {
         "paths": [
           "packages/permissions/src/catalogue.ts",
@@ -351,9 +297,7 @@
           "grantRole",
           "bootstrapFoundingAdministrator"
         ],
-        "tests": [
-          "packages/permissions/src/catalogue.test.ts"
-        ]
+        "tests": ["packages/permissions/src/catalogue.test.ts"]
       },
       "certify": "certify:authorization",
       "scope": {
@@ -367,20 +311,11 @@
       "title": "Route migration to authorized context",
       "kind": "platform",
       "priority": 32,
-      "dependsOn": [
-        "trust.permission-grant-catalogue"
-      ],
+      "dependsOn": ["trust.permission-grant-catalogue"],
       "evidence": {
-        "paths": [
-          "apps/web/lib/route-coverage.test.ts"
-        ],
-        "symbols": [
-          "ROUTE_COVERAGE_PUBLIC_ALLOWLIST",
-          "workspaceScoped"
-        ],
-        "tests": [
-          "apps/web/lib/route-coverage.test.ts"
-        ]
+        "paths": ["apps/web/lib/route-coverage.test.ts"],
+        "symbols": ["ROUTE_COVERAGE_PUBLIC_ALLOWLIST", "workspaceScoped"],
+        "tests": ["apps/web/lib/route-coverage.test.ts"]
       },
       "certify": "certify:authorization",
       "scope": {
@@ -394,21 +329,14 @@
       "title": "Identity assertion issuance from an authenticated session",
       "kind": "platform",
       "priority": 33,
-      "dependsOn": [
-        "trust.route-permission-rollout"
-      ],
+      "dependsOn": ["trust.route-permission-rollout"],
       "evidence": {
         "paths": [
           "packages/identity/src/issuance.ts",
           "apps/web/app/api/v1/auth/assertion/route.ts"
         ],
-        "symbols": [
-          "issueAssertionForSession",
-          "issueSessionAssertion"
-        ],
-        "tests": [
-          "packages/identity/src/issuance.test.ts"
-        ]
+        "symbols": ["issueAssertionForSession", "issueSessionAssertion"],
+        "tests": ["packages/identity/src/issuance.test.ts"]
       },
       "certify": "certify:identity",
       "scope": {
@@ -422,9 +350,7 @@
       "title": "HTTP surface for workspace founding and role assignment",
       "kind": "platform",
       "priority": 34,
-      "dependsOn": [
-        "trust.session-assertion-issuance"
-      ],
+      "dependsOn": ["trust.session-assertion-issuance"],
       "evidence": {
         "paths": [
           "apps/web/lib/grant-administration.ts",
@@ -435,9 +361,7 @@
           "foundWorkspace",
           "assignWorkspaceRole"
         ],
-        "tests": [
-          "apps/web/lib/grant-administration.test.ts"
-        ]
+        "tests": ["apps/web/lib/grant-administration.test.ts"]
       },
       "certify": "certify:authorization",
       "scope": {
@@ -451,20 +375,14 @@
       "title": "TrustPersistence conformance specification",
       "kind": "platform",
       "priority": 39,
-      "dependsOn": [
-        "trust.permission-enforcement"
-      ],
+      "dependsOn": ["trust.permission-enforcement"],
       "evidence": {
-        "paths": [
-          "packages/database/src/conformance.ts"
-        ],
+        "paths": ["packages/database/src/conformance.ts"],
         "symbols": [
           "TRUST_PERSISTENCE_CONFORMANCE",
           "runTrustPersistenceConformance"
         ],
-        "tests": [
-          "packages/database/src/trust-store.test.ts"
-        ]
+        "tests": ["packages/database/src/trust-store.test.ts"]
       },
       "certify": "certify:tenancy",
       "scope": {
@@ -478,13 +396,9 @@
       "title": "Asynchronous repository interface",
       "kind": "platform",
       "priority": 39,
-      "dependsOn": [
-        "persistence.repository-conformance"
-      ],
+      "dependsOn": ["persistence.repository-conformance"],
       "evidence": {
-        "paths": [
-          "packages/reos/src/validators/persistence.ts"
-        ],
+        "paths": ["packages/reos/src/validators/persistence.ts"],
         "symbols": [
           "ASYNC_PERSISTENCE_RULES",
           "collectAsyncPersistenceFindings"
@@ -506,9 +420,7 @@
       "title": "Trust schema ownership reconciliation",
       "kind": "platform",
       "priority": 42,
-      "dependsOn": [
-        "persistence.rls-certification"
-      ],
+      "dependsOn": ["persistence.rls-certification"],
       "evidence": {
         "paths": [
           "packages/database/src/schema-ownership.ts",
@@ -534,21 +446,14 @@
       "title": "Asynchronous domain repository interface (satisfied by removal)",
       "kind": "platform",
       "priority": 43,
-      "dependsOn": [
-        "persistence.schema-ownership-reconciliation"
-      ],
+      "dependsOn": ["persistence.schema-ownership-reconciliation"],
       "evidence": {
         "paths": [
           "packages/reos/src/validators/persistence.ts",
           "packages/shared/src/trust.ts"
         ],
-        "symbols": [
-          "ASYNCHRONOUS_PERSISTENCE_CONTRACTS",
-          "TrustPersistence"
-        ],
-        "tests": [
-          "packages/reos/src/reos.persistence.test.ts"
-        ]
+        "symbols": ["ASYNCHRONOUS_PERSISTENCE_CONTRACTS", "TrustPersistence"],
+        "tests": ["packages/reos/src/reos.persistence.test.ts"]
       },
       "certify": "certify:persistence",
       "notes": "SATISFIED BY REMOVAL, Batch J. This capability existed because AssuraRepository declared getSnapshot(): Snapshot and setSnapshot(...): void - synchronous, across 115 call sites, none awaited. No network-backed store can implement either, because JavaScript cannot block on I/O, so the only way to satisfy the old signature was to hold the whole database in memory and return the cache. It was made asynchronous, and then persistence.domain-store-durability removed the contract entirely along with FileAssuraStore: every Engine 06-60 collection is routed through TrustPersistence to PostgresTrustStore, and there is no second persistence API left to keep asynchronous. The evidence is repointed rather than left naming deleted symbols. What now holds the property is the sync-interface-method rule in the persistence validator, which still checks the one contract that exists - so a future synchronous method on TrustPersistence fails certification for the same reason this capability was opened. Its own note records why the entry was not simply deleted: a capability satisfied by deletion still needs something that fails if the deletion is undone, and a registry that forgets why a rule exists is how the rule gets removed as unused. Not claimed: this is not an efficiency statement. The old note flagged that a snapshot-shaped read would fetch every collection per call; that concern died with the snapshot, and the batch repositories read per collection."
@@ -558,21 +463,15 @@
       "title": "Domain store durable-environment gate (satisfied by removal)",
       "kind": "platform",
       "priority": 44,
-      "dependsOn": [
-        "persistence.async-domain-repository-interface"
-      ],
+      "dependsOn": ["persistence.async-domain-repository-interface"],
       "evidence": {
-        "paths": [
-          "packages/reos/src/validators/persistence.ts"
-        ],
+        "paths": ["packages/reos/src/validators/persistence.ts"],
         "symbols": [
           "DEMO_SEED_VOCABULARY",
           "FILE_BACKED_STORE_VOCABULARY",
           "DATA_PATH_VOCABULARY"
         ],
-        "tests": [
-          "packages/reos/src/reos.persistence.test.ts"
-        ]
+        "tests": ["packages/reos/src/reos.persistence.test.ts"]
       },
       "certify": "certify:persistence",
       "notes": "SATISFIED BY REMOVAL, Batch J. This capability gated a file-backed domain store out of durable deployments and stopped the composition root fabricating demo tenants into an empty dataset. Both defects were real: the data file's path came from process.cwd(), so a process started from the repository root and one started from apps/web read different files - the nested copy existed, holding thirteen records the canonical file did not - and seeding ran with no environment condition at all. The gate was correct while there was something to gate. Batch J removed FileAssuraStore, AssuraRepository, Snapshot, AssuraPayService, createSeedScenario and domain-store-environment itself, so assertDomainStoreAllowed, mayFabricateDemoData, resolveDomainStoreFile and DomainStoreNotDurableError no longer exist. Keeping ASSURAPAY_DEPLOYMENT as a persistence switch would have left a variable that reads as though it still decides whether persistence is durable, when the only store that exists is. The evidence is repointed at the three rules that make the removal a ratchet rather than a moment: cwd-relative-data-path, ungated-demo-seeding - which now has no way to be satisfied, since the helper that could guard a seed is gone, so any seeding call at all is a finding - and file-backed-store, added by this change, which fails any write to disk from a persistence package. Batch J is the reason a durable deployment can be started at all; these are what stop it being undone."
@@ -582,9 +481,7 @@
       "title": "Domain store durability for Engines 06-70",
       "kind": "platform",
       "priority": 45,
-      "dependsOn": [
-        "persistence.domain-store-environment-gate"
-      ],
+      "dependsOn": ["persistence.domain-store-environment-gate"],
       "evidence": {
         "paths": [
           "packages/database/src/postgres-store.ts",
@@ -610,19 +507,11 @@
       "title": "Configured migration directory for deployment readiness",
       "kind": "platform",
       "priority": 1,
-      "dependsOn": [
-        "persistence.production-runtime-wiring"
-      ],
+      "dependsOn": ["persistence.production-runtime-wiring"],
       "evidence": {
-        "paths": [
-          "packages/runtime/src/migrations-directory.ts"
-        ],
-        "symbols": [
-          "resolveMigrationsDirectory"
-        ],
-        "tests": [
-          "packages/runtime/src/migrations-directory.test.ts"
-        ]
+        "paths": ["packages/runtime/src/migrations-directory.ts"],
+        "symbols": ["resolveMigrationsDirectory"],
+        "tests": ["packages/runtime/src/migrations-directory.test.ts"]
       },
       "certify": "certify",
       "notes": "Close the RC1 readiness working-directory defect; explicit absolute configuration takes precedence and repository launches discover the migration set from ancestor directories."
@@ -632,18 +521,13 @@
       "title": "Supabase credential verification before session issuance",
       "kind": "platform",
       "priority": 2,
-      "dependsOn": [
-        "runtime.migration-directory"
-      ],
+      "dependsOn": ["runtime.migration-directory"],
       "evidence": {
         "paths": [
           "packages/identity/src/supabase-auth.ts",
           "docs/security/SUPABASE_AUTHENTICATION.md"
         ],
-        "symbols": [
-          "SupabaseAuthenticationProvider",
-          "AuthenticationProvider"
-        ],
+        "symbols": ["SupabaseAuthenticationProvider", "AuthenticationProvider"],
         "tests": [
           "packages/identity/src/supabase-auth.test.ts",
           "packages/identity/src/credential-login.test.ts"
@@ -690,6 +574,35 @@
       },
       "certify": "certify",
       "notes": "Reconcile upstream SMTP/flow-worker/design changes with credential-backed authentication, add bounded notification recovery, and expose canonical customer lifecycle mutations. Live provider configuration and regulated-provider certification remain explicit external dependencies. FP01-FP08: Paystack sandbox and Resend adapters, signature-authenticated durable callback inbox, server-derived performance facts, financial-gateway guards, institutional adapter contracts, configuration/status reporting and workflow forms. Live activation is intentionally unavailable pending credentials, partner approval and explicit production authorization."
+    },
+    {
+      "id": "delivery.unified-product-experience",
+      "title": "Unified governed product, conversion and configuration experience",
+      "kind": "platform",
+      "priority": 1,
+      "dependsOn": ["delivery.repository-harmonization"],
+      "evidence": {
+        "symbols": [
+          "PRODUCT_PILLARS",
+          "ConfigurationService",
+          "RefundPolicyService"
+        ],
+        "tests": [
+          "packages/configuration/src/configuration.test.ts",
+          "apps/web/lib/marketing.test.ts",
+          "packages/settlement-execution/src/refund-policy.test.ts"
+        ],
+        "paths": [
+          "apps/web/lib/product-configuration.ts",
+          "apps/web/lib/marketing.ts",
+          "apps/web/app/components/product-carousel.tsx",
+          "apps/web/app/components/configuration-console.tsx",
+          "packages/settlement-execution/src/refund-policy.ts",
+          "packages/configuration/src/index.ts"
+        ]
+      },
+      "certify": "certify",
+      "notes": "User-approved B01-B10, conversion-first CV01-CV10 public scope and CF01-CF10. External credentials and hosted changes remain separately gated; live payments remain disabled."
     }
   ]
 }

@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { RequestContext, TrustPersistence } from '@assurapay/shared';
 import { requireActiveWorkspace } from '@assurapay/shared';
-import type { PermissionDecision, PermissionGrant, SegregationRule } from './index';
+import type {
+  PermissionDecision,
+  PermissionGrant,
+  SegregationRule,
+} from './index';
 
 /**
  * Engine 03 — the permission grant catalogue.
@@ -91,47 +95,49 @@ export type SegregationDefinition = {
  * independent check on money leaving, or on work being declared done by whoever
  * did it.
  */
-export const SEGREGATION_CATALOGUE: readonly SegregationDefinition[] = Object.freeze([
-  {
-    ruleKey: 'release-approval-vs-payment-execution',
-    firstPermission: 'release-requests:evaluate',
-    conflictingPermission: 'payment-instructions:submit',
-    severity: 'CRITICAL',
-    rationale:
-      'Approving a release and submitting the instruction that moves the money is the primary maker-checker boundary in settlement.',
-  },
-  {
-    ruleKey: 'authorization-vs-payment-execution',
-    firstPermission: 'authorization-decisions:approve',
-    conflictingPermission: 'payment-instructions:submit',
-    severity: 'CRITICAL',
-    rationale:
-      'Authorising the underlying transaction and executing it would let one principal originate and complete a payment.',
-  },
-  {
-    ruleKey: 'reservation-release-vs-release-approval',
-    firstPermission: 'fund-reservations:release',
-    conflictingPermission: 'release-requests:evaluate',
-    severity: 'CRITICAL',
-    rationale:
-      'Releasing a reservation at the provider is treasury operation; approving the release request is the control over it.',
-  },
-  {
-    ruleKey: 'invoice-origination-vs-approval',
-    firstPermission: 'invoices:create',
-    conflictingPermission: 'invoices:approve',
-    severity: 'HIGH',
-    rationale: 'Raising an invoice and approving it is self-approval of a claim for payment.',
-  },
-  {
-    ruleKey: 'certification-request-vs-decision',
-    firstPermission: 'certification-requests:create',
-    conflictingPermission: 'certification-requests:decide',
-    severity: 'HIGH',
-    rationale:
-      'Certification is the evidence that work is done; whoever asks for it must not be the one who grants it.',
-  },
-]);
+export const SEGREGATION_CATALOGUE: readonly SegregationDefinition[] =
+  Object.freeze([
+    {
+      ruleKey: 'release-approval-vs-payment-execution',
+      firstPermission: 'release-requests:evaluate',
+      conflictingPermission: 'payment-instructions:submit',
+      severity: 'CRITICAL',
+      rationale:
+        'Approving a release and submitting the instruction that moves the money is the primary maker-checker boundary in settlement.',
+    },
+    {
+      ruleKey: 'authorization-vs-payment-execution',
+      firstPermission: 'authorization-decisions:approve',
+      conflictingPermission: 'payment-instructions:submit',
+      severity: 'CRITICAL',
+      rationale:
+        'Authorising the underlying transaction and executing it would let one principal originate and complete a payment.',
+    },
+    {
+      ruleKey: 'reservation-release-vs-release-approval',
+      firstPermission: 'fund-reservations:release',
+      conflictingPermission: 'release-requests:evaluate',
+      severity: 'CRITICAL',
+      rationale:
+        'Releasing a reservation at the provider is treasury operation; approving the release request is the control over it.',
+    },
+    {
+      ruleKey: 'invoice-origination-vs-approval',
+      firstPermission: 'invoices:create',
+      conflictingPermission: 'invoices:approve',
+      severity: 'HIGH',
+      rationale:
+        'Raising an invoice and approving it is self-approval of a claim for payment.',
+    },
+    {
+      ruleKey: 'certification-request-vs-decision',
+      firstPermission: 'certification-requests:create',
+      conflictingPermission: 'certification-requests:decide',
+      severity: 'HIGH',
+      rationale:
+        'Certification is the evidence that work is done; whoever asks for it must not be the one who grants it.',
+    },
+  ]);
 
 /**
  * The roles the platform grants, and the keys each holds.
@@ -157,6 +163,10 @@ export const PERMISSION_CATALOGUE: readonly RoleDefinition[] = Object.freeze([
       'parties:request-verification',
       'permissions:evaluate',
       'roles:read',
+      'configurations:read',
+      'configurations:create',
+      'configurations:publish',
+      'conversions:read',
       'roles:assign',
       'legal:create',
       'legal:accept',
@@ -206,6 +216,9 @@ export const PERMISSION_CATALOGUE: readonly RoleDefinition[] = Object.freeze([
       'contracts:read',
       'authorization-decisions:create',
       'authorization-decisions:approve',
+      'configurations:read',
+      'configurations:approve',
+      'refund-requests:read',
       'authorization-decisions:reject',
       'approval-requests:decide',
       'change-requests:decide',
@@ -369,6 +382,7 @@ export const PERMISSION_CATALOGUE: readonly RoleDefinition[] = Object.freeze([
       'payment-instructions:submit',
       'payment-instructions:refresh-status',
       'payment-instructions:reverse',
+      'refund-requests:read',
       'fund-reservations:create',
       'fund-reservations:release',
       'fund-reservations:cancel',
@@ -460,7 +474,11 @@ export const PERMISSION_CATALOGUE: readonly RoleDefinition[] = Object.freeze([
 /** Every key any role may grant. A key absent here cannot be granted at all. */
 export function catalogueKeys(): string[] {
   return [
-    ...new Set(PERMISSION_CATALOGUE.flatMap((definition) => [...definition.permissionKeys])),
+    ...new Set(
+      PERMISSION_CATALOGUE.flatMap((definition) => [
+        ...definition.permissionKeys,
+      ]),
+    ),
   ].sort();
 }
 
@@ -489,7 +507,8 @@ export function segregationConflicts(
 ): SegregationDefinition[] {
   const held = new Set(permissionKeys);
   return SEGREGATION_CATALOGUE.filter(
-    (rule) => held.has(rule.firstPermission) && held.has(rule.conflictingPermission),
+    (rule) =>
+      held.has(rule.firstPermission) && held.has(rule.conflictingPermission),
   );
 }
 
@@ -526,10 +545,16 @@ export function loadCatalogueConfig(
     );
   }
 
-  const bootstrapRole = env.PERMISSION_BOOTSTRAP_ROLE?.trim() || DEFAULT_BOOTSTRAP_ROLE;
-  const definition = PERMISSION_CATALOGUE.find((entry) => entry.role === bootstrapRole);
+  const bootstrapRole =
+    env.PERMISSION_BOOTSTRAP_ROLE?.trim() || DEFAULT_BOOTSTRAP_ROLE;
+  const definition = PERMISSION_CATALOGUE.find(
+    (entry) => entry.role === bootstrapRole,
+  );
   if (!definition) {
-    throw new CatalogueError('CATALOGUE_CONFIG_INVALID', `unknown role ${bootstrapRole}`);
+    throw new CatalogueError(
+      'CATALOGUE_CONFIG_INVALID',
+      `unknown role ${bootstrapRole}`,
+    );
   }
   if (!definition.bootstrappable) {
     throw new CatalogueError(
@@ -539,7 +564,8 @@ export function loadCatalogueConfig(
   }
 
   return {
-    bootstrapEnabled: flag === undefined || flag === '' ? true : ['true', '1'].includes(flag),
+    bootstrapEnabled:
+      flag === undefined || flag === '' ? true : ['true', '1'].includes(flag),
     bootstrapRole,
   };
 }
@@ -612,18 +638,19 @@ export async function bootstrapWorkspaceGrants(
 
   const definition = requireRole(input.role ?? config.bootstrapRole);
   if (!definition.bootstrappable) {
-    throw new CatalogueError('CATALOGUE_ROLE_NOT_BOOTSTRAPPABLE', definition.role);
+    throw new CatalogueError(
+      'CATALOGUE_ROLE_NOT_BOOTSTRAPPABLE',
+      definition.role,
+    );
   }
 
-  const membership = (await store
-    .list<MembershipRecord>('memberships'))
-    .find(
-      (record) =>
-        record.workspaceId === input.workspaceId &&
-        record.userId === input.founderUserId &&
-        record.membershipType === 'OWNER' &&
-        record.status === 'ACTIVE',
-    );
+  const membership = (await store.list<MembershipRecord>('memberships')).find(
+    (record) =>
+      record.workspaceId === input.workspaceId &&
+      record.userId === input.founderUserId &&
+      record.membershipType === 'OWNER' &&
+      record.status === 'ACTIVE',
+  );
   if (!membership) {
     throw new CatalogueError(
       'CATALOGUE_MEMBERSHIP_REQUIRED',
@@ -631,35 +658,42 @@ export async function bootstrapWorkspaceGrants(
     );
   }
 
-  const existing = (await store
-    .list<PermissionGrant>('permissionGrants'))
-    .some((grant) => grant.workspaceId === input.workspaceId);
+  const existing = (await store.list<PermissionGrant>('permissionGrants')).some(
+    (grant) => grant.workspaceId === input.workspaceId,
+  );
   if (existing) {
-    throw new CatalogueError('CATALOGUE_ALREADY_BOOTSTRAPPED', input.workspaceId);
+    throw new CatalogueError(
+      'CATALOGUE_ALREADY_BOOTSTRAPPED',
+      input.workspaceId,
+    );
   }
 
   const clock = input.now ?? (() => new Date());
   const createdAt = clock().toISOString();
   const effectiveFrom = input.effectiveFrom ?? createdAt;
 
-  const segregationRuleIds = await installSegregationRules(store, input.workspaceId, createdAt);
+  const segregationRuleIds = await installSegregationRules(
+    store,
+    input.workspaceId,
+    createdAt,
+  );
 
   const grantIds = await Promise.all(
     definition.permissionKeys.map(async (permissionKey) => {
-    const grant: PermissionGrant = {
-      id: randomUUID(),
-      workspaceId: input.workspaceId,
-      userId: input.founderUserId,
-      permissionKey,
-      effect: 'ALLOW',
-      scopeType: 'WORKSPACE',
-      sourceType: 'ROLE',
-      sourceId: definition.role,
-      effectiveFrom,
-      createdAt,
-    };
-    await store.append('permissionGrants', grant);
-    return grant.id;
+      const grant: PermissionGrant = {
+        id: randomUUID(),
+        workspaceId: input.workspaceId,
+        userId: input.founderUserId,
+        permissionKey,
+        effect: 'ALLOW',
+        scopeType: 'WORKSPACE',
+        sourceType: 'ROLE',
+        sourceId: definition.role,
+        effectiveFrom,
+        createdAt,
+      };
+      await store.append('permissionGrants', grant);
+      return grant.id;
     }),
   );
 
@@ -717,15 +751,15 @@ async function installSegregationRules(
   createdAt: string,
 ): Promise<string[]> {
   const present = new Set(
-    (await store
-      .list<SegregationRule>('segregationRules'))
+    (await store.list<SegregationRule>('segregationRules'))
       .filter((rule) => rule.workspaceId === workspaceId)
       .map((rule) => rule.ruleKey),
   );
 
   return Promise.all(
-    SEGREGATION_CATALOGUE.filter((definition) => !present.has(definition.ruleKey)).map(
-      async (definition) => {
+    SEGREGATION_CATALOGUE.filter(
+      (definition) => !present.has(definition.ruleKey),
+    ).map(async (definition) => {
       const rule: SegregationRule = {
         id: randomUUID(),
         workspaceId,
@@ -740,8 +774,7 @@ async function installSegregationRules(
       };
       await store.append('segregationRules', rule);
       return rule.id;
-      },
-    ),
+    }),
   );
 }
 
@@ -795,8 +828,15 @@ export async function grantRole(
   requireActiveWorkspace(context);
   const definition = requireRole(input.role);
 
-  const held = await heldPermissionKeys(store, context.activeWorkspaceId, input.userId);
-  const conflicts = segregationConflicts([...held, ...definition.permissionKeys]);
+  const held = await heldPermissionKeys(
+    store,
+    context.activeWorkspaceId,
+    input.userId,
+  );
+  const conflicts = segregationConflicts([
+    ...held,
+    ...definition.permissionKeys,
+  ]);
   if (conflicts.length > 0) {
     await store.audit({
       tenantId: context.tenantId,
@@ -859,8 +899,7 @@ export async function heldPermissionKeys(
 ): Promise<Set<string>> {
   const now = at.getTime();
   return new Set(
-    (await store
-      .list<PermissionGrant>('permissionGrants'))
+    (await store.list<PermissionGrant>('permissionGrants'))
       .filter(
         (grant) =>
           grant.workspaceId === workspaceId &&

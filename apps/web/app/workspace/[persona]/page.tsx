@@ -1,3 +1,7 @@
+import {
+  requirePageIdentity,
+  withPageIdentity,
+} from '../../../lib/protected-page';
 import { notFound } from 'next/navigation';
 import {
   PERSONA_WORKSPACES,
@@ -24,8 +28,14 @@ export function generateStaticParams() {
   return PERSONA_WORKSPACES.map((entry) => ({ persona: entry.id }));
 }
 
-export default function PersonaWorkspacePage({ params }: { params: { persona: string } }) {
-  const workspace = PERSONA_WORKSPACES.find((entry) => entry.id === params.persona);
+async function PersonaWorkspacePage({
+  params,
+}: {
+  params: { persona: string };
+}) {
+  const workspace = PERSONA_WORKSPACES.find(
+    (entry) => entry.id === params.persona,
+  );
   if (!workspace) notFound();
 
   return (
@@ -37,3 +47,5 @@ export default function PersonaWorkspacePage({ params }: { params: { persona: st
     </main>
   );
 }
+
+export default withPageIdentity(PersonaWorkspacePage);

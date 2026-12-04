@@ -90,6 +90,9 @@ importers:
       '@assurapay/completion-assurance':
         specifier: workspace:*
         version: link:../../packages/completion-assurance
+      '@assurapay/configuration':
+        specifier: workspace:*
+        version: link:../../packages/configuration
       '@assurapay/database':
         specifier: workspace:*
         version: link:../../packages/database
@@ -249,6 +252,21 @@ importers:
       '@assurapay/shared':
         specifier: workspace:*
         version: link:../shared
+
+  packages/configuration:
+    dependencies:
+      '@assurapay/database':
+        specifier: workspace:*
+        version: link:../database
+      '@assurapay/flow-orchestration':
+        specifier: workspace:*
+        version: link:../flow-orchestration
+      '@assurapay/shared':
+        specifier: workspace:*
+        version: link:../shared
+      zod:
+        specifier: ^3.23.0
+        version: 3.25.76
 
   packages/database:
     dependencies:

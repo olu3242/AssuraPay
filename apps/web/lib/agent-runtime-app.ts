@@ -7,6 +7,7 @@ import {
 } from '@assurapay/agent-runtime';
 import { ContractAnalysisEngine } from '@assurapay/agreement-intelligence';
 import { AtlasConvergenceService } from '@assurapay/agreement-atlas';
+import { workspaceAgentPolicy } from './agent-configuration';
 import { intelligence, trust, trustStore } from './trust-app';
 import { createGovernedAnalysisGateway } from './governed-analysis';
 
@@ -44,6 +45,7 @@ export function getAgentRuntime(): AgentRuntimeRegistration {
   registration ??= registerAgentRuntime(trustStore, {
     providers: providers(),
     policy: loadAgentRuntimePolicy(process.env),
+    contextPolicy: workspaceAgentPolicy,
   });
   return registration;
 }

@@ -8,9 +8,13 @@ The historical stage labels below are planning milestones. Current source includ
 
 See [HARMONIZATION_REPORT.md](HARMONIZATION_REPORT.md) for the FP01–FP08 implementation, validation boundaries, required credentials and remaining release conditions. Source implementation is distinct from live provider and production certification.
 
-The approved Supabase target is `https://xzxiskrklmwwglobhgay.supabase.co`; connected accounts currently lack access. Paystack and Resend remain unconfigured without their secrets and verified accounts. Institutional custody, sovereign settlement, a collection-bound refund policy, full authenticated buyer/seller browser certification and production recovery drills remain open. Live payments are disabled.
+The approved Supabase target is `https://xzxiskrklmwwglobhgay.supabase.co`; connected accounts currently lack access. Paystack and Resend remain unconfigured without their secrets and verified accounts. The collection-bound refund policy is now implemented with independent approval and durable single-use consumption. Institutional custody, sovereign settlement, full authenticated buyer/seller browser certification and production recovery drills remain open. Live payments are disabled.
 
 The main browser gate uses a dedicated Supabase test project with SMTP routed to Mailpit. It reads the actual confirmation email and follows the provider verification link. Local UI preview and disposable PostgreSQL testing do not substitute for that gate.
+
+## Unified product and conversion phase
+
+See [UNIFIED_PRODUCT_IMPLEMENTATION.md](UNIFIED_PRODUCT_IMPLEMENTATION.md) for B01–B10, CF01–CF10 and CV01–CV10, the six product groups, eight persona themes, versioned configuration, private scenario illustrations and conversion funnel. The public landing is for acquisition; internal architecture and operating workspaces require sign-in. Reviewed configuration remains bounded by canonical domain controls.
 
 ## Stage 1 — Execution Assurance Prototype
 

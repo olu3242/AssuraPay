@@ -1,3 +1,7 @@
+import {
+  requirePageIdentity,
+  withPageIdentity,
+} from '../../lib/protected-page';
 import { DisputeRegister } from '../components/dispute-register';
 
 /**
@@ -12,16 +16,19 @@ import { DisputeRegister } from '../components/dispute-register';
  * no certification, release or payment key. The decision and its financial consequence stay separate
  * principals.
  */
-export default function DisputesPage() {
+async function DisputesPage() {
   return (
     <main className="shell" data-persona="disputes">
       <p className="eyebrow">Disputes</p>
       <h1>Contested execution</h1>
       <p className="lead">
-        Cases raised against delivery or payment, with the positions and evidence each side has put forward.
-        A dispute can hold a release, so what is recorded here decides whether money moves.
+        Cases raised against delivery or payment, with the positions and
+        evidence each side has put forward. A dispute can hold a release, so
+        what is recorded here decides whether money moves.
       </p>
       <DisputeRegister />
     </main>
   );
 }
+
+export default withPageIdentity(DisputesPage);

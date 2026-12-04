@@ -23,21 +23,25 @@ describe('integration: stage 1 discovers the real repository', () => {
   it('finds the workspace packages, the web application and the engine catalog', () => {
     expect(discovery.repository.name).toBe('assurapay');
     expect(discovery.packages.length).toBeGreaterThanOrEqual(20);
-    expect(discovery.applications.map((app) => app.name)).toContain('@assurapay/web');
+    expect(discovery.applications.map((app) => app.name)).toContain(
+      '@assurapay/web',
+    );
     expect(discovery.engines).toHaveLength(60);
     expect(discovery.engines.at(-1)?.id).toBe('60');
   });
 
   it('covers all six waves', () => {
-    expect([...new Set(discovery.engines.map((engine) => engine.wave))].sort()).toEqual([
-      1, 2, 3, 4, 5, 6,
-    ]);
+    expect(
+      [...new Set(discovery.engines.map((engine) => engine.wave))].sort(),
+    ).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
   it('inventories migrations and identifies the row-level-security migration', () => {
     expect(discovery.migrations.length).toBeGreaterThanOrEqual(20);
     expect(
-      discovery.migrations.some((migration) => migration.declaresRowLevelSecurity),
+      discovery.migrations.some(
+        (migration) => migration.declaresRowLevelSecurity,
+      ),
     ).toBe(true);
   });
 
@@ -45,7 +49,9 @@ describe('integration: stage 1 discovers the real repository', () => {
     // Counting every exported class made the unregistered figure grow whenever a
     // package gained an error type, which is the opposite of the intended signal.
     for (const name of discovery.runtime.exportedEngines) {
-      expect(name.endsWith('Engine'), `${name} is not an engine class`).toBe(true);
+      expect(name.endsWith('Engine'), `${name} is not an engine class`).toBe(
+        true,
+      );
     }
     expect(discovery.runtime.exportedEngines.length).toBeGreaterThan(50);
   });
@@ -55,7 +61,9 @@ describe('integration: stage 1 discovers the real repository', () => {
     // and mounted by the app, so requiring the `new` to appear literally under
     // apps/*/lib would report a correctly wired runtime as unreachable.
     expect(discovery.runtime.exportedEngines).toContain('AgentRuntimeEngine');
-    expect(discovery.runtime.unregisteredEngines).not.toContain('AgentRuntimeEngine');
+    expect(discovery.runtime.unregisteredEngines).not.toContain(
+      'AgentRuntimeEngine',
+    );
   });
 
   it('inventories CI workflows', () => {
@@ -74,7 +82,9 @@ describe('integration: stage 1 discovers the real repository', () => {
   });
 
   it('produces identical bytes when run twice against unchanged state', () => {
-    expect(stableStringify(discover(repoRoot))).toBe(stableStringify(discovery));
+    expect(stableStringify(discover(repoRoot))).toBe(
+      stableStringify(discovery),
+    );
   });
 });
 
@@ -103,26 +113,35 @@ describe('integration: stage 2 investigates capabilities against git', () => {
 
 describe('integration: stage 3 reconciles the engine catalog', () => {
   const forensics = runForensics(repoRoot, discovery, registry);
-  const manifest = buildExecutionManifest(repoRoot, discovery, forensics, registry);
+  const manifest = buildExecutionManifest(
+    repoRoot,
+    discovery,
+    forensics,
+    registry,
+  );
 
   it('reconciles all 60 engines and maps them to packages where they exist', () => {
     expect(manifest.engines).toHaveLength(60);
-    // Engines 01-06, 08 and 11-60 map to packages. 07, 09 and 10 remain deferred; 08 was
-    // declared "Foundation only" and is now implemented; and 06 gained
-    // `packages/progressive-trust` when Progressive Trust & Adaptive Assurance was built,
-    // which is why this figure is 57 rather than the 55 the catalog's declared statuses
-    // would suggest. 06 is only *partly* what its row once described — vendor, cyber, ESG
-    // and resilience risk are still deferred and the row says so.
-    const mapped = manifest.engines.filter((engine) => engine.packageDirectory !== null);
-    // 58 since Engine 09, Notification & Communication, stopped being deferred: it now has
-    // `packages/notifications` behind it, with SMS, WhatsApp, push, in-app and webhooks still
-    // deferred and the catalog row saying so.
-    expect(mapped.length).toBe(58);
+    // Every catalog context except 07 has an owning package. Ownership is separate
+    // from maturity: configuration remains a bounded, conditional foundation.
+    const mapped = manifest.engines.filter(
+      (engine) => engine.packageDirectory !== null,
+    );
+    expect(mapped.length).toBe(59);
+    expect(manifest.engines.find((engine) => engine.id === '10')).toMatchObject(
+      {
+        packageDirectory: 'packages/configuration',
+        observedStatus: 'partial',
+        divergent: false,
+      },
+    );
   });
 
   it('reads the canonical chain from CLAUDE.md', () => {
     expect(manifest.architecture.canonicalChain[0]).toBe('Contract');
-    expect(manifest.architecture.canonicalChain).toContain('CompletionCertificate');
+    expect(manifest.architecture.canonicalChain).toContain(
+      'CompletionCertificate',
+    );
   });
 
   it('flags the certify batch numbering as colliding with catalog engine numbers', () => {
@@ -151,7 +170,12 @@ describe('integration: stage 3 reconciles the engine catalog', () => {
 
 describe('integration: stage 4 resolves a next capability from the real manifest', () => {
   const forensics = runForensics(repoRoot, discovery, registry);
-  const manifest = buildExecutionManifest(repoRoot, discovery, forensics, registry);
+  const manifest = buildExecutionManifest(
+    repoRoot,
+    discovery,
+    forensics,
+    registry,
+  );
   const resolution = resolveDependencies(manifest);
 
   it('selects an executable capability, or reports that none remains', () => {
@@ -159,7 +183,8 @@ describe('integration: stage 4 resolves a next capability from the real manifest
     // implemented there is nothing to select, and asserting otherwise would make the
     // repository fail its own tests for having finished the work. What must always hold is
     // that a selection is executable and every rejection is explained.
-    if (resolution.selected !== null) expect(resolution.selected.executable).toBe(true);
+    if (resolution.selected !== null)
+      expect(resolution.selected.executable).toBe(true);
     for (const rejection of resolution.rejected) {
       expect(rejection.reason.length).toBeGreaterThan(0);
     }
@@ -175,7 +200,10 @@ describe('integration: stage 4 resolves a next capability from the real manifest
     // database must be distinguishable from one that does not, so a run without credentials
     // can say which capabilities it could not have attempted.
     for (const id of resolution.awaitingInfrastructure)
-      expect(resolution.completed, `${id} is awaiting infrastructure`).not.toContain(id);
+      expect(
+        resolution.completed,
+        `${id} is awaiting infrastructure`,
+      ).not.toContain(id);
   });
 
   it('resolves deterministically across repeated runs', () => {

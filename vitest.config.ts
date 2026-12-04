@@ -31,6 +31,10 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      '@assurapay/configuration': path.resolve(
+        __dirname,
+        'packages/configuration/src/index.ts',
+      ),
       '@assurapay/shared': path.resolve(
         __dirname,
         'packages/shared/src/index.ts',

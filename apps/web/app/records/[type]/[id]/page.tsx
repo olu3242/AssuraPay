@@ -1,3 +1,7 @@
+import {
+  requirePageIdentity,
+  withPageIdentity,
+} from '../../../../lib/protected-page';
 import { notFound } from 'next/navigation';
 import { RecordView } from '../../../components/record-view';
 import { recordType } from '../../../../lib/record-reads';
@@ -17,7 +21,11 @@ import { recordType } from '../../../../lib/record-reads';
  * An unknown type is a 404 from the server rather than an empty shell, so a mistyped link fails
  * visibly instead of looking like a record with nothing in it.
  */
-export default function RecordPage({ params }: { params: { type: string; id: string } }) {
+async function RecordPage({
+  params,
+}: {
+  params: { type: string; id: string };
+}) {
   const definition = recordType(params.type);
   if (!definition) notFound();
 
@@ -26,10 +34,13 @@ export default function RecordPage({ params }: { params: { type: string; id: str
       <p className="eyebrow">{definition.title}</p>
       <h1>{definition.title}</h1>
       <p className="lead">
-        This record as the platform holds it, what it is attached to in both directions, and the
-        append-only history of every transition recorded against it.
+        This record as the platform holds it, what it is attached to in both
+        directions, and the append-only history of every transition recorded
+        against it.
       </p>
       <RecordView type={definition.id} id={params.id} />
     </main>
   );
 }
+
+export default withPageIdentity(RecordPage);

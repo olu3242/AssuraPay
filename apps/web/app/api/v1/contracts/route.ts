@@ -1,3 +1,4 @@
+import { recordServerConversion } from '../../../../lib/server-conversion';
 import {
   agreements,
   authorizedContextForRoute,
@@ -24,23 +25,31 @@ export async function POST(request: Request) {
   try {
     const context = await authorizedContextForRoute(request);
     const body = (await request.json()) as {
+      analyticsConsent?: boolean;
       contractNumber?: string;
       title?: string;
       contractType?: string;
       ownerUserId?: string;
       description?: string;
     };
-    return Response.json(
-      await agreements.authoring.create(context, {
-        contractNumber: body.contractNumber ?? '',
-        title: body.title ?? '',
-        contractType: body.contractType ?? '',
-        // The owner defaults to the authenticated caller rather than to a body field. An owner read from
-        // the request would let a caller create a contract owned by someone else.
-        ownerUserId: body.ownerUserId ?? context.actorUserId,
-      }),
-      { status: 201 },
-    );
+    const existing = (
+      await trustStore.list<{ workspaceId: string }>('agreements')
+    ).filter((row) => row.workspaceId === context.activeWorkspaceId);
+    const created = await agreements.authoring.create(context, {
+      contractNumber: body.contractNumber ?? '',
+      title: body.title ?? '',
+      contractType: body.contractType ?? '',
+      // The owner defaults to the authenticated caller rather than to a body field. An owner read from
+      // the request would let a caller create a contract owned by someone else.
+      ownerUserId: body.ownerUserId ?? context.actorUserId,
+    });
+    if (existing.length === 0)
+      await recordServerConversion(
+        'first_agreement',
+        body.analyticsConsent === true,
+        context.activeWorkspaceId,
+      );
+    return Response.json(created, { status: 201 });
   } catch (error) {
     return errorResponse(error);
   }
@@ -60,7 +69,9 @@ export async function GET(request: Request) {
     const context = workspaceScoped(await authorizedContextForRoute(request));
     const all = await trustStore.list<{ workspaceId?: string }>('agreements');
     return Response.json(
-      all.filter((agreement) => agreement.workspaceId === context.activeWorkspaceId),
+      all.filter(
+        (agreement) => agreement.workspaceId === context.activeWorkspaceId,
+      ),
     );
   } catch (error) {
     return errorResponse(error);

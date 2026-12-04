@@ -1,3 +1,7 @@
+import {
+  requirePageIdentity,
+  withPageIdentity,
+} from '../../../lib/protected-page';
 /**
  * Insights — a section of the application, described in the user's language.
  *
@@ -11,19 +15,37 @@
  */
 
 const SECTIONS = [
-        { title: 'Execution health', detail: 'How delivery is tracking across your agreements.' },
-        { title: 'Settlement health', detail: 'How reliably payments are being released and settled.' },
-        { title: 'Measures', detail: 'The indicators your organisation has chosen to watch.' },
-        { title: 'Overview', detail: 'A single view across agreements, milestones and payments.' },
-        { title: 'Forecasts', detail: 'Where delivery looks likely to slip, for a human to review.' },
+  {
+    title: 'Execution health',
+    detail: 'How delivery is tracking across your agreements.',
+  },
+  {
+    title: 'Settlement health',
+    detail: 'How reliably payments are being released and settled.',
+  },
+  {
+    title: 'Measures',
+    detail: 'The indicators your organisation has chosen to watch.',
+  },
+  {
+    title: 'Overview',
+    detail: 'A single view across agreements, milestones and payments.',
+  },
+  {
+    title: 'Forecasts',
+    detail: 'Where delivery looks likely to slip, for a human to review.',
+  },
 ] as const;
 
-export default function InsightsPage() {
+async function InsightsPage() {
   return (
     <main className="shell">
       <p className="eyebrow">Insights</p>
       <h1>How execution and settlement are tracking</h1>
-      <p className="lead">Everything here is read from records you already govern. Nothing in this view changes anything, and every forecast starts unreviewed.</p>
+      <p className="lead">
+        Everything here is read from records you already govern. Nothing in this
+        view changes anything, and every forecast starts unreviewed.
+      </p>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>
@@ -35,3 +57,5 @@ export default function InsightsPage() {
     </main>
   );
 }
+
+export default withPageIdentity(InsightsPage);

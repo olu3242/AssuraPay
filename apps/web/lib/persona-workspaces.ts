@@ -1,3 +1,4 @@
+import { PERSONA_THEMES } from './product-model';
 import { PERSONAS, persona, type Persona, type PersonaId } from './personas';
 import { ROUTE_PERMISSION_REQUIREMENTS } from './route-permissions';
 
@@ -138,7 +139,7 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
     id: 'buyer',
     title: 'Buyer',
     purpose: 'Protect funds and confirm that what was agreed was delivered.',
-    accent: '#1D4ED8',
+    accent: PERSONA_THEMES.buyer.primary,
     accentDark: '#93B4FF',
     personas: ['customer'],
     modules: [
@@ -153,7 +154,7 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
     id: 'seller',
     title: 'Seller',
     purpose: 'Deliver the work, evidence it, and get paid for it.',
-    accent: '#047857',
+    accent: PERSONA_THEMES.seller.primary,
     accentDark: '#6EE7B7',
     personas: ['supplier'],
     modules: [
@@ -168,12 +169,20 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
     id: 'enterprise',
     title: 'Enterprise',
     purpose: 'Own the commercial relationship and run delivery across it.',
-    accent: '#4338CA',
+    accent: PERSONA_THEMES.enterprise.primary,
     accentDark: '#A5B4FC',
     personas: ['agreement-owner', 'execution-lead'],
     modules: [
-      { label: 'Agreements', href: '/contracts', requires: 'agreement-contracts:create' },
-      { label: 'Delivery plan', href: '/performance-blueprint', requires: 'blueprint-milestones:create' },
+      {
+        label: 'Agreements',
+        href: '/contracts',
+        requires: 'agreement-contracts:create',
+      },
+      {
+        label: 'Delivery plan',
+        href: '/performance-blueprint',
+        requires: 'blueprint-milestones:create',
+      },
       { label: 'Execution', href: '/execution' },
       { label: 'Portfolio', href: '/enterprise-analytics' },
       RELEASE_APPROVAL,
@@ -184,12 +193,20 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
     id: 'finance',
     title: 'Financial operations',
     purpose: 'Fund, release and reconcile against work that was certified.',
-    accent: '#0E7490',
+    accent: PERSONA_THEMES.finance.primary,
     accentDark: '#67E8F9',
     personas: ['finance'],
     modules: [
-      { label: 'Payments', href: '/settlements', requires: 'payment-instructions:create' },
-      { label: 'Settlement', href: '/settlement-execution', requires: 'payment-instructions:submit' },
+      {
+        label: 'Payments',
+        href: '/settlements',
+        requires: 'payment-instructions:create',
+      },
+      {
+        label: 'Settlement',
+        href: '/settlement-execution',
+        requires: 'payment-instructions:submit',
+      },
       { label: 'Agreements', href: '/contracts' },
       RELEASE_APPROVAL,
       ...ACCOUNT,
@@ -199,11 +216,15 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
     id: 'verifier',
     title: 'Independent verifier',
     purpose: 'Judge whether submitted evidence meets the definition of done.',
-    accent: '#B45309',
+    accent: PERSONA_THEMES.verifier.primary,
     accentDark: '#FCD34D',
     personas: ['reviewer'],
     modules: [
-      { label: 'Acceptance', href: '/completion-assurance', requires: 'acceptance-decisions:create' },
+      {
+        label: 'Acceptance',
+        href: '/completion-assurance',
+        requires: 'acceptance-decisions:create',
+      },
       { label: 'Delivery', href: '/execution' },
       { label: 'Agreements', href: '/contracts' },
       RELEASE_APPROVAL,
@@ -213,13 +234,22 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
   {
     id: 'disputes',
     title: 'Dispute resolution',
-    purpose: 'Handle contested execution without deciding who benefits from it.',
-    accent: '#7E22CE',
+    purpose:
+      'Handle contested execution without deciding who benefits from it.',
+    accent: PERSONA_THEMES.disputes.primary,
     accentDark: '#D8B4FE',
     personas: ['dispute-manager'],
     modules: [
-      { label: 'Dispute register', href: '/disputes', requires: 'disputes:read' },
-      { label: 'Releases under dispute', href: '/settlements', requires: 'release-requests:read' },
+      {
+        label: 'Dispute register',
+        href: '/disputes',
+        requires: 'disputes:read',
+      },
+      {
+        label: 'Releases under dispute',
+        href: '/settlements',
+        requires: 'release-requests:read',
+      },
       RELEASE_APPROVAL,
       ...ACCOUNT,
     ],
@@ -227,8 +257,9 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
   {
     id: 'compliance',
     title: 'Compliance & risk',
-    purpose: 'Read the record and change nothing, which is what makes the reading trustworthy.',
-    accent: '#475569',
+    purpose:
+      'Read the record and change nothing, which is what makes the reading trustworthy.',
+    accent: PERSONA_THEMES.compliance.primary,
     accentDark: '#CBD5E1',
     personas: ['auditor'],
     modules: [
@@ -242,8 +273,9 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
   {
     id: 'admin',
     title: 'Platform administration',
-    purpose: 'Administer the organization, its workspaces and who may act in them.',
-    accent: '#172554',
+    purpose:
+      'Administer the organization, its workspaces and who may act in them.',
+    accent: PERSONA_THEMES.admin.primary,
     accentDark: '#A5C4FF',
     personas: ['organization-administrator', 'workspace-administrator'],
     modules: [
@@ -275,7 +307,8 @@ export const PERSONA_WORKSPACE_GAPS = Object.freeze({
   unclaimedDisputeKeys: Object.freeze(
     Object.values(ROUTE_PERMISSION_REQUIREMENTS)
       .flatMap((requirement) =>
-        requirement.access === 'permission' && requirement.permissionKey.startsWith('disputes:')
+        requirement.access === 'permission' &&
+        requirement.permissionKey.startsWith('disputes:')
           ? [requirement.permissionKey]
           : [],
       )
@@ -303,13 +336,17 @@ export function workspaceGrants(entry: PersonaWorkspace): string[] {
  * rather than merely stated: navigation is derived from grants, so it cannot advertise a destination the
  * gateway would refuse.
  */
-export function unreachableModules(entry: PersonaWorkspace): PersonaWorkspaceModule[] {
+export function unreachableModules(
+  entry: PersonaWorkspace,
+): PersonaWorkspaceModule[] {
   const held = new Set(workspaceGrants(entry));
   // Contextual modules are skipped: they belong to a capability shared across workspaces rather than to this
   // one's personas, so expecting those personas to hold the key would be the wrong question.
   return entry.modules.filter(
     (navItem) =>
-      navItem.contextual !== true && navItem.requires !== undefined && !held.has(navItem.requires),
+      navItem.contextual !== true &&
+      navItem.requires !== undefined &&
+      !held.has(navItem.requires),
   );
 }
 
@@ -327,15 +364,21 @@ export function unreachableModules(entry: PersonaWorkspace): PersonaWorkspaceMod
  * The keys come from the caller's own grants, so this is a presentation filter over authority that already
  * exists. It never widens anything: a workspace listed here still has every one of its routes enforced.
  */
-export function personaWorkspacesFor(permissionKeys: readonly string[]): PersonaWorkspace[] {
+export function personaWorkspacesFor(
+  permissionKeys: readonly string[],
+): PersonaWorkspace[] {
   const held = new Set(permissionKeys);
   return PERSONA_WORKSPACES.filter((entry) =>
-    entry.modules.some((item) => item.requires !== undefined && held.has(item.requires)),
+    entry.modules.some(
+      (item) => item.requires !== undefined && held.has(item.requires),
+    ),
   );
 }
 
 /** Personas presented by no workspace. A persona nobody can see is a persona nobody can use. */
 export function personasWithoutWorkspace(): PersonaId[] {
-  const presented = new Set(PERSONA_WORKSPACES.flatMap((entry) => entry.personas));
+  const presented = new Set(
+    PERSONA_WORKSPACES.flatMap((entry) => entry.personas),
+  );
   return PERSONAS.map((entry) => entry.id).filter((id) => !presented.has(id));
 }

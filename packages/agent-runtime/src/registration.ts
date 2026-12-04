@@ -12,6 +12,7 @@ import {
   PromptRegistryEngine,
   type DeterministicCapabilityGateway,
   type GatewayPolicy,
+  type AgentContextPolicy,
   type ModelProvider,
 } from './index';
 
@@ -50,6 +51,7 @@ export type AgentRuntimeRegistrationOptions = {
    */
   providers: ModelProvider[];
   policy: GatewayPolicy;
+  contextPolicy?: AgentContextPolicy;
   /** Deterministic capability execution, used where no model is involved. */
   deterministic?: DeterministicCapabilityGateway;
 };
@@ -110,7 +112,11 @@ export const sandboxModelProvider: ModelProvider = {
 
 /** Rejects a policy that would leave the gateway unbounded. */
 export function assertPolicyBounded(policy: GatewayPolicy): void {
-  if (!policy || !Array.isArray(policy.allowedModels) || policy.allowedModels.length === 0) {
+  if (
+    !policy ||
+    !Array.isArray(policy.allowedModels) ||
+    policy.allowedModels.length === 0
+  ) {
     throw new AgentRuntimeRegistrationError(
       'AGENT_RUNTIME_POLICY_INVALID',
       'allowedModels must list at least one model',
@@ -150,7 +156,10 @@ export function loadAgentRuntimePolicy(
 
   const policy: GatewayPolicy = {
     allowedModels,
-    maxRequestsPerMinute: readInteger(env.AGENT_RUNTIME_MAX_REQUESTS_PER_MINUTE, 30),
+    maxRequestsPerMinute: readInteger(
+      env.AGENT_RUNTIME_MAX_REQUESTS_PER_MINUTE,
+      30,
+    ),
     maxCostMinorPerInvocation: readInteger(env.AGENT_RUNTIME_MAX_COST_MINOR, 0),
     retries: readInteger(env.AGENT_RUNTIME_RETRIES, 1),
   };
@@ -193,7 +202,11 @@ export function registerAgentRuntime(
   const telemetry = new AgentTelemetryEngine(store);
   const governance = new AgentGovernanceEngine(store);
   const approvals = new HumanApprovalEngine(store);
-  const ai = new AiGatewayEngine(options.providers, options.policy);
+  const ai = new AiGatewayEngine(
+    options.providers,
+    options.policy,
+    options.contextPolicy,
+  );
 
   const runtime = new AgentRuntimeEngine({
     store,

@@ -1,7 +1,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ROUTE_PERMISSION_REQUIREMENTS, requirementForRoute } from './route-permissions';
+import {
+  ROUTE_PERMISSION_REQUIREMENTS,
+  requirementForRoute,
+} from './route-permissions';
 
 /**
  * Route authorization coverage.
@@ -25,24 +28,33 @@ const API_ROOT = join(process.cwd(), 'apps', 'web', 'app', 'api');
  * This is the whole exemption surface. Adding an entry is a deliberate, reviewable
  * act; forgetting to authorize a route is not, because it fails instead.
  */
-export const ROUTE_COVERAGE_PUBLIC_ALLOWLIST: Readonly<Record<string, string>> = Object.freeze({
-  'providers/paystack/webhook/route.ts': 'Provider-authenticated. Raw-body Paystack signatures are verified before durable acceptance; tenant/workspace scope comes exclusively from server configuration.',
-  'providers/resend/webhook/route.ts': 'Provider-authenticated. Svix verifies the raw body, timestamp and signature before durable acceptance; tenant/workspace scope comes exclusively from server configuration.',
-  'v1/auth/login/route.ts':
-    'Public. Sign-in is how a caller obtains a credential, so it cannot require one.',
-  'v1/auth/register/route.ts':
-    'Public. Registration precedes having any identity to authorize.',
-  'v1/auth/assertion/route.ts':
-    'Public. It authenticates the session cookie in order to mint an assertion, so requiring an assertion would be circular. The session is the authority: no request field can name a subject, session or assurance level.',
-  'v1/auth/verify-email/route.ts':
-    'Public. The verification token in the body is the credential, and the caller has no session by definition — it is proving possession of an email address in order to become able to sign in. Until this route existed no identity could leave PENDING_VERIFICATION, so nobody could authenticate at all. Every failure returns one indistinguishable VERIFICATION_DENIED so the route cannot be used to enumerate registered addresses.',
-  'health/live/route.ts':
-    'Public. Liveness does no I/O and publishes only that the process is running. Requiring a credential would make an orchestrator unable to tell a dead process from an unauthenticated probe.',
-  'health/ready/route.ts':
-    'Public. An orchestrator polling readiness has no session and cannot obtain one, and a readiness endpoint that required authorization would report unready for the wrong reason during exactly the outage it exists to detect. It publishes a status code and a sanitized detail — never a connection string, credential or internal hostname.',
-  'v1/auth/session/route.ts':
-    'Identity-class, but authenticates by session cookie rather than by identity assertion. Requiring an assertion here would lock out precisely the cookie holder the route exists to serve, and no cookie-to-assertion exchange is governed yet.',
-});
+export const ROUTE_COVERAGE_PUBLIC_ALLOWLIST: Readonly<Record<string, string>> =
+  Object.freeze({
+    'public/lead-form/route.ts':
+      'Public acquisition endpoint. Same-origin requests, bounded input, signed short-lived form tokens, consent and durable deduplication precede server-bound persistence; no caller-supplied tenant or workspace is accepted.',
+    'public/leads/route.ts':
+      'Public acquisition endpoint. Same-origin requests, bounded input, signed short-lived form tokens, consent and durable deduplication precede server-bound persistence; no caller-supplied tenant or workspace is accepted.',
+    'public/conversions/route.ts':
+      'Public acquisition endpoint. Same-origin requests, bounded input, signed short-lived form tokens, consent and durable deduplication precede server-bound persistence; no caller-supplied tenant or workspace is accepted.',
+    'providers/paystack/webhook/route.ts':
+      'Provider-authenticated. Raw-body Paystack signatures are verified before durable acceptance; tenant/workspace scope comes exclusively from server configuration.',
+    'providers/resend/webhook/route.ts':
+      'Provider-authenticated. Svix verifies the raw body, timestamp and signature before durable acceptance; tenant/workspace scope comes exclusively from server configuration.',
+    'v1/auth/login/route.ts':
+      'Public. Sign-in is how a caller obtains a credential, so it cannot require one.',
+    'v1/auth/register/route.ts':
+      'Public. Registration precedes having any identity to authorize.',
+    'v1/auth/assertion/route.ts':
+      'Public. It authenticates the session cookie in order to mint an assertion, so requiring an assertion would be circular. The session is the authority: no request field can name a subject, session or assurance level.',
+    'v1/auth/verify-email/route.ts':
+      'Public. The verification token in the body is the credential, and the caller has no session by definition — it is proving possession of an email address in order to become able to sign in. Until this route existed no identity could leave PENDING_VERIFICATION, so nobody could authenticate at all. Every failure returns one indistinguishable VERIFICATION_DENIED so the route cannot be used to enumerate registered addresses.',
+    'health/live/route.ts':
+      'Public. Liveness does no I/O and publishes only that the process is running. Requiring a credential would make an orchestrator unable to tell a dead process from an unauthenticated probe.',
+    'health/ready/route.ts':
+      'Public. An orchestrator polling readiness has no session and cannot obtain one, and a readiness endpoint that required authorization would report unready for the wrong reason during exactly the outage it exists to detect. It publishes a status code and a sanitized detail — never a connection string, credential or internal hostname.',
+    'v1/auth/session/route.ts':
+      'Identity-class, but authenticates by session cookie rather than by identity assertion. Requiring an assertion here would lock out precisely the cookie holder the route exists to serve, and no cookie-to-assertion exchange is governed yet.',
+  });
 
 function routeFiles(directory: string): string[] {
   const found: string[] = [];
@@ -71,7 +83,9 @@ function templateOf(relativePath: string): string {
  * code, so reading only code is the simpler fix.
  */
 function stripComments(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
 const files = routeFiles(API_ROOT).map((absolute) => {
@@ -89,9 +103,11 @@ const files = routeFiles(API_ROOT).map((absolute) => {
 function methodsOf(source: string): string[] {
   return [
     ...new Set(
-      [...source.matchAll(/export\s+(?:async\s+)?function\s+(GET|POST|PATCH|PUT|DELETE)\b/g)].map(
-        (match) => match[1],
-      ),
+      [
+        ...source.matchAll(
+          /export\s+(?:async\s+)?function\s+(GET|POST|PATCH|PUT|DELETE)\b/g,
+        ),
+      ].map((match) => match[1]),
     ),
   ];
 }
@@ -122,7 +138,9 @@ describe('route authorization coverage — every handler authorizes', () => {
   });
 
   it('keeps the allowlist minimal, current and explained', () => {
-    for (const [key, reason] of Object.entries(ROUTE_COVERAGE_PUBLIC_ALLOWLIST)) {
+    for (const [key, reason] of Object.entries(
+      ROUTE_COVERAGE_PUBLIC_ALLOWLIST,
+    )) {
       expect(
         files.some((file) => file.key === key),
         `${key} is allowlisted but no longer exists`,
@@ -135,7 +153,7 @@ describe('route authorization coverage — every handler authorizes', () => {
     // session. The fifth is `verify-email`, added because registration produced an identity
     // that could never become ACTIVE and therefore could never sign in.
     // Two additional endpoints authenticate provider signatures instead of user sessions.
-    expect(Object.keys(ROUTE_COVERAGE_PUBLIC_ALLOWLIST)).toHaveLength(9);
+    expect(Object.keys(ROUTE_COVERAGE_PUBLIC_ALLOWLIST)).toHaveLength(12);
   });
 
   it('allowlists only routes the policy table classes as public or identity', () => {
@@ -172,9 +190,13 @@ describe('route authorization coverage — the table matches the filesystem', ()
     // A stale entry is not a security hole, but it hides the fact that a route was
     // deleted and lets the table drift into fiction.
     const live = new Set(
-      files.flatMap((file) => methodsOf(file.code).map((method) => `${file.template}|${method}`)),
+      files.flatMap((file) =>
+        methodsOf(file.code).map((method) => `${file.template}|${method}`),
+      ),
     );
-    const orphaned = Object.keys(ROUTE_PERMISSION_REQUIREMENTS).filter((key) => !live.has(key));
+    const orphaned = Object.keys(ROUTE_PERMISSION_REQUIREMENTS).filter(
+      (key) => !live.has(key),
+    );
     expect(orphaned).toEqual([]);
   });
 });
@@ -187,10 +209,11 @@ describe('route authorization coverage — the table matches the filesystem', ()
  * but only when something downstream proves membership. Each entry states what
  * does the proving, and the list is asserted to stay tiny.
  */
-const BODY_WORKSPACE_SELECTION_ALLOWLIST: Readonly<Record<string, string>> = Object.freeze({
-  'v1/auth/assertion/route.ts':
-    'Selects which workspace the minted assertion names. issueAssertionForSession refuses a workspace the session holder has no ACTIVE membership in, so the body chooses among proven memberships rather than asserting one.',
-});
+const BODY_WORKSPACE_SELECTION_ALLOWLIST: Readonly<Record<string, string>> =
+  Object.freeze({
+    'v1/auth/assertion/route.ts':
+      'Selects which workspace the minted assertion names. issueAssertionForSession refuses a workspace the session holder has no ACTIVE membership in, so the body chooses among proven memberships rather than asserting one.',
+  });
 
 describe('route authorization coverage — identity is never taken from the body', () => {
   it('derives actor, workspace and tenant from the context rather than the request', () => {
@@ -199,7 +222,9 @@ describe('route authorization coverage — identity is never taken from the body
     // their own approver.
     const spoofable = files
       .filter((file) => !(file.key in BODY_WORKSPACE_SELECTION_ALLOWLIST))
-      .filter((file) => /body\.(tenantId|workspaceId|actorId|actorUserId)\b/.test(file.code))
+      .filter((file) =>
+        /body\.(tenantId|workspaceId|actorId|actorUserId)\b/.test(file.code),
+      )
       .map((file) => file.key);
 
     expect(spoofable).toEqual([]);
@@ -211,14 +236,21 @@ describe('route authorization coverage — identity is never taken from the body
     for (const key of Object.keys(BODY_WORKSPACE_SELECTION_ALLOWLIST)) {
       const file = files.find((entry) => entry.key === key);
       expect(file, key).toBeDefined();
-      expect(/body\.(tenantId|actorId|actorUserId)\b/.test(file!.code), key).toBe(false);
+      expect(
+        /body\.(tenantId|actorId|actorUserId)\b/.test(file!.code),
+        key,
+      ).toBe(false);
     }
-    expect(Object.keys(BODY_WORKSPACE_SELECTION_ALLOWLIST).length).toBeLessThanOrEqual(2);
+    expect(
+      Object.keys(BODY_WORKSPACE_SELECTION_ALLOWLIST).length,
+    ).toBeLessThanOrEqual(2);
   });
 
   it('leaves no demo identity defaults anywhere in the API surface', () => {
     const demoDefaults = files
-      .filter((file) => /'(tenant-demo|owner-demo|workspace-demo)'/.test(file.code))
+      .filter((file) =>
+        /'(tenant-demo|owner-demo|workspace-demo)'/.test(file.code),
+      )
       .map((file) => file.key);
 
     expect(demoDefaults).toEqual([]);

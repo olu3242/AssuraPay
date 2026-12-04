@@ -1,0 +1,12 @@
+{
+  "name": "@assurapay/configuration",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "dependencies": {
+    "@assurapay/database": "workspace:*",
+    "@assurapay/flow-orchestration": "workspace:*",
+    "@assurapay/shared": "workspace:*",
+    "zod": "^3.23.0"
+  }
+}
