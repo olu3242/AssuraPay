@@ -5,7 +5,7 @@
       "directory": "apps/web",
       "framework": "next",
       "name": "@assurapay/web",
-      "routes": 28,
+      "routes": 33,
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
         "@assurapay/agreement-atlas",
@@ -13,6 +13,7 @@
         "@assurapay/agreement-intelligence",
         "@assurapay/audit-ledger",
         "@assurapay/completion-assurance",
+        "@assurapay/configuration",
         "@assurapay/database",
         "@assurapay/database-testing",
         "@assurapay/domain",
@@ -1249,6 +1250,11 @@
       "title": "RC1 Production E2E Convergence — Phase A gap matrix"
     },
     {
+      "category": "product",
+      "path": "docs/product/UNIFIED_PRODUCT_IMPLEMENTATION.md",
+      "title": "Unified product, configuration and conversion implementation"
+    },
+    {
       "category": "runtime",
       "path": "docs/runtime/AGENT_RUNTIME_GUIDE.md",
       "title": "Agent Runtime Guide"
@@ -1428,15 +1434,15 @@
       "declaredStatus": "Conditionally implemented",
       "id": "09",
       "name": "Notification & Communication",
-      "responsibility": "Email notifications with versioned templates, durable delivery evidence, masked recipients and verified-address-only delivery, raised from flow-process changes (human task awaiting a decision, journey suspended, failed or completed). SMS, WhatsApp, push, in-app and webhooks remain deferred, and no email transport is configured — an unconfigured deployment records honest FAILED evidence rather than silently dropping.",
+      "responsibility": "Email notifications with versioned templates, durable delivery evidence, masked recipients and verified-address-only delivery, raised from flow-process changes (human task awaiting a decision, journey suspended, failed or completed). SMTP and Resend adapters and a recipient-scoped in-app queue are available. SMS, WhatsApp and push remain deferred. Actual sender/recipient configuration and delivery certification are still required; an unconfigured deployment records honest failure or pending evidence rather than fabricating delivery.",
       "wave": 1,
       "waveName": "Trust Foundation"
     },
     {
-      "declaredStatus": "Deferred",
+      "declaredStatus": "Conditionally implemented",
       "id": "10",
       "name": "Enterprise Configuration",
-      "responsibility": "Profiles, inheritance, object/field controls, workflows, rules and policy packs",
+      "responsibility": "Workspace-scoped immutable configuration, effective dates, reviewed inheritance and revisions, record layouts, industry templates and canonical workflow policy. Arbitrary production schema mutation and cross-tenant inheritance are outside these controls.",
       "wave": 1,
       "waveName": "Trust Foundation"
     },
@@ -2226,6 +2232,13 @@
       "id": "202611250002",
       "name": "the_flow_relay_has_a_durable_queue",
       "path": "supabase/migrations/202611250002_the_flow_relay_has_a_durable_queue.sql"
+    },
+    {
+      "declaresPolicies": 0,
+      "declaresRowLevelSecurity": false,
+      "id": "20261204214521",
+      "name": "governed_product_configuration",
+      "path": "supabase/migrations/20261204214521_governed_product_configuration.sql"
     }
   ],
   "packages": [
@@ -2249,7 +2262,7 @@
       "moduleType": null,
       "name": "@assurapay/agent-runtime",
       "sourceFiles": 2,
-      "sourceLines": 1221,
+      "sourceLines": 1272,
       "testFiles": [
         "packages/agent-runtime/src/agent-runtime.e2e.test.ts",
         "packages/agent-runtime/src/agent-runtime.integration.test.ts",
@@ -2257,14 +2270,15 @@
         "packages/agent-runtime/src/agent-runtime.registration.test.ts",
         "packages/agent-runtime/src/agent-runtime.security.test.ts",
         "packages/agent-runtime/src/agent-runtime.test.ts",
-        "packages/agent-runtime/src/persisted-contracts.test.ts"
+        "packages/agent-runtime/src/persisted-contracts.test.ts",
+        "packages/agent-runtime/src/workspace-policy.test.ts"
       ],
       "tests": {
         "e2e": 1,
         "integration": 1,
         "performance": 1,
         "security": 1,
-        "unit": 3
+        "unit": 4
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -2435,6 +2449,35 @@
       ]
     },
     {
+      "directory": "packages/configuration",
+      "exportedClasses": [
+        "ConfigurationService"
+      ],
+      "externalDependencies": [
+        "zod"
+      ],
+      "main": "src/index.ts",
+      "moduleType": null,
+      "name": "@assurapay/configuration",
+      "sourceFiles": 1,
+      "sourceLines": 469,
+      "testFiles": [
+        "packages/configuration/src/configuration.test.ts"
+      ],
+      "tests": {
+        "e2e": 0,
+        "integration": 0,
+        "performance": 0,
+        "security": 0,
+        "unit": 1
+      },
+      "workspaceDependencies": [
+        "@assurapay/database",
+        "@assurapay/flow-orchestration",
+        "@assurapay/shared"
+      ]
+    },
+    {
       "directory": "packages/database",
       "exportedClasses": [
         "InMemoryTrustStore",
@@ -2450,7 +2493,7 @@
       "moduleType": null,
       "name": "@assurapay/database",
       "sourceFiles": 22,
-      "sourceLines": 11457,
+      "sourceLines": 12224,
       "testFiles": [
         "packages/database/src/async-conformance.test.ts",
         "packages/database/src/rls-certification.test.ts",
@@ -2847,8 +2890,9 @@
       "moduleType": null,
       "name": "@assurapay/notifications",
       "sourceFiles": 7,
-      "sourceLines": 956,
+      "sourceLines": 974,
       "testFiles": [
+        "packages/notifications/src/marketing-template.test.ts",
         "packages/notifications/src/notification-retry.test.ts",
         "packages/notifications/src/notifications.test.ts",
         "packages/notifications/src/resend-webhook.test.ts",
@@ -2859,7 +2903,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 4
+        "unit": 5
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -3000,7 +3044,7 @@
       "moduleType": null,
       "name": "@assurapay/permissions",
       "sourceFiles": 3,
-      "sourceLines": 1127,
+      "sourceLines": 1166,
       "testFiles": [
         "packages/permissions/src/catalogue.test.ts",
         "packages/permissions/src/enforcement.test.ts",
@@ -3155,14 +3199,15 @@
         "PaymentExecutionEngine",
         "PaystackAdapter",
         "PerformanceAssuranceGateway",
-        "ReconciliationLedgerEngine"
+        "ReconciliationLedgerEngine",
+        "RefundPolicyService"
       ],
       "externalDependencies": [],
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/settlement-execution",
-      "sourceFiles": 4,
-      "sourceLines": 934,
+      "sourceFiles": 5,
+      "sourceLines": 1532,
       "testFiles": [
         "packages/settlement-execution/src/paystack-webhook.test.ts",
         "packages/settlement-execution/src/paystack.test.ts",
@@ -3170,6 +3215,7 @@
         "packages/settlement-execution/src/persisted-contracts-batch-c.test.ts",
         "packages/settlement-execution/src/persisted-contracts-batch-d.test.ts",
         "packages/settlement-execution/src/persisted-contracts.test.ts",
+        "packages/settlement-execution/src/refund-policy.test.ts",
         "packages/settlement-execution/src/settlement-execution.e2e.test.ts",
         "packages/settlement-execution/src/settlement-execution.integration.test.ts",
         "packages/settlement-execution/src/settlement-execution.non-custody.test.ts",
@@ -3180,7 +3226,7 @@
         "integration": 1,
         "performance": 0,
         "security": 0,
-        "unit": 8
+        "unit": 9
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -3286,6 +3332,7 @@
         "origin/feat/flow-os-recovery-operator",
         "origin/feat/flow-relay-worker",
         "origin/feat/g1-batch-f-agreement-creation",
+        "origin/feat/gap-harmonization",
         "origin/feat/global-design-system",
         "origin/feat/h1-batch-h-governance-core",
         "origin/feat/i1-batch-i-agreement-intelligence",
@@ -3320,11 +3367,8 @@
       ],
       "clean": false,
       "dirtyFiles": [
-        "docs/governance/execution-ledger/1ef37f36afd2-runtime.migration-directory.json",
-        "docs/governance/execution-ledger/1ef37f36afd2-trust.supabase-authentication.json",
+        "docs/governance/execution-ledger/6be35a49f408-delivery.unified-product-experience.json",
         "docs/governance/execution-ledger/INDEX.md",
-        "docs/governance/execution-ledger/f3641cb94ffc-delivery.repository-harmonization.json",
-        "docs/governance/reos/capability-registry.json",
         "docs/governance/reos/generated/CERTIFICATION_REPORT.md",
         "docs/governance/reos/generated/DEPENDENCY_RESOLUTION.md",
         "docs/governance/reos/generated/EXECUTION_MANIFEST.md",
@@ -3336,8 +3380,8 @@
         "docs/governance/reos/generated/execution-report.json",
         "docs/governance/reos/generated/forensics.json"
       ],
-      "head": "adfbfa9d1bb29f9e256b9e186f21a2a7f1c5304c",
-      "headShort": "adfbfa9",
+      "head": "c640ad5c946709fec981d972b9d3d214f4fb2049",
+      "headShort": "c640ad5",
       "reflogAvailable": true,
       "remotes": [
         "origin"
@@ -3345,7 +3389,7 @@
       "tags": [
         "rc-engine-60"
       ],
-      "upstream": "origin/main"
+      "upstream": "origin/feat/gap-harmonization"
     },
     "name": "assurapay",
     "packageManager": "pnpm@11.3.0",
@@ -3443,6 +3487,13 @@
         ]
       },
       {
+        "compositionRoot": "apps/web/lib/configuration-app.ts",
+        "registeredEngines": [
+          "ConfigurationService",
+          "ContractAuthoringEngine"
+        ]
+      },
+      {
         "compositionRoot": "apps/web/lib/flow-app.ts",
         "registeredEngines": [
           "NotificationEngine"
@@ -3452,6 +3503,24 @@
         "compositionRoot": "apps/web/lib/governed-analysis.test.ts",
         "registeredEngines": [
           "AiGatewayEngine"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/marketing-app.ts",
+        "registeredEngines": [
+          "MarketingService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/marketing.test.ts",
+        "registeredEngines": [
+          "MarketingService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/provider-operations.ts",
+        "registeredEngines": [
+          "RefundPolicyService"
         ]
       },
       {
@@ -3532,6 +3601,15 @@
           "WorkflowDependencyIntelligenceEngine",
           "WorkflowIntelligenceEngine"
         ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/unified-product.postgres.test.ts",
+        "registeredEngines": [
+          "ConfigurationService",
+          "ContractAuthoringEngine",
+          "MarketingService",
+          "RefundPolicyService"
+        ]
       }
     ],
     "unregisteredEngines": []
@@ -3543,17 +3621,17 @@
       "integration": 15,
       "performance": 2,
       "security": 3,
-      "unit": 109
+      "unit": 113
     },
-    "files": 144
+    "files": 148
   },
   "totals": {
     "applications": 1,
-    "documents": 159,
+    "documents": 160,
     "engines": 60,
-    "migrations": 55,
-    "packages": 30,
-    "testFiles": 144
+    "migrations": 56,
+    "packages": 31,
+    "testFiles": 148
   },
   "workflows": [
     {

@@ -186,6 +186,132 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.unified-product-experience",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/product-configuration.ts"
+          ],
+          "query": "apps/web/lib/product-configuration.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/marketing.ts"
+          ],
+          "query": "apps/web/lib/marketing.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/product-carousel.tsx"
+          ],
+          "query": "apps/web/app/components/product-carousel.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/configuration-console.tsx"
+          ],
+          "query": "apps/web/app/components/configuration-console.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/settlement-execution/src/refund-policy.ts"
+          ],
+          "query": "packages/settlement-execution/src/refund-policy.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/configuration/src/index.ts"
+          ],
+          "query": "packages/configuration/src/index.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/components/app-navigation.tsx",
+            "apps/web/app/components/product-workspace-tools.tsx",
+            "apps/web/lib/product-model.ts",
+            "apps/web/lib/public-boundaries.test.ts"
+          ],
+          "query": "PRODUCT_PILLARS",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/configuration-app.ts",
+            "apps/web/lib/unified-product.postgres.test.ts",
+            "packages/configuration/src/configuration.test.ts",
+            "packages/configuration/src/index.ts"
+          ],
+          "query": "ConfigurationService",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/refund-requests/[id]/approve/route.ts",
+            "apps/web/app/api/v1/refund-requests/route.ts",
+            "apps/web/lib/provider-operations.ts",
+            "apps/web/lib/unified-product.postgres.test.ts",
+            "packages/settlement-execution/src/refund-policy.test.ts",
+            "packages/settlement-execution/src/refund-policy.ts",
+            "packages/settlement-execution/src/settlement-execution.non-custody.test.ts"
+          ],
+          "query": "RefundPolicyService",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/configuration/src/configuration.test.ts"
+          ],
+          "query": "packages/configuration/src/configuration.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/marketing.test.ts"
+          ],
+          "query": "apps/web/lib/marketing.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/settlement-execution/src/refund-policy.test.ts"
+          ],
+          "query": "packages/settlement-execution/src/refund-policy.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 12 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 12,
+      "status": "implemented",
+      "title": "Unified governed product, conversion and configuration experience",
+      "totalProbes": 12
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "persistence.async-domain-repository-interface",
       "kind": "platform",
       "onDefaultBranch": true,
@@ -221,9 +347,11 @@
             "apps/web/lib/financial-reads.ts",
             "apps/web/lib/flow-app.ts",
             "apps/web/lib/flow-relay-queue.ts",
+            "apps/web/lib/marketing.ts",
             "apps/web/lib/performance-facts.ts",
             "apps/web/lib/persistence.ts",
             "apps/web/lib/provider-events.ts",
+            "apps/web/lib/record-documents.ts",
             "apps/web/lib/settlement-facts.ts",
             "packages/agent-runtime/src/index.ts",
             "packages/agent-runtime/src/registration.ts",
@@ -232,6 +360,7 @@
             "packages/agreement-intelligence/src/index.ts",
             "packages/audit-ledger/src/index.ts",
             "packages/completion-assurance/src/index.ts",
+            "packages/configuration/src/index.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/durability-coverage.test.ts",
             "packages/database-testing/src/postgres-store.postgres.test.ts",
@@ -288,6 +417,7 @@
             "packages/settlement-assurance/src/index.ts",
             "packages/settlement-execution/src/index.ts",
             "packages/settlement-execution/src/performance-assurance-gateway.ts",
+            "packages/settlement-execution/src/refund-policy.ts",
             "packages/settlement-execution/src/settlement-execution.non-custody.test.ts",
             "packages/shared/src/trust.test.ts",
             "packages/shared/src/trust.ts",
@@ -583,6 +713,7 @@
           "kind": "symbol",
           "matches": [
             "apps/web/lib/provider-events.postgres.test.ts",
+            "apps/web/lib/unified-product.postgres.test.ts",
             "packages/audit-ledger/src/audit-ledger.postgres.test.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
@@ -653,6 +784,7 @@
             "apps/web/lib/flow-relay-queue.postgres.test.ts",
             "apps/web/lib/provider-events.postgres.test.ts",
             "apps/web/lib/record-reads.postgres.test.ts",
+            "apps/web/lib/unified-product.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/index.ts",
@@ -954,8 +1086,10 @@
           "kind": "symbol",
           "matches": [
             "apps/web/lib/flow-relay-worker.ts",
+            "apps/web/lib/marketing-app.ts",
             "apps/web/lib/provider-events.postgres.test.ts",
             "apps/web/lib/provider-webhook.ts",
+            "apps/web/lib/unified-product.postgres.test.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
@@ -1770,6 +1904,16 @@
             "apps/web/app/api/v1/completion-certificates/[id]/verification/route.ts",
             "apps/web/app/api/v1/completion-certificates/[id]/verify/route.ts",
             "apps/web/app/api/v1/completion-certificates/route.ts",
+            "apps/web/app/api/v1/configuration-catalog/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/approve/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/monitor/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/publish/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/review/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/simulate/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/supersede/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/validate/route.ts",
+            "apps/web/app/api/v1/configurations/route.ts",
+            "apps/web/app/api/v1/contextual-assistance/route.ts",
             "apps/web/app/api/v1/contract-analysis/route.ts",
             "apps/web/app/api/v1/contract-drafts/[id]/submit/route.ts",
             "apps/web/app/api/v1/contract-drafts/route.ts",
@@ -1780,6 +1924,7 @@
             "apps/web/app/api/v1/contract-versions/route.ts",
             "apps/web/app/api/v1/contracts/[id]/route.ts",
             "apps/web/app/api/v1/contracts/route.ts",
+            "apps/web/app/api/v1/conversions/route.ts",
             "apps/web/app/api/v1/corrective-action-plans/[id]/complete/route.ts",
             "apps/web/app/api/v1/corrective-action-plans/[id]/verify/route.ts",
             "apps/web/app/api/v1/corrective-action-plans/route.ts",
@@ -1875,6 +2020,7 @@
             "apps/web/app/api/v1/model-registrations/[id]/deprecate/route.ts",
             "apps/web/app/api/v1/model-registrations/route.ts",
             "apps/web/app/api/v1/negotiation-rounds/route.ts",
+            "apps/web/app/api/v1/notifications/route.ts",
             "apps/web/app/api/v1/organizations/route.ts",
             "apps/web/app/api/v1/parties/[id]/verification-requests/route.ts",
             "apps/web/app/api/v1/parties/route.ts",
@@ -1901,6 +2047,7 @@
             "apps/web/app/api/v1/performance-scorecards/route.ts",
             "apps/web/app/api/v1/permissions/evaluate/route.ts",
             "apps/web/app/api/v1/portfolio-snapshots/route.ts",
+            "apps/web/app/api/v1/product-context/route.ts",
             "apps/web/app/api/v1/progress-records/route.ts",
             "apps/web/app/api/v1/providers/paystack/collections/route.ts",
             "apps/web/app/api/v1/providers/paystack/customers/route.ts",
@@ -1917,6 +2064,9 @@
             "apps/web/app/api/v1/recommendations/route.ts",
             "apps/web/app/api/v1/reconciliation-records/[id]/route.ts",
             "apps/web/app/api/v1/reconciliation-records/route.ts",
+            "apps/web/app/api/v1/record-documents/route.ts",
+            "apps/web/app/api/v1/refund-requests/[id]/approve/route.ts",
+            "apps/web/app/api/v1/refund-requests/route.ts",
             "apps/web/app/api/v1/release-requests/[id]/cancel/route.ts",
             "apps/web/app/api/v1/release-requests/[id]/evaluate/route.ts",
             "apps/web/app/api/v1/release-requests/[id]/route.ts",
@@ -1926,6 +2076,7 @@
             "apps/web/app/api/v1/roles/route.ts",
             "apps/web/app/api/v1/scope-items/[id]/confirm/route.ts",
             "apps/web/app/api/v1/scope-items/route.ts",
+            "apps/web/app/api/v1/search/route.ts",
             "apps/web/app/api/v1/settlement-assurance-indices/route.ts",
             "apps/web/app/api/v1/signature-packages/route.ts",
             "apps/web/app/api/v1/success-metrics/[id]/confirm/route.ts",
@@ -2159,12 +2310,12 @@
       "totalProbes": 6
     }
   ],
-  "head": "adfbfa9d1bb29f9e256b9e186f21a2a7f1c5304c",
+  "head": "c640ad5c946709fec981d972b9d3d214f4fb2049",
   "reosVersion": "1.0.0",
   "stage": "forensics",
   "summary": {
     "deferred": 0,
-    "implemented": 23,
+    "implemented": 24,
     "lost": 0,
     "missing": 0,
     "partial": 0,

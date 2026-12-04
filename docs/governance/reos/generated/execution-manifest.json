@@ -4,7 +4,7 @@
       "directory": "apps/web",
       "framework": "next",
       "name": "@assurapay/web",
-      "routes": 28,
+      "routes": 33,
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
         "@assurapay/agreement-atlas",
@@ -12,6 +12,7 @@
         "@assurapay/agreement-intelligence",
         "@assurapay/audit-ledger",
         "@assurapay/completion-assurance",
+        "@assurapay/configuration",
         "@assurapay/database",
         "@assurapay/database-testing",
         "@assurapay/domain",
@@ -52,7 +53,7 @@
       "PaymentInstruction",
       "ReconciliationRecord"
     ],
-    "packageCount": 30,
+    "packageCount": 31,
     "waves": [
       {
         "engines": [
@@ -245,6 +246,7 @@
     "targets": 87,
     "unscripted": [
       "packages/agreement-atlas",
+      "packages/configuration",
       "packages/database",
       "packages/database-testing",
       "packages/domain",
@@ -256,12 +258,23 @@
   },
   "dependencyGraph": [
     {
-      "blocks": [],
+      "blocks": [
+        "delivery.unified-product-experience"
+      ],
       "dependsOn": [
         "runtime.migration-directory",
         "trust.supabase-authentication"
       ],
       "id": "delivery.repository-harmonization",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [],
+      "dependsOn": [
+        "delivery.repository-harmonization"
+      ],
+      "id": "delivery.unified-product-experience",
       "lifecycle": "certified",
       "status": "implemented"
     },
@@ -795,13 +808,64 @@
       "status": "partial"
     },
     {
-      "blocks": [],
+      "blocks": [
+        "engine:11",
+        "engine:12",
+        "engine:13",
+        "engine:14",
+        "engine:15",
+        "engine:16",
+        "engine:17",
+        "engine:18",
+        "engine:19",
+        "engine:20",
+        "engine:21",
+        "engine:22",
+        "engine:23",
+        "engine:24",
+        "engine:25",
+        "engine:26",
+        "engine:27",
+        "engine:28",
+        "engine:29",
+        "engine:30",
+        "engine:31",
+        "engine:32",
+        "engine:33",
+        "engine:34",
+        "engine:35",
+        "engine:36",
+        "engine:37",
+        "engine:38",
+        "engine:39",
+        "engine:40",
+        "engine:41",
+        "engine:42",
+        "engine:43",
+        "engine:44",
+        "engine:45",
+        "engine:46",
+        "engine:47",
+        "engine:48",
+        "engine:49",
+        "engine:50",
+        "engine:51",
+        "engine:52",
+        "engine:53",
+        "engine:54",
+        "engine:55",
+        "engine:56",
+        "engine:57",
+        "engine:58",
+        "engine:59",
+        "engine:60"
+      ],
       "dependsOn": [
         "engine:09"
       ],
       "id": "engine:10",
-      "lifecycle": "deferred",
-      "status": "deferred"
+      "lifecycle": "implementing",
+      "status": "partial"
     },
     {
       "blocks": [
@@ -856,7 +920,7 @@
         "engine:60"
       ],
       "dependsOn": [
-        "engine:09"
+        "engine:10"
       ],
       "id": "engine:11",
       "lifecycle": "released",
@@ -2542,6 +2606,7 @@
     {
       "blocks": [
         "delivery.repository-harmonization",
+        "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.domain-store-durability",
         "persistence.domain-store-environment-gate",
@@ -2582,6 +2647,7 @@
     {
       "blocks": [
         "delivery.repository-harmonization",
+        "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.domain-store-durability",
         "persistence.domain-store-environment-gate",
@@ -2601,6 +2667,7 @@
     {
       "blocks": [
         "delivery.repository-harmonization",
+        "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.domain-store-durability",
         "persistence.domain-store-environment-gate",
@@ -2619,6 +2686,7 @@
     {
       "blocks": [
         "delivery.repository-harmonization",
+        "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
         "persistence.domain-store-durability",
@@ -2668,6 +2736,7 @@
     {
       "blocks": [
         "delivery.repository-harmonization",
+        "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
         "persistence.domain-store-durability",
@@ -2707,6 +2776,7 @@
     {
       "blocks": [
         "delivery.repository-harmonization",
+        "delivery.unified-product-experience",
         "trust.supabase-authentication"
       ],
       "dependsOn": [
@@ -2737,6 +2807,7 @@
     {
       "blocks": [
         "delivery.repository-harmonization",
+        "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
         "persistence.domain-store-durability",
@@ -2767,6 +2838,7 @@
     {
       "blocks": [
         "delivery.repository-harmonization",
+        "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
         "persistence.domain-store-durability",
@@ -2796,6 +2868,7 @@
     {
       "blocks": [
         "delivery.repository-harmonization",
+        "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
         "persistence.domain-store-durability",
@@ -2873,7 +2946,8 @@
     },
     {
       "blocks": [
-        "delivery.repository-harmonization"
+        "delivery.repository-harmonization",
+        "delivery.unified-product-experience"
       ],
       "dependsOn": [
         "runtime.migration-directory"
@@ -2984,14 +3058,14 @@
       "wave": 1
     },
     {
-      "certificationScript": "certify:batch1",
-      "declaredStatus": "Deferred",
+      "certificationScript": null,
+      "declaredStatus": "Conditionally implemented",
       "divergent": false,
       "id": "10",
-      "lifecycle": "deferred",
+      "lifecycle": "implementing",
       "name": "Enterprise Configuration",
-      "observedStatus": "deferred",
-      "packageDirectory": null,
+      "observedStatus": "partial",
+      "packageDirectory": "packages/configuration",
       "wave": 1
     },
     {
@@ -3690,17 +3764,90 @@
       },
       "status": "partial",
       "title": "Engine 09 — Notification & Communication"
+    },
+    {
+      "blockedBy": [
+        "engine:09"
+      ],
+      "blocks": [
+        "engine:11",
+        "engine:12",
+        "engine:13",
+        "engine:14",
+        "engine:15",
+        "engine:16",
+        "engine:17",
+        "engine:18",
+        "engine:19",
+        "engine:20",
+        "engine:21",
+        "engine:22",
+        "engine:23",
+        "engine:24",
+        "engine:25",
+        "engine:26",
+        "engine:27",
+        "engine:28",
+        "engine:29",
+        "engine:30",
+        "engine:31",
+        "engine:32",
+        "engine:33",
+        "engine:34",
+        "engine:35",
+        "engine:36",
+        "engine:37",
+        "engine:38",
+        "engine:39",
+        "engine:40",
+        "engine:41",
+        "engine:42",
+        "engine:43",
+        "engine:44",
+        "engine:45",
+        "engine:46",
+        "engine:47",
+        "engine:48",
+        "engine:49",
+        "engine:50",
+        "engine:51",
+        "engine:52",
+        "engine:53",
+        "engine:54",
+        "engine:55",
+        "engine:56",
+        "engine:57",
+        "engine:58",
+        "engine:59",
+        "engine:60"
+      ],
+      "dependsOn": [
+        "engine:09"
+      ],
+      "executable": false,
+      "id": "engine:10",
+      "lifecycle": "implementing",
+      "priority": 110,
+      "requiresLiveInfrastructure": false,
+      "scope": {
+        "estimated": false,
+        "files": 0,
+        "tests": 0
+      },
+      "status": "partial",
+      "title": "Engine 10 — Enterprise Configuration"
     }
   ],
   "identity": {
     "branch": "feat/gap-harmonization",
     "clean": false,
-    "head": "adfbfa9d1bb29f9e256b9e186f21a2a7f1c5304c",
+    "head": "c640ad5c946709fec981d972b9d3d214f4fb2049",
     "repository": "assurapay",
     "version": "0.1.0"
   },
   "implementedCapabilities": [
     "delivery.repository-harmonization",
+    "delivery.unified-product-experience",
     "engine:01",
     "engine:02",
     "engine:03",
@@ -3781,16 +3928,16 @@
     "trust.supabase-authentication"
   ],
   "lifecycleSummary": {
-    "certified": 3,
-    "deferred": 2,
+    "certified": 4,
+    "deferred": 1,
     "implemented": 0,
-    "implementing": 2,
+    "implementing": 3,
     "missing": 0,
     "planned": 0,
     "released": 76,
     "validated": 0
   },
-  "manifestDigest": "575da0500f6f",
+  "manifestDigest": "6bd0e26f14c6",
   "missingCapabilities": [],
   "packages": [
     {
@@ -3813,7 +3960,7 @@
       "moduleType": null,
       "name": "@assurapay/agent-runtime",
       "sourceFiles": 2,
-      "sourceLines": 1221,
+      "sourceLines": 1272,
       "testFiles": [
         "packages/agent-runtime/src/agent-runtime.e2e.test.ts",
         "packages/agent-runtime/src/agent-runtime.integration.test.ts",
@@ -3821,14 +3968,15 @@
         "packages/agent-runtime/src/agent-runtime.registration.test.ts",
         "packages/agent-runtime/src/agent-runtime.security.test.ts",
         "packages/agent-runtime/src/agent-runtime.test.ts",
-        "packages/agent-runtime/src/persisted-contracts.test.ts"
+        "packages/agent-runtime/src/persisted-contracts.test.ts",
+        "packages/agent-runtime/src/workspace-policy.test.ts"
       ],
       "tests": {
         "e2e": 1,
         "integration": 1,
         "performance": 1,
         "security": 1,
-        "unit": 3
+        "unit": 4
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -3999,6 +4147,35 @@
       ]
     },
     {
+      "directory": "packages/configuration",
+      "exportedClasses": [
+        "ConfigurationService"
+      ],
+      "externalDependencies": [
+        "zod"
+      ],
+      "main": "src/index.ts",
+      "moduleType": null,
+      "name": "@assurapay/configuration",
+      "sourceFiles": 1,
+      "sourceLines": 469,
+      "testFiles": [
+        "packages/configuration/src/configuration.test.ts"
+      ],
+      "tests": {
+        "e2e": 0,
+        "integration": 0,
+        "performance": 0,
+        "security": 0,
+        "unit": 1
+      },
+      "workspaceDependencies": [
+        "@assurapay/database",
+        "@assurapay/flow-orchestration",
+        "@assurapay/shared"
+      ]
+    },
+    {
       "directory": "packages/database",
       "exportedClasses": [
         "InMemoryTrustStore",
@@ -4014,7 +4191,7 @@
       "moduleType": null,
       "name": "@assurapay/database",
       "sourceFiles": 22,
-      "sourceLines": 11457,
+      "sourceLines": 12224,
       "testFiles": [
         "packages/database/src/async-conformance.test.ts",
         "packages/database/src/rls-certification.test.ts",
@@ -4411,8 +4588,9 @@
       "moduleType": null,
       "name": "@assurapay/notifications",
       "sourceFiles": 7,
-      "sourceLines": 956,
+      "sourceLines": 974,
       "testFiles": [
+        "packages/notifications/src/marketing-template.test.ts",
         "packages/notifications/src/notification-retry.test.ts",
         "packages/notifications/src/notifications.test.ts",
         "packages/notifications/src/resend-webhook.test.ts",
@@ -4423,7 +4601,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 4
+        "unit": 5
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -4564,7 +4742,7 @@
       "moduleType": null,
       "name": "@assurapay/permissions",
       "sourceFiles": 3,
-      "sourceLines": 1127,
+      "sourceLines": 1166,
       "testFiles": [
         "packages/permissions/src/catalogue.test.ts",
         "packages/permissions/src/enforcement.test.ts",
@@ -4719,14 +4897,15 @@
         "PaymentExecutionEngine",
         "PaystackAdapter",
         "PerformanceAssuranceGateway",
-        "ReconciliationLedgerEngine"
+        "ReconciliationLedgerEngine",
+        "RefundPolicyService"
       ],
       "externalDependencies": [],
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/settlement-execution",
-      "sourceFiles": 4,
-      "sourceLines": 934,
+      "sourceFiles": 5,
+      "sourceLines": 1532,
       "testFiles": [
         "packages/settlement-execution/src/paystack-webhook.test.ts",
         "packages/settlement-execution/src/paystack.test.ts",
@@ -4734,6 +4913,7 @@
         "packages/settlement-execution/src/persisted-contracts-batch-c.test.ts",
         "packages/settlement-execution/src/persisted-contracts-batch-d.test.ts",
         "packages/settlement-execution/src/persisted-contracts.test.ts",
+        "packages/settlement-execution/src/refund-policy.test.ts",
         "packages/settlement-execution/src/settlement-execution.e2e.test.ts",
         "packages/settlement-execution/src/settlement-execution.integration.test.ts",
         "packages/settlement-execution/src/settlement-execution.non-custody.test.ts",
@@ -4744,7 +4924,7 @@
         "integration": 1,
         "performance": 0,
         "security": 0,
-        "unit": 8
+        "unit": 9
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -5000,6 +5180,132 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.unified-product-experience",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/product-configuration.ts"
+          ],
+          "query": "apps/web/lib/product-configuration.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/marketing.ts"
+          ],
+          "query": "apps/web/lib/marketing.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/product-carousel.tsx"
+          ],
+          "query": "apps/web/app/components/product-carousel.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/configuration-console.tsx"
+          ],
+          "query": "apps/web/app/components/configuration-console.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/settlement-execution/src/refund-policy.ts"
+          ],
+          "query": "packages/settlement-execution/src/refund-policy.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/configuration/src/index.ts"
+          ],
+          "query": "packages/configuration/src/index.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/components/app-navigation.tsx",
+            "apps/web/app/components/product-workspace-tools.tsx",
+            "apps/web/lib/product-model.ts",
+            "apps/web/lib/public-boundaries.test.ts"
+          ],
+          "query": "PRODUCT_PILLARS",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/configuration-app.ts",
+            "apps/web/lib/unified-product.postgres.test.ts",
+            "packages/configuration/src/configuration.test.ts",
+            "packages/configuration/src/index.ts"
+          ],
+          "query": "ConfigurationService",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/refund-requests/[id]/approve/route.ts",
+            "apps/web/app/api/v1/refund-requests/route.ts",
+            "apps/web/lib/provider-operations.ts",
+            "apps/web/lib/unified-product.postgres.test.ts",
+            "packages/settlement-execution/src/refund-policy.test.ts",
+            "packages/settlement-execution/src/refund-policy.ts",
+            "packages/settlement-execution/src/settlement-execution.non-custody.test.ts"
+          ],
+          "query": "RefundPolicyService",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/configuration/src/configuration.test.ts"
+          ],
+          "query": "packages/configuration/src/configuration.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/marketing.test.ts"
+          ],
+          "query": "apps/web/lib/marketing.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/settlement-execution/src/refund-policy.test.ts"
+          ],
+          "query": "packages/settlement-execution/src/refund-policy.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 12 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 12,
+      "status": "implemented",
+      "title": "Unified governed product, conversion and configuration experience",
+      "totalProbes": 12
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "persistence.async-domain-repository-interface",
       "kind": "platform",
       "onDefaultBranch": true,
@@ -5035,9 +5341,11 @@
             "apps/web/lib/financial-reads.ts",
             "apps/web/lib/flow-app.ts",
             "apps/web/lib/flow-relay-queue.ts",
+            "apps/web/lib/marketing.ts",
             "apps/web/lib/performance-facts.ts",
             "apps/web/lib/persistence.ts",
             "apps/web/lib/provider-events.ts",
+            "apps/web/lib/record-documents.ts",
             "apps/web/lib/settlement-facts.ts",
             "packages/agent-runtime/src/index.ts",
             "packages/agent-runtime/src/registration.ts",
@@ -5046,6 +5354,7 @@
             "packages/agreement-intelligence/src/index.ts",
             "packages/audit-ledger/src/index.ts",
             "packages/completion-assurance/src/index.ts",
+            "packages/configuration/src/index.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/durability-coverage.test.ts",
             "packages/database-testing/src/postgres-store.postgres.test.ts",
@@ -5102,6 +5411,7 @@
             "packages/settlement-assurance/src/index.ts",
             "packages/settlement-execution/src/index.ts",
             "packages/settlement-execution/src/performance-assurance-gateway.ts",
+            "packages/settlement-execution/src/refund-policy.ts",
             "packages/settlement-execution/src/settlement-execution.non-custody.test.ts",
             "packages/shared/src/trust.test.ts",
             "packages/shared/src/trust.ts",
@@ -5397,6 +5707,7 @@
           "kind": "symbol",
           "matches": [
             "apps/web/lib/provider-events.postgres.test.ts",
+            "apps/web/lib/unified-product.postgres.test.ts",
             "packages/audit-ledger/src/audit-ledger.postgres.test.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
@@ -5467,6 +5778,7 @@
             "apps/web/lib/flow-relay-queue.postgres.test.ts",
             "apps/web/lib/provider-events.postgres.test.ts",
             "apps/web/lib/record-reads.postgres.test.ts",
+            "apps/web/lib/unified-product.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/index.ts",
@@ -5768,8 +6080,10 @@
           "kind": "symbol",
           "matches": [
             "apps/web/lib/flow-relay-worker.ts",
+            "apps/web/lib/marketing-app.ts",
             "apps/web/lib/provider-events.postgres.test.ts",
             "apps/web/lib/provider-webhook.ts",
+            "apps/web/lib/unified-product.postgres.test.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
@@ -6584,6 +6898,16 @@
             "apps/web/app/api/v1/completion-certificates/[id]/verification/route.ts",
             "apps/web/app/api/v1/completion-certificates/[id]/verify/route.ts",
             "apps/web/app/api/v1/completion-certificates/route.ts",
+            "apps/web/app/api/v1/configuration-catalog/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/approve/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/monitor/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/publish/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/review/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/simulate/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/supersede/route.ts",
+            "apps/web/app/api/v1/configurations/[id]/validate/route.ts",
+            "apps/web/app/api/v1/configurations/route.ts",
+            "apps/web/app/api/v1/contextual-assistance/route.ts",
             "apps/web/app/api/v1/contract-analysis/route.ts",
             "apps/web/app/api/v1/contract-drafts/[id]/submit/route.ts",
             "apps/web/app/api/v1/contract-drafts/route.ts",
@@ -6594,6 +6918,7 @@
             "apps/web/app/api/v1/contract-versions/route.ts",
             "apps/web/app/api/v1/contracts/[id]/route.ts",
             "apps/web/app/api/v1/contracts/route.ts",
+            "apps/web/app/api/v1/conversions/route.ts",
             "apps/web/app/api/v1/corrective-action-plans/[id]/complete/route.ts",
             "apps/web/app/api/v1/corrective-action-plans/[id]/verify/route.ts",
             "apps/web/app/api/v1/corrective-action-plans/route.ts",
@@ -6689,6 +7014,7 @@
             "apps/web/app/api/v1/model-registrations/[id]/deprecate/route.ts",
             "apps/web/app/api/v1/model-registrations/route.ts",
             "apps/web/app/api/v1/negotiation-rounds/route.ts",
+            "apps/web/app/api/v1/notifications/route.ts",
             "apps/web/app/api/v1/organizations/route.ts",
             "apps/web/app/api/v1/parties/[id]/verification-requests/route.ts",
             "apps/web/app/api/v1/parties/route.ts",
@@ -6715,6 +7041,7 @@
             "apps/web/app/api/v1/performance-scorecards/route.ts",
             "apps/web/app/api/v1/permissions/evaluate/route.ts",
             "apps/web/app/api/v1/portfolio-snapshots/route.ts",
+            "apps/web/app/api/v1/product-context/route.ts",
             "apps/web/app/api/v1/progress-records/route.ts",
             "apps/web/app/api/v1/providers/paystack/collections/route.ts",
             "apps/web/app/api/v1/providers/paystack/customers/route.ts",
@@ -6731,6 +7058,9 @@
             "apps/web/app/api/v1/recommendations/route.ts",
             "apps/web/app/api/v1/reconciliation-records/[id]/route.ts",
             "apps/web/app/api/v1/reconciliation-records/route.ts",
+            "apps/web/app/api/v1/record-documents/route.ts",
+            "apps/web/app/api/v1/refund-requests/[id]/approve/route.ts",
+            "apps/web/app/api/v1/refund-requests/route.ts",
             "apps/web/app/api/v1/release-requests/[id]/cancel/route.ts",
             "apps/web/app/api/v1/release-requests/[id]/evaluate/route.ts",
             "apps/web/app/api/v1/release-requests/[id]/route.ts",
@@ -6740,6 +7070,7 @@
             "apps/web/app/api/v1/roles/route.ts",
             "apps/web/app/api/v1/scope-items/[id]/confirm/route.ts",
             "apps/web/app/api/v1/scope-items/route.ts",
+            "apps/web/app/api/v1/search/route.ts",
             "apps/web/app/api/v1/settlement-assurance-indices/route.ts",
             "apps/web/app/api/v1/signature-packages/route.ts",
             "apps/web/app/api/v1/success-metrics/[id]/confirm/route.ts",
@@ -7019,7 +7350,7 @@
         "vitest run packages/governance-core/src/governance-core.test.ts --testNamePattern=10"
       ],
       "location": "package.json",
-      "message": "certify:payment-triggers certifies packages/governance-core using batch number 10, but catalog engine 10 (Enterprise Configuration) maps to no implementation package. The certify:* batch numbering and the catalog engine numbering are two different identifier spaces using the same numbers.",
+      "message": "certify:payment-triggers certifies packages/governance-core using batch number 10, but catalog engine 10 (Enterprise Configuration) maps to packages/configuration. The certify:* batch numbering and the catalog engine numbering are two different identifier spaces using the same numbers.",
       "rule": "catalog/certification-numbering-collision",
       "severity": "warning",
       "subject": "certify:payment-triggers"
@@ -7218,6 +7549,13 @@
         ]
       },
       {
+        "compositionRoot": "apps/web/lib/configuration-app.ts",
+        "registeredEngines": [
+          "ConfigurationService",
+          "ContractAuthoringEngine"
+        ]
+      },
+      {
         "compositionRoot": "apps/web/lib/flow-app.ts",
         "registeredEngines": [
           "NotificationEngine"
@@ -7227,6 +7565,24 @@
         "compositionRoot": "apps/web/lib/governed-analysis.test.ts",
         "registeredEngines": [
           "AiGatewayEngine"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/marketing-app.ts",
+        "registeredEngines": [
+          "MarketingService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/marketing.test.ts",
+        "registeredEngines": [
+          "MarketingService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/provider-operations.ts",
+        "registeredEngines": [
+          "RefundPolicyService"
         ]
       },
       {
@@ -7306,6 +7662,15 @@
           "VendorCustomerPerformanceEngine",
           "WorkflowDependencyIntelligenceEngine",
           "WorkflowIntelligenceEngine"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/unified-product.postgres.test.ts",
+        "registeredEngines": [
+          "ConfigurationService",
+          "ContractAuthoringEngine",
+          "MarketingService",
+          "RefundPolicyService"
         ]
       }
     ],

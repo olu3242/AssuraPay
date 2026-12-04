@@ -27,15 +27,18 @@
 
 ## Blocked
 
-Nothing blocked.
+| Capability | Status | Blocked by |
+| --- | --- | --- |
+| engine:10 | partial | engine:09 |
 
 ## Awaiting live infrastructure
 
 None.
 
-## Completed (79)
+## Completed (80)
 
 - delivery.repository-harmonization
+- delivery.unified-product-experience
 - engine:01
 - engine:02
 - engine:03

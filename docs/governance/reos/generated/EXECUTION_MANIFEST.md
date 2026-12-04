@@ -10,14 +10,14 @@
 | Repository | assurapay |
 | Version | 0.1.0 |
 | Branch | feat/gap-harmonization |
-| HEAD | adfbfa9d1bb29f9e256b9e186f21a2a7f1c5304c |
+| HEAD | c640ad5c946709fec981d972b9d3d214f4fb2049 |
 | Worktree clean | no |
-| Manifest digest | 575da0500f6f |
+| Manifest digest | 6bd0e26f14c6 |
 | REOS version | 1.0.0 |
 
 ## Architecture
 
-- Packages: 30
+- Packages: 31
 - Applications: 1
 - Waves: 6
 - Canonical chain: Contract → PerformanceBlueprint → Milestone → DefinitionOfDonePackage → ExecutionWorkspace → CompletionCertificate → PaymentEligibility → FinancialEntitlement → ReleaseRequest → PaymentInstruction → ReconciliationRecord
@@ -26,10 +26,10 @@
 
 | Lifecycle | Count |
 | --- | --- |
-| implementing | 2 |
-| certified | 3 |
+| implementing | 3 |
+| certified | 4 |
 | released | 76 |
-| deferred | 2 |
+| deferred | 1 |
 
 ## Engine reconciliation
 
@@ -47,7 +47,7 @@ from repository evidence: package presence, test files, and certification wiring
 | 07 | Compliance Foundation | 1 | Deferred | deferred | deferred | — | no |
 | 08 | Audit & Evidence Ledger | 1 | Conditionally implemented | implemented | released | packages/audit-ledger | **yes** |
 | 09 | Notification & Communication | 1 | Conditionally implemented | partial | implementing | packages/notifications | no |
-| 10 | Enterprise Configuration | 1 | Deferred | deferred | deferred | — | no |
+| 10 | Enterprise Configuration | 1 | Conditionally implemented | partial | implementing | packages/configuration | no |
 | 11 | Contract Authoring | 2 | — | implemented | released | packages/agreement-creation | no |
 | 12 | Clause Intelligence | 2 | — | implemented | released | packages/agreement-creation | no |
 | 13 | Negotiation | 2 | — | implemented | released | packages/agreement-creation | no |
@@ -104,6 +104,7 @@ from repository evidence: package presence, test files, and certification wiring
 | Capability | Title | Status | Lifecycle | Probes | Rationale |
 | --- | --- | --- | --- | --- | --- |
 | delivery.repository-harmonization | Harmonized credential tooling, delivery retries and lifecycle workspaces | implemented | certified | 19/19 | All 19 evidence probes satisfied at HEAD. |
+| delivery.unified-product-experience | Unified governed product, conversion and configuration experience | implemented | certified | 12/12 | All 12 evidence probes satisfied at HEAD. |
 | persistence.async-domain-repository-interface | Asynchronous domain repository interface (satisfied by removal) | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
 | persistence.async-repository-interface | Asynchronous repository interface | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
 | persistence.domain-store-durability | Domain store durability for Engines 06-70 | implemented | released | 8/8 | All 8 evidence probes satisfied at HEAD. |
@@ -135,7 +136,7 @@ from repository evidence: package presence, test files, and certification wiring
 | warning | catalog/certification-numbering-collision | certify:dod certifies packages/governance-core using batch number 08, but catalog engine 08 (Audit & Evidence Ledger) maps to packages/audit-ledger. The certify:* batch numbering and the catalog engine numbering are two different identifier spaces using the same numbers. |
 | warning | catalog/certification-numbering-collision | certify:execution certifies packages/governance-core using batch number 06, but catalog engine 06 (Counterparty & Transaction Risk) maps to packages/progressive-trust. The certify:* batch numbering and the catalog engine numbering are two different identifier spaces using the same numbers. |
 | warning | catalog/certification-numbering-collision | certify:milestones certifies packages/governance-core using batch number 07, but catalog engine 07 (Compliance Foundation) maps to no implementation package. The certify:* batch numbering and the catalog engine numbering are two different identifier spaces using the same numbers. |
-| warning | catalog/certification-numbering-collision | certify:payment-triggers certifies packages/governance-core using batch number 10, but catalog engine 10 (Enterprise Configuration) maps to no implementation package. The certify:* batch numbering and the catalog engine numbering are two different identifier spaces using the same numbers. |
+| warning | catalog/certification-numbering-collision | certify:payment-triggers certifies packages/governance-core using batch number 10, but catalog engine 10 (Enterprise Configuration) maps to packages/configuration. The certify:* batch numbering and the catalog engine numbering are two different identifier spaces using the same numbers. |
 | warning | catalog/status-divergence | Engine 01 (Identity & Digital Trust) is declared "Conditionally implemented" but repository evidence shows "implemented". |
 | warning | catalog/status-divergence | Engine 02 (Organization & Multi-Tenant) is declared "Conditionally implemented" but repository evidence shows "implemented". |
 | warning | catalog/status-divergence | Engine 03 (Roles, Permissions & Governance) is declared "Conditionally implemented" but repository evidence shows "implemented". |
@@ -149,14 +150,15 @@ from repository evidence: package presence, test files, and certification wiring
 
 ## Execution backlog
 
-2 open item(s). Highest-priority first.
+3 open item(s). Highest-priority first.
 
 | Capability | Title | Lifecycle | Priority | Executable | Blocked by | Blocks |
 | --- | --- | --- | --- | --- | --- | --- |
 | engine:06 | Engine 06 — Counterparty & Transaction Risk | implementing | 106 | yes | — | 54 |
 | engine:09 | Engine 09 — Notification & Communication | implementing | 109 | yes | — | 51 |
+| engine:10 | Engine 10 — Enterprise Configuration | implementing | 110 | no | engine:09 | 50 |
 
 ## Certification coverage
 
 - Certification scripts: 87
-- Packages without a certification script: packages/agreement-atlas, packages/database, packages/database-testing, packages/domain, packages/domain-contracts, packages/flow-orchestration, packages/notifications, packages/progressive-trust
+- Packages without a certification script: packages/agreement-atlas, packages/configuration, packages/database, packages/database-testing, packages/domain, packages/domain-contracts, packages/flow-orchestration, packages/notifications, packages/progressive-trust
