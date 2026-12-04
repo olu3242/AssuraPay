@@ -52,6 +52,18 @@ test('public page fits every required viewport and keeps proprietary modules out
       ),
       String(width),
     ).toBe(true);
+    expect(
+      await page
+        .locator('.conversion-nav')
+        .locator('a:visible,button:visible,summary:visible')
+        .evaluateAll((controls) =>
+          controls.every((control) => {
+            const bounds = control.getBoundingClientRect();
+            return bounds.left >= 0 && bounds.right <= innerWidth;
+          }),
+        ),
+      `Header controls at ${width}px`,
+    ).toBe(true);
     await expect(page.locator('header.app-navigation')).toHaveCount(0);
   }
   const html = await (await page.request.get('/')).text();

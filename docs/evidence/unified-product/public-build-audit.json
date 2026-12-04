@@ -51,46 +51,52 @@
   "widths": [
     {
       "width": 320,
-      "fits": true
+      "fits": true,
+      "controlsFit": true
     },
     {
       "width": 390,
-      "fits": true
+      "fits": true,
+      "controlsFit": true
     },
     {
       "width": 768,
-      "fits": true
+      "fits": true,
+      "controlsFit": true
     },
     {
       "width": 1024,
-      "fits": true
+      "fits": true,
+      "controlsFit": true
     },
     {
       "width": 1440,
-      "fits": true
+      "fits": true,
+      "controlsFit": true
     },
     {
       "width": 1920,
-      "fits": true
+      "fits": true,
+      "controlsFit": true
     }
   ],
   "performance": {
     "paints": [
       {
         "name": "first-paint",
-        "startTime": 716
+        "startTime": 844
       },
       {
         "name": "first-contentful-paint",
-        "startTime": 716
+        "startTime": 844
       }
     ],
     "navigation": [
       {
-        "duration": 112.90000003576279
+        "duration": 111.90000003576279
       }
     ],
-    "resourceCount": 13
+    "resourceCount": 14
   },
   "limitations": [
     "No provider certification or authenticated workflow claim",

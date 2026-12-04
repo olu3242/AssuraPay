@@ -833,6 +833,7 @@
 @media (max-width: 400px) {
   .conversion-mobile-menu summary {
     font-size: 11px;
+    list-style: none;
   }
   .conversion-nav {
     padding: 14px 12px;
@@ -841,7 +842,7 @@
     font-size: 18px;
   }
   .conversion-nav > div {
-    gap: 6px;
+    gap: 4px;
   }
   .conversion-nav > div > a:not(.button) {
     font-size: 12px;
