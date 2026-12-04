@@ -805,6 +805,7 @@
 }
 .conversion-mobile-menu summary {
   cursor: pointer;
+  white-space: nowrap;
 }
 .conversion-mobile-menu nav {
   position: absolute;
@@ -840,6 +841,10 @@
     font-size: 18px;
   }
   .conversion-nav > div {
-    gap: 8px;
+    gap: 6px;
+  }
+  .conversion-nav > div > a:not(.button) {
+    font-size: 12px;
+    white-space: nowrap;
   }
 }

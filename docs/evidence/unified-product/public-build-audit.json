@@ -78,19 +78,19 @@
     "paints": [
       {
         "name": "first-paint",
-        "startTime": 632
+        "startTime": 716
       },
       {
         "name": "first-contentful-paint",
-        "startTime": 632
+        "startTime": 716
       }
     ],
     "navigation": [
       {
-        "duration": 160.69999998807907
+        "duration": 112.90000003576279
       }
     ],
-    "resourceCount": 14
+    "resourceCount": 13
   },
   "limitations": [
     "No provider certification or authenticated workflow claim",
