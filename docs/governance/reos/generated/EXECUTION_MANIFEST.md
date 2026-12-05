@@ -10,9 +10,9 @@
 | Repository | assurapay |
 | Version | 0.1.0 |
 | Branch | feat/gap-harmonization |
-| HEAD | b8b7c4757388fd8f5a9c9bfe22f496dcfe495c07 |
+| HEAD | f0d2f612e8db078296ea01b048a2bec3fd88e0ec |
 | Worktree clean | no |
-| Manifest digest | 542c2b41e5b0 |
+| Manifest digest | 2cf71d607edf |
 | REOS version | 1.0.0 |
 
 ## Architecture

@@ -1,20 +1,25 @@
 -- Extend canonical governed records; no duplicate invitation or identity tables.
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM trust_records WHERE collection = 'identities'
+    AND tenant_id IS NULL AND workspace_id IS NULL
     AND coalesce(status,'ACTIVE') <> 'DELETED' AND payload->>'email' IS NOT NULL
     GROUP BY lower(btrim(payload->>'email')) HAVING count(*) > 1)
     OR EXISTS (SELECT 1 FROM trust_records WHERE collection = 'authenticationMethods'
+      AND tenant_id IS NULL AND workspace_id IS NULL
       AND payload->>'provider' = 'supabase' AND payload->>'providerSubjectReference' IS NOT NULL
       GROUP BY payload->>'providerSubjectReference' HAVING count(*) > 1) THEN
     RAISE EXCEPTION 'IDENTITY_DUPLICATE_REVIEW_REQUIRED';
   END IF;
 END $$;
+-- Global identity uniqueness is confined to the canonical tenant-neutral plane.
 CREATE UNIQUE INDEX identity_active_email_unique
   ON trust_records (lower(btrim(payload->>'email')))
-  WHERE collection = 'identities' AND coalesce(status,'ACTIVE') <> 'DELETED';
+  WHERE collection = 'identities' AND tenant_id IS NULL AND workspace_id IS NULL
+    AND coalesce(status,'ACTIVE') <> 'DELETED';
 CREATE UNIQUE INDEX identity_supabase_subject_unique
   ON trust_records ((payload->>'providerSubjectReference'))
-  WHERE collection = 'authenticationMethods' AND payload->>'provider' = 'supabase';
+  WHERE collection = 'authenticationMethods' AND tenant_id IS NULL AND workspace_id IS NULL
+    AND payload->>'provider' = 'supabase';
 
 CREATE UNIQUE INDEX counterparty_invitation_active_contact
   ON trust_records (workspace_id, (payload->>'contractId'), (payload->>'recipientHash'))

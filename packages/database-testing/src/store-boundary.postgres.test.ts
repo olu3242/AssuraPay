@@ -6,7 +6,11 @@ import {
   REQUIRED_STORE_TABLES,
   applyMigrations,
 } from '@assurapay/database';
-import { createTestDatabaseInstance, migrationsDirectory, requireTestDatabaseUrl } from './index';
+import {
+  createTestDatabaseInstance,
+  migrationsDirectory,
+  requireTestDatabaseUrl,
+} from './index';
 import type { TestDatabase } from './index';
 
 /**
@@ -43,7 +47,9 @@ let database: TestDatabase;
 
 beforeAll(async () => {
   database = await createTestDatabaseInstance();
-  await applyMigrations(database.sql, migrationsDirectory(), { appliedBy: 'integration-test' });
+  await applyMigrations(database.sql, migrationsDirectory(), {
+    appliedBy: 'integration-test',
+  });
 }, 300_000);
 
 afterAll(async () => {
@@ -56,7 +62,9 @@ afterAll(async () => {
  * An allow-list rather than a filter on a naming pattern: an exemption that a table could fall into
  * by being named a certain way is an exemption the next table gets by accident.
  */
-const UNSCOPED_BY_DESIGN: readonly string[] = Object.freeze(['trust_migration_ledger']);
+const UNSCOPED_BY_DESIGN: readonly string[] = Object.freeze([
+  'trust_migration_ledger',
+]);
 
 type BoundaryRow = {
   relname: string;
@@ -84,17 +92,26 @@ describe('integration: every store-routed table forces the trust boundary', () =
 
     for (const table of REQUIRED_STORE_TABLES) {
       const found = state.get(table);
-      expect(found, `${table} is required by the store but absent from the database`).toBeDefined();
+      expect(
+        found,
+        `${table} is required by the store but absent from the database`,
+      ).toBeDefined();
       if (UNSCOPED_BY_DESIGN.includes(table)) {
         // Asserted in the other direction, so the exemption cannot quietly grow: this table must have
         // no boundary, and if somebody adds one the runner breaks and this says why.
-        expect(found?.enabled, `${table} is exempt by design and must carry no boundary`).toBe(false);
+        expect(
+          found?.enabled,
+          `${table} is exempt by design and must carry no boundary`,
+        ).toBe(false);
         continue;
       }
       if (!found?.forced) unforced.push(table);
     }
 
-    expect(unforced, 'store-routed tables that do not FORCE row-level security').toEqual([]);
+    expect(
+      unforced,
+      'store-routed tables that do not FORCE row-level security',
+    ).toEqual([]);
   }, 300_000);
 
   it('predicates every one of their policies on the trust scope', async () => {
@@ -114,14 +131,40 @@ describe('integration: every store-routed table forces the trust boundary', () =
       if (UNSCOPED_BY_DESIGN.includes(table)) continue;
 
       const policies = await database.sql<
-        { policyname: string; qual: string | null; with_check: string | null }[]
+        {
+          policyname: string;
+          permissive: string;
+          qual: string | null;
+          with_check: string | null;
+        }[]
       >`
-        SELECT policyname, qual, with_check FROM pg_policies
+        SELECT policyname, permissive, qual, with_check FROM pg_policies
         WHERE schemaname = 'public' AND tablename = ${table}
       `;
       if (policies.length === 0) {
         offenders.push(`${table}: no policy`);
         continue;
+      }
+
+      const actorPrivatePolicies = [
+        'invitation_identity_links_actor',
+        'invitation_identity_links_restrict',
+      ];
+      if (table === 'trust_records') {
+        expect(
+          policies
+            .filter((policy) =>
+              actorPrivatePolicies.includes(policy.policyname),
+            )
+            .map((policy) => policy.policyname)
+            .sort(),
+        ).toEqual([...actorPrivatePolicies].sort());
+        expect(
+          policies.find(
+            (policy) =>
+              policy.policyname === 'invitation_identity_links_restrict',
+          )?.permissive,
+        ).toBe('RESTRICTIVE');
       }
 
       for (const policy of policies) {
@@ -136,12 +179,39 @@ describe('integration: every store-routed table forces the trust boundary', () =
             offenders.push(`${table}.${policy.policyname}: no ${name} clause`);
             continue;
           }
+          if (
+            table === 'trust_records' &&
+            actorPrivatePolicies.includes(policy.policyname)
+          ) {
+            // Actor-private inbox links deliberately have no tenant. Both policy
+            // arms must retain their collection, null-scope and principal binding;
+            // the restrictive companion prevents older permissive global policies
+            // from exposing them. Real cross-actor denial is also exercised by
+            // counterparty-invitations.postgres.test.ts.
+            for (const required of [
+              "'invitationIdentityLinks'",
+              'tenant_id IS NULL',
+              'workspace_id IS NULL',
+              'principal_id = trust_current_actor()',
+            ]) {
+              if (!clause.includes(required))
+                offenders.push(
+                  `${table}.${policy.policyname}: ${name} lacks actor-private boundary ${required}`,
+                );
+            }
+            continue;
+          }
           if (!clause.includes('trust_current_tenant()'))
-            offenders.push(`${table}.${policy.policyname}: ${name} does not reach the trust tenant`);
+            offenders.push(
+              `${table}.${policy.policyname}: ${name} does not reach the trust tenant`,
+            );
           // The thirty-five domain aggregates are workspace-scoped as well, because an aggregate
           // belongs to one workspace and a tenant-only predicate would show a caller every
           // workspace in its tenant.
-          if (workspaceScoped.has(table) && !clause.includes('trust_current_workspace()'))
+          if (
+            workspaceScoped.has(table) &&
+            !clause.includes('trust_current_workspace()')
+          )
             offenders.push(
               `${table}.${policy.policyname}: ${name} does not reach the trust workspace`,
             );
@@ -149,7 +219,10 @@ describe('integration: every store-routed table forces the trust boundary', () =
       }
     }
 
-    expect(offenders, 'store-routed policies not predicated on the trust scope').toEqual([]);
+    expect(
+      offenders,
+      'store-routed policies not predicated on the trust scope',
+    ).toEqual([]);
   }, 300_000);
 
   it('routes no collection to a table it does not require at startup', async () => {
@@ -167,15 +240,25 @@ describe('integration: every store-routed table forces the trust boundary', () =
     const required = new Set(REQUIRED_STORE_TABLES);
     expect(required.size).toBe(REQUIRED_STORE_TABLES.length);
 
-    const unrequired = POSTGRES_ROUTED_TABLES.filter((table) => !required.has(table));
-    expect(unrequired, 'tables the store routes to that readiness does not require').toEqual([]);
+    const unrequired = POSTGRES_ROUTED_TABLES.filter(
+      (table) => !required.has(table),
+    );
+    expect(
+      unrequired,
+      'tables the store routes to that readiness does not require',
+    ).toEqual([]);
 
     // Every routed table must also exist in the migrated schema. Requiring a table that readiness
     // checks but no migration creates would fail the host at startup rather than on first write, which
     // is the better failure but still a failure this suite can catch first.
     const present = new Set((await boundaries()).map((row) => row.relname));
-    const missing = POSTGRES_ROUTED_TABLES.filter((table) => !present.has(table));
-    expect(missing, 'tables the store routes to that the schema does not define').toEqual([]);
+    const missing = POSTGRES_ROUTED_TABLES.filter(
+      (table) => !present.has(table),
+    );
+    expect(
+      missing,
+      'tables the store routes to that the schema does not define',
+    ).toEqual([]);
   }, 300_000);
 });
 
@@ -190,7 +273,9 @@ describe('integration: the tables outside the store are reported, not asserted',
     const required = new Set(REQUIRED_STORE_TABLES);
     const outside = rows.filter((row) => !required.has(row.relname));
 
-    const enabledNotForced = outside.filter((row) => row.enabled && !row.forced).length;
+    const enabledNotForced = outside.filter(
+      (row) => row.enabled && !row.forced,
+    ).length;
     const noBoundary = outside.filter((row) => !row.enabled).length;
 
     // Asserted as a ceiling rather than an equality: activating another batch must be able to make

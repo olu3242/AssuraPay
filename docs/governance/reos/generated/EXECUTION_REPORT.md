@@ -7,16 +7,16 @@
 | Field | Value |
 | --- | --- |
 | Branch | feat/gap-harmonization |
-| HEAD | b8b7c4757388fd8f5a9c9bfe22f496dcfe495c07 |
+| HEAD | f0d2f612e8db078296ea01b048a2bec3fd88e0ec |
 | Worktree clean | no |
-| Uncommitted files | 77 |
-| Generated at | 2026-12-05T20:20:29.860Z |
+| Uncommitted files | 10 |
+| Generated at | 2026-12-05T20:41:19.145Z |
 
 ## Capability implemented
 
 `delivery.counterparty-onboarding` — lifecycle **certified**
 
-## Files modified (321)
+## Files modified (323)
 
 - `.env.example`
 - `.github/workflows/ci.yml`
@@ -231,6 +231,7 @@
 - `docs/governance/execution-ledger/adfbfa9d1bb2-delivery.repository-harmonization.json`
 - `docs/governance/execution-ledger/b8b7c4757388-delivery.counterparty-onboarding.json`
 - `docs/governance/execution-ledger/c640ad5c9467-delivery.unified-product-experience.json`
+- `docs/governance/execution-ledger/f0d2f612e8db-delivery.counterparty-onboarding.json`
 - `docs/governance/execution-ledger/f3641cb94ffc-delivery.repository-harmonization.json`
 - `docs/governance/execution-ledger/fd54a129acf5-delivery.release-iconography.json`
 - `docs/governance/reos/capability-registry.json`
@@ -283,6 +284,7 @@
 - `packages/database-testing/package.json`
 - `packages/database-testing/src/counterparty-invitations.postgres.test.ts`
 - `packages/database-testing/src/postgres-store.postgres.test.ts`
+- `packages/database-testing/src/store-boundary.postgres.test.ts`
 - `packages/database/src/batch-l-repository.ts`
 - `packages/database/src/postgres-store.ts`
 - `packages/database/src/transaction-concurrency.test.ts`
@@ -347,7 +349,7 @@
 | architecture | pass | 322 | 0 | 0 |
 | dependencies | pass | 32 | 0 | 2 |
 | security | pass | 491 | 0 | 0 |
-| execution-contract | pass | 297 | 0 | 1 |
+| execution-contract | pass | 299 | 0 | 1 |
 
 ### Findings
 
@@ -379,8 +381,8 @@ No newly introduced violations.
 
 ## Ledger
 
-Recorded as `b8b7c4757388-delivery.counterparty-onboarding` in `docs/governance/execution-ledger/`.
+Recorded as `f0d2f612e8db-delivery.counterparty-onboarding` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`b8b7c4757388fd8f5a9c9bfe22f496dcfe495c07`
+`f0d2f612e8db078296ea01b048a2bec3fd88e0ec`
