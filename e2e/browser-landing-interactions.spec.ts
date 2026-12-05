@@ -29,10 +29,15 @@ test('public outcomes support keyboard, pagination, theme persistence and mobile
     'data-theme',
     'dark',
   );
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByText('Menu', { exact: true }).click();
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.locator('.conversion-mobile-menu summary').click();
   await expect(
     page.getByRole('navigation', { name: 'Mobile navigation' }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Mobile navigation' })
+      .getByRole('link', { name: 'Log in' }),
   ).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(
