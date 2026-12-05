@@ -7,16 +7,16 @@
 | Field | Value |
 | --- | --- |
 | Branch | feat/gap-harmonization |
-| HEAD | 5bd647999b9382458ee1a4e69376e210ae9798b2 |
+| HEAD | fd54a129acf520bb520f504b9d5d958fe4c16c9d |
 | Worktree clean | no |
-| Uncommitted files | 45 |
-| Generated at | 2026-12-05T16:11:27.604Z |
+| Uncommitted files | 11 |
+| Generated at | 2026-12-05T16:18:46.565Z |
 
 ## Capability implemented
 
 `delivery.release-iconography` — lifecycle **certified**
 
-## Files modified (276)
+## Files modified (281)
 
 - `.env.example`
 - `.github/workflows/ci.yml`
@@ -194,6 +194,10 @@
 - `docs/evidence/release-iconography/local-audit.json`
 - `docs/evidence/release-iconography/local-desktop.png`
 - `docs/evidence/release-iconography/local-mobile.png`
+- `docs/evidence/release-iconography/preview-audit.json`
+- `docs/evidence/release-iconography/preview-desktop.png`
+- `docs/evidence/release-iconography/preview-mobile.png`
+- `docs/evidence/release-iconography/source-provenance.json`
 - `docs/evidence/unified-product/after-landing-desktop.png`
 - `docs/evidence/unified-product/after-landing-mobile.png`
 - `docs/evidence/unified-product/before-landing.png`
@@ -206,6 +210,7 @@
 - `docs/governance/execution-ledger/adfbfa9d1bb2-delivery.repository-harmonization.json`
 - `docs/governance/execution-ledger/c640ad5c9467-delivery.unified-product-experience.json`
 - `docs/governance/execution-ledger/f3641cb94ffc-delivery.repository-harmonization.json`
+- `docs/governance/execution-ledger/fd54a129acf5-delivery.release-iconography.json`
 - `docs/governance/reos/capability-registry.json`
 - `docs/governance/reos/generated/CERTIFICATION_REPORT.md`
 - `docs/governance/reos/generated/DEPENDENCY_RESOLUTION.md`
@@ -302,7 +307,7 @@
 | architecture | pass | 313 | 0 | 0 |
 | dependencies | pass | 32 | 0 | 2 |
 | security | pass | 472 | 0 | 0 |
-| execution-contract | pass | 254 | 0 | 2 |
+| execution-contract | pass | 257 | 0 | 2 |
 
 ### Findings
 
@@ -335,8 +340,8 @@ No newly introduced violations.
 
 ## Ledger
 
-Recorded as `5bd647999b93-delivery.release-iconography` in `docs/governance/execution-ledger/`.
+Recorded as `fd54a129acf5-delivery.release-iconography` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`5bd647999b9382458ee1a4e69376e210ae9798b2`
+`fd54a129acf520bb520f504b9d5d958fe4c16c9d`

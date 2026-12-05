@@ -55,3 +55,21 @@ Five public Chrome scenarios passed against the final production build served wi
 [Local audit](../evidence/release-iconography/local-audit.json), [desktop capture](../evidence/release-iconography/local-desktop.png), [mobile capture](../evidence/release-iconography/local-mobile.png). The audit records its baseline SHA and changed-source list rather than claiming a clean committed revision.
 
 The user explicitly limited the remaining work to local and public Preview checks. RC03–RC06 and hosted RC07 are deferred. Local source/public UI may proceed to Preview; hosted staging, controlled pilot and production remain NO-GO until their separate credentials, approvals, institutional arrangements and operational gates pass.
+
+## Certified source and public Preview
+
+Source candidate: `fd54a129acf520bb520f504b9d5d958fe4c16c9d`. [CI run 47540719663](https://github.com/olu3242/AssuraPay/actions/runs/47540719663) completed the `verify` job successfully. All eleven gates passed on a clean Linux checkout with Node v22.23.5; 1,257 tests across 145 files passed. Certification was generated at `2026-12-05T16:16:23.214Z` and provenance verified at `2026-12-05T16:16:23.842Z`. Its report digest is recorded in [source provenance](../evidence/release-iconography/source-provenance.json). The same report also passed the native local provenance command at this exact source HEAD before adding the evidence files.
+
+Vercel deployment `dpl_CCpjVMeS16564Pi26mYmF7TzzPvm` is READY as a Preview for that full source SHA: [public Preview](https://assura-pay-6h2mfz36l-eduradiusllc.vercel.app). The browser audit returned HTTP 200, observed 54 SVG icons, checked eight loaded scripts and public HTML for the declared internal markers, and found no browser errors. Keyboard, reduced motion, the compact mobile menu and every required viewport passed. The hosted audit does not assert source-map file inventory or a service-level performance guarantee.
+
+[Preview audit](../evidence/release-iconography/preview-audit.json), [desktop](../evidence/release-iconography/preview-desktop.png), [mobile](../evidence/release-iconography/preview-mobile.png). The temporary deployment access credential was removed after capture and is absent from this repository.
+
+The evidence commit following this candidate changes documentation, captures and generated repository metadata only. The cached certification continues to identify the source candidate honestly. Every later PR head must use its own `reos-<full SHA>` Actions artifact as the exact-head authority; a cached report for the preceding source is not a certificate for the evidence commit.
+
+| Scope | Decision | Reason |
+| --- | --- | --- |
+| Local source and public UI | GO | Eleven source gates and five public production-build browser scenarios passed. |
+| Public Preview | GO | Source SHA matched the READY deployment and the hosted public audit passed. |
+| Hosted staging | NO-GO | Approved hosted identity, durable browser configuration and provider certification are deferred. |
+| Controlled pilot | NO-GO | Provider approval, institutional arrangements, end-to-end reconciliation and operational evidence remain outstanding. |
+| Production | NO-GO | Required gates, human review and explicit authorization remain outstanding; live payments stay disabled. |

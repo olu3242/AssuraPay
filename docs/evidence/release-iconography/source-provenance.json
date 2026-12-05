@@ -1,0 +1,25 @@
+{
+  "head": "fd54a129acf520bb520f504b9d5d958fe4c16c9d",
+  "generatedAt": "2026-12-05T16:16:23.214Z",
+  "gateIds": [
+    "lint",
+    "typecheck",
+    "test:unit",
+    "test:integration",
+    "test:e2e",
+    "architecture",
+    "dependencies",
+    "security",
+    "contract",
+    "governance",
+    "build"
+  ],
+  "sourceClean": true,
+  "passed": true,
+  "checkedAt": "2026-12-05T16:16:23.842Z",
+  "reportSha256": "81c44f9088b5eb36b6ef94edcc6e3caa6e28aac7d0196d1f4f10540499faf296",
+  "node": "v22.23.5",
+  "platform": "linux",
+  "workflowRun": "https://github.com/olu3242/AssuraPay/actions/runs/47540719663",
+  "scope": "Repository certification only. Hosted identity, provider sandbox, and production readiness require separate evidence."
+}
