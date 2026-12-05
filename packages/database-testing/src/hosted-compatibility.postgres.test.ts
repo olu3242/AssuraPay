@@ -56,6 +56,23 @@ describe('Supabase PostgreSQL 17 migration compatibility', () => {
         await db.sql`SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
         WHERE n.nspname='public' AND p.prosecdef AND has_function_privilege('anon',p.oid,'EXECUTE')`,
       ).toEqual([]);
+      const reader = await db.provisionProbeRole!();
+      if (!/^probe_db_[a-z0-9]+$/.test(reader)) throw new Error('CATALOG_PROBE_ROLE_INVALID');
+      await db.sql.unsafe(`GRANT SELECT ON trust_migration_ledger TO "${reader}"`);
+      const read = await db.sql.begin(async tx => {
+        await tx.unsafe(`SET LOCAL ROLE "${reader}"`);
+        return tx<{ n: number }[]>`SELECT count(*)::int AS n FROM trust_migration_ledger`;
+      });
+      expect(read[0].n).toBe(applied.length);
+      const attemptCatalogWrite = () => db.sql.begin(async tx => {
+        await tx.unsafe(`SET LOCAL ROLE "${reader}"`);
+        await tx`INSERT INTO trust_migration_ledger (migration_id,checksum,applied_by,execution_ms,ordinal)
+          VALUES ('unauthorized_probe','test','unprivileged-reader',0,999)`;
+      });
+      await expect(attemptCatalogWrite()).rejects.toMatchObject({ code: '42501' });
+      // Even an accidental INSERT grant cannot bypass the owner-only RLS policy.
+      await db.sql.unsafe(`GRANT INSERT ON trust_migration_ledger TO "${reader}"`);
+      await expect(attemptCatalogWrite()).rejects.toMatchObject({ code: '42501' });
       expect(
         (await applyMigrations(db.sql, migrationsDirectory())).every(
           (row) => !row.applied,

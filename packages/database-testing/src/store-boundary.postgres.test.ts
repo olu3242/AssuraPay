@@ -96,15 +96,8 @@ describe('integration: every store-routed table forces the trust boundary', () =
         found,
         `${table} is required by the store but absent from the database`,
       ).toBeDefined();
-      if (UNSCOPED_BY_DESIGN.includes(table)) {
-        // Asserted in the other direction, so the exemption cannot quietly grow: this table must have
-        // no boundary, and if somebody adds one the runner breaks and this says why.
-        expect(
-          found?.enabled,
-          `${table} is exempt by design and must carry no boundary`,
-        ).toBe(false);
-        continue;
-      }
+      // The tenant-neutral migration catalog also forces RLS; its separate policies
+      // permit catalog reads with an explicit grant and restrict writes to its owner.
       if (!found?.forced) unforced.push(table);
     }
 

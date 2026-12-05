@@ -51,10 +51,10 @@ export type RlsCertification = {
 /**
  * Tables whose rows belong to a tenant or a workspace, and therefore must be governed.
  *
- * `trust_migration_ledger` is deliberately absent: it records which migrations ran, has
- * no tenant column, and is the same for every tenant. Forcing a policy onto it would
- * either deny the migration runner its own ledger or require a policy that permits
- * everything, which teaches a reader that these policies are decorative.
+ * `trust_migration_ledger` has no tenant column and is the same for every tenant.
+ * Its separate hosted security policy forces RLS with explicitly granted catalog
+ * reads and owner-only writes. It stays outside these tenant-isolation probes;
+ * hosted compatibility tests certify its privilege and owner boundary separately.
  */
 export const RLS_GOVERNED_TABLES: readonly string[] = Object.freeze([
   'trust_audit_records',
