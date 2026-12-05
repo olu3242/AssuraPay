@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 11.3.0
@@ -24,6 +27,21 @@ jobs:
       # architecture, dependency, security and contract validation, and the
       # production build. It is the single certification gate.
       - run: pnpm repo:certify
+      - name: Bind certification to the exact source revision
+        if: always()
+        run: pnpm certify:release-evidence
+        env:
+          RELEASE_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Publish exact revision certification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reos-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            docs/governance/reos/generated/certification.json
+            docs/governance/reos/generated/CERTIFICATION_REPORT.md
+            artifacts/release-certification/provenance.json
+          retention-days: 14
 
   # Durability is a separate job because it needs a database, and because it must
   # be impossible to satisfy without one. `certify:postgres` fails when
@@ -52,6 +70,9 @@ jobs:
           --health-retries 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 11.3.0
@@ -208,12 +229,12 @@ jobs:
           # local run certifies. The two environments now certify the same thing.
           CI: 'true'
 
-      - name: Publish browser traces on failure
+      - name: Publish browser screenshots on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: browser-failure-screenshots
+          path: test-results/**/*.png
           retention-days: 7
 
       - name: Prove the gate fails with no database configured

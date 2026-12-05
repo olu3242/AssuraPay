@@ -1,6 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { BusinessIcon } from './business-icon';
+import { PILLAR_ICONS, AGENT_ICONS, routeIcon } from '../../lib/iconography';
+import { StatusBadge } from './status-badge';
 import { scopedGet } from './scoped-fetch';
 import {
   PRODUCT_PILLARS,
@@ -51,7 +54,10 @@ export function ProductWorkspaceTools({ held }: { held: ReadonlySet<string> }) {
           onChange={(event) => setQuery(event.target.value)}
           type="search"
         />
-        <button className="button button--secondary">Search</button>
+        <button className="button button--secondary">
+          <BusinessIcon name="search" size="sm" />
+          Search
+        </button>
         <button
           type="button"
           onClick={() =>
@@ -63,7 +69,7 @@ export function ProductWorkspaceTools({ held }: { held: ReadonlySet<string> }) {
             )
           }
         >
-          Notifications
+          <BusinessIcon name="notification" size="sm" /> Notifications
         </button>
       </form>
       <p role="status">{message}</p>
@@ -72,7 +78,8 @@ export function ProductWorkspaceTools({ held }: { held: ReadonlySet<string> }) {
           {results.map((row) => (
             <li key={row.id}>
               <Link href={row.href}>
-                {row.type}: {row.title}
+                <BusinessIcon name={routeIcon(row.href)} size="sm" /> {row.type}
+                : {row.title}
               </Link>
             </li>
           ))}
@@ -80,12 +87,24 @@ export function ProductWorkspaceTools({ held }: { held: ReadonlySet<string> }) {
       ) : null}
       {notices.length ? (
         <aside className="card">
-          <h2>Your notifications</h2>
+          <h2 className="icon-heading">
+            <BusinessIcon name="notification" />
+            Your notifications
+          </h2>
           {notices.map((row) => (
             <article key={row.id}>
-              <h3>{row.subject}</h3>
+              <h3 className="icon-heading">
+                <BusinessIcon
+                  name="notification"
+                  size="sm"
+                  className="icon-attention"
+                />
+                {row.subject}
+              </h3>
               <p>{row.body}</p>
-              <small>Delivery: {row.status}</small>
+              <small>
+                Delivery: <StatusBadge status={row.status} />
+              </small>
             </article>
           ))}
           <Link href="/approvals">Open the approvals inbox</Link>
@@ -94,11 +113,20 @@ export function ProductWorkspaceTools({ held }: { held: ReadonlySet<string> }) {
       <nav className="product-sidebar" aria-label="Product areas">
         {PRODUCT_PILLARS.map((pillar) => (
           <details key={pillar.id}>
-            <summary>{pillar.title}</summary>
+            <summary>
+              <BusinessIcon name={PILLAR_ICONS[pillar.id]} />
+              {pillar.title}
+              <BusinessIcon
+                name="chevron-down"
+                size="sm"
+                className="icon-chevron"
+              />
+            </summary>
             <p>{pillar.description}</p>
             <Link href={pillar.href}>Open {pillar.title.toLowerCase()}</Link>
             {PRODUCT_MODULES[pillar.id].map((module) => (
               <Link key={module.href} href={module.href}>
+                <BusinessIcon name={routeIcon(module.href)} size="sm" />
                 {module.label}
               </Link>
             ))}
@@ -106,11 +134,23 @@ export function ProductWorkspaceTools({ held }: { held: ReadonlySet<string> }) {
         ))}
       </nav>
       <div className="product-toolbar">
-        <Link href="/approvals">Approvals & decisions</Link>
-        <Link href="/intelligence">Contextual assistance</Link>
-        <Link href="/scenarios">Illustrative scenarios</Link>
+        <Link href="/approvals">
+          <BusinessIcon name="approval" size="sm" />
+          Approvals & decisions
+        </Link>
+        <Link href="/intelligence" className="icon-assistance">
+          <BusinessIcon name="assistance" size="sm" />
+          Contextual assistance
+        </Link>
+        <Link href="/scenarios">
+          <BusinessIcon name="demo" size="sm" />
+          Illustrative scenarios
+        </Link>
         {held.has('configurations:read') ? (
-          <Link href="/configuration">Configuration Center</Link>
+          <Link href="/configuration">
+            <BusinessIcon name="configuration" size="sm" />
+            Configuration Center
+          </Link>
         ) : null}
       </div>
     </section>
@@ -145,7 +185,10 @@ export function ContextualAssistance() {
         {CONTEXTUAL_AGENTS.map((agent) => (
           <article key={agent.id}>
             <p className="eyebrow">Contextual assistance</p>
-            <h2>{agent.title}</h2>
+            <h2 className="icon-heading">
+              <BusinessIcon name={AGENT_ICONS[agent.id]} />
+              {agent.title}
+            </h2>
             <p>{agent.purpose}</p>
             {findings
               .filter((finding) => finding.agentId === agent.id)
@@ -156,7 +199,10 @@ export function ContextualAssistance() {
                   </Link>
                 </p>
               ))}
-            <Link href={agent.href}>Review the authoritative workspace →</Link>
+            <Link href={agent.href} className="icon-label">
+              <BusinessIcon name={routeIcon(agent.href)} size="sm" />
+              Review the authoritative workspace
+            </Link>
             <Link href="/configuration">Review capability configuration</Link>
           </article>
         ))}

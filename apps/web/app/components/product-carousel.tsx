@@ -1,4 +1,5 @@
 'use client';
+import { BusinessIcon } from './business-icon';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 export function ProductCarousel({
   label,
@@ -102,7 +103,7 @@ export function ProductCarousel({
           onClick={() => move(index - 1)}
           aria-label={`Previous ${label}`}
         >
-          ←
+          <BusinessIcon name="chevron-left" size="sm" />
         </button>
         <span>
           {activeIndex + 1} / {children.length}
@@ -115,7 +116,7 @@ export function ProductCarousel({
             aria-label={`Show ${label} ${position + 1}`}
             aria-current={position === activeIndex ? 'true' : undefined}
           >
-            ●
+            <span className="carousel-dot" />
           </button>
         ))}
         <button
@@ -123,7 +124,7 @@ export function ProductCarousel({
           onClick={() => move(index + 1)}
           aria-label={`Next ${label}`}
         >
-          →
+          <BusinessIcon name="chevron-right" size="sm" />
         </button>
         {autoplay ? (
           <button
@@ -131,6 +132,7 @@ export function ProductCarousel({
             onClick={() => setUserPaused((value) => !value)}
             aria-pressed={userPaused}
           >
+            <BusinessIcon name={userPaused ? 'play' : 'pause'} size="sm" />{' '}
             {userPaused ? 'Play' : 'Pause'}
           </button>
         ) : null}

@@ -232,6 +232,7 @@
       "certify:progress-measurement",
       "certify:quality-assurance",
       "certify:reconciliation-ledger",
+      "certify:release-evidence",
       "certify:renewal-relationship-intelligence",
       "certify:reos",
       "certify:runtime",
@@ -243,7 +244,7 @@
       "certify:vendor-customer-performance",
       "certify:workflow-intelligence"
     ],
-    "targets": 87,
+    "targets": 88,
     "unscripted": [
       "packages/agreement-atlas",
       "packages/configuration",
@@ -258,7 +259,17 @@
   },
   "dependencyGraph": [
     {
+      "blocks": [],
+      "dependsOn": [
+        "delivery.unified-product-experience"
+      ],
+      "id": "delivery.release-iconography",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
       "blocks": [
+        "delivery.release-iconography",
         "delivery.unified-product-experience"
       ],
       "dependsOn": [
@@ -270,7 +281,9 @@
       "status": "implemented"
     },
     {
-      "blocks": [],
+      "blocks": [
+        "delivery.release-iconography"
+      ],
       "dependsOn": [
         "delivery.repository-harmonization"
       ],
@@ -2605,6 +2618,7 @@
     },
     {
       "blocks": [
+        "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
@@ -2646,6 +2660,7 @@
     },
     {
       "blocks": [
+        "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
@@ -2666,6 +2681,7 @@
     },
     {
       "blocks": [
+        "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
@@ -2685,6 +2701,7 @@
     },
     {
       "blocks": [
+        "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
@@ -2735,6 +2752,7 @@
     },
     {
       "blocks": [
+        "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
@@ -2775,6 +2793,7 @@
     },
     {
       "blocks": [
+        "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
         "trust.supabase-authentication"
@@ -2806,6 +2825,7 @@
     },
     {
       "blocks": [
+        "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
@@ -2837,6 +2857,7 @@
     },
     {
       "blocks": [
+        "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
@@ -2867,6 +2888,7 @@
     },
     {
       "blocks": [
+        "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
@@ -2946,6 +2968,7 @@
     },
     {
       "blocks": [
+        "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience"
       ],
@@ -3841,11 +3864,12 @@
   "identity": {
     "branch": "feat/gap-harmonization",
     "clean": false,
-    "head": "c640ad5c946709fec981d972b9d3d214f4fb2049",
+    "head": "5bd647999b9382458ee1a4e69376e210ae9798b2",
     "repository": "assurapay",
     "version": "0.1.0"
   },
   "implementedCapabilities": [
+    "delivery.release-iconography",
     "delivery.repository-harmonization",
     "delivery.unified-product-experience",
     "engine:01",
@@ -3928,7 +3952,7 @@
     "trust.supabase-authentication"
   ],
   "lifecycleSummary": {
-    "certified": 4,
+    "certified": 5,
     "deferred": 1,
     "implemented": 0,
     "implementing": 3,
@@ -3937,7 +3961,7 @@
     "released": 76,
     "validated": 0
   },
-  "manifestDigest": "6bd0e26f14c6",
+  "manifestDigest": "d647ddecdedb",
   "missingCapabilities": [],
   "packages": [
     {
@@ -5001,6 +5025,114 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.release-iconography",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/business-icon.tsx"
+          ],
+          "query": "apps/web/app/components/business-icon.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/iconography.ts"
+          ],
+          "query": "apps/web/lib/iconography.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/RELEASE_ICONOGRAPHY_CERTIFICATION.md"
+          ],
+          "query": "docs/product/RELEASE_ICONOGRAPHY_CERTIFICATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/release-certification.ts"
+          ],
+          "query": "scripts/release-certification.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/components/app-navigation.tsx",
+            "apps/web/app/components/business-icon.tsx",
+            "apps/web/app/components/configuration-console.tsx",
+            "apps/web/app/components/conversion-landing.tsx",
+            "apps/web/app/components/lifecycle-console.tsx",
+            "apps/web/app/components/lifecycle-records.tsx",
+            "apps/web/app/components/lookup-input.tsx",
+            "apps/web/app/components/persona-workspace-console.tsx",
+            "apps/web/app/components/product-carousel.tsx",
+            "apps/web/app/components/product-workspace-tools.tsx",
+            "apps/web/app/components/record-view.tsx",
+            "apps/web/app/components/status-badge.tsx",
+            "apps/web/app/components/theme.tsx",
+            "apps/web/app/contact/page.tsx",
+            "apps/web/app/workspace/[persona]/page.tsx",
+            "apps/web/lib/iconography.test.ts"
+          ],
+          "query": "BusinessIcon",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/components/persona-workspace-console.tsx",
+            "apps/web/app/workspace/[persona]/page.tsx",
+            "apps/web/lib/iconography.test.ts",
+            "apps/web/lib/iconography.ts"
+          ],
+          "query": "PERSONA_ICONS",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/iconography.ts"
+          ],
+          "query": "STATUS_ICONS",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/iconography.test.ts"
+          ],
+          "query": "apps/web/lib/iconography.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/release-certification.test.ts"
+          ],
+          "query": "scripts/release-certification.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 9 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 9,
+      "status": "implemented",
+      "title": "Release evidence and semantic iconography harmonization",
+      "totalProbes": 9
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.repository-harmonization",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -5237,6 +5369,7 @@
           "matches": [
             "apps/web/app/components/app-navigation.tsx",
             "apps/web/app/components/product-workspace-tools.tsx",
+            "apps/web/lib/iconography.test.ts",
             "apps/web/lib/product-model.ts",
             "apps/web/lib/public-boundaries.test.ts"
           ],

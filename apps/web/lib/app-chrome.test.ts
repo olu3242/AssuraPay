@@ -186,7 +186,8 @@ describe('the stylesheet styles things that render', () => {
     // defect as a class defined and not used, seen from the other side.
     const defined = classesDefined(
       globals() +
-        readFileSync(path.join(APP, 'components', 'conversion.css'), 'utf8'),
+        readFileSync(path.join(APP, 'components', 'conversion.css'), 'utf8') +
+        readFileSync(path.join(APP, 'components', 'iconography.css'), 'utf8'),
     );
     const missing = [...classesUsed()].filter((name) => !defined.has(name));
     expect(missing).toEqual([]);

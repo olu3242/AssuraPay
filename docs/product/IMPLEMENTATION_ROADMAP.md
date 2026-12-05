@@ -16,6 +16,10 @@ The main browser gate uses a dedicated Supabase test project with SMTP routed to
 
 See [UNIFIED_PRODUCT_IMPLEMENTATION.md](UNIFIED_PRODUCT_IMPLEMENTATION.md) for B01–B10, CF01–CF10 and CV01–CV10, the six product groups, eight persona themes, versioned configuration, private scenario illustrations and conversion funnel. The public landing is for acquisition; internal architecture and operating workspaces require sign-in. Reviewed configuration remains bounded by canonical domain controls.
 
+## Release and iconography — December 5, 2026
+
+See [RELEASE_ICONOGRAPHY_CERTIFICATION.md](RELEASE_ICONOGRAPHY_CERTIFICATION.md) for RC01–RC08, IC01–IC10, the exact CI failure and Vercel naming mismatch. Public Preview readiness does not establish hosted identity or provider certification.
+
 ## Stage 1 — Execution Assurance Prototype
 
 **Status: Functionally proven; hardening continues.**

@@ -603,6 +603,29 @@
       },
       "certify": "certify",
       "notes": "User-approved B01-B10, conversion-first CV01-CV10 public scope and CF01-CF10. External credentials and hosted changes remain separately gated; live payments remain disabled."
+    },
+    {
+      "id": "delivery.release-iconography",
+      "title": "Release evidence and semantic iconography harmonization",
+      "kind": "platform",
+      "priority": 1,
+      "dependsOn": ["delivery.unified-product-experience"],
+      "evidence": {
+        "paths": [
+          "apps/web/app/components/business-icon.tsx",
+          "apps/web/lib/iconography.ts",
+          "docs/product/RELEASE_ICONOGRAPHY_CERTIFICATION.md",
+          "scripts/release-certification.ts"
+        ],
+        "symbols": ["BusinessIcon", "PERSONA_ICONS", "STATUS_ICONS"],
+        "tests": [
+          "apps/web/lib/iconography.test.ts",
+          "scripts/release-certification.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "One Lucide registry and semantic mappings, accessible status recognition, scoped Preview deployment and exact-candidate certification evidence. Provider-dependent RC checks remain separately blocked until approved access and credentials are verified."
     }
   ]
 }

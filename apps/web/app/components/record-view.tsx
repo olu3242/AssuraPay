@@ -1,6 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { BusinessIcon } from './business-icon';
+import { RECORD_TAB_ICONS, recordIcon } from '../../lib/iconography';
+import { StatusBadge } from './status-badge';
 import { formatMinor, scopedGet, type ScopedResult } from './scoped-fetch';
 
 /** Authorized record details, connected references, documents, activity and immutable audit evidence. */
@@ -76,18 +79,17 @@ export function RecordView({ type, id }: { type: string; id: string }) {
   >();
   const [audit, setAudit] = useState<ScopedResult<AuditPayload> | undefined>();
   const [tab, setTab] = useState<Tab>('details');
-  const [documents, setDocuments] =
-    useState<
-      ScopedResult<
-        {
-          id: string;
-          kind: string;
-          title: string;
-          documentHash?: string;
-          status?: string;
-        }[]
-      >
-    >();
+  const [documents, setDocuments] = useState<
+    ScopedResult<
+      {
+        id: string;
+        kind: string;
+        title: string;
+        documentHash?: string;
+        status?: string;
+      }[]
+    >
+  >();
   const [layout, setLayout] = useState<{
     fields: string[];
     tabs: string[];
@@ -132,6 +134,7 @@ export function RecordView({ type, id }: { type: string; id: string }) {
   if (!record)
     return (
       <p className="lead" role="status" data-testid="record-loading">
+        <BusinessIcon name="processing" className="icon-processing" size="sm" />{' '}
         Loading the record…
       </p>
     );
@@ -231,6 +234,7 @@ export function RecordView({ type, id }: { type: string; id: string }) {
               data-testid={`record-tab-${key}`}
               onClick={() => setTab(key)}
             >
+              <BusinessIcon name={RECORD_TAB_ICONS[key]} size="sm" />
               {label}
             </button>
           ))}
@@ -238,7 +242,10 @@ export function RecordView({ type, id }: { type: string; id: string }) {
 
       {tab === 'details' && (
         <section className="card" data-testid="record-details">
-          <h2>{payload.title}</h2>
+          <h2 className="icon-heading">
+            <BusinessIcon name={recordIcon(type)} />
+            {payload.title}
+          </h2>
           <p className="eyebrow" data-testid="record-id">
             {payload.record.id as string}
           </p>
@@ -247,7 +254,11 @@ export function RecordView({ type, id }: { type: string; id: string }) {
               <div key={field} data-testid="record-field">
                 <dt>{humanise(field)}</dt>
                 <dd data-testid={`record-field-${field}`}>
-                  {renderValue(field, value, currency)}
+                  {field === 'status' && typeof value === 'string' ? (
+                    <StatusBadge status={value} />
+                  ) : (
+                    renderValue(field, value, currency)
+                  )}
                 </dd>
               </div>
             ))}
@@ -277,6 +288,7 @@ export function RecordView({ type, id }: { type: string; id: string }) {
                     data-testid="record-parent"
                   >
                     <a href={`/records/${entry.type}/${entry.id}`}>
+                      <BusinessIcon name={recordIcon(entry.type)} size="sm" />{' '}
                       {entry.title}: {entry.label}
                     </a>
                   </li>
@@ -302,6 +314,7 @@ export function RecordView({ type, id }: { type: string; id: string }) {
                       data-testid="record-child"
                     >
                       <a href={`/records/${entry.type}/${entry.id}`}>
+                        <BusinessIcon name={recordIcon(entry.type)} size="sm" />{' '}
                         {entry.title}: {entry.label}
                       </a>
                     </li>
@@ -351,8 +364,9 @@ export function RecordView({ type, id }: { type: string; id: string }) {
               <ul>
                 {documents.value.map((row) => (
                   <li key={row.id}>
-                    <strong>{row.title}</strong> · {row.status} · reference{' '}
-                    {row.id}
+                    <strong>{row.title}</strong> ·{' '}
+                    {row.status ? <StatusBadge status={row.status} /> : null} ·
+                    reference {row.id}
                     {row.documentHash ? (
                       <p>
                         Recorded digest: <code>{row.documentHash}</code>

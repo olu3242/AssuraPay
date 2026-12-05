@@ -10,6 +10,8 @@ import {
 } from '../../lib/lifecycle-actions';
 import { scopedGet, scopedRequest } from './scoped-fetch';
 import { LookupInput } from './lookup-input';
+import { BusinessIcon } from './business-icon';
+import { actionIcon } from '../../lib/iconography';
 import { LifecycleRecords } from './lifecycle-records';
 
 type Values = Record<string, unknown>;
@@ -348,7 +350,13 @@ function ActionForm({
       onSubmit={submit}
       data-testid={`action-${action.id}`}
     >
-      <h2>{action.title}</h2>
+      <h2 className="icon-heading">
+        <BusinessIcon
+          name={actionIcon(action.id, action.financial)}
+          className={action.financial ? 'icon-financial-approval' : undefined}
+        />
+        {action.title}
+      </h2>
       {presets?.performanceTemplates?.length &&
       ['deliverable', 'milestone', 'completion-rules'].includes(action.id) ? (
         <label>
@@ -457,6 +465,17 @@ function ActionForm({
         </label>
       ) : null}
       <button type="submit" className="button button--primary" disabled={busy}>
+        <BusinessIcon
+          name={busy ? 'processing' : actionIcon(action.id, action.financial)}
+          size="sm"
+          className={
+            busy
+              ? 'icon-processing'
+              : action.financial
+                ? 'icon-financial-approval'
+                : undefined
+          }
+        />{' '}
         {busy ? 'Recording…' : action.title}
       </button>
       {message ? (
@@ -464,6 +483,11 @@ function ActionForm({
           role={message.ok ? 'status' : 'alert'}
           data-testid={message.ok ? 'action-success' : 'action-error'}
         >
+          <BusinessIcon
+            name={message.ok ? 'confirmed' : 'exception'}
+            size="sm"
+            className={message.ok ? 'icon-confirmation' : undefined}
+          />{' '}
           {message.text}
         </p>
       ) : null}

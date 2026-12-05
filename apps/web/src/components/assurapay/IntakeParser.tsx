@@ -17,7 +17,7 @@ import {
   Circle,
   CheckCircle2,
   PencilLine,
-} from 'lucide-react';
+} from '../../../app/components/business-icon';
 import { parseAgreementText, templates, templateText } from './templates';
 
 export default function IntakeParser({
@@ -163,9 +163,6 @@ export default function IntakeParser({
                 onTextChange(event.target.value);
                 setSource('Pasted agreement');
               }}
-              placeholder={
-                'Website redesign\nBuyer: Northstar\nSeller: Meridian\nMilestone 1: Discovery | $4,500'
-              }
             />
             <small>
               Use Buyer:, Seller:, Total: and Milestone 1: Title | $amount. USD

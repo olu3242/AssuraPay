@@ -22,3 +22,5 @@ apps/web/apps/
 /artifacts/local-verification/
 .env.*.local
 /supabase/.temp/
+
+/artifacts/release-certification/

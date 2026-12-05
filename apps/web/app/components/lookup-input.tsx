@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { scopedGet } from './scoped-fetch';
+import { BusinessIcon } from './business-icon';
 export function LookupInput({
   id,
   value,
@@ -34,7 +35,8 @@ export function LookupInput({
     };
   }, [value]);
   return (
-    <>
+    <div className="icon-input">
+      <BusinessIcon name="search" size="sm" />
       <input
         id={id}
         required={required}
@@ -50,6 +52,6 @@ export function LookupInput({
           </option>
         ))}
       </datalist>
-    </>
+    </div>
   );
 }

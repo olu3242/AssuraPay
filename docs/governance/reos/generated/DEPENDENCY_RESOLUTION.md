@@ -35,8 +35,9 @@
 
 None.
 
-## Completed (80)
+## Completed (81)
 
+- delivery.release-iconography
 - delivery.repository-harmonization
 - delivery.unified-product-experience
 - engine:01

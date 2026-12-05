@@ -120,7 +120,8 @@
     "certify:batch14": "npm run certify && npm run test:integration && npm run test:e2e && npm run build",
     "certify:audit-ledger": "vitest run packages/audit-ledger",
     "certify:runtime": "vitest run packages/runtime apps/web/lib",
-    "certify:browser": "playwright test"
+    "certify:browser": "playwright test",
+    "certify:release-evidence": "node scripts/release-certification.ts"
   },
   "dependencies": {
     "framer-motion": "^11.11.9",

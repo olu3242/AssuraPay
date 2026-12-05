@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import { BusinessIcon } from './business-icon';
+import { PILLAR_ICONS } from '../../lib/iconography';
 import { PRODUCT_PILLARS, productPillarForPath } from '../../lib/product-model';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -166,6 +168,7 @@ export function AppNavigation() {
               productPillarForPath(pathname) === section.id ? 'page' : undefined
             }
           >
+            <BusinessIcon name={PILLAR_ICONS[section.id]} size="sm" />
             {section.label}
           </Link>
         ))}
@@ -198,7 +201,7 @@ export function AppNavigation() {
             href="/contracts"
             data-testid="new-agreement"
           >
-            New agreement
+            <BusinessIcon name="create" size="sm" /> New agreement
           </Link>
         )}
         {/* Last in the row, and present whether or not a workspace is active: the theme is a reading

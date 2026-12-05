@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import './components/conversion.css';
+import './components/iconography.css';
 import { THEME_BOOTSTRAP } from './components/theme-contract';
 export const metadata: Metadata = {
   title: 'AssuraPay',

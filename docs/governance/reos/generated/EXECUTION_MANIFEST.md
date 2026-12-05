@@ -10,9 +10,9 @@
 | Repository | assurapay |
 | Version | 0.1.0 |
 | Branch | feat/gap-harmonization |
-| HEAD | c640ad5c946709fec981d972b9d3d214f4fb2049 |
+| HEAD | 5bd647999b9382458ee1a4e69376e210ae9798b2 |
 | Worktree clean | no |
-| Manifest digest | 6bd0e26f14c6 |
+| Manifest digest | d647ddecdedb |
 | REOS version | 1.0.0 |
 
 ## Architecture
@@ -27,7 +27,7 @@
 | Lifecycle | Count |
 | --- | --- |
 | implementing | 3 |
-| certified | 4 |
+| certified | 5 |
 | released | 76 |
 | deferred | 1 |
 
@@ -103,6 +103,7 @@ from repository evidence: package presence, test files, and certification wiring
 
 | Capability | Title | Status | Lifecycle | Probes | Rationale |
 | --- | --- | --- | --- | --- | --- |
+| delivery.release-iconography | Release evidence and semantic iconography harmonization | implemented | certified | 9/9 | All 9 evidence probes satisfied at HEAD. |
 | delivery.repository-harmonization | Harmonized credential tooling, delivery retries and lifecycle workspaces | implemented | certified | 19/19 | All 19 evidence probes satisfied at HEAD. |
 | delivery.unified-product-experience | Unified governed product, conversion and configuration experience | implemented | certified | 12/12 | All 12 evidence probes satisfied at HEAD. |
 | persistence.async-domain-repository-interface | Asynchronous domain repository interface (satisfied by removal) | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
@@ -160,5 +161,5 @@ from repository evidence: package presence, test files, and certification wiring
 
 ## Certification coverage
 
-- Certification scripts: 87
+- Certification scripts: 88
 - Packages without a certification script: packages/agreement-atlas, packages/configuration, packages/database, packages/database-testing, packages/domain, packages/domain-contracts, packages/flow-orchestration, packages/notifications, packages/progressive-trust

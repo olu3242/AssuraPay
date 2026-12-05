@@ -11,7 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
-} from 'lucide-react';
+} from '../../../app/components/business-icon';
 import { templates, type Template, type MilestoneStatus } from './templates';
 
 const statusLabels = {

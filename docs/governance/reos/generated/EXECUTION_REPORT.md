@@ -7,16 +7,16 @@
 | Field | Value |
 | --- | --- |
 | Branch | feat/gap-harmonization |
-| HEAD | c640ad5c946709fec981d972b9d3d214f4fb2049 |
+| HEAD | 5bd647999b9382458ee1a4e69376e210ae9798b2 |
 | Worktree clean | no |
-| Uncommitted files | 12 |
-| Generated at | 2026-12-04T23:48:35.984Z |
+| Uncommitted files | 45 |
+| Generated at | 2026-12-05T16:11:27.604Z |
 
 ## Capability implemented
 
-`delivery.unified-product-experience` — lifecycle **certified**
+`delivery.release-iconography` — lifecycle **certified**
 
-## Files modified (257)
+## Files modified (276)
 
 - `.env.example`
 - `.github/workflows/ci.yml`
@@ -84,11 +84,14 @@
 - `apps/web/app/components/agreement-intake-preview.tsx`
 - `apps/web/app/components/app-navigation.tsx`
 - `apps/web/app/components/bootstrap-console.tsx`
+- `apps/web/app/components/business-icon.tsx`
 - `apps/web/app/components/configuration-console.tsx`
 - `apps/web/app/components/conversion-consent.tsx`
 - `apps/web/app/components/conversion-landing.tsx`
 - `apps/web/app/components/conversion-report.tsx`
 - `apps/web/app/components/conversion.css`
+- `apps/web/app/components/icon-reveal.tsx`
+- `apps/web/app/components/iconography.css`
 - `apps/web/app/components/lead-form.tsx`
 - `apps/web/app/components/lifecycle-console.tsx`
 - `apps/web/app/components/lifecycle-records.tsx`
@@ -101,6 +104,8 @@
 - `apps/web/app/components/protected-shell.tsx`
 - `apps/web/app/components/record-view.tsx`
 - `apps/web/app/components/scoped-fetch.ts`
+- `apps/web/app/components/status-badge.tsx`
+- `apps/web/app/components/theme.tsx`
 - `apps/web/app/configuration/page.tsx`
 - `apps/web/app/contact/page.tsx`
 - `apps/web/app/contracts/[[...path]]/page.tsx`
@@ -144,6 +149,8 @@
 - `apps/web/lib/flow-relay-queue.ts`
 - `apps/web/lib/flow-relay-worker.test.ts`
 - `apps/web/lib/flow-relay-worker.ts`
+- `apps/web/lib/iconography.test.ts`
+- `apps/web/lib/iconography.ts`
 - `apps/web/lib/integration-readiness.test.ts`
 - `apps/web/lib/integration-readiness.ts`
 - `apps/web/lib/lifecycle-actions.test.ts`
@@ -178,14 +185,22 @@
 - `apps/web/lib/trust-app.ts`
 - `apps/web/lib/unified-product.postgres.test.ts`
 - `apps/web/package.json`
+- `apps/web/src/components/assurapay/AssuraPayLanding.tsx`
+- `apps/web/src/components/assurapay/AssuraPayTemplateCarousel.tsx`
+- `apps/web/src/components/assurapay/IntakeParser.tsx`
+- `apps/web/src/components/assurapay/templates.ts`
 - `docs/DATA_SCHEMA.md`
 - `docs/ENGINE_CATALOG.md`
+- `docs/evidence/release-iconography/local-audit.json`
+- `docs/evidence/release-iconography/local-desktop.png`
+- `docs/evidence/release-iconography/local-mobile.png`
 - `docs/evidence/unified-product/after-landing-desktop.png`
 - `docs/evidence/unified-product/after-landing-mobile.png`
 - `docs/evidence/unified-product/before-landing.png`
 - `docs/evidence/unified-product/public-build-audit.json`
 - `docs/governance/execution-ledger/1ef37f36afd2-runtime.migration-directory.json`
 - `docs/governance/execution-ledger/1ef37f36afd2-trust.supabase-authentication.json`
+- `docs/governance/execution-ledger/5bd647999b93-delivery.release-iconography.json`
 - `docs/governance/execution-ledger/6be35a49f408-delivery.unified-product-experience.json`
 - `docs/governance/execution-ledger/INDEX.md`
 - `docs/governance/execution-ledger/adfbfa9d1bb2-delivery.repository-harmonization.json`
@@ -205,6 +220,7 @@
 - `docs/product/HARMONIZATION_REPORT.md`
 - `docs/product/IMPLEMENTATION_ROADMAP.md`
 - `docs/product/RC1_GAP_MATRIX.md`
+- `docs/product/RELEASE_ICONOGRAPHY_CERTIFICATION.md`
 - `docs/product/UNIFIED_PRODUCT_IMPLEMENTATION.md`
 - `docs/security/SUPABASE_AUTHENTICATION.md`
 - `e2e/authentication.ts`
@@ -221,6 +237,7 @@
 - `e2e/browser-record-page-e2e.spec.ts`
 - `landing-page.html`
 - `next.config.js`
+- `package.json`
 - `packages/agent-runtime/src/index.ts`
 - `packages/agent-runtime/src/registration.ts`
 - `packages/agent-runtime/src/workspace-policy.test.ts`
@@ -271,6 +288,8 @@
 - `pnpm-lock.yaml`
 - `scripts/persona-authentication.mjs`
 - `scripts/provision-persona-tester.mjs`
+- `scripts/release-certification.test.ts`
+- `scripts/release-certification.ts`
 - `supabase/migrations/20261204214521_governed_product_configuration.sql`
 - `tsconfig.json`
 - `vitest.config.ts`
@@ -282,8 +301,8 @@
 | --- | --- | --- | --- | --- |
 | architecture | pass | 313 | 0 | 0 |
 | dependencies | pass | 32 | 0 | 2 |
-| security | pass | 467 | 0 | 0 |
-| execution-contract | pass | 238 | 0 | 2 |
+| security | pass | 472 | 0 | 0 |
+| execution-contract | pass | 254 | 0 | 2 |
 
 ### Findings
 
@@ -316,8 +335,8 @@ No newly introduced violations.
 
 ## Ledger
 
-Recorded as `c640ad5c9467-delivery.unified-product-experience` in `docs/governance/execution-ledger/`.
+Recorded as `5bd647999b93-delivery.release-iconography` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`c640ad5c946709fec981d972b9d3d214f4fb2049`
+`5bd647999b9382458ee1a4e69376e210ae9798b2`

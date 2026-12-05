@@ -2,6 +2,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { scopedGet, scopedRequest } from './scoped-fetch';
 import { AccessAdministration } from './access-administration';
+import { BusinessIcon } from './business-icon';
+import { CONFIGURATION_ICONS } from '../../lib/iconography';
+import { StatusBadge } from './status-badge';
 import { CONTEXTUAL_AGENTS, INDUSTRY_TEMPLATES } from '../../lib/product-model';
 const examples: Record<string, Record<string, unknown>> = {
   organization: {
@@ -385,6 +388,12 @@ export function ConfigurationConsole() {
                 setBase('');
               }}
             >
+              <BusinessIcon
+                name={
+                  CONFIGURATION_ICONS[key as keyof typeof CONFIGURATION_ICONS]
+                }
+                size="sm"
+              />
               {label}
             </button>
           ))}
@@ -397,7 +406,14 @@ export function ConfigurationConsole() {
           <a href="/providers">Provider sandbox</a>
         </nav>
         <div>
-          <h2>{names[kind]}</h2>
+          <h2 className="icon-heading">
+            <BusinessIcon
+              name={
+                CONFIGURATION_ICONS[kind as keyof typeof CONFIGURATION_ICONS]
+              }
+            />
+            {names[kind]}
+          </h2>
           {kind === 'organization' ? <AccessAdministration /> : null}
           {kind === 'performance' ? (
             <div className="product-toolbar">
@@ -543,6 +559,11 @@ export function ConfigurationConsole() {
             ) : null}
             <Editor value={payload} onChange={setPayload} />
             <button className="button button--primary" disabled={busy}>
+              <BusinessIcon
+                name={busy ? 'processing' : 'draft'}
+                size="sm"
+                className={busy ? 'icon-processing' : undefined}
+              />{' '}
               Save draft version
             </button>
           </form>
@@ -584,7 +605,7 @@ export function ConfigurationConsole() {
               <article className="configuration-record" key={version.id}>
                 <h3>{version.name}</h3>
                 <p>
-                  {version.state} ·{' '}
+                  <StatusBadge status={version.state} /> ·{' '}
                   {new Date(version.createdAt).toLocaleString()}
                 </p>
                 <small>Content hash: {version.contentHash.slice(0, 16)}…</small>

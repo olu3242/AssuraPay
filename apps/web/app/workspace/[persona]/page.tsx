@@ -3,6 +3,8 @@ import {
   withPageIdentity,
 } from '../../../lib/protected-page';
 import { notFound } from 'next/navigation';
+import { BusinessIcon } from '../../components/business-icon';
+import { PERSONA_ICONS } from '../../../lib/iconography';
 import {
   PERSONA_WORKSPACES,
   type PersonaWorkspaceId,
@@ -42,7 +44,12 @@ async function PersonaWorkspacePage({
     <main className="shell" data-persona={workspace.id}>
       <PersonaWorkspaceSwitcher current={workspace.id as PersonaWorkspaceId} />
       <p className="eyebrow">{workspace.title}</p>
-      <h1>{workspace.purpose}</h1>
+      <h1 className="icon-heading">
+        <span className="icon-persona">
+          <BusinessIcon name={PERSONA_ICONS[workspace.id]} size="lg" />
+        </span>
+        {workspace.purpose}
+      </h1>
       <PersonaWorkspaceConsole workspace={workspace} />
     </main>
   );

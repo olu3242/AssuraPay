@@ -75,6 +75,7 @@
     }
   ],
   "completed": [
+    "delivery.release-iconography",
     "delivery.repository-harmonization",
     "delivery.unified-product-experience",
     "engine:01",
@@ -303,7 +304,7 @@
       "title": "Engine 09 — Notification & Communication"
     }
   ],
-  "head": "c640ad5c946709fec981d972b9d3d214f4fb2049",
+  "head": "5bd647999b9382458ee1a4e69376e210ae9798b2",
   "rejected": [
     {
       "id": "engine:09",

@@ -4,6 +4,8 @@ import { scopedGet } from './scoped-fetch';
 import { ProductWorkspaceTools } from './product-workspace-tools';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { BusinessIcon } from './business-icon';
+import { PERSONA_ICONS, routeIcon } from '../../lib/iconography';
 import {
   PERSONA_WORKSPACES,
   type PersonaWorkspace,
@@ -201,7 +203,10 @@ export function PersonaWorkspaceConsole({
           {reachable.map((item) => (
             <article className="card" key={item.href}>
               <h2>
-                <Link href={item.href}>{item.label}</Link>
+                <Link href={item.href} className="icon-label">
+                  <BusinessIcon name={routeIcon(item.href)} />
+                  {item.label}
+                </Link>
               </h2>
             </article>
           ))}
@@ -247,6 +252,7 @@ export function PersonaWorkspaceSwitcher({
             aria-current={entry.id === current ? 'page' : undefined}
             data-persona={entry.id}
           >
+            <BusinessIcon name={PERSONA_ICONS[entry.id]} size="sm" />{' '}
             {entry.title}
           </Link>
         ),
@@ -359,7 +365,10 @@ function WorkspaceDashboard({ held }: { held: Set<string> }) {
     <section className="grid" data-testid="workspace-dashboard">
       {mayReadApprovals && (
         <article className="card" data-testid="tile-approvals">
-          <p className="eyebrow">Waiting for your decision</p>
+          <p className="eyebrow icon-label">
+            <BusinessIcon name="approval" size="sm" />
+            Waiting for your decision
+          </p>
           {waiting === 'loading' ? (
             <p>Checking…</p>
           ) : waiting === 'unavailable' ? (
@@ -376,7 +385,10 @@ function WorkspaceDashboard({ held }: { held: Set<string> }) {
 
       {mayReadPosition && (
         <article className="card" data-testid="tile-position">
-          <p className="eyebrow">Financial position</p>
+          <p className="eyebrow icon-label">
+            <BusinessIcon name="finance" size="sm" />
+            Financial position
+          </p>
           {positions === 'loading' ? (
             <p>Checking…</p>
           ) : positions === 'unavailable' ? (

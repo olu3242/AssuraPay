@@ -7,6 +7,114 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.release-iconography",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/business-icon.tsx"
+          ],
+          "query": "apps/web/app/components/business-icon.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/iconography.ts"
+          ],
+          "query": "apps/web/lib/iconography.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/RELEASE_ICONOGRAPHY_CERTIFICATION.md"
+          ],
+          "query": "docs/product/RELEASE_ICONOGRAPHY_CERTIFICATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/release-certification.ts"
+          ],
+          "query": "scripts/release-certification.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/components/app-navigation.tsx",
+            "apps/web/app/components/business-icon.tsx",
+            "apps/web/app/components/configuration-console.tsx",
+            "apps/web/app/components/conversion-landing.tsx",
+            "apps/web/app/components/lifecycle-console.tsx",
+            "apps/web/app/components/lifecycle-records.tsx",
+            "apps/web/app/components/lookup-input.tsx",
+            "apps/web/app/components/persona-workspace-console.tsx",
+            "apps/web/app/components/product-carousel.tsx",
+            "apps/web/app/components/product-workspace-tools.tsx",
+            "apps/web/app/components/record-view.tsx",
+            "apps/web/app/components/status-badge.tsx",
+            "apps/web/app/components/theme.tsx",
+            "apps/web/app/contact/page.tsx",
+            "apps/web/app/workspace/[persona]/page.tsx",
+            "apps/web/lib/iconography.test.ts"
+          ],
+          "query": "BusinessIcon",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/components/persona-workspace-console.tsx",
+            "apps/web/app/workspace/[persona]/page.tsx",
+            "apps/web/lib/iconography.test.ts",
+            "apps/web/lib/iconography.ts"
+          ],
+          "query": "PERSONA_ICONS",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/iconography.ts"
+          ],
+          "query": "STATUS_ICONS",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/iconography.test.ts"
+          ],
+          "query": "apps/web/lib/iconography.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/release-certification.test.ts"
+          ],
+          "query": "scripts/release-certification.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 9 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 9,
+      "status": "implemented",
+      "title": "Release evidence and semantic iconography harmonization",
+      "totalProbes": 9
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.repository-harmonization",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -243,6 +351,7 @@
           "matches": [
             "apps/web/app/components/app-navigation.tsx",
             "apps/web/app/components/product-workspace-tools.tsx",
+            "apps/web/lib/iconography.test.ts",
             "apps/web/lib/product-model.ts",
             "apps/web/lib/public-boundaries.test.ts"
           ],
@@ -2310,12 +2419,12 @@
       "totalProbes": 6
     }
   ],
-  "head": "c640ad5c946709fec981d972b9d3d214f4fb2049",
+  "head": "5bd647999b9382458ee1a4e69376e210ae9798b2",
   "reosVersion": "1.0.0",
   "stage": "forensics",
   "summary": {
     "deferred": 0,
-    "implemented": 24,
+    "implemented": 25,
     "lost": 0,
     "missing": 0,
     "partial": 0,

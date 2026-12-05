@@ -4,7 +4,7 @@ import {
   Code2,
   Globe2,
   type LucideIcon,
-} from 'lucide-react';
+} from '../../../app/components/business-icon';
 
 export type MilestoneStatus = 'completed' | 'in_progress' | 'pending';
 export interface Template {
