@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { userFacingServiceError } from '../../lib/service-errors';
 
 /**
  * The first surface in AssuraPay that actually calls the platform.
@@ -85,14 +86,14 @@ function slugify(value: string): string {
     .slice(0, 60);
 }
 
-/** The route's own error text, so a refusal is legible rather than generic. */
+/** Public wording keeps configuration and filesystem diagnostics on the server. */
 async function failureOf(response: Response): Promise<string> {
   const body = (await response.json().catch(() => null)) as {
     error?: string;
     message?: string;
   } | null;
   return (
-    body?.error ?? body?.message ?? `${response.status} ${response.statusText}`
+    body?.message ?? userFacingServiceError(body?.error)
   );
 }
 

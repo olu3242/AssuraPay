@@ -1,4 +1,5 @@
 import { loadAssertionKeyring, loadGatewayConfig } from '@assurapay/identity';
+import { validateSupabaseProject } from '@assurapay/shared';
 
 /** This validates configuration only. It never claims a provider account or domain is certified. */
 export function integrationReadiness(env: Record<string, string | undefined>, durable: boolean): { ready: boolean; code: string } {
@@ -6,6 +7,7 @@ export function integrationReadiness(env: Record<string, string | undefined>, du
   try {
     const url = new URL(env.SUPABASE_URL ?? '');
     if (url.protocol !== 'https:' || !env.SUPABASE_PUBLISHABLE_KEY?.startsWith('sb_publishable_')) return { ready: false, code: 'AUTHENTICATION_PROVIDER_UNCONFIGURED' };
+    if (env.SUPABASE_PROJECT_REF || env.VERCEL_ENV) validateSupabaseProject(env, env.DATABASE_URL);
     loadAssertionKeyring(env);
     loadGatewayConfig(env);
   } catch { return { ready: false, code: 'AUTHENTICATION_CONFIGURATION_REQUIRED' }; }

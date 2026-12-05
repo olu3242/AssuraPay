@@ -24,3 +24,5 @@ apps/web/apps/
 /supabase/.temp/
 
 /artifacts/release-certification/
+
+.vercel

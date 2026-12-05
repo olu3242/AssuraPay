@@ -261,6 +261,17 @@
     {
       "blocks": [],
       "dependsOn": [
+        "delivery.counterparty-onboarding"
+      ],
+      "id": "delivery.auth-runtime-remediation",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.auth-runtime-remediation"
+      ],
+      "dependsOn": [
         "delivery.release-iconography"
       ],
       "id": "delivery.counterparty-onboarding",
@@ -269,6 +280,7 @@
     },
     {
       "blocks": [
+        "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding"
       ],
       "dependsOn": [
@@ -280,6 +292,7 @@
     },
     {
       "blocks": [
+        "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.unified-product-experience"
@@ -294,6 +307,7 @@
     },
     {
       "blocks": [
+        "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.release-iconography"
       ],
@@ -2631,6 +2645,7 @@
     },
     {
       "blocks": [
+        "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2674,6 +2689,7 @@
     },
     {
       "blocks": [
+        "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2696,6 +2712,7 @@
     },
     {
       "blocks": [
+        "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2717,6 +2734,7 @@
     },
     {
       "blocks": [
+        "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2769,6 +2787,7 @@
     },
     {
       "blocks": [
+        "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2811,6 +2830,7 @@
     },
     {
       "blocks": [
+        "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2844,6 +2864,7 @@
     },
     {
       "blocks": [
+        "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2877,6 +2898,7 @@
     },
     {
       "blocks": [
+        "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2909,6 +2931,7 @@
     },
     {
       "blocks": [
+        "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2990,6 +3013,7 @@
     },
     {
       "blocks": [
+        "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -3887,11 +3911,12 @@
   "identity": {
     "branch": "feat/gap-harmonization",
     "clean": false,
-    "head": "f0d2f612e8db078296ea01b048a2bec3fd88e0ec",
+    "head": "975b573532132ae5bd7adb03edcd6f2a4ecaa87b",
     "repository": "assurapay",
     "version": "0.1.0"
   },
   "implementedCapabilities": [
+    "delivery.auth-runtime-remediation",
     "delivery.counterparty-onboarding",
     "delivery.release-iconography",
     "delivery.repository-harmonization",
@@ -3976,7 +4001,7 @@
     "trust.supabase-authentication"
   ],
   "lifecycleSummary": {
-    "certified": 6,
+    "certified": 7,
     "deferred": 1,
     "implemented": 0,
     "implementing": 3,
@@ -3985,7 +4010,7 @@
     "released": 76,
     "validated": 0
   },
-  "manifestDigest": "2cf71d607edf",
+  "manifestDigest": "8c41c76d65d9",
   "missingCapabilities": [],
   "packages": [
     {
@@ -4244,9 +4269,10 @@
       "moduleType": null,
       "name": "@assurapay/database",
       "sourceFiles": 22,
-      "sourceLines": 12253,
+      "sourceLines": 12271,
       "testFiles": [
         "packages/database/src/async-conformance.test.ts",
+        "packages/database/src/postgres-client.test.ts",
         "packages/database/src/rls-certification.test.ts",
         "packages/database/src/schema-ownership.test.ts",
         "packages/database/src/transaction-concurrency.test.ts",
@@ -4258,7 +4284,7 @@
         "integration": 1,
         "performance": 0,
         "security": 0,
-        "unit": 5
+        "unit": 6
       },
       "workspaceDependencies": [
         "@assurapay/domain-contracts",
@@ -4284,6 +4310,7 @@
         "packages/database-testing/src/engine-identity.test.ts",
         "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
         "packages/database-testing/src/flow-trigger.postgres.test.ts",
+        "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
         "packages/database-testing/src/identity-plane-rls.postgres.test.ts",
         "packages/database-testing/src/migrations.postgres.test.ts",
         "packages/database-testing/src/money-integrality.postgres.test.ts",
@@ -4314,7 +4341,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 31
+        "unit": 32
       },
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
@@ -4578,7 +4605,7 @@
       "moduleType": null,
       "name": "@assurapay/identity",
       "sourceFiles": 6,
-      "sourceLines": 1483,
+      "sourceLines": 1488,
       "testFiles": [
         "packages/identity/src/assertions.test.ts",
         "packages/identity/src/credential-login.test.ts",
@@ -4886,7 +4913,7 @@
       "moduleType": null,
       "name": "@assurapay/runtime",
       "sourceFiles": 4,
-      "sourceLines": 737,
+      "sourceLines": 749,
       "testFiles": [
         "packages/runtime/src/config.test.ts",
         "packages/runtime/src/migrations-directory.test.ts",
@@ -4993,14 +5020,17 @@
     },
     {
       "directory": "packages/shared",
-      "exportedClasses": [],
+      "exportedClasses": [
+        "SupabaseProjectError"
+      ],
       "externalDependencies": [],
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/shared",
-      "sourceFiles": 2,
-      "sourceLines": 545,
+      "sourceFiles": 3,
+      "sourceLines": 634,
       "testFiles": [
+        "packages/shared/src/supabase-project.test.ts",
         "packages/shared/src/trust.test.ts"
       ],
       "tests": {
@@ -5008,7 +5038,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 1
+        "unit": 2
       },
       "workspaceDependencies": []
     },
@@ -5053,6 +5083,167 @@
     }
   ],
   "platformCapabilities": [
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "delivery.auth-runtime-remediation",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "config/supabase-project.json"
+          ],
+          "query": "config/supabase-project.json",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/shared/src/supabase-project.ts"
+          ],
+          "query": "packages/shared/src/supabase-project.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/verify-runtime-package.mjs"
+          ],
+          "query": "scripts/verify-runtime-package.mjs",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/service-errors.ts"
+          ],
+          "query": "apps/web/lib/service-errors.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/SUPABASE_REMEDIATION.md"
+          ],
+          "query": "docs/operations/SUPABASE_REMEDIATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/run-migrations.ts"
+          ],
+          "query": "scripts/run-migrations.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/supabase-migration-plan.json"
+          ],
+          "query": "docs/operations/supabase-migration-plan.json",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "supabase/migrations/20261205212703_server_only_data_api_boundary.sql"
+          ],
+          "query": "supabase/migrations/20261205212703_server_only_data_api_boundary.sql",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/integration-readiness.ts",
+            "packages/identity/src/supabase-auth.ts",
+            "packages/runtime/src/config.ts",
+            "packages/shared/src/supabase-project.test.ts",
+            "packages/shared/src/supabase-project.ts",
+            "scripts/run-migrations.ts"
+          ],
+          "query": "validateSupabaseProject",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "packages/runtime/src/migrations-directory.test.ts",
+            "packages/runtime/src/migrations-directory.ts",
+            "packages/runtime/src/persistence-runtime.ts"
+          ],
+          "query": "resolveMigrationsDirectory",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/shared/src/supabase-project.test.ts"
+          ],
+          "query": "packages/shared/src/supabase-project.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/runtime/src/migrations-directory.test.ts"
+          ],
+          "query": "packages/runtime/src/migrations-directory.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/service-errors.test.ts"
+          ],
+          "query": "apps/web/lib/service-errors.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/verify-runtime-package.test.ts"
+          ],
+          "query": "scripts/verify-runtime-package.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/run-migrations.test.ts"
+          ],
+          "query": "scripts/run-migrations.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/database-testing/src/hosted-compatibility.postgres.test.ts"
+          ],
+          "query": "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/database/src/postgres-client.test.ts"
+          ],
+          "query": "packages/database/src/postgres-client.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 17 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 17,
+      "status": "implemented",
+      "title": "Approved Supabase project and packaged authentication runtime",
+      "totalProbes": 17
+    },
     {
       "git": {
         "historicalCommits": [],
@@ -6047,6 +6238,7 @@
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
+            "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
             "packages/database-testing/src/index.ts",
             "packages/database-testing/src/migrations.postgres.test.ts",
             "packages/database-testing/src/money-integrality.postgres.test.ts",
@@ -6069,7 +6261,8 @@
             "packages/database/src/migrations.ts",
             "packages/database/src/schema-ownership.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
-            "packages/runtime/src/rls-runtime.postgres.test.ts"
+            "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/run-migrations.ts"
           ],
           "query": "applyMigrations",
           "satisfied": true
@@ -6077,6 +6270,7 @@
         {
           "kind": "symbol",
           "matches": [
+            "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
             "packages/database-testing/src/migrations.postgres.test.ts",
             "packages/database-testing/src/schema-ownership.postgres.test.ts",
             "packages/database-testing/src/wave4-batch-a-repository.postgres.test.ts",
@@ -6086,7 +6280,8 @@
             "packages/database-testing/src/wave6-batch-e-repository.postgres.test.ts",
             "packages/database-testing/src/wave6-batch-f-repository.postgres.test.ts",
             "packages/database/src/migrations.ts",
-            "packages/runtime/src/persistence-runtime.ts"
+            "packages/runtime/src/persistence-runtime.ts",
+            "scripts/run-migrations.ts"
           ],
           "query": "verifySchemaCompatibility",
           "satisfied": true

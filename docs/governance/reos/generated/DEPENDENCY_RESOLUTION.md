@@ -35,8 +35,9 @@
 
 None.
 
-## Completed (82)
+## Completed (83)
 
+- delivery.auth-runtime-remediation
 - delivery.counterparty-onboarding
 - delivery.release-iconography
 - delivery.repository-harmonization

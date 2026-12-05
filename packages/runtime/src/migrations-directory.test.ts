@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -14,8 +14,10 @@ describe('deployment migration directory', () => {
       mkdirSync(workspace, { recursive: true });
       expect(resolveMigrationsDirectory(undefined, root)).toBe(migrations);
       expect(resolveMigrationsDirectory(undefined, workspace)).toBe(migrations);
+      mkdirSync(path.join(root, 'deployed-migrations'));
       expect(resolveMigrationsDirectory(path.join(root, 'deployed-migrations'), workspace)).toBe(path.join(root, 'deployed-migrations'));
     } finally {
+      if (path.dirname(realpathSync(root)) !== realpathSync(tmpdir()) || !path.basename(root).startsWith('assurapay-runtime-')) throw new Error('TEST_DIRECTORY_OWNERSHIP_INVALID');
       rmSync(root, { recursive: true });
     }
   });
@@ -23,5 +25,16 @@ describe('deployment migration directory', () => {
   it('refuses relative deployment configuration and a missing migration set', () => {
     expect(() => resolveMigrationsDirectory('supabase/migrations')).toThrow('RUNTIME_MIGRATIONS_DIRECTORY_ABSOLUTE_REQUIRED');
     expect(() => resolveMigrationsDirectory(undefined, path.parse(process.cwd()).root)).toThrow('RUNTIME_MIGRATIONS_DIRECTORY_REQUIRED');
+  });
+  it('refuses an absolute missing path and a file named as a migration directory', () => {
+    const root=mkdtempSync(path.join(tmpdir(),'assurapay-runtime-'));
+    try {
+      expect(()=>resolveMigrationsDirectory(path.join(root,'missing'))).toThrow('RUNTIME_MIGRATIONS_DIRECTORY_UNAVAILABLE');
+      const file=path.join(root,'file');writeFileSync(file,'not a directory');
+      expect(()=>resolveMigrationsDirectory(file)).toThrow('RUNTIME_MIGRATIONS_DIRECTORY_UNAVAILABLE');
+    } finally {
+      if (path.dirname(realpathSync(root)) !== realpathSync(tmpdir()) || !path.basename(root).startsWith('assurapay-runtime-')) throw new Error('TEST_DIRECTORY_OWNERSHIP_INVALID');
+      rmSync(root,{recursive:true});
+    }
   });
 });

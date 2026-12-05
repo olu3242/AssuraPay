@@ -29,7 +29,7 @@ Acceptance stores identity, Party, role, contract, document ID, content hash and
 
 ## Configuration and operations
 
-Use the approved Supabase project `xzxiskrklmwwglobhgay`. Required server configuration: `COUNTERPARTY_INVITATION_SECRET` (stable, at least 32 random characters), `APP_BASE_URL` (authorized origin), and optional `INVITATION_EXPIRATION_HOURS` (1–168, default 168). Rotating the secret invalidates old capabilities and encrypted records; retain it through recovery and deployment rollback. Missing/invalid configuration fails closed.
+Use the approved Supabase project `gpqetmxkwrgntbfoyabr`. Required server configuration: `COUNTERPARTY_INVITATION_SECRET` (stable, at least 32 random characters), `APP_BASE_URL` (authorized origin), and optional `INVITATION_EXPIRATION_HOURS` (1–168, default 168). Rotating the secret invalidates old capabilities and encrypted records; retain it through recovery and deployment rollback. Missing/invalid configuration fails closed.
 
 Reuse `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, the identity assertion keyring, durable database configuration, `RESEND_API_KEY`, verified `EMAIL_FROM`, and optional `EMAIL_REPLY_TO`. Secrets belong in deployment stores. No SMS secret name is invented before adapter selection. Production payments remain disabled.
 

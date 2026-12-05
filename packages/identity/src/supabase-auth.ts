@@ -1,3 +1,5 @@
+import { validateSupabaseProject } from '@assurapay/shared';
+
 /** Engine 01 credential boundary. Provider tokens and passwords never enter persistence. */
 export type AuthenticationProof = {
   provider: string;
@@ -32,6 +34,10 @@ export class SupabaseAuthenticationProvider implements AuthenticationProvider {
     catch { throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED'); }
     if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/' || !key?.startsWith('sb_publishable_'))
       throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED');
+    if (env.SUPABASE_PROJECT_REF || env.VERCEL_ENV) {
+      try { validateSupabaseProject(env); }
+      catch { throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED'); }
+    }
     return { url: url.origin, key };
   }
 

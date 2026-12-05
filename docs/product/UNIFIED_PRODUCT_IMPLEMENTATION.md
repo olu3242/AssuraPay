@@ -4,7 +4,7 @@ Review date: December 4, 2026. This extends the FP01–FP08 source integration o
 
 ## Release boundary
 
-Local implementation and certification are distinct from hosted deployment, provider certification and legal approval. No hosted Supabase migration, production deployment, main-branch merge or live payment activation is included. Supabase project `xzxiskrklmwwglobhgay` remains the approved target. User setup of account access and secrets is pending confirmation.
+Local implementation and certification are distinct from hosted deployment, provider certification and legal approval. No hosted Supabase migration, production deployment, main-branch merge or live payment activation is included. Supabase project `gpqetmxkwrgntbfoyabr` remains the approved target. User setup of account access and secrets is pending confirmation.
 
 `LIVE_PAYMENTS_ENABLED=false` remains mandatory. Paystack merchant balances and virtual accounts are collection rails, not a legal custody arrangement. Institutional, treasury, bond and authorized offset contracts remain dependent on an approved licensed institution.
 

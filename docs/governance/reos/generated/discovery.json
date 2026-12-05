@@ -1176,6 +1176,11 @@
       "title": "Agent Runtime Operational Guide"
     },
     {
+      "category": "operations",
+      "path": "docs/operations/SUPABASE_REMEDIATION.md",
+      "title": "Supabase provisioning and authentication recovery"
+    },
+    {
       "category": "persistence",
       "path": "docs/persistence/DOMAIN_STORE_RETIREMENT.md",
       "title": "Retiring the file-backed domain store — discovery"
@@ -2262,6 +2267,13 @@
       "id": "20261205164033",
       "name": "counterparty_invitation_onboarding",
       "path": "supabase/migrations/20261205164033_counterparty_invitation_onboarding.sql"
+    },
+    {
+      "declaresPolicies": 2,
+      "declaresRowLevelSecurity": true,
+      "id": "20261205212703",
+      "name": "server_only_data_api_boundary",
+      "path": "supabase/migrations/20261205212703_server_only_data_api_boundary.sql"
     }
   ],
   "packages": [
@@ -2521,9 +2533,10 @@
       "moduleType": null,
       "name": "@assurapay/database",
       "sourceFiles": 22,
-      "sourceLines": 12253,
+      "sourceLines": 12271,
       "testFiles": [
         "packages/database/src/async-conformance.test.ts",
+        "packages/database/src/postgres-client.test.ts",
         "packages/database/src/rls-certification.test.ts",
         "packages/database/src/schema-ownership.test.ts",
         "packages/database/src/transaction-concurrency.test.ts",
@@ -2535,7 +2548,7 @@
         "integration": 1,
         "performance": 0,
         "security": 0,
-        "unit": 5
+        "unit": 6
       },
       "workspaceDependencies": [
         "@assurapay/domain-contracts",
@@ -2561,6 +2574,7 @@
         "packages/database-testing/src/engine-identity.test.ts",
         "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
         "packages/database-testing/src/flow-trigger.postgres.test.ts",
+        "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
         "packages/database-testing/src/identity-plane-rls.postgres.test.ts",
         "packages/database-testing/src/migrations.postgres.test.ts",
         "packages/database-testing/src/money-integrality.postgres.test.ts",
@@ -2591,7 +2605,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 31
+        "unit": 32
       },
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
@@ -2855,7 +2869,7 @@
       "moduleType": null,
       "name": "@assurapay/identity",
       "sourceFiles": 6,
-      "sourceLines": 1483,
+      "sourceLines": 1488,
       "testFiles": [
         "packages/identity/src/assertions.test.ts",
         "packages/identity/src/credential-login.test.ts",
@@ -3163,7 +3177,7 @@
       "moduleType": null,
       "name": "@assurapay/runtime",
       "sourceFiles": 4,
-      "sourceLines": 737,
+      "sourceLines": 749,
       "testFiles": [
         "packages/runtime/src/config.test.ts",
         "packages/runtime/src/migrations-directory.test.ts",
@@ -3270,14 +3284,17 @@
     },
     {
       "directory": "packages/shared",
-      "exportedClasses": [],
+      "exportedClasses": [
+        "SupabaseProjectError"
+      ],
       "externalDependencies": [],
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/shared",
-      "sourceFiles": 2,
-      "sourceLines": 545,
+      "sourceFiles": 3,
+      "sourceLines": 634,
       "testFiles": [
+        "packages/shared/src/supabase-project.test.ts",
         "packages/shared/src/trust.test.ts"
       ],
       "tests": {
@@ -3285,7 +3302,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 1
+        "unit": 2
       },
       "workspaceDependencies": []
     },
@@ -3401,19 +3418,62 @@
       ],
       "clean": false,
       "dirtyFiles": [
-        "docs/DATA_SCHEMA.md",
+        ".env.example",
+        ".gitattributes",
+        ".github/workflows/ci.yml",
+        ".gitignore",
+        "apps/web/app/components/bootstrap-console.tsx",
+        "apps/web/lib/integration-readiness.test.ts",
+        "apps/web/lib/integration-readiness.ts",
+        "apps/web/lib/service-errors.test.ts",
+        "apps/web/lib/service-errors.ts",
+        "apps/web/lib/trust-app.ts",
+        "apps/web/package.json",
+        "config/supabase-project.json",
+        "docs/governance/reos/capability-registry.json",
         "docs/governance/reos/generated/CERTIFICATION_REPORT.md",
+        "docs/governance/reos/generated/DEPENDENCY_RESOLUTION.md",
         "docs/governance/reos/generated/EXECUTION_MANIFEST.md",
         "docs/governance/reos/generated/certification.json",
+        "docs/governance/reos/generated/dependency-resolution.json",
         "docs/governance/reos/generated/discovery.json",
         "docs/governance/reos/generated/execution-manifest.json",
         "docs/governance/reos/generated/forensics.json",
+        "docs/operations/SUPABASE_REMEDIATION.md",
+        "docs/operations/supabase-migration-plan.json",
         "docs/product/COUNTERPARTY_ONBOARDING.md",
-        "packages/database-testing/src/store-boundary.postgres.test.ts",
-        "supabase/migrations/20261205164033_counterparty_invitation_onboarding.sql"
+        "docs/product/HARMONIZATION_REPORT.md",
+        "docs/product/IMPLEMENTATION_ROADMAP.md",
+        "docs/product/RELEASE_ICONOGRAPHY_CERTIFICATION.md",
+        "docs/product/UNIFIED_PRODUCT_IMPLEMENTATION.md",
+        "docs/security/SUPABASE_AUTHENTICATION.md",
+        "next.config.js",
+        "package.json",
+        "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
+        "packages/database/src/migrations.ts",
+        "packages/database/src/postgres-client.test.ts",
+        "packages/database/src/postgres-client.ts",
+        "packages/identity/src/supabase-auth.test.ts",
+        "packages/identity/src/supabase-auth.ts",
+        "packages/runtime/src/config.test.ts",
+        "packages/runtime/src/config.ts",
+        "packages/runtime/src/migrations-directory.test.ts",
+        "packages/runtime/src/migrations-directory.ts",
+        "packages/runtime/src/persistence-runtime.ts",
+        "packages/shared/src/index.ts",
+        "packages/shared/src/supabase-project.test.ts",
+        "packages/shared/src/supabase-project.ts",
+        "pnpm-lock.yaml",
+        "scripts/run-migrations.js",
+        "scripts/run-migrations.test.ts",
+        "scripts/run-migrations.ts",
+        "scripts/verify-runtime-package.mjs",
+        "scripts/verify-runtime-package.test.ts",
+        "supabase/migrations/20261205212703_server_only_data_api_boundary.sql",
+        "tsconfig.json"
       ],
-      "head": "f0d2f612e8db078296ea01b048a2bec3fd88e0ec",
-      "headShort": "f0d2f61",
+      "head": "975b573532132ae5bd7adb03edcd6f2a4ecaa87b",
+      "headShort": "975b573",
       "reflogAvailable": true,
       "remotes": [
         "origin"
@@ -3661,17 +3721,17 @@
       "integration": 15,
       "performance": 2,
       "security": 3,
-      "unit": 119
+      "unit": 122
     },
-    "files": 154
+    "files": 157
   },
   "totals": {
     "applications": 1,
-    "documents": 162,
+    "documents": 163,
     "engines": 60,
-    "migrations": 57,
+    "migrations": 58,
     "packages": 31,
-    "testFiles": 154
+    "testFiles": 157
   },
   "workflows": [
     {

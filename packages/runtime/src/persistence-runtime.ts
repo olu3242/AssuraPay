@@ -204,6 +204,7 @@ export async function createPersistenceRuntime(
       databaseUrl: config.databaseUrl ?? '',
       max: config.poolMax,
       ssl: config.ssl,
+      sslCaCertificate: config.sslCaCertificate,
       connectTimeoutSeconds: config.connectTimeoutSeconds,
       idleTimeoutSeconds: config.idleTimeoutSeconds,
       statementTimeoutSeconds: config.statementTimeoutSeconds,

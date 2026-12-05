@@ -53,7 +53,7 @@ jobs:
       postgres:
         # Pinned to the version the store is developed against. A durability claim
         # is about a specific engine's transaction and locking behaviour.
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_USER: assurapay
           POSTGRES_PASSWORD: assurapay
@@ -115,7 +115,7 @@ jobs:
       #
       # This was found the hard way: the browser step failed on `main` with a ten-minute readiness
       # timeout and nothing else, because `playwright.config.ts` defaults `ASSURAPAY_DATABASE_SSL` to
-      # `require`, the `postgres:16` service container serves no TLS, and the app therefore never
+      # `require`, the `postgres:17` service container serves no TLS, and the app therefore never
       # became ready. Locally it passed, because the local instance had been given a certificate by
       # hand — so the harness was verified in exactly the one place that did not matter.
       #
@@ -132,7 +132,7 @@ jobs:
           set -euo pipefail
           # Matched on the image the service definition pins, so this cannot pick up some other
           # container that happens to expose the same port.
-          container="$(docker ps --filter ancestor=postgres:16 --format '{{.ID}}' | head -1)"
+          container="$(docker ps --filter ancestor=postgres:17 --format '{{.ID}}' | head -1)"
           if [ -z "$container" ]; then echo "no PostgreSQL service container found"; exit 1; fi
 
           openssl req -new -x509 -days 365 -nodes \
@@ -212,7 +212,7 @@ jobs:
           # Deliberately *no* deployment, adapter or TLS overrides.
           #
           # There used to be three: `ASSURAPAY_DEPLOYMENT: test`, an explicit postgres adapter and
-          # `ASSURAPAY_E2E_DATABASE_SSL: disable`. They were added because the stock `postgres:16`
+          # `ASSURAPAY_E2E_DATABASE_SSL: disable`. They were added because the stock `postgres:17`
           # service serves no TLS, and together they made the browser gate certify something the
           # product never runs: a non-durable *test* deployment over a plaintext connection. The
           # suite's own premise is the opposite — `playwright.config.ts` exists to certify "the

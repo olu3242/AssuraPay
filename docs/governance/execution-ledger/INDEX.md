@@ -3,7 +3,7 @@
 > Append-only history of REOS executions. Generated index — the `*.json`
 > entries beside it are the records and are never rewritten.
 
-45 execution(s) recorded.
+46 execution(s) recorded.
 
 | Recorded at | Capability | Lifecycle | Branch | Commit | Validation | Certification | Manifest |
 |---|---|---|---|---|---|---|---|
@@ -52,3 +52,6 @@
 | 2026-12-05T16:18:46.472Z | `delivery.release-iconography` | certified | `feat/gap-harmonization` | `fd54a12` | pass | pass | `885b02ee8567` |
 | 2026-12-05T20:20:29.769Z | `delivery.counterparty-onboarding` | certified | `feat/gap-harmonization` | `b8b7c47` | pass | pass | `542c2b41e5b0` |
 | 2026-12-05T20:41:19.092Z | `delivery.counterparty-onboarding` | certified | `feat/gap-harmonization` | `f0d2f61` | pass | pass | `2cf71d607edf` |
+| 2026-12-05T22:52:18.225Z | `delivery.auth-runtime-remediation` | certified | `feat/gap-harmonization` | `975b573` | pass | pass | `8c41c76d65d9` |
+
+Hosted infrastructure evidence: [Supabase provisioning and authentication convergence](SUPABASE_PROVISIONING_2026-12-05.md).

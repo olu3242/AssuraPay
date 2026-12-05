@@ -7,6 +7,167 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.auth-runtime-remediation",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "config/supabase-project.json"
+          ],
+          "query": "config/supabase-project.json",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/shared/src/supabase-project.ts"
+          ],
+          "query": "packages/shared/src/supabase-project.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/verify-runtime-package.mjs"
+          ],
+          "query": "scripts/verify-runtime-package.mjs",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/service-errors.ts"
+          ],
+          "query": "apps/web/lib/service-errors.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/SUPABASE_REMEDIATION.md"
+          ],
+          "query": "docs/operations/SUPABASE_REMEDIATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/run-migrations.ts"
+          ],
+          "query": "scripts/run-migrations.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/supabase-migration-plan.json"
+          ],
+          "query": "docs/operations/supabase-migration-plan.json",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "supabase/migrations/20261205212703_server_only_data_api_boundary.sql"
+          ],
+          "query": "supabase/migrations/20261205212703_server_only_data_api_boundary.sql",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/integration-readiness.ts",
+            "packages/identity/src/supabase-auth.ts",
+            "packages/runtime/src/config.ts",
+            "packages/shared/src/supabase-project.test.ts",
+            "packages/shared/src/supabase-project.ts",
+            "scripts/run-migrations.ts"
+          ],
+          "query": "validateSupabaseProject",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "packages/runtime/src/migrations-directory.test.ts",
+            "packages/runtime/src/migrations-directory.ts",
+            "packages/runtime/src/persistence-runtime.ts"
+          ],
+          "query": "resolveMigrationsDirectory",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/shared/src/supabase-project.test.ts"
+          ],
+          "query": "packages/shared/src/supabase-project.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/runtime/src/migrations-directory.test.ts"
+          ],
+          "query": "packages/runtime/src/migrations-directory.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/service-errors.test.ts"
+          ],
+          "query": "apps/web/lib/service-errors.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/verify-runtime-package.test.ts"
+          ],
+          "query": "scripts/verify-runtime-package.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/run-migrations.test.ts"
+          ],
+          "query": "scripts/run-migrations.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/database-testing/src/hosted-compatibility.postgres.test.ts"
+          ],
+          "query": "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/database/src/postgres-client.test.ts"
+          ],
+          "query": "packages/database/src/postgres-client.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 17 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 17,
+      "status": "implemented",
+      "title": "Approved Supabase project and packaged authentication runtime",
+      "totalProbes": 17
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.counterparty-onboarding",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -994,6 +1155,7 @@
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
+            "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
             "packages/database-testing/src/index.ts",
             "packages/database-testing/src/migrations.postgres.test.ts",
             "packages/database-testing/src/money-integrality.postgres.test.ts",
@@ -1016,7 +1178,8 @@
             "packages/database/src/migrations.ts",
             "packages/database/src/schema-ownership.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
-            "packages/runtime/src/rls-runtime.postgres.test.ts"
+            "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/run-migrations.ts"
           ],
           "query": "applyMigrations",
           "satisfied": true
@@ -1024,6 +1187,7 @@
         {
           "kind": "symbol",
           "matches": [
+            "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
             "packages/database-testing/src/migrations.postgres.test.ts",
             "packages/database-testing/src/schema-ownership.postgres.test.ts",
             "packages/database-testing/src/wave4-batch-a-repository.postgres.test.ts",
@@ -1033,7 +1197,8 @@
             "packages/database-testing/src/wave6-batch-e-repository.postgres.test.ts",
             "packages/database-testing/src/wave6-batch-f-repository.postgres.test.ts",
             "packages/database/src/migrations.ts",
-            "packages/runtime/src/persistence-runtime.ts"
+            "packages/runtime/src/persistence-runtime.ts",
+            "scripts/run-migrations.ts"
           ],
           "query": "verifySchemaCompatibility",
           "satisfied": true
@@ -2529,12 +2694,12 @@
       "totalProbes": 6
     }
   ],
-  "head": "f0d2f612e8db078296ea01b048a2bec3fd88e0ec",
+  "head": "975b573532132ae5bd7adb03edcd6f2a4ecaa87b",
   "reosVersion": "1.0.0",
   "stage": "forensics",
   "summary": {
     "deferred": 0,
-    "implemented": 26,
+    "implemented": 27,
     "lost": 0,
     "missing": 0,
     "partial": 0,

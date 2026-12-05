@@ -75,6 +75,7 @@
     }
   ],
   "completed": [
+    "delivery.auth-runtime-remediation",
     "delivery.counterparty-onboarding",
     "delivery.release-iconography",
     "delivery.repository-harmonization",
@@ -305,7 +306,7 @@
       "title": "Engine 09 — Notification & Communication"
     }
   ],
-  "head": "f0d2f612e8db078296ea01b048a2bec3fd88e0ec",
+  "head": "975b573532132ae5bd7adb03edcd6f2a4ecaa87b",
   "rejected": [
     {
       "id": "engine:09",

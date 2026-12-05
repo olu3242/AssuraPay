@@ -2,7 +2,7 @@
 
 Implementation review: December 4, 2026. GitHub baseline: `f3641cb`.
 
-The approved MVP stack is Supabase Auth, Paystack sandbox and Resend. Flutterwave remains deferred. The selected Supabase project is `https://xzxiskrklmwwglobhgay.supabase.co`. Connected accounts cannot administer that project. A different project with the same product name is not a substitute.
+The approved MVP stack is Supabase Auth, Paystack sandbox and Resend. Flutterwave remains deferred. The selected Supabase project is `https://gpqetmxkwrgntbfoyabr.supabase.co`. Connected accounts cannot administer that project. A different project with the same product name is not a substitute.
 
 The subsequent [unified product implementation](UNIFIED_PRODUCT_IMPLEMENTATION.md) records the conversion, persona, configuration and refund changes. Its source and validation evidence supersede the earlier refund deferral below.
 

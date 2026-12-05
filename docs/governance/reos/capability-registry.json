@@ -649,6 +649,43 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "INV01-INV10 source and local certification. Existing invitation and notification persistence are extended; agreement participation grants no workspace membership. User deferred SMS adapter selection and real provider delivery. Hosted identity and authenticated E2E remain separately gated."
+    },
+    {
+      "id": "delivery.auth-runtime-remediation",
+      "title": "Approved Supabase project and packaged authentication runtime",
+      "kind": "platform",
+      "priority": -1,
+      "dependsOn": [
+        "delivery.counterparty-onboarding"
+      ],
+      "evidence": {
+        "paths": [
+          "config/supabase-project.json",
+          "packages/shared/src/supabase-project.ts",
+          "scripts/verify-runtime-package.mjs",
+          "apps/web/lib/service-errors.ts",
+          "docs/operations/SUPABASE_REMEDIATION.md",
+          "scripts/run-migrations.ts",
+          "docs/operations/supabase-migration-plan.json",
+          "supabase/migrations/20261205212703_server_only_data_api_boundary.sql"
+        ],
+        "symbols": [
+          "validateSupabaseProject",
+          "resolveMigrationsDirectory"
+        ],
+        "tests": [
+          "packages/shared/src/supabase-project.test.ts",
+          "packages/runtime/src/migrations-directory.test.ts",
+          "apps/web/lib/service-errors.test.ts",
+          "scripts/verify-runtime-package.test.ts",
+          "scripts/run-migrations.test.ts",
+          "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
+          "packages/database/src/postgres-client.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "AUTH01-AUTH10 source remediation for owner-confirmed gpqetmxkwrgntbfoyabr: explicit project binding, canonical environment aliases, verified migration tracing and sanitized service errors. Controlled hosted initialization and credential-backed journeys require separately recorded evidence; no live payment activation."
     }
   ]
 }

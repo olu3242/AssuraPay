@@ -7,18 +7,19 @@
 | Field | Value |
 | --- | --- |
 | Branch | feat/gap-harmonization |
-| HEAD | f0d2f612e8db078296ea01b048a2bec3fd88e0ec |
+| HEAD | 975b573532132ae5bd7adb03edcd6f2a4ecaa87b |
 | Worktree clean | no |
-| Uncommitted files | 10 |
-| Generated at | 2026-12-05T20:41:19.145Z |
+| Uncommitted files | 53 |
+| Generated at | 2026-12-05T22:52:18.324Z |
 
 ## Capability implemented
 
-`delivery.counterparty-onboarding` — lifecycle **certified**
+`delivery.auth-runtime-remediation` — lifecycle **certified**
 
-## Files modified (323)
+## Files modified (344)
 
 - `.env.example`
+- `.gitattributes`
 - `.github/workflows/ci.yml`
 - `.gitignore`
 - `CLAUDE.md`
@@ -201,6 +202,8 @@
 - `apps/web/lib/route-permissions.test.ts`
 - `apps/web/lib/route-permissions.ts`
 - `apps/web/lib/server-conversion.ts`
+- `apps/web/lib/service-errors.test.ts`
+- `apps/web/lib/service-errors.ts`
 - `apps/web/lib/settlement-facts.test.ts`
 - `apps/web/lib/settlement-facts.ts`
 - `apps/web/lib/trust-app.ts`
@@ -210,6 +213,7 @@
 - `apps/web/src/components/assurapay/AssuraPayTemplateCarousel.tsx`
 - `apps/web/src/components/assurapay/IntakeParser.tsx`
 - `apps/web/src/components/assurapay/templates.ts`
+- `config/supabase-project.json`
 - `docs/DATA_SCHEMA.md`
 - `docs/ENGINE_CATALOG.md`
 - `docs/evidence/release-iconography/local-audit.json`
@@ -227,6 +231,7 @@
 - `docs/governance/execution-ledger/1ef37f36afd2-trust.supabase-authentication.json`
 - `docs/governance/execution-ledger/5bd647999b93-delivery.release-iconography.json`
 - `docs/governance/execution-ledger/6be35a49f408-delivery.unified-product-experience.json`
+- `docs/governance/execution-ledger/975b57353213-delivery.auth-runtime-remediation.json`
 - `docs/governance/execution-ledger/INDEX.md`
 - `docs/governance/execution-ledger/adfbfa9d1bb2-delivery.repository-harmonization.json`
 - `docs/governance/execution-ledger/b8b7c4757388-delivery.counterparty-onboarding.json`
@@ -245,6 +250,8 @@
 - `docs/governance/reos/generated/execution-manifest.json`
 - `docs/governance/reos/generated/execution-report.json`
 - `docs/governance/reos/generated/forensics.json`
+- `docs/operations/SUPABASE_REMEDIATION.md`
+- `docs/operations/supabase-migration-plan.json`
 - `docs/product/COUNTERPARTY_ONBOARDING.md`
 - `docs/product/HARMONIZATION_REPORT.md`
 - `docs/product/IMPLEMENTATION_ROADMAP.md`
@@ -283,9 +290,13 @@
 - `packages/configuration/src/index.ts`
 - `packages/database-testing/package.json`
 - `packages/database-testing/src/counterparty-invitations.postgres.test.ts`
+- `packages/database-testing/src/hosted-compatibility.postgres.test.ts`
 - `packages/database-testing/src/postgres-store.postgres.test.ts`
 - `packages/database-testing/src/store-boundary.postgres.test.ts`
 - `packages/database/src/batch-l-repository.ts`
+- `packages/database/src/migrations.ts`
+- `packages/database/src/postgres-client.test.ts`
+- `packages/database/src/postgres-client.ts`
 - `packages/database/src/postgres-store.ts`
 - `packages/database/src/transaction-concurrency.test.ts`
 - `packages/database/src/trust-store.ts`
@@ -313,6 +324,7 @@
 - `packages/permissions/src/catalogue.ts`
 - `packages/permissions/src/invitation-permissions.test.ts`
 - `packages/reos/src/reos.integration.test.ts`
+- `packages/runtime/src/config.test.ts`
 - `packages/runtime/src/config.ts`
 - `packages/runtime/src/migrations-directory.test.ts`
 - `packages/runtime/src/migrations-directory.ts`
@@ -329,6 +341,9 @@
 - `packages/settlement-execution/src/refund-policy.ts`
 - `packages/settlement-execution/src/settlement-execution.non-custody.test.ts`
 - `packages/settlement-execution/src/settlement-execution.test.ts`
+- `packages/shared/src/index.ts`
+- `packages/shared/src/supabase-project.test.ts`
+- `packages/shared/src/supabase-project.ts`
 - `playwright.config.ts`
 - `playwright.workflow.config.ts`
 - `pnpm-lock.yaml`
@@ -336,8 +351,14 @@
 - `scripts/provision-persona-tester.mjs`
 - `scripts/release-certification.test.ts`
 - `scripts/release-certification.ts`
+- `scripts/run-migrations.js`
+- `scripts/run-migrations.test.ts`
+- `scripts/run-migrations.ts`
+- `scripts/verify-runtime-package.mjs`
+- `scripts/verify-runtime-package.test.ts`
 - `supabase/migrations/20261204214521_governed_product_configuration.sql`
 - `supabase/migrations/20261205164033_counterparty_invitation_onboarding.sql`
+- `supabase/migrations/20261205212703_server_only_data_api_boundary.sql`
 - `tsconfig.json`
 - `vitest.config.ts`
 - `vitest.postgres.config.ts`
@@ -346,10 +367,10 @@
 
 | Validator | Result | Checked | Errors | Warnings |
 | --- | --- | --- | --- | --- |
-| architecture | pass | 322 | 0 | 0 |
+| architecture | pass | 326 | 0 | 0 |
 | dependencies | pass | 32 | 0 | 2 |
-| security | pass | 491 | 0 | 0 |
-| execution-contract | pass | 299 | 0 | 1 |
+| security | pass | 494 | 0 | 0 |
+| execution-contract | pass | 319 | 0 | 1 |
 
 ### Findings
 
@@ -381,8 +402,8 @@ No newly introduced violations.
 
 ## Ledger
 
-Recorded as `f0d2f612e8db-delivery.counterparty-onboarding` in `docs/governance/execution-ledger/`.
+Recorded as `975b57353213-delivery.auth-runtime-remediation` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`f0d2f612e8db078296ea01b048a2bec3fd88e0ec`
+`975b573532132ae5bd7adb03edcd6f2a4ecaa87b`

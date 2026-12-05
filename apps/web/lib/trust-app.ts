@@ -151,6 +151,7 @@ const globalTrust = globalThis as typeof globalThis & {
 export { trustStore } from './persistence';
 import { getPersistenceRuntime } from './persistence';
 import { ensureFlowRelayWorker } from './flow-app';
+import { serviceErrorResponse } from './service-errors';
 import { DurableAssertionReplayStore } from './assertion-replay';
 
 /**
@@ -772,6 +773,8 @@ export function errorResponse(error: unknown) {
     message === 'PROVIDER_OUTCOME_REQUIRES_RECONCILIATION'
   )
     return Response.json({ error: message }, { status: 409 });
+  const unavailable = serviceErrorResponse(error);
+  if (unavailable) return unavailable;
   if (
     message === 'AUTHENTICATION_PROVIDER_UNCONFIGURED' ||
     message === 'AUTHENTICATION_PROVIDER_UNAVAILABLE'

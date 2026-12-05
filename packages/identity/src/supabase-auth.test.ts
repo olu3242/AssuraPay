@@ -45,4 +45,10 @@ describe('Supabase authentication HTTP contract', () => {
     expect(await new SupabaseAuthenticationProvider(environment, transport).signUp({ email: 'owner@example.test', password: 'test-password', displayName: 'Owner' })).toBeUndefined();
     expect(transport.mock.calls[0][0]).toBe('https://identity.example.test/auth/v1/signup');
   });
+  it('rejects mixed project aliases before transmitting credentials', async () => {
+    const transport=vi.fn<typeof fetch>();
+    const env={...environment(),SUPABASE_PROJECT_REF:'gpqetmxkwrgntbfoyabr',SUPABASE_URL:'https://gpqetmxkwrgntbfoyabr.supabase.co',VITE_SUPABASE_URL:'https://otherproject.supabase.co'};
+    await expect(new SupabaseAuthenticationProvider(()=>env,transport).authenticate({email:'owner@example.test',password:'test-password'})).rejects.toThrow('AUTHENTICATION_PROVIDER_UNCONFIGURED');
+    expect(transport).not.toHaveBeenCalled();
+  });
 });

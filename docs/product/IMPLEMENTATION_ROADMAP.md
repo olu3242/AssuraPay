@@ -8,7 +8,7 @@ The historical stage labels below are planning milestones. Current source includ
 
 See [HARMONIZATION_REPORT.md](HARMONIZATION_REPORT.md) for the FP01–FP08 implementation, validation boundaries, required credentials and remaining release conditions. Source implementation is distinct from live provider and production certification.
 
-The approved Supabase target is `https://xzxiskrklmwwglobhgay.supabase.co`; connected accounts currently lack access. Paystack and Resend remain unconfigured without their secrets and verified accounts. The collection-bound refund policy is now implemented with independent approval and durable single-use consumption. Institutional custody, sovereign settlement, full authenticated buyer/seller browser certification and production recovery drills remain open. Live payments are disabled.
+The approved Supabase target is `https://gpqetmxkwrgntbfoyabr.supabase.co`; connected accounts currently lack access. Paystack and Resend remain unconfigured without their secrets and verified accounts. The collection-bound refund policy is now implemented with independent approval and durable single-use consumption. Institutional custody, sovereign settlement, full authenticated buyer/seller browser certification and production recovery drills remain open. Live payments are disabled.
 
 The main browser gate uses a dedicated Supabase test project with SMTP routed to Mailpit. It reads the actual confirmation email and follows the provider verification link. Local UI preview and disposable PostgreSQL testing do not substitute for that gate.
 
