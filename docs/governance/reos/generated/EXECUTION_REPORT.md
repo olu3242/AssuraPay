@@ -7,16 +7,16 @@
 | Field | Value |
 | --- | --- |
 | Branch | feat/gap-harmonization |
-| HEAD | fd54a129acf520bb520f504b9d5d958fe4c16c9d |
+| HEAD | b8b7c4757388fd8f5a9c9bfe22f496dcfe495c07 |
 | Worktree clean | no |
-| Uncommitted files | 11 |
-| Generated at | 2026-12-05T16:18:46.565Z |
+| Uncommitted files | 77 |
+| Generated at | 2026-12-05T20:20:29.860Z |
 
 ## Capability implemented
 
-`delivery.release-iconography` — lifecycle **certified**
+`delivery.counterparty-onboarding` — lifecycle **certified**
 
-## Files modified (281)
+## Files modified (321)
 
 - `.env.example`
 - `.github/workflows/ci.yml`
@@ -28,6 +28,7 @@
 - `apps/web/app/api/providers/paystack/webhook/route.ts`
 - `apps/web/app/api/providers/resend/webhook/route.ts`
 - `apps/web/app/api/public/conversions/route.ts`
+- `apps/web/app/api/public/invitations/session/route.ts`
 - `apps/web/app/api/public/lead-form/route.ts`
 - `apps/web/app/api/public/leads/route.ts`
 - `apps/web/app/api/v1/approval-policies/route.ts`
@@ -49,13 +50,22 @@
 - `apps/web/app/api/v1/contract-templates/versions/[id]/publish/route.ts`
 - `apps/web/app/api/v1/contracts/route.ts`
 - `apps/web/app/api/v1/conversions/route.ts`
+- `apps/web/app/api/v1/counterparty-invitations/[id]/[action]/route.ts`
+- `apps/web/app/api/v1/counterparty-invitations/bulk/route.ts`
+- `apps/web/app/api/v1/counterparty-invitations/options/route.ts`
+- `apps/web/app/api/v1/counterparty-invitations/received/route.ts`
+- `apps/web/app/api/v1/counterparty-invitations/recover/route.ts`
+- `apps/web/app/api/v1/counterparty-invitations/route.ts`
 - `apps/web/app/api/v1/definition-of-done-packages/route.ts`
 - `apps/web/app/api/v1/execution-workspaces/route.ts`
 - `apps/web/app/api/v1/final-settlement-accounts/[id]/close/route.ts`
 - `apps/web/app/api/v1/final-settlement-accounts/route.ts`
 - `apps/web/app/api/v1/flows/route.ts`
+- `apps/web/app/api/v1/invitation-participation/[action]/route.ts`
+- `apps/web/app/api/v1/invitation-participation/route.ts`
 - `apps/web/app/api/v1/milestones/route.ts`
 - `apps/web/app/api/v1/notifications/route.ts`
+- `apps/web/app/api/v1/parties/route.ts`
 - `apps/web/app/api/v1/payment-eligibilities/route.ts`
 - `apps/web/app/api/v1/payment-eligibility/route.ts`
 - `apps/web/app/api/v1/payment-instructions/route.ts`
@@ -84,14 +94,17 @@
 - `apps/web/app/components/agreement-intake-preview.tsx`
 - `apps/web/app/components/app-navigation.tsx`
 - `apps/web/app/components/bootstrap-console.tsx`
+- `apps/web/app/components/brand-navigation.tsx`
 - `apps/web/app/components/business-icon.tsx`
 - `apps/web/app/components/configuration-console.tsx`
 - `apps/web/app/components/conversion-consent.tsx`
 - `apps/web/app/components/conversion-landing.tsx`
 - `apps/web/app/components/conversion-report.tsx`
 - `apps/web/app/components/conversion.css`
+- `apps/web/app/components/counterparty-invitations.tsx`
 - `apps/web/app/components/icon-reveal.tsx`
 - `apps/web/app/components/iconography.css`
+- `apps/web/app/components/invitation-recipient.tsx`
 - `apps/web/app/components/lead-form.tsx`
 - `apps/web/app/components/lifecycle-console.tsx`
 - `apps/web/app/components/lifecycle-records.tsx`
@@ -117,6 +130,8 @@
 - `apps/web/app/execution/page.tsx`
 - `apps/web/app/globals.css`
 - `apps/web/app/intelligence/page.tsx`
+- `apps/web/app/invitations/claim/page.tsx`
+- `apps/web/app/invitations/page.tsx`
 - `apps/web/app/layout.tsx`
 - `apps/web/app/legal/[[...section]]/page.tsx`
 - `apps/web/app/organization/[[...section]]/page.tsx`
@@ -144,6 +159,8 @@
 - `apps/web/lib/configuration-app.ts`
 - `apps/web/lib/configuration-monitor.ts`
 - `apps/web/lib/contextual-assistance.ts`
+- `apps/web/lib/counterparty-invitations.test.ts`
+- `apps/web/lib/counterparty-invitations.ts`
 - `apps/web/lib/flow-app.ts`
 - `apps/web/lib/flow-relay-queue.postgres.test.ts`
 - `apps/web/lib/flow-relay-queue.ts`
@@ -153,6 +170,9 @@
 - `apps/web/lib/iconography.ts`
 - `apps/web/lib/integration-readiness.test.ts`
 - `apps/web/lib/integration-readiness.ts`
+- `apps/web/lib/invitation-assistance.test.ts`
+- `apps/web/lib/invitation-client.test.ts`
+- `apps/web/lib/invitation-delivery.ts`
 - `apps/web/lib/lifecycle-actions.test.ts`
 - `apps/web/lib/lifecycle-actions.ts`
 - `apps/web/lib/marketing-app.ts`
@@ -162,6 +182,7 @@
 - `apps/web/lib/performance-facts.test.ts`
 - `apps/web/lib/performance-facts.ts`
 - `apps/web/lib/persona-authentication.test.ts`
+- `apps/web/lib/persona-workspaces.test.ts`
 - `apps/web/lib/persona-workspaces.ts`
 - `apps/web/lib/personas.ts`
 - `apps/web/lib/product-configuration.ts`
@@ -208,6 +229,7 @@
 - `docs/governance/execution-ledger/6be35a49f408-delivery.unified-product-experience.json`
 - `docs/governance/execution-ledger/INDEX.md`
 - `docs/governance/execution-ledger/adfbfa9d1bb2-delivery.repository-harmonization.json`
+- `docs/governance/execution-ledger/b8b7c4757388-delivery.counterparty-onboarding.json`
 - `docs/governance/execution-ledger/c640ad5c9467-delivery.unified-product-experience.json`
 - `docs/governance/execution-ledger/f3641cb94ffc-delivery.repository-harmonization.json`
 - `docs/governance/execution-ledger/fd54a129acf5-delivery.release-iconography.json`
@@ -222,6 +244,7 @@
 - `docs/governance/reos/generated/execution-manifest.json`
 - `docs/governance/reos/generated/execution-report.json`
 - `docs/governance/reos/generated/forensics.json`
+- `docs/product/COUNTERPARTY_ONBOARDING.md`
 - `docs/product/HARMONIZATION_REPORT.md`
 - `docs/product/IMPLEMENTATION_ROADMAP.md`
 - `docs/product/RC1_GAP_MATRIX.md`
@@ -234,6 +257,7 @@
 - `e2e/browser-auth-e2e.spec.ts`
 - `e2e/browser-financial-reads-e2e.spec.ts`
 - `e2e/browser-flow-relay-e2e.spec.ts`
+- `e2e/browser-invitation-public.spec.ts`
 - `e2e/browser-landing-e2e.spec.ts`
 - `e2e/browser-landing-interactions.spec.ts`
 - `e2e/browser-lifecycle-preview.spec.ts`
@@ -246,14 +270,23 @@
 - `packages/agent-runtime/src/index.ts`
 - `packages/agent-runtime/src/registration.ts`
 - `packages/agent-runtime/src/workspace-policy.test.ts`
+- `packages/agreement-creation/package.json`
 - `packages/agreement-creation/src/agreement-creation.test.ts`
+- `packages/agreement-creation/src/counterparty-invitations.test.ts`
+- `packages/agreement-creation/src/counterparty-invitations.ts`
 - `packages/agreement-creation/src/index.ts`
+- `packages/agreement-creation/src/invitation-token.ts`
 - `packages/configuration/README.md`
 - `packages/configuration/package.json`
 - `packages/configuration/src/configuration.test.ts`
 - `packages/configuration/src/index.ts`
+- `packages/database-testing/package.json`
+- `packages/database-testing/src/counterparty-invitations.postgres.test.ts`
+- `packages/database-testing/src/postgres-store.postgres.test.ts`
 - `packages/database/src/batch-l-repository.ts`
 - `packages/database/src/postgres-store.ts`
+- `packages/database/src/transaction-concurrency.test.ts`
+- `packages/database/src/trust-store.ts`
 - `packages/domain/src/trust-foundation.e2e.test.ts`
 - `packages/identity/src/credential-login.test.ts`
 - `packages/identity/src/identity.test.ts`
@@ -263,14 +296,20 @@
 - `packages/identity/src/verification.test.ts`
 - `packages/notifications/package.json`
 - `packages/notifications/src/index.ts`
+- `packages/notifications/src/invitation-delivery.test.ts`
 - `packages/notifications/src/marketing-template.test.ts`
 - `packages/notifications/src/notification-retry.test.ts`
 - `packages/notifications/src/resend-transport.ts`
 - `packages/notifications/src/resend-webhook.test.ts`
 - `packages/notifications/src/resend-webhook.ts`
+- `packages/notifications/src/sms-transport.ts`
 - `packages/notifications/src/templates.ts`
 - `packages/notifications/src/transport.ts`
+- `packages/organizations/src/counterparty-boundary.test.ts`
+- `packages/organizations/src/index.ts`
+- `packages/parties/src/index.ts`
 - `packages/permissions/src/catalogue.ts`
+- `packages/permissions/src/invitation-permissions.test.ts`
 - `packages/reos/src/reos.integration.test.ts`
 - `packages/runtime/src/config.ts`
 - `packages/runtime/src/migrations-directory.test.ts`
@@ -296,6 +335,7 @@
 - `scripts/release-certification.test.ts`
 - `scripts/release-certification.ts`
 - `supabase/migrations/20261204214521_governed_product_configuration.sql`
+- `supabase/migrations/20261205164033_counterparty_invitation_onboarding.sql`
 - `tsconfig.json`
 - `vitest.config.ts`
 - `vitest.postgres.config.ts`
@@ -304,17 +344,16 @@
 
 | Validator | Result | Checked | Errors | Warnings |
 | --- | --- | --- | --- | --- |
-| architecture | pass | 313 | 0 | 0 |
+| architecture | pass | 322 | 0 | 0 |
 | dependencies | pass | 32 | 0 | 2 |
-| security | pass | 472 | 0 | 0 |
-| execution-contract | pass | 257 | 0 | 2 |
+| security | pass | 491 | 0 | 0 |
+| execution-contract | pass | 297 | 0 | 1 |
 
 ### Findings
 
 - **warning** `dependency/unused-declaration` (apps/web/package.json) — apps/web declares @assurapay/domain but never imports it.
 - **warning** `dependency/unused-declaration` (packages/domain/package.json) — packages/domain declares @assurapay/shared but never imports it.
-- **warning** `contract/tests-not-updated` (packages/database/src) — packages/database has modified source but no modified tests in this change.
-- **warning** `contract/tests-not-updated` (packages/permissions/src) — packages/permissions has modified source but no modified tests in this change.
+- **warning** `contract/tests-not-updated` (packages/parties/src) — packages/parties has modified source but no modified tests in this change.
 
 ## Governance
 
@@ -340,8 +379,8 @@ No newly introduced violations.
 
 ## Ledger
 
-Recorded as `fd54a129acf5-delivery.release-iconography` in `docs/governance/execution-ledger/`.
+Recorded as `b8b7c4757388-delivery.counterparty-onboarding` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`fd54a129acf520bb520f504b9d5d958fe4c16c9d`
+`b8b7c4757388fd8f5a9c9bfe22f496dcfe495c07`

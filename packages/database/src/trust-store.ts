@@ -17,6 +17,7 @@ import { auditIntegrityHash, redactAuditMetadata } from '@assurapay/shared';
  */
 export class InMemoryTrustStore implements TrustPersistence {
   private collections = new Map<string, unknown[]>();
+  private transactionTail: Promise<void> = Promise.resolve();
 
   /**
    * Reads are deep copies, not just a fresh array.
@@ -91,6 +92,10 @@ export class InMemoryTrustStore implements TrustPersistence {
    * writes outside any transaction while appearing to be inside one.
    */
   async transaction<T>(operation: (tx: TrustPersistence) => Promise<T>): Promise<T> {
+    const prior = this.transactionTail;
+    let release!: () => void;
+    this.transactionTail = new Promise<void>(resolve => { release = resolve; });
+    await prior;
     const snapshot = new Map(
       [...this.collections].map(([name, values]) => [name, [...values]] as [string, unknown[]]),
     );
@@ -104,6 +109,7 @@ export class InMemoryTrustStore implements TrustPersistence {
       throw error;
     } finally {
       scoped.revoke();
+      release();
     }
   }
 }

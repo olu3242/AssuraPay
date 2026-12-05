@@ -4,6 +4,10 @@ import { trustStore } from './persistence';
 import { configurations } from './configuration-app';
 import { RECORD_TYPES } from './record-reads';
 import { CONTEXTUAL_AGENTS } from './product-model';
+import type {
+  CounterpartyInvitation,
+  AgreementAcceptance,
+} from '@assurapay/agreement-creation';
 type Row = {
   id: string;
   workspaceId: string;
@@ -31,6 +35,82 @@ export async function contextualAssistance(
     coordinator: ['milestones', 'release-requests'],
   };
   const findings = [];
+  if (permissions.includes('contracts:read')) {
+    const invitations = (
+      await trustStore.list<CounterpartyInvitation>('invitations')
+    ).filter(
+      (row) =>
+        row.purpose === 'COUNTERPARTY' &&
+        row.tenantId === context.tenantId &&
+        row.workspaceId === context.activeWorkspaceId &&
+        row.initiatorId === context.actorUserId,
+    );
+    const acceptances = await trustStore.list<AgreementAcceptance>(
+      'agreementAcceptances',
+    );
+    const delivery = await trustStore.list<{
+      subjectId: string;
+      workspaceId: string;
+      status: string;
+    }>('notifications');
+    for (const invitation of invitations.slice(0, 6)) {
+      const open = invitation.status === 'PENDING';
+      const expired = open && Date.parse(invitation.expiresAt) <= Date.now();
+      const failed = delivery.some(
+        (row) =>
+          row.workspaceId === context.activeWorkspaceId &&
+          row.subjectId === invitation.id &&
+          ['FAILED', 'SUPPRESSED'].includes(row.status),
+      );
+      const repeated =
+        invitations.filter(
+          (row) =>
+            row.recipientHash === invitation.recipientHash &&
+            row.contractId === invitation.contractId,
+        ).length > 1;
+      const accepted = acceptances.filter(
+        (row) =>
+          row.workspaceId === context.activeWorkspaceId &&
+          row.contractId === invitation.contractId &&
+          row.documentVersionId === invitation.documentVersionId &&
+          row.documentHash === invitation.documentHash,
+      );
+      const advice: Record<string, string> = {
+        atlas: `Review the authorized ${invitation.proposedRole.toLowerCase()} invitation for agreement ${invitation.contractId}; version ${invitation.documentVersionId}.`,
+        coordinator: failed
+          ? 'Delivery failed or was suppressed. Review provider evidence before retrying.'
+          : expired
+            ? 'The invitation claim deadline passed. Review and issue a replacement if appropriate.'
+            : open
+              ? 'Contact verification and invitation claim remain pending; scheduled reminders are bounded.'
+              : `The invitation is ${invitation.status.toLowerCase()}. Review the next recorded task.`,
+        risk: repeated
+          ? 'Multiple invitation generations exist for this agreement and contact. Review the recorded replacement and revocation history.'
+          : 'Invitation limits and verified-contact binding remain required. Review any reported misuse.',
+        advisor: open
+          ? 'The recipient must verify the invited contact and claim the invitation before making an agreement decision.'
+          : 'Invitation claim and agreement acceptance are separate decisions. Guide the recipient to their protected agreement review.',
+        validation: `${accepted.length} exact-version acceptance record(s). Party verification, representative authority and Progressive Trust are still enforced before signing.`,
+        analytics: `${invitations.length} recorded invitation(s); ${invitations.filter((row) => row.status === 'ACCEPTED').length} claimed. These counts do not establish newly acquired accounts.`,
+      };
+      for (const [agentId, reason] of Object.entries(advice)) {
+        if (
+          policies.find((row) => row.payload.agentId === agentId)?.payload
+            .enabled === false
+        )
+          continue;
+        findings.push({
+          agentId,
+          recordId: invitation.id,
+          title: 'Counterparty invitation',
+          reason,
+          href: '/invitations',
+          basis:
+            'Deterministic authorized record finding. Agents cannot claim, accept, sign or grant authority.',
+        });
+      }
+    }
+  }
   for (const agent of CONTEXTUAL_AGENTS) {
     const policy = policies.find((row) => row.payload.agentId === agent.id);
     if (policy?.payload.enabled === false) continue;

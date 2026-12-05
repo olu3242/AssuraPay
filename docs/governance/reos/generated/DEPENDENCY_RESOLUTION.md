@@ -35,8 +35,9 @@
 
 None.
 
-## Completed (81)
+## Completed (82)
 
+- delivery.counterparty-onboarding
 - delivery.release-iconography
 - delivery.repository-harmonization
 - delivery.unified-product-experience

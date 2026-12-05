@@ -144,6 +144,7 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
     personas: ['customer'],
     modules: [
       { label: 'Agreements', href: '/contracts' },
+      { label: 'Invitations', href: '/invitations' },
       { label: 'Delivery', href: '/execution' },
       { label: 'Payments', href: '/settlements' },
       RELEASE_APPROVAL,
@@ -159,6 +160,7 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
     personas: ['supplier'],
     modules: [
       { label: 'Agreements', href: '/contracts' },
+      { label: 'Invitations', href: '/invitations' },
       { label: 'Delivery & evidence', href: '/execution' },
       { label: 'Payments', href: '/settlements' },
       RELEASE_APPROVAL,
@@ -177,6 +179,10 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
         label: 'Agreements',
         href: '/contracts',
         requires: 'agreement-contracts:create',
+      },
+      {
+        label: 'Invitations',
+        href: '/invitations',
       },
       {
         label: 'Delivery plan',
@@ -208,6 +214,7 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
         requires: 'payment-instructions:submit',
       },
       { label: 'Agreements', href: '/contracts' },
+      { label: 'Invitations', href: '/invitations' },
       RELEASE_APPROVAL,
       ...ACCOUNT,
     ],
@@ -227,6 +234,7 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
       },
       { label: 'Delivery', href: '/execution' },
       { label: 'Agreements', href: '/contracts' },
+      { label: 'Invitations', href: '/invitations' },
       RELEASE_APPROVAL,
       ...ACCOUNT,
     ],

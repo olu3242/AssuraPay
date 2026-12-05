@@ -7,16 +7,17 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { scopedGet } from './scoped-fetch';
 import { ThemeToggle } from './theme';
+import { BrandNavigation } from './brand-navigation';
 
 /**
  * The application chrome: brand, sections, the active workspace, and the one primary action.
  *
  * ## One header, extended — not a second one
  *
- * This component already rendered on every route from `layout.tsx`. The audit that prompted this
+ * This component renders inside the protected shell. The audit that prompted this
  * change asked for a new `components/layout/AppHeader.tsx`; building it would have left two headers
  * in one application, which is the duplicate-framework outcome the working agreement forbids. So the
- * header that exists grew the two things it was genuinely missing: a way to see and change which
+ * header shares its brand primitive with public invitation recipients and provides a way to change which
  * workspace you are acting in, and the primary action.
  *
  * ## The styling is in `globals.css`, in tokens
@@ -146,17 +147,7 @@ export function AppNavigation() {
   if (pathname === '/') return null;
 
   return (
-    <header className="app-navigation" data-testid="app-navigation">
-      <Link href="/" className="app-brand" aria-label="AssuraPay home">
-        <img src="/images/assurapay-symbol.png" width="40" height="55" alt="" />
-        {/* Split so the second syllable takes the brand colour, as the landing's wordmark does.
-            A nested span rather than a `::after` carrying the text: generated content is not
-            reliably in the accessibility tree, and "Assura" is not the product's name. */}
-        <strong>
-          Assura<span>Pay</span>
-        </strong>
-      </Link>
-
+    <BrandNavigation>
       <nav aria-label="Application">
         {SECTIONS.map((section) => (
           <Link
@@ -209,6 +200,6 @@ export function AppNavigation() {
             was redesigned, which is what makes the two headers one header in two places. */}
         <ThemeToggle />
       </div>
-    </header>
+    </BrandNavigation>
   );
 }

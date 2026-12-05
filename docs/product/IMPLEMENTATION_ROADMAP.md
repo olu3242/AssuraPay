@@ -20,6 +20,10 @@ See [UNIFIED_PRODUCT_IMPLEMENTATION.md](UNIFIED_PRODUCT_IMPLEMENTATION.md) for B
 
 See [RELEASE_ICONOGRAPHY_CERTIFICATION.md](RELEASE_ICONOGRAPHY_CERTIFICATION.md) for RC01–RC08, IC01–IC10, the exact CI failure and Vercel naming mismatch. Public Preview readiness does not establish hosted identity or provider certification.
 
+## Counterparty invitation — December 5, 2026
+
+Counterparty Invitation & Onboarding is implemented in source using canonical identity, agreement, Party, notification and governed-record services. See [COUNTERPARTY_ONBOARDING.md](COUNTERPARTY_ONBOARDING.md) for INV01–INV10 and the fourteen-criterion evidence tracker. The SMS provider interface is implemented; adapter selection is deferred by user decision. Hosted Supabase/Mailpit journeys, actual Resend/SMS delivery and hosted migration remain release gates.
+
 ## Stage 1 — Execution Assurance Prototype
 
 **Status: Functionally proven; hardening continues.**

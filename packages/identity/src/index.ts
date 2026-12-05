@@ -77,10 +77,20 @@ const updated = { ...user, status: 'ACTIVE' as const, identityAssuranceLevel: 'I
     if (!proof.emailVerified || proof.email !== input.email.trim().toLowerCase() || !proof.subject || proof.provider !== 'supabase' || !Number.isFinite(Date.parse(proof.expiresAt)) || Date.parse(proof.expiresAt) <= Date.now()) throw new Error('AUTHENTICATION_DENIED');
     return await this.store.transaction(async (tx) => {
       const service = new IdentityService(tx, this.authentication);
-      let user = (await tx.list<UserIdentity>('identities')).find((entry) => entry.email === proof.email);
+      const identities = await tx.list<UserIdentity>('identities');
+      const boundMethod = (await tx.list<AuthenticationMethod>('authenticationMethods')).find(entry => entry.provider === proof.provider && entry.providerSubjectReference === hash(proof.subject));
+      let user = boundMethod ? identities.find(entry => entry.id === boundMethod.userId) : identities.find(entry => entry.email === proof.email);
+      if (boundMethod && !user) throw new Error('AUTHENTICATION_DENIED');
       if (!user) user = (await service.register({ email: proof.email, displayName: proof.email, correlationId: input.correlationId })).identity;
       if (user.status === 'PENDING_VERIFICATION') user = await service.activate(user.id, input.correlationId);
       if (user.status !== 'ACTIVE') throw new Error('AUTHENTICATION_DENIED');
+      if (user.email !== proof.email) {
+        if (!boundMethod || identities.some(entry=>entry.id!==user!.id&&entry.email===proof.email&&entry.status!=='DELETED')) throw new Error('AUTHENTICATION_DENIED');
+        const changedAt = new Date().toISOString();
+        user = { ...user, email: proof.email, emailVerifiedAt: changedAt, updatedAt: changedAt, version: user.version + 1 };
+        await tx.replace('identities', user);
+        await tx.audit({ actorId: user.id, eventType: 'VerifiedIdentityContactChanged', aggregateType: 'UserIdentity', aggregateId: user.id, correlationId: input.correlationId, metadata: { provider: proof.provider } });
+      }
       const methods = (await tx.list<AuthenticationMethod>('authenticationMethods')).filter((entry) => entry.userId === user.id && entry.provider === proof.provider);
       let method = methods.find((entry) => entry.providerSubjectReference === hash(proof.subject));
       if ((methods.length > 0 && !method) || (method && method.status !== 'VERIFIED')) throw new Error('AUTHENTICATION_DENIED');

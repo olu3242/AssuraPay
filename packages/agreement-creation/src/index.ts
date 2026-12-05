@@ -4,6 +4,8 @@ import {
   randomUUID,
   timingSafeEqual,
 } from 'node:crypto';
+export * from './counterparty-invitations';
+import { assertCounterpartyAcceptance } from './counterparty-invitations';
 import type { RequestContext, TrustPersistence } from '@assurapay/shared';
 import { requireActiveWorkspace } from '@assurapay/shared';
 const now = () => new Date().toISOString();
@@ -783,11 +785,13 @@ export class DigitalExecutionEngine {
         i.documentVersionId,
       );
     if (
+      a.contractId !== i.contractId || d.contractId !== i.contractId ||
       a.status !== 'APPROVED' ||
       a.documentVersionId !== d.id ||
       a.documentHash !== d.contentHash
     )
       throw new Error('EXACT_APPROVED_DOCUMENT_REQUIRED');
+    await assertCounterpartyAcceptance(this.s, i.contractId, d.contentHash, workspace(c));
     if (!i.signers.length || i.signers.some((x) => !x.authorityReference))
       throw new Error('SIGNATORY_AUTHORITY_REQUIRED');
     const x: SignaturePackage = {
@@ -889,14 +893,15 @@ export class DigitalExecutionEngine {
       return y;
     });
   }
-  async issue(c: RequestContext, id: string) {
-    const p = await find<SignaturePackage>(this.s, 'signaturePackages', c, id);
+  async issue(c: RequestContext, id: string) { return await this.s.transaction(async tx => {
+    const p = await find<SignaturePackage>(tx, 'signaturePackages', c, id);
     if (p.status !== 'COMPLETED')
       throw new Error('SIGNATURE_PACKAGE_INCOMPLETE');
-    const existing = (await this.s
+    const existing = (await tx
       .list<ExecutionCertificate>('agreementExecutionCertificates'))
       .find((x) => x.packageId === id);
     if (existing) return existing;
+    await assertCounterpartyAcceptance(tx, p.contractId, p.documentHash, workspace(c));
     const canonicalHash = hash({
       packageId: id,
       contractId: p.contractId,
@@ -918,9 +923,9 @@ export class DigitalExecutionEngine {
       status: 'VALID',
       issuedAt: now(),
     };
-    await this.s.append('agreementExecutionCertificates', x);
+    await tx.append('agreementExecutionCertificates', x);
     await event(
-      this.s,
+      tx,
       c,
       'ExecutionCertificateIssued',
       'ExecutionCertificate',
@@ -928,7 +933,8 @@ export class DigitalExecutionEngine {
       { canonicalHash },
     );
     return x;
-  }
+
+}); }
   async revoke(c: RequestContext, id: string) {
     const x = await find<ExecutionCertificate>(
       this.s,

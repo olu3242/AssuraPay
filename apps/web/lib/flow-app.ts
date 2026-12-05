@@ -14,6 +14,12 @@ import {
   unconfiguredEmailTransport,
   type NotificationTransport,
 } from '@assurapay/notifications';
+import {
+  CounterpartyInvitationService,
+  invitationContext,
+} from '@assurapay/agreement-creation';
+import { counterpartyInvitationCodec } from './invitation-delivery';
+import { resolveCounterpartyInvitationMessage } from './invitation-delivery';
 import type { RequestContext } from '@assurapay/shared';
 import { getPersistenceRuntime, trustStore } from './persistence';
 import { DurableFlowRelayQueue } from './flow-relay-queue';
@@ -94,8 +100,28 @@ function emailTransport(): NotificationTransport {
 export const notificationEngine = new NotificationEngine(
   trustStore,
   emailTransport(),
+  { resolve: resolveCounterpartyInvitationMessage },
 );
 
+export function getCounterpartyInvitationService(store = trustStore) {
+  return new CounterpartyInvitationService(store, {
+    codec: counterpartyInvitationCodec(),
+    expirationHours: process.env.INVITATION_EXPIRATION_HOURS
+      ? Number(process.env.INVITATION_EXPIRATION_HOURS)
+      : 168,
+    queue: (tx, scope, notice) =>
+      notificationEngine.using(tx).queueInvitation(scope, notice),
+    notifyInitiator: (tx, invitation, state, actorId) =>
+      notificationEngine
+        .using(tx)
+        .queueInvitationStatus(
+          invitationContext(invitation, actorId),
+          invitation.initiatorId,
+          invitation.id + ':' + invitation.generation,
+          state,
+        ),
+  });
+}
 /**
  * The dispatcher that raises notifications from changes in the flow process.
  *
@@ -177,6 +203,12 @@ export async function runWorkspacePass(phases: {
 export async function advanceWorkspace(
   context: RequestContext,
 ): Promise<{ nextDueAt?: string }> {
+  let invitationDue: string | undefined;
+  if (process.env.COUNTERPARTY_INVITATION_SECRET && process.env.APP_BASE_URL) {
+    const invitations = getCounterpartyInvitationService();
+    await invitations.recover(context, 'workspace');
+    invitationDue = await invitations.nextDue(context);
+  }
   const configurationDue = await configurations.applyEffective(context);
   await ensureConfiguredFlows(context);
   await queueMarketingNotifications(context, notificationEngine);
@@ -205,6 +237,7 @@ export async function advanceWorkspace(
   return {
     nextDueAt: [
       ...due,
+      ...(invitationDue ? [invitationDue] : []),
       ...(configurationDue ? [configurationDue] : []),
       ...(configuredDeadline ? [configuredDeadline] : []),
       ...(providerRetry.nextDueAt ? [providerRetry.nextDueAt] : []),

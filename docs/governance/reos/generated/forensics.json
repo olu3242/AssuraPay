@@ -7,6 +7,98 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.counterparty-onboarding",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "packages/agreement-creation/src/counterparty-invitations.ts"
+          ],
+          "query": "packages/agreement-creation/src/counterparty-invitations.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/counterparty-invitations.ts"
+          ],
+          "query": "apps/web/lib/counterparty-invitations.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/counterparty-invitations.tsx"
+          ],
+          "query": "apps/web/app/components/counterparty-invitations.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/COUNTERPARTY_ONBOARDING.md"
+          ],
+          "query": "docs/product/COUNTERPARTY_ONBOARDING.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/counterparty-invitations.test.ts",
+            "apps/web/lib/counterparty-invitations.ts",
+            "apps/web/lib/flow-app.ts",
+            "packages/agreement-creation/src/counterparty-invitations.test.ts",
+            "packages/agreement-creation/src/counterparty-invitations.ts",
+            "packages/database-testing/src/counterparty-invitations.postgres.test.ts"
+          ],
+          "query": "CounterpartyInvitationService",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/counterparty-invitations.test.ts",
+            "apps/web/lib/invitation-delivery.ts",
+            "packages/agreement-creation/src/counterparty-invitations.test.ts",
+            "packages/agreement-creation/src/counterparty-invitations.ts",
+            "packages/agreement-creation/src/invitation-token.ts",
+            "packages/database-testing/src/counterparty-invitations.postgres.test.ts"
+          ],
+          "query": "InvitationTokenCodec",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/agreement-creation/src/counterparty-invitations.test.ts"
+          ],
+          "query": "packages/agreement-creation/src/counterparty-invitations.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/counterparty-invitations.test.ts"
+          ],
+          "query": "apps/web/lib/counterparty-invitations.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 8 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 8,
+      "status": "implemented",
+      "title": "Agreement-scoped counterparty invitation and onboarding",
+      "totalProbes": 8
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.release-iconography",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -50,6 +142,8 @@
             "apps/web/app/components/business-icon.tsx",
             "apps/web/app/components/configuration-console.tsx",
             "apps/web/app/components/conversion-landing.tsx",
+            "apps/web/app/components/counterparty-invitations.tsx",
+            "apps/web/app/components/invitation-recipient.tsx",
             "apps/web/app/components/lifecycle-console.tsx",
             "apps/web/app/components/lifecycle-records.tsx",
             "apps/web/app/components/lookup-input.tsx",
@@ -453,6 +547,7 @@
           "kind": "symbol",
           "matches": [
             "apps/web/lib/assurance-read-model.ts",
+            "apps/web/lib/counterparty-invitations.test.ts",
             "apps/web/lib/financial-reads.ts",
             "apps/web/lib/flow-app.ts",
             "apps/web/lib/flow-relay-queue.ts",
@@ -465,6 +560,7 @@
             "packages/agent-runtime/src/index.ts",
             "packages/agent-runtime/src/registration.ts",
             "packages/agreement-atlas/src/index.ts",
+            "packages/agreement-creation/src/counterparty-invitations.ts",
             "packages/agreement-creation/src/index.ts",
             "packages/agreement-intelligence/src/index.ts",
             "packages/audit-ledger/src/index.ts",
@@ -826,6 +922,7 @@
             "packages/audit-ledger/src/audit-ledger.postgres.test.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
+            "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/durability-coverage.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
@@ -895,6 +992,7 @@
             "apps/web/lib/record-reads.postgres.test.ts",
             "apps/web/lib/unified-product.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
+            "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/index.ts",
             "packages/database-testing/src/migrations.postgres.test.ts",
@@ -1194,6 +1292,7 @@
         {
           "kind": "symbol",
           "matches": [
+            "apps/web/lib/counterparty-invitations.ts",
             "apps/web/lib/flow-relay-worker.ts",
             "apps/web/lib/marketing-app.ts",
             "apps/web/lib/provider-events.postgres.test.ts",
@@ -1201,6 +1300,7 @@
             "apps/web/lib/unified-product.postgres.test.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
+            "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/notifications.postgres.test.ts",
@@ -1847,7 +1947,8 @@
             "apps/web/lib/grant-administration.ts",
             "apps/web/lib/persona-provisioning.test.ts",
             "packages/permissions/src/catalogue.test.ts",
-            "packages/permissions/src/catalogue.ts"
+            "packages/permissions/src/catalogue.ts",
+            "packages/permissions/src/invitation-permissions.test.ts"
           ],
           "query": "PERMISSION_CATALOGUE",
           "satisfied": true
@@ -2037,6 +2138,12 @@
             "apps/web/app/api/v1/corrective-action-plans/[id]/complete/route.ts",
             "apps/web/app/api/v1/corrective-action-plans/[id]/verify/route.ts",
             "apps/web/app/api/v1/corrective-action-plans/route.ts",
+            "apps/web/app/api/v1/counterparty-invitations/[id]/[action]/route.ts",
+            "apps/web/app/api/v1/counterparty-invitations/bulk/route.ts",
+            "apps/web/app/api/v1/counterparty-invitations/options/route.ts",
+            "apps/web/app/api/v1/counterparty-invitations/received/route.ts",
+            "apps/web/app/api/v1/counterparty-invitations/recover/route.ts",
+            "apps/web/app/api/v1/counterparty-invitations/route.ts",
             "apps/web/app/api/v1/dashboard-snapshots/route.ts",
             "apps/web/app/api/v1/defects/[id]/close/route.ts",
             "apps/web/app/api/v1/defects/[id]/resolve/route.ts",
@@ -2105,6 +2212,8 @@
             "apps/web/app/api/v1/funding-commitments/route.ts",
             "apps/web/app/api/v1/inspections/[id]/complete/route.ts",
             "apps/web/app/api/v1/inspections/route.ts",
+            "apps/web/app/api/v1/invitation-participation/[action]/route.ts",
+            "apps/web/app/api/v1/invitation-participation/route.ts",
             "apps/web/app/api/v1/invoices/[id]/approve/route.ts",
             "apps/web/app/api/v1/invoices/[id]/reject/route.ts",
             "apps/web/app/api/v1/invoices/[id]/route.ts",
@@ -2199,6 +2308,7 @@
             "apps/web/app/api/v1/workspaces/[id]/found/route.ts",
             "apps/web/app/api/v1/workspaces/route.ts",
             "apps/web/lib/approval-authority.test.ts",
+            "apps/web/lib/counterparty-invitations.test.ts",
             "apps/web/lib/persistence.test.ts",
             "apps/web/lib/record-route.ts",
             "apps/web/lib/route-coverage.test.ts",
@@ -2419,12 +2529,12 @@
       "totalProbes": 6
     }
   ],
-  "head": "fd54a129acf520bb520f504b9d5d958fe4c16c9d",
+  "head": "b8b7c4757388fd8f5a9c9bfe22f496dcfe495c07",
   "reosVersion": "1.0.0",
   "stage": "forensics",
   "summary": {
     "deferred": 0,
-    "implemented": 25,
+    "implemented": 26,
     "lost": 0,
     "missing": 0,
     "partial": 0,

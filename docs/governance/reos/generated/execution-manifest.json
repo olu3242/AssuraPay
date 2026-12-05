@@ -4,7 +4,7 @@
       "directory": "apps/web",
       "framework": "next",
       "name": "@assurapay/web",
-      "routes": 33,
+      "routes": 35,
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
         "@assurapay/agreement-atlas",
@@ -261,6 +261,17 @@
     {
       "blocks": [],
       "dependsOn": [
+        "delivery.release-iconography"
+      ],
+      "id": "delivery.counterparty-onboarding",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.counterparty-onboarding"
+      ],
+      "dependsOn": [
         "delivery.unified-product-experience"
       ],
       "id": "delivery.release-iconography",
@@ -269,6 +280,7 @@
     },
     {
       "blocks": [
+        "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.unified-product-experience"
       ],
@@ -282,6 +294,7 @@
     },
     {
       "blocks": [
+        "delivery.counterparty-onboarding",
         "delivery.release-iconography"
       ],
       "dependsOn": [
@@ -2618,6 +2631,7 @@
     },
     {
       "blocks": [
+        "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2660,6 +2674,7 @@
     },
     {
       "blocks": [
+        "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2681,6 +2696,7 @@
     },
     {
       "blocks": [
+        "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2701,6 +2717,7 @@
     },
     {
       "blocks": [
+        "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2752,6 +2769,7 @@
     },
     {
       "blocks": [
+        "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2793,6 +2811,7 @@
     },
     {
       "blocks": [
+        "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2825,6 +2844,7 @@
     },
     {
       "blocks": [
+        "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2857,6 +2877,7 @@
     },
     {
       "blocks": [
+        "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2888,6 +2909,7 @@
     },
     {
       "blocks": [
+        "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2968,6 +2990,7 @@
     },
     {
       "blocks": [
+        "delivery.counterparty-onboarding",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience"
@@ -3864,11 +3887,12 @@
   "identity": {
     "branch": "feat/gap-harmonization",
     "clean": false,
-    "head": "fd54a129acf520bb520f504b9d5d958fe4c16c9d",
+    "head": "b8b7c4757388fd8f5a9c9bfe22f496dcfe495c07",
     "repository": "assurapay",
     "version": "0.1.0"
   },
   "implementedCapabilities": [
+    "delivery.counterparty-onboarding",
     "delivery.release-iconography",
     "delivery.repository-harmonization",
     "delivery.unified-product-experience",
@@ -3952,7 +3976,7 @@
     "trust.supabase-authentication"
   ],
   "lifecycleSummary": {
-    "certified": 5,
+    "certified": 6,
     "deferred": 1,
     "implemented": 0,
     "implementing": 3,
@@ -3961,7 +3985,7 @@
     "released": 76,
     "validated": 0
   },
-  "manifestDigest": "885b02ee8567",
+  "manifestDigest": "542c2b41e5b0",
   "missingCapabilities": [],
   "packages": [
     {
@@ -4045,19 +4069,23 @@
         "ApprovalWorkflowEngine",
         "ClauseIntelligenceEngine",
         "ContractAuthoringEngine",
+        "CounterpartyInvitationService",
         "DigitalExecutionEngine",
+        "InvitationError",
+        "InvitationTokenCodec",
         "NegotiationEngine"
       ],
       "externalDependencies": [],
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/agreement-creation",
-      "sourceFiles": 1,
-      "sourceLines": 944,
+      "sourceFiles": 3,
+      "sourceLines": 2736,
       "testFiles": [
         "packages/agreement-creation/src/agreement-creation.e2e.test.ts",
         "packages/agreement-creation/src/agreement-creation.integration.test.ts",
         "packages/agreement-creation/src/agreement-creation.test.ts",
+        "packages/agreement-creation/src/counterparty-invitations.test.ts",
         "packages/agreement-creation/src/persisted-contracts.test.ts"
       ],
       "tests": {
@@ -4065,11 +4093,12 @@
         "integration": 1,
         "performance": 0,
         "security": 0,
-        "unit": 2
+        "unit": 3
       },
       "workspaceDependencies": [
         "@assurapay/database",
         "@assurapay/domain-contracts",
+        "@assurapay/parties",
         "@assurapay/shared"
       ]
     },
@@ -4215,11 +4244,12 @@
       "moduleType": null,
       "name": "@assurapay/database",
       "sourceFiles": 22,
-      "sourceLines": 12224,
+      "sourceLines": 12253,
       "testFiles": [
         "packages/database/src/async-conformance.test.ts",
         "packages/database/src/rls-certification.test.ts",
         "packages/database/src/schema-ownership.test.ts",
+        "packages/database/src/transaction-concurrency.test.ts",
         "packages/database/src/trust-migrations.integration.test.ts",
         "packages/database/src/trust-store.test.ts"
       ],
@@ -4228,7 +4258,7 @@
         "integration": 1,
         "performance": 0,
         "security": 0,
-        "unit": 4
+        "unit": 5
       },
       "workspaceDependencies": [
         "@assurapay/domain-contracts",
@@ -4249,6 +4279,7 @@
       "testFiles": [
         "packages/database-testing/src/approval-inbox.postgres.test.ts",
         "packages/database-testing/src/atlas.postgres.test.ts",
+        "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
         "packages/database-testing/src/durability-coverage.test.ts",
         "packages/database-testing/src/engine-identity.test.ts",
         "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
@@ -4283,7 +4314,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 30
+        "unit": 31
       },
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
@@ -4293,6 +4324,7 @@
         "@assurapay/database",
         "@assurapay/domain-contracts",
         "@assurapay/flow-orchestration",
+        "@assurapay/identity",
         "@assurapay/notifications",
         "@assurapay/organizations",
         "@assurapay/performance-readiness",
@@ -4546,7 +4578,7 @@
       "moduleType": null,
       "name": "@assurapay/identity",
       "sourceFiles": 6,
-      "sourceLines": 1473,
+      "sourceLines": 1483,
       "testFiles": [
         "packages/identity/src/assertions.test.ts",
         "packages/identity/src/credential-login.test.ts",
@@ -4611,9 +4643,10 @@
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/notifications",
-      "sourceFiles": 7,
-      "sourceLines": 974,
+      "sourceFiles": 8,
+      "sourceLines": 1368,
       "testFiles": [
+        "packages/notifications/src/invitation-delivery.test.ts",
         "packages/notifications/src/marketing-template.test.ts",
         "packages/notifications/src/notification-retry.test.ts",
         "packages/notifications/src/notifications.test.ts",
@@ -4625,7 +4658,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 5
+        "unit": 6
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -4644,6 +4677,7 @@
       "sourceFiles": 1,
       "sourceLines": 61,
       "testFiles": [
+        "packages/organizations/src/counterparty-boundary.test.ts",
         "packages/organizations/src/organizations.test.ts"
       ],
       "tests": {
@@ -4651,7 +4685,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 1
+        "unit": 2
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -4669,7 +4703,7 @@
       "moduleType": null,
       "name": "@assurapay/parties",
       "sourceFiles": 1,
-      "sourceLines": 20,
+      "sourceLines": 31,
       "testFiles": [
         "packages/parties/src/parties.test.ts"
       ],
@@ -4766,10 +4800,11 @@
       "moduleType": null,
       "name": "@assurapay/permissions",
       "sourceFiles": 3,
-      "sourceLines": 1166,
+      "sourceLines": 1168,
       "testFiles": [
         "packages/permissions/src/catalogue.test.ts",
         "packages/permissions/src/enforcement.test.ts",
+        "packages/permissions/src/invitation-permissions.test.ts",
         "packages/permissions/src/permissions.test.ts"
       ],
       "tests": {
@@ -4777,7 +4812,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 3
+        "unit": 4
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -5025,6 +5060,98 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.counterparty-onboarding",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "packages/agreement-creation/src/counterparty-invitations.ts"
+          ],
+          "query": "packages/agreement-creation/src/counterparty-invitations.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/counterparty-invitations.ts"
+          ],
+          "query": "apps/web/lib/counterparty-invitations.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/counterparty-invitations.tsx"
+          ],
+          "query": "apps/web/app/components/counterparty-invitations.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/COUNTERPARTY_ONBOARDING.md"
+          ],
+          "query": "docs/product/COUNTERPARTY_ONBOARDING.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/counterparty-invitations.test.ts",
+            "apps/web/lib/counterparty-invitations.ts",
+            "apps/web/lib/flow-app.ts",
+            "packages/agreement-creation/src/counterparty-invitations.test.ts",
+            "packages/agreement-creation/src/counterparty-invitations.ts",
+            "packages/database-testing/src/counterparty-invitations.postgres.test.ts"
+          ],
+          "query": "CounterpartyInvitationService",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/counterparty-invitations.test.ts",
+            "apps/web/lib/invitation-delivery.ts",
+            "packages/agreement-creation/src/counterparty-invitations.test.ts",
+            "packages/agreement-creation/src/counterparty-invitations.ts",
+            "packages/agreement-creation/src/invitation-token.ts",
+            "packages/database-testing/src/counterparty-invitations.postgres.test.ts"
+          ],
+          "query": "InvitationTokenCodec",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/agreement-creation/src/counterparty-invitations.test.ts"
+          ],
+          "query": "packages/agreement-creation/src/counterparty-invitations.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/counterparty-invitations.test.ts"
+          ],
+          "query": "apps/web/lib/counterparty-invitations.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 8 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 8,
+      "status": "implemented",
+      "title": "Agreement-scoped counterparty invitation and onboarding",
+      "totalProbes": 8
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.release-iconography",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -5068,6 +5195,8 @@
             "apps/web/app/components/business-icon.tsx",
             "apps/web/app/components/configuration-console.tsx",
             "apps/web/app/components/conversion-landing.tsx",
+            "apps/web/app/components/counterparty-invitations.tsx",
+            "apps/web/app/components/invitation-recipient.tsx",
             "apps/web/app/components/lifecycle-console.tsx",
             "apps/web/app/components/lifecycle-records.tsx",
             "apps/web/app/components/lookup-input.tsx",
@@ -5471,6 +5600,7 @@
           "kind": "symbol",
           "matches": [
             "apps/web/lib/assurance-read-model.ts",
+            "apps/web/lib/counterparty-invitations.test.ts",
             "apps/web/lib/financial-reads.ts",
             "apps/web/lib/flow-app.ts",
             "apps/web/lib/flow-relay-queue.ts",
@@ -5483,6 +5613,7 @@
             "packages/agent-runtime/src/index.ts",
             "packages/agent-runtime/src/registration.ts",
             "packages/agreement-atlas/src/index.ts",
+            "packages/agreement-creation/src/counterparty-invitations.ts",
             "packages/agreement-creation/src/index.ts",
             "packages/agreement-intelligence/src/index.ts",
             "packages/audit-ledger/src/index.ts",
@@ -5844,6 +5975,7 @@
             "packages/audit-ledger/src/audit-ledger.postgres.test.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
+            "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/durability-coverage.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
@@ -5913,6 +6045,7 @@
             "apps/web/lib/record-reads.postgres.test.ts",
             "apps/web/lib/unified-product.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
+            "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/index.ts",
             "packages/database-testing/src/migrations.postgres.test.ts",
@@ -6212,6 +6345,7 @@
         {
           "kind": "symbol",
           "matches": [
+            "apps/web/lib/counterparty-invitations.ts",
             "apps/web/lib/flow-relay-worker.ts",
             "apps/web/lib/marketing-app.ts",
             "apps/web/lib/provider-events.postgres.test.ts",
@@ -6219,6 +6353,7 @@
             "apps/web/lib/unified-product.postgres.test.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
+            "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/notifications.postgres.test.ts",
@@ -6865,7 +7000,8 @@
             "apps/web/lib/grant-administration.ts",
             "apps/web/lib/persona-provisioning.test.ts",
             "packages/permissions/src/catalogue.test.ts",
-            "packages/permissions/src/catalogue.ts"
+            "packages/permissions/src/catalogue.ts",
+            "packages/permissions/src/invitation-permissions.test.ts"
           ],
           "query": "PERMISSION_CATALOGUE",
           "satisfied": true
@@ -7055,6 +7191,12 @@
             "apps/web/app/api/v1/corrective-action-plans/[id]/complete/route.ts",
             "apps/web/app/api/v1/corrective-action-plans/[id]/verify/route.ts",
             "apps/web/app/api/v1/corrective-action-plans/route.ts",
+            "apps/web/app/api/v1/counterparty-invitations/[id]/[action]/route.ts",
+            "apps/web/app/api/v1/counterparty-invitations/bulk/route.ts",
+            "apps/web/app/api/v1/counterparty-invitations/options/route.ts",
+            "apps/web/app/api/v1/counterparty-invitations/received/route.ts",
+            "apps/web/app/api/v1/counterparty-invitations/recover/route.ts",
+            "apps/web/app/api/v1/counterparty-invitations/route.ts",
             "apps/web/app/api/v1/dashboard-snapshots/route.ts",
             "apps/web/app/api/v1/defects/[id]/close/route.ts",
             "apps/web/app/api/v1/defects/[id]/resolve/route.ts",
@@ -7123,6 +7265,8 @@
             "apps/web/app/api/v1/funding-commitments/route.ts",
             "apps/web/app/api/v1/inspections/[id]/complete/route.ts",
             "apps/web/app/api/v1/inspections/route.ts",
+            "apps/web/app/api/v1/invitation-participation/[action]/route.ts",
+            "apps/web/app/api/v1/invitation-participation/route.ts",
             "apps/web/app/api/v1/invoices/[id]/approve/route.ts",
             "apps/web/app/api/v1/invoices/[id]/reject/route.ts",
             "apps/web/app/api/v1/invoices/[id]/route.ts",
@@ -7217,6 +7361,7 @@
             "apps/web/app/api/v1/workspaces/[id]/found/route.ts",
             "apps/web/app/api/v1/workspaces/route.ts",
             "apps/web/lib/approval-authority.test.ts",
+            "apps/web/lib/counterparty-invitations.test.ts",
             "apps/web/lib/persistence.test.ts",
             "apps/web/lib/record-route.ts",
             "apps/web/lib/route-coverage.test.ts",
@@ -7689,8 +7834,16 @@
         ]
       },
       {
+        "compositionRoot": "apps/web/lib/counterparty-invitations.test.ts",
+        "registeredEngines": [
+          "CounterpartyInvitationService",
+          "NotificationEngine"
+        ]
+      },
+      {
         "compositionRoot": "apps/web/lib/flow-app.ts",
         "registeredEngines": [
+          "CounterpartyInvitationService",
           "NotificationEngine"
         ]
       },

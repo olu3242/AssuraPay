@@ -16,6 +16,7 @@
     "@assurapay/performance-readiness": "workspace:*",
     "@assurapay/progressive-trust": "workspace:*",
     "@assurapay/shared": "workspace:*",
-    "postgres": "^3.4.9"
+    "postgres": "^3.4.9",
+    "@assurapay/identity": "workspace:*"
   }
 }

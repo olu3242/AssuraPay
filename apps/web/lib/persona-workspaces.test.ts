@@ -36,18 +36,31 @@ function routeExists(href: string): boolean {
 }
 
 describe('a workspace advertises only what its personas can reach', () => {
+  it('offers the identity-only invitation inbox in buyer, seller and enterprise workspaces', () => {
+    for (const id of ['buyer', 'seller', 'enterprise'])
+      expect(
+        PERSONA_WORKSPACES.find((row) => row.id === id)?.modules,
+      ).toContainEqual(
+        expect.objectContaining({ label: 'Invitations', href: '/invitations' }),
+      );
+  });
   it('names no navItem its personas do not hold the key for', () => {
     // The assertion that makes navigation derived rather than declared. A hand-written menu drifts from the
     // route table the moment a key changes, and the drift reaches a user as an item that 403s.
     for (const entry of PERSONA_WORKSPACES)
-      expect(unreachableModules(entry).map((navItem) => navItem.label), entry.id).toEqual([]);
+      expect(
+        unreachableModules(entry).map((navItem) => navItem.label),
+        entry.id,
+      ).toEqual([]);
   });
 
   it('links only to routes that exist', () => {
     // Followed to the filesystem rather than assumed. A workspace whose nav 404s is worse than no workspace.
     for (const entry of PERSONA_WORKSPACES)
       for (const navItem of entry.modules)
-        expect(routeExists(navItem.href), `${entry.id} → ${navItem.href}`).toBe(true);
+        expect(routeExists(navItem.href), `${entry.id} → ${navItem.href}`).toBe(
+          true,
+        );
   });
 
   it('gates every navItem key on a key the route table actually requires', () => {
@@ -58,13 +71,18 @@ describe('a workspace advertises only what its personas can reach', () => {
     );
     for (const entry of PERSONA_WORKSPACES)
       for (const navItem of entry.modules)
-        if (navItem.requires) expect(real.has(navItem.requires), `${entry.id} → ${navItem.requires}`).toBe(true);
+        if (navItem.requires)
+          expect(
+            real.has(navItem.requires),
+            `${entry.id} → ${navItem.requires}`,
+          ).toBe(true);
   });
 
   it('names only personas that exist', () => {
     const known = new Set(PERSONAS.map((entry) => entry.id));
     for (const entry of PERSONA_WORKSPACES)
-      for (const id of entry.personas) expect(known.has(id), `${entry.id} → ${id}`).toBe(true);
+      for (const id of entry.personas)
+        expect(known.has(id), `${entry.id} → ${id}`).toBe(true);
   });
 });
 
@@ -74,7 +92,9 @@ describe('release approval is one shared capability, not one per workspace', () 
     // the same records, and two queues over one set of decisions is how a release is approved twice or not
     // at all.
     for (const entry of PERSONA_WORKSPACES) {
-      const approval = entry.modules.filter((item) => item.href === '/approvals');
+      const approval = entry.modules.filter(
+        (item) => item.href === '/approvals',
+      );
       expect(approval, `${entry.id}`).toHaveLength(1);
       expect(approval[0], `${entry.id}`).toMatchObject({
         requires: 'authorization-decisions:approve',
@@ -88,7 +108,9 @@ describe('release approval is one shared capability, not one per workspace', () 
     // shared approval module in, which is why this is asserted rather than assumed.
     for (const entry of PERSONA_WORKSPACES) {
       const hrefs = entry.modules.map((item) => item.href);
-      expect(new Set(hrefs).size, `${entry.id} repeats a destination`).toBe(hrefs.length);
+      expect(new Set(hrefs).size, `${entry.id} repeats a destination`).toBe(
+        hrefs.length,
+      );
     }
   });
 
@@ -98,7 +120,9 @@ describe('release approval is one shared capability, not one per workspace', () 
     // Enterprise workspace presenting both would stand on both sides of an explicit prohibition, drafting an
     // agreement and deciding it. This asserts no workspace does that with any pair.
     for (const entry of PERSONA_WORKSPACES) {
-      const held = entry.personas.map((id) => PERSONAS.find((p) => p.id === id)!);
+      const held = entry.personas.map((id) =>
+        PERSONAS.find((p) => p.id === id)!,
+      );
       for (const one of held)
         for (const other of held)
           if (one !== other)
@@ -116,8 +140,13 @@ describe('a workspace confers no authority of its own', () => {
     // `workspaceGrants` is a union of persona grants by construction. Asserted anyway, because the failure
     // mode this guards against is someone adding a `grants` field to a workspace later.
     for (const entry of PERSONA_WORKSPACES) {
-      const fromPersonas = new Set(entry.personas.flatMap((id) => PERSONAS.find((p) => p.id === id)!.grants));
-      for (const key of workspaceGrants(entry)) expect(fromPersonas.has(key), `${entry.id} → ${key}`).toBe(true);
+      const fromPersonas = new Set(
+        entry.personas.flatMap(
+          (id) => PERSONAS.find((p) => p.id === id)!.grants,
+        ),
+      );
+      for (const key of workspaceGrants(entry))
+        expect(fromPersonas.has(key), `${entry.id} → ${key}`).toBe(true);
     }
   });
 
@@ -128,8 +157,13 @@ describe('a workspace confers no authority of its own', () => {
     const { certify, approveRelease, submitPayment } = MONEY_AUTHORITIES;
     for (const entry of PERSONA_WORKSPACES) {
       const held = new Set(workspaceGrants(entry));
-      const authorities = [certify, approveRelease, submitPayment].filter((key) => held.has(key));
-      expect(authorities.length, `${entry.id} holds ${authorities.join(' + ')}`).toBeLessThanOrEqual(1);
+      const authorities = [certify, approveRelease, submitPayment].filter(
+        (key) => held.has(key),
+      );
+      expect(
+        authorities.length,
+        `${entry.id} holds ${authorities.join(' + ')}`,
+      ).toBeLessThanOrEqual(1);
     }
   });
 
@@ -145,7 +179,10 @@ describe('a workspace confers no authority of its own', () => {
       for (const entry of readdirSync(directory, { withFileTypes: true })) {
         const full = path.join(directory, entry.name);
         if (entry.isDirectory()) walk(full);
-        else if (entry.name.endsWith('.ts') && imports.test(readFileSync(full, 'utf8')))
+        else if (
+          entry.name.endsWith('.ts') &&
+          imports.test(readFileSync(full, 'utf8'))
+        )
           offenders.push(path.relative(APP, full));
       }
     };
@@ -158,7 +195,9 @@ describe('which workspaces a caller’s own keys open', () => {
   it('opens a workspace when any one of its gated modules is reachable', () => {
     // Partial authority still belongs somewhere. A finance user holding `payment-instructions:create` but not
     // `:submit` is in the finance workspace; requiring every key would leave them with nowhere to go.
-    const opened = personaWorkspacesFor(['payment-instructions:create']).map((entry) => entry.id);
+    const opened = personaWorkspacesFor(['payment-instructions:create']).map(
+      (entry) => entry.id,
+    );
     expect(opened).toContain('finance');
   });
 
@@ -168,11 +207,17 @@ describe('which workspaces a caller’s own keys open', () => {
 
   it('never opens a workspace whose gated modules the caller cannot reach', () => {
     // The property that matters: the menu cannot offer a room whose doors are all locked.
-    for (const keys of [['contracts:read'], ['roles:read'], ['acceptance-decisions:create']]) {
+    for (const keys of [
+      ['contracts:read'],
+      ['roles:read'],
+      ['acceptance-decisions:create'],
+    ]) {
       const held = new Set(keys);
       for (const entry of personaWorkspacesFor(keys))
         expect(
-          entry.modules.some((item) => item.requires !== undefined && held.has(item.requires)),
+          entry.modules.some(
+            (item) => item.requires !== undefined && held.has(item.requires),
+          ),
           `${entry.id} opened by ${keys.join(',')}`,
         ).toBe(true);
     }
@@ -188,14 +233,18 @@ describe('which workspaces a caller’s own keys open', () => {
         `${entry.id} gates nothing`,
       ).toBe(true);
 
-    expect(personaWorkspacesFor(routePermissionKeysForTest())).toHaveLength(PERSONA_WORKSPACES.length);
+    expect(personaWorkspacesFor(routePermissionKeysForTest())).toHaveLength(
+      PERSONA_WORKSPACES.length,
+    );
   });
 
   it('is reachable by a caller asking only about itself', () => {
     // Identity-class, beside `/me/workspaces`. Gating it on `permissions:evaluate` — a key only an
     // administrator holds — would leave an ordinary caller unable to learn its own authority, which is the
     // gap that made honest navigation impossible.
-    expect(ROUTE_PERMISSION_REQUIREMENTS['/api/v1/me/permissions|GET']?.access).toBe('identity');
+    expect(
+      ROUTE_PERMISSION_REQUIREMENTS['/api/v1/me/permissions|GET']?.access,
+    ).toBe('identity');
   });
 });
 
@@ -224,7 +273,9 @@ describe('how the two persona gaps were resolved', () => {
     for (const entry of PERSONA_WORKSPACES)
       expect(
         entry.modules.some(
-          (navItem) => navItem.requires === MONEY_AUTHORITIES.approveRelease && navItem.contextual === true,
+          (navItem) =>
+            navItem.requires === MONEY_AUTHORITIES.approveRelease &&
+            navItem.contextual === true,
         ),
         entry.id,
       ).toBe(true);
@@ -234,11 +285,16 @@ describe('how the two persona gaps were resolved', () => {
     // Six dispute routes were gated on `disputes:*` keys no persona held — authority the platform enforced
     // and nobody could be granted. `dispute-manager` now holds them.
     const held = new Set(PERSONAS.flatMap((entry) => entry.grants));
-    for (const key of PERSONA_WORKSPACE_GAPS.unclaimedDisputeKeys) expect(held.has(key), key).toBe(true);
+    for (const key of PERSONA_WORKSPACE_GAPS.unclaimedDisputeKeys)
+      expect(held.has(key), key).toBe(true);
 
-    const disputes = PERSONA_WORKSPACES.find((entry) => entry.id === 'disputes')!;
+    const disputes = PERSONA_WORKSPACES.find(
+      (entry) => entry.id === 'disputes',
+    )!;
     expect(disputes.personas).toEqual(['dispute-manager']);
-    expect(disputes.modules.some((navItem) => navItem.href === '/disputes')).toBe(true);
+    expect(
+      disputes.modules.some((navItem) => navItem.href === '/disputes'),
+    ).toBe(true);
   });
 
   it('keeps the dispute manager away from the money its decisions move', () => {
@@ -275,17 +331,25 @@ describe('the accents distinguish workspaces without recolouring meaning', () =>
     const token = (name: string, block: RegExp) => {
       const scope = css.match(block);
       expect(scope, `no ${block} block`).not.toBeNull();
-      const found = scope![0].match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i'));
+      const found = scope![0].match(
+        new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i'),
+      );
       expect(found, `${name} is not a literal in ${block}`).not.toBeNull();
       return found![1];
     };
     const lightCanvas = token('--ap-soft', /:root \{[\s\S]*?\n\}/);
-    const darkCanvas = token('--ap-bg', /:root\[data-theme='dark'\] \{[\s\S]*?\n\}/);
+    const darkCanvas = token(
+      '--ap-bg',
+      /:root\[data-theme='dark'\] \{[\s\S]*?\n\}/,
+    );
     expect(lightCanvas.toLowerCase()).not.toBe(darkCanvas.toLowerCase());
 
-    const channel = (value: number) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    const channel = (value: number) =>
+      value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
     const luminance = (hex: string) => {
-      const [r, g, b] = [1, 3, 5].map((index) => channel(parseInt(hex.slice(index, index + 2), 16) / 255));
+      const [r, g, b] = [1, 3, 5].map((index) =>
+        channel(parseInt(hex.slice(index, index + 2), 16) / 255),
+      );
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
     const contrast = (a: string, b: string) => {
@@ -294,20 +358,33 @@ describe('the accents distinguish workspaces without recolouring meaning', () =>
     };
 
     for (const entry of PERSONA_WORKSPACES) {
-      expect(contrast(entry.accent, lightCanvas), `${entry.id} on the light canvas`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast('#FFFFFF', entry.accent), `white on ${entry.id}`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(entry.accentDark, darkCanvas), `${entry.id} on the dark canvas`).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(entry.accent, lightCanvas),
+        `${entry.id} on the light canvas`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast('#FFFFFF', entry.accent),
+        `white on ${entry.id}`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(entry.accentDark, darkCanvas),
+        `${entry.id} on the dark canvas`,
+      ).toBeGreaterThanOrEqual(4.5);
     }
   });
 
   it('keeps the dark accents distinct, so the workspaces stay distinguishable', () => {
     // The cheap way to pass the assertion above is to make all eight the same legible blue, which would erase
     // the only thing the accent exists for.
-    const dark = PERSONA_WORKSPACES.map((entry) => entry.accentDark.toUpperCase());
+    const dark = PERSONA_WORKSPACES.map((entry) =>
+      entry.accentDark.toUpperCase(),
+    );
     expect(new Set(dark).size).toBe(dark.length);
     // And each one is a different value from its own fill, since that is the whole reason it exists.
     for (const entry of PERSONA_WORKSPACES) {
-      expect(entry.accentDark.toUpperCase(), entry.id).not.toBe(entry.accent.toUpperCase());
+      expect(entry.accentDark.toUpperCase(), entry.id).not.toBe(
+        entry.accent.toUpperCase(),
+      );
     }
   });
 
@@ -327,7 +404,10 @@ describe('the accents distinguish workspaces without recolouring meaning', () =>
         `:root\\[data-theme=['"]dark['"]\\]\\s*\\[data-persona=['"]${entry.id}['"]\\]\\s*\\{[^}]*--ap-accent-text:\\s*${entry.accentDark}`,
         'i',
       );
-      expect(text.test(css), `${entry.id} dark text → ${entry.accentDark}`).toBe(true);
+      expect(
+        text.test(css),
+        `${entry.id} dark text → ${entry.accentDark}`,
+      ).toBe(true);
     }
   });
 
@@ -350,10 +430,14 @@ describe('the accents distinguish workspaces without recolouring meaning', () =>
     // theme added a second rule per workspace — a true assertion about a stale shape. What has to hold is
     // that none of these rules touches a status token, however many of them there are.
     const css = readFileSync(path.join(APP, 'globals.css'), 'utf8');
-    const workspaceRules = css.match(/\[data-persona=[^\]]*\][^{]*\{[^}]*\}/g) ?? [];
+    const workspaceRules =
+      css.match(/\[data-persona=[^\]]*\][^{]*\{[^}]*\}/g) ?? [];
     // Two per workspace — the fill and the dark text value — plus the untargeted default.
-    expect(workspaceRules.length).toBeGreaterThanOrEqual(PERSONA_WORKSPACES.length * 2);
-    for (const rule of workspaceRules) expect(rule, rule).not.toMatch(/--ap-status-/);
+    expect(workspaceRules.length).toBeGreaterThanOrEqual(
+      PERSONA_WORKSPACES.length * 2,
+    );
+    for (const rule of workspaceRules)
+      expect(rule, rule).not.toMatch(/--ap-status-/);
   });
 
   it('gives the status tokens a value in each theme, because one value cannot read on both', () => {
@@ -362,9 +446,16 @@ describe('the accents distinguish workspaces without recolouring meaning', () =>
     // follow the persona. Asserted as "declared in both blocks" and measured by the ratio test above's
     // sibling in `app-chrome.test.ts`.
     const css = readFileSync(path.join(APP, 'globals.css'), 'utf8');
-    const dark = css.match(/:root\[data-theme='dark'\] \{[\s\S]*?\n\}/g) ?? [];
-    for (const name of ['--ap-status-blocked', '--ap-status-pending', '--ap-status-confirmed']) {
-      expect(css, `${name} has no light value`).toMatch(new RegExp(`${name}:\\s*#`));
+    const dark: string[] =
+      css.match(/:root\[data-theme='dark'\] \{[\s\S]*?\n\}/g) ?? [];
+    for (const name of [
+      '--ap-status-blocked',
+      '--ap-status-pending',
+      '--ap-status-confirmed',
+    ]) {
+      expect(css, `${name} has no light value`).toMatch(
+        new RegExp(`${name}:\\s*#`),
+      );
       expect(
         dark.some((block) => block.includes(name)),
         `${name} has no dark value`,
@@ -376,9 +467,13 @@ describe('the accents distinguish workspaces without recolouring meaning', () =>
     // Red, amber and green mean the same thing in every workspace. A failed payment must not look different
     // depending on who is looking at it, so the status palette is off limits to persona theming.
     const statuses = ['#B91C1C', '#B45309', '#047857'];
-    const accents = PERSONA_WORKSPACES.map((entry) => entry.accent.toUpperCase());
+    const accents = PERSONA_WORKSPACES.map((entry) =>
+      entry.accent.toUpperCase(),
+    );
     // Two accents deliberately sit in the amber and emerald families, so this asserts the *status tokens* are
     // not themselves redefined per workspace rather than that no accent is ever warm.
-    expect(statuses.filter((status) => accents.includes(status)).length).toBeLessThanOrEqual(2);
+    expect(
+      statuses.filter((status) => accents.includes(status)).length,
+    ).toBeLessThanOrEqual(2);
   });
 });

@@ -2,6 +2,7 @@ import {
   requirePageIdentity,
   withPageIdentity,
 } from '../../../lib/protected-page';
+import { CounterpartyInvitations } from '../../components/counterparty-invitations';
 import { LifecycleConsole } from '../../components/lifecycle-console';
 async function LifecyclePage() {
   return (
@@ -12,6 +13,7 @@ async function LifecyclePage() {
         Draft, review and approve the agreement that governs the work.
       </p>
       <LifecycleConsole stage="agreements" />
+      <CounterpartyInvitations />
     </main>
   );
 }

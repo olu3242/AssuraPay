@@ -30,6 +30,7 @@ const API_ROOT = join(process.cwd(), 'apps', 'web', 'app', 'api');
  */
 export const ROUTE_COVERAGE_PUBLIC_ALLOWLIST: Readonly<Record<string, string>> =
   Object.freeze({
+    'public/invitations/session/route.ts': 'Exchanges only a server-signed recipient-bound locator for an HttpOnly cookie and minimal status. Contact verification and canonical identity assertions remain required for protected terms and every recipient decision.',
     'public/lead-form/route.ts':
       'Public acquisition endpoint. Same-origin requests, bounded input, signed short-lived form tokens, consent and durable deduplication precede server-bound persistence; no caller-supplied tenant or workspace is accepted.',
     'public/leads/route.ts':
@@ -153,7 +154,7 @@ describe('route authorization coverage — every handler authorizes', () => {
     // session. The fifth is `verify-email`, added because registration produced an identity
     // that could never become ACTIVE and therefore could never sign in.
     // Two additional endpoints authenticate provider signatures instead of user sessions.
-    expect(Object.keys(ROUTE_COVERAGE_PUBLIC_ALLOWLIST)).toHaveLength(12);
+    expect(Object.keys(ROUTE_COVERAGE_PUBLIC_ALLOWLIST)).toHaveLength(13);
   });
 
   it('allowlists only routes the policy table classes as public or identity', () => {

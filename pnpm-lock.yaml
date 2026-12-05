@@ -213,6 +213,9 @@ importers:
       '@assurapay/domain-contracts':
         specifier: workspace:*
         version: link:../domain-contracts
+      '@assurapay/parties':
+        specifier: workspace:*
+        version: link:../parties
       '@assurapay/shared':
         specifier: workspace:*
         version: link:../shared
@@ -303,6 +306,9 @@ importers:
       '@assurapay/flow-orchestration':
         specifier: workspace:*
         version: link:../flow-orchestration
+      '@assurapay/identity':
+        specifier: workspace:*
+        version: link:../identity
       '@assurapay/notifications':
         specifier: workspace:*
         version: link:../notifications

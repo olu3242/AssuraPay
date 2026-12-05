@@ -33,7 +33,9 @@ export type NotificationTemplateId =
   | 'flow-suspended'
   | 'flow-failed'
   | 'flow-completed'
-  | 'lead-received';
+  | 'lead-received'
+  | 'counterparty-invitation'
+  | 'counterparty-invitation-status';
 
 const SIGN_OFF =
   'Sign in to AssuraPay to act on this. This message carries no agreement details.';
@@ -53,6 +55,8 @@ export const NOTIFICATION_TEMPLATES: Record<
   NotificationTemplateId,
   NotificationTemplate
 > = Object.freeze({
+  'counterparty-invitation': { id: 'counterparty-invitation', version: 1, requiredVariables: [], subject: 'You have been invited to do business', body: 'Verify your invited contact to review this transactional invitation. Receiving it creates no contractual or financial obligation.' },
+  'counterparty-invitation-status': { id: 'counterparty-invitation-status', version: 1, requiredVariables: ['reference','state'], subject: 'Commercial invitation update', body: 'Invitation {{reference}}: {{state}}. Sign in to the authorized agreement workspace to review. No financial authority is granted by this notification.' },
   'lead-received': {
     id: 'lead-received',
     version: 1,

@@ -28,6 +28,40 @@ export class RouteAccessError extends Error {
 export const ROUTE_PERMISSION_REQUIREMENTS: Readonly<
   Record<string, RouteAccess>
 > = {
+  '/api/v1/counterparty-invitations/options|GET': {
+    access: 'permission',
+    permissionKey: 'contracts:create',
+  },
+  '/api/v1/parties|GET': {
+    access: 'permission',
+    permissionKey: 'parties:read',
+  },
+  '/api/v1/counterparty-invitations|GET': {
+    access: 'permission',
+    permissionKey: 'contracts:read',
+  },
+  '/api/v1/counterparty-invitations|POST': {
+    access: 'permission',
+    permissionKey: 'contracts:create',
+  },
+  '/api/v1/counterparty-invitations/recover|POST': {
+    access: 'permission',
+    permissionKey: 'contracts:create',
+  },
+  '/api/v1/counterparty-invitations/bulk|POST': {
+    access: 'permission',
+    permissionKey: 'contracts:create',
+  },
+  '/api/v1/counterparty-invitations/[id]/[action]|POST': {
+    access: 'permission',
+    permissionKey: 'contracts:create',
+  },
+  '/api/v1/counterparty-invitations/received|GET': { access: 'identity' },
+  '/api/v1/counterparty-invitations/received|POST': { access: 'identity' },
+  '/api/v1/invitation-participation|GET': { access: 'identity' },
+  '/api/v1/invitation-participation/[action]|POST': { access: 'identity' },
+  '/api/public/invitations/session|GET': { access: 'public' },
+  '/api/public/invitations/session|POST': { access: 'public' },
   '/api/v1/configuration-catalog|GET': {
     access: 'permission',
     permissionKey: 'configurations:read',

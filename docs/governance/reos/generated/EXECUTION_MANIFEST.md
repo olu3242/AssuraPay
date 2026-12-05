@@ -10,9 +10,9 @@
 | Repository | assurapay |
 | Version | 0.1.0 |
 | Branch | feat/gap-harmonization |
-| HEAD | fd54a129acf520bb520f504b9d5d958fe4c16c9d |
+| HEAD | b8b7c4757388fd8f5a9c9bfe22f496dcfe495c07 |
 | Worktree clean | no |
-| Manifest digest | 885b02ee8567 |
+| Manifest digest | 542c2b41e5b0 |
 | REOS version | 1.0.0 |
 
 ## Architecture
@@ -27,7 +27,7 @@
 | Lifecycle | Count |
 | --- | --- |
 | implementing | 3 |
-| certified | 5 |
+| certified | 6 |
 | released | 76 |
 | deferred | 1 |
 
@@ -103,6 +103,7 @@ from repository evidence: package presence, test files, and certification wiring
 
 | Capability | Title | Status | Lifecycle | Probes | Rationale |
 | --- | --- | --- | --- | --- | --- |
+| delivery.counterparty-onboarding | Agreement-scoped counterparty invitation and onboarding | implemented | certified | 8/8 | All 8 evidence probes satisfied at HEAD. |
 | delivery.release-iconography | Release evidence and semantic iconography harmonization | implemented | certified | 9/9 | All 9 evidence probes satisfied at HEAD. |
 | delivery.repository-harmonization | Harmonized credential tooling, delivery retries and lifecycle workspaces | implemented | certified | 19/19 | All 19 evidence probes satisfied at HEAD. |
 | delivery.unified-product-experience | Unified governed product, conversion and configuration experience | implemented | certified | 12/12 | All 12 evidence probes satisfied at HEAD. |

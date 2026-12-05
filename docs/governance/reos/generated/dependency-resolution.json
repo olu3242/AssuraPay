@@ -75,6 +75,7 @@
     }
   ],
   "completed": [
+    "delivery.counterparty-onboarding",
     "delivery.release-iconography",
     "delivery.repository-harmonization",
     "delivery.unified-product-experience",
@@ -304,7 +305,7 @@
       "title": "Engine 09 — Notification & Communication"
     }
   ],
-  "head": "fd54a129acf520bb520f504b9d5d958fe4c16c9d",
+  "head": "b8b7c4757388fd8f5a9c9bfe22f496dcfe495c07",
   "rejected": [
     {
       "id": "engine:09",

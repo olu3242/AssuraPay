@@ -313,3 +313,111 @@ details[open] > summary > .icon-chevron {
     display: none;
   }
 }
+
+.invitation-console {
+  margin-block: 2rem;
+}
+.invitation-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 50rem;
+  padding-block: 1rem;
+}
+.invitation-form fieldset {
+  display: grid;
+  gap: 0.65rem;
+  border: 1px solid var(--ap-line);
+  padding: 1rem;
+  border-radius: 0.8rem;
+  min-width: 0;
+}
+.invitation-form label {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.invitation-form input,
+.invitation-form select,
+.invitation-form textarea {
+  width: 100%;
+  min-width: 0;
+  font-size: 1rem;
+}
+.invitation-metrics {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  padding-block: 1rem;
+}
+.invitation-metrics dd {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.invitation-list {
+  display: grid;
+  gap: 1rem;
+}
+.invitation-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-block: 1rem;
+}
+.invitation-actions .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.invitation-landing {
+  max-width: 76rem;
+  padding: 4rem 5vw;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2rem;
+}
+.invitation-intro h1 {
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  line-height: 1.06;
+  color: var(--ap-accent-text);
+}
+.invitation-summary {
+  align-self: start;
+}
+.invitation-review {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.invitation-review textarea {
+  display: block;
+  width: 100%;
+  margin-block: 0.75rem;
+}
+.invitation-terms {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  line-height: 1.7;
+  padding: 1.25rem;
+  background: var(--ap-soft);
+  border-radius: 0.75rem;
+}
+.invitation-fingerprint {
+  overflow-wrap: anywhere;
+  font-family: monospace;
+  font-size: 0.875rem;
+}
+@media (max-width: 700px) {
+  .invitation-landing {
+    display: block;
+    padding: 2rem 1rem;
+  }
+  .invitation-landing > * {
+    margin-bottom: 1.5rem;
+  }
+  .invitation-actions .button {
+    width: 100%;
+  }
+}

@@ -159,6 +159,7 @@ export const PRODUCT_MODULES = {
   ],
   agreements: [
     { label: 'Authoring, negotiation & execution', href: '/contracts' },
+    { label: 'Invitations & onboarding', href: '/invitations' },
     { label: 'Clause library', href: '/clauses' },
     { label: 'Agreement analysis', href: '/agreement-intelligence' },
     { label: 'Signature packages', href: '/signature-packages' },

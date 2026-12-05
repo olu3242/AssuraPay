@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 
 /**
  * The first surface in AssuraPay that actually calls the platform.
@@ -102,7 +103,9 @@ function analyticsConsent() {
     return false;
   }
 }
-export function BootstrapConsole() {
+export function BootstrapConsole({
+  invitationRole,
+}: { invitationRole?: 'buyer' | 'seller' } = {}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -283,7 +286,14 @@ export function BootstrapConsole() {
             analyticsConsent: analyticsConsent(),
           }),
         }),
-      refreshSession,
+      async () => {
+        await refreshSession();
+        if (
+          new URLSearchParams(location.search).get('next') ===
+          '/invitations/claim'
+        )
+          location.assign('/invitations/claim');
+      },
     );
 
   // The tenant is minted by the route and never named here. See the note above.
@@ -378,7 +388,14 @@ export function BootstrapConsole() {
             body: JSON.stringify({}),
           },
         ),
-      refreshSession,
+      async () => {
+        await refreshSession();
+        if (
+          new URLSearchParams(location.search).get('next') ===
+          '/invitations/claim'
+        )
+          location.assign('/invitations/claim');
+      },
     );
 
   const signOut = () =>
@@ -396,13 +413,25 @@ export function BootstrapConsole() {
     );
 
   return (
-    <main className="shell" data-testid="bootstrap-console">
+    <main
+      className="shell"
+      data-testid="bootstrap-console"
+      data-persona={invitationRole}
+    >
       <p className="eyebrow">Account & workspace</p>
       <h1>Get started</h1>
       <p className="lead">
-        Register an identity, sign in, found your organization and choose the
-        workspace you are working in.
+        {invitationRole
+          ? 'Verify your account and return to your commercial invitation. Your invitation remains available while you sign in.'
+          : 'Register an identity, sign in, found your organization and choose the workspace you are working in.'}
       </p>
+      {invitationRole ? (
+        <p>
+          <Link className="button button--secondary" href="/invitations/claim">
+            Return to invitation
+          </Link>
+        </p>
+      ) : null}
 
       <section className="panel">
         <h2>Session</h2>

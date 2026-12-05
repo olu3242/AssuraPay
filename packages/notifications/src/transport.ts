@@ -18,6 +18,7 @@ export type NotificationTransport = {
     subject: string;
     body: string;
     idempotencyKey?: string;
+    actionUrl?: string;
   }): Promise<{ providerMessageId?: string }>;
 };
 

@@ -24,13 +24,17 @@ export function createResendTransport(
     id: 'resend',
     async send(input) {
       if (!input.idempotencyKey) throw new NotificationDeliveryError('NOTIFICATION_IDEMPOTENCY_KEY_REQUIRED', false);
+      let action: URL | undefined;
+      if (input.actionUrl) { try { action = new URL(input.actionUrl); } catch { throw new NotificationDeliveryError('RESEND_ACTION_URL_INVALID',false); } if (!appUrl || action.origin!==appUrl.origin || action.pathname!=='/invitations/claim' || !action.hash || action.username || action.password) throw new NotificationDeliveryError('RESEND_ACTION_URL_INVALID',false); }
+      const actionUrl = action?.href ?? (appUrl ? appUrl.origin+'/approvals' : undefined);
+      const actionLabel = action ? 'Review invitation' : 'Open AssuraPay';
       let response: Response;
       try {
         response = await transport('https://api.resend.com/emails', {
           method: 'POST', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(10_000),
           headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Idempotency-Key': input.idempotencyKey },
-          body: JSON.stringify({ from, to: [input.to], subject: input.subject, text: input.body + (appUrl ? `\n\nOpen AssuraPay: ${appUrl.origin}/approvals` : ''),
-            html: `<main style="font-family:Arial,sans-serif;max-width:640px;margin:auto"><h1 style="color:#007f73">AssuraPay</h1><h2>${escape(input.subject)}</h2><div style="white-space:pre-wrap">${escape(input.body)}</div>${appUrl ? `<p><a href="${escape(appUrl.origin)}/approvals">Open AssuraPay</a></p>` : ''}<hr><p>Open AssuraPay to review and act. This email does not authorize a decision or payment.</p></main>`,
+          body: JSON.stringify({ from, to: [input.to], subject: input.subject, text: input.body + (actionUrl ? '\n\n'+actionLabel+': '+actionUrl : ''),
+            html: `<main style="font-family:Arial,sans-serif;max-width:640px;margin:auto"><h1 style="color:#007f73">AssuraPay</h1><h2>${escape(input.subject)}</h2><div style="white-space:pre-wrap">${escape(input.body)}</div>${actionUrl ? `<p><a href="${escape(actionUrl)}">${actionLabel}</a></p>` : ''}<hr><p>Open AssuraPay to review and act. This email does not authorize a decision or payment.</p></main>`,
             ...(replyTo ? { reply_to: replyTo } : {}),
           }),
         });

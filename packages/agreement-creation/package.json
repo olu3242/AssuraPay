@@ -6,6 +6,7 @@
   "dependencies": {
     "@assurapay/database": "workspace:*",
     "@assurapay/domain-contracts": "workspace:*",
-    "@assurapay/shared": "workspace:*"
+    "@assurapay/shared": "workspace:*",
+    "@assurapay/parties": "workspace:*"
   }
 }

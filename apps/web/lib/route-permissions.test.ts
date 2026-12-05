@@ -86,6 +86,8 @@ describe('route permission policy — public and identity classes', () => {
       '/api/providers/paystack/webhook|POST',
       '/api/providers/resend/webhook|POST',
       '/api/public/conversions|POST',
+      '/api/public/invitations/session|GET',
+      '/api/public/invitations/session|POST',
       '/api/public/lead-form|GET',
       '/api/public/leads|POST',
       // Assertion issuance is public for the same reason as sign-in: it authenticates the
@@ -119,6 +121,7 @@ describe('route permission policy — public and identity classes', () => {
             '/api/public/lead-form',
             '/api/public/leads',
             '/api/public/conversions',
+            '/api/public/invitations/session',
           ].includes(route),
         `${route} is public but is neither a health probe nor credential acquisition`,
       ).toBe(true);

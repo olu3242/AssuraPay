@@ -182,6 +182,7 @@ export function routeIcon(route: string): IconName {
     '/scenarios': 'demo',
     '/conversions': 'allocation',
     '/start': 'register',
+    '/invitations': 'counterparty',
     '/signature-packages': 'agreement',
     '/clauses': 'document',
   };

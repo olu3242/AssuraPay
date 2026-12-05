@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
  * Three of these exist because the audit was *right* about a symptom and wrong about the cause:
  *
  * - **One header.** The audit asked for a new `components/layout/AppHeader.tsx`. One already renders
- *   on every route from `layout.tsx`, so a second would have been two headers in one application —
+ *   in the protected shell; its brand primitive also serves public invitation recipients —
  *   and the one that lost would have been the one nobody updated.
  * - **No Tailwind.** It specified the header surface as `backdrop-blur-md bg-white/80
  *   dark:bg-slate-900/80`. This application has no Tailwind: no config, no dependency. Those class
@@ -54,6 +54,7 @@ const files = sources();
 /** Pages that are sign-in or sign-up flows, plus the landing page, which carry their own chrome. */
 const EXEMPT_PAGES = new Set([
   'page.tsx',
+  path.join('invitations', 'claim', 'page.tsx'),
   path.join('start', 'page.tsx'),
   path.join('auth', '[mode]', 'page.tsx'),
   path.join('onboarding', '[mode]', 'page.tsx'),
@@ -63,7 +64,7 @@ describe('there is one header, and it is the one that renders', () => {
   it('reads the application at all, so nothing here passes vacuously', () => {
     expect(files.length).toBeGreaterThan(20);
     expect(files.map((entry) => entry.file)).toContain(
-      path.join('components', 'app-navigation.tsx'),
+      path.join('components', 'brand-navigation.tsx'),
     );
   });
 
@@ -75,9 +76,22 @@ describe('there is one header, and it is the one that renders', () => {
         entry.file.endsWith('.tsx') && /<header[\s>]/.test(entry.source),
     );
     expect(headers.map((entry) => entry.file)).toEqual([
-      path.join('components', 'app-navigation.tsx'),
+      path.join('components', 'brand-navigation.tsx'),
       path.join('components', 'conversion-landing.tsx'),
     ]);
+  });
+
+  it('shares the brand header with public invitation recipients without importing private navigation', () => {
+    const page = readFileSync(
+      path.join(APP, 'invitations', 'claim', 'page.tsx'),
+      'utf8',
+    );
+    expect(page).toContain('BrandNavigation');
+    expect(page).not.toContain('AppNavigation');
+    expect(page).not.toContain('product-model');
+    expect(
+      readFileSync(path.join(APP, 'components', 'app-navigation.tsx'), 'utf8'),
+    ).toContain('<BrandNavigation>');
   });
 
   it('keeps page-level navigation out of pages the header already covers', () => {
@@ -255,7 +269,7 @@ describe('the landing page and the application share one palette', () => {
         new RegExp(`^\\s*${token}:`, 'm'),
       );
       // Declared in the dark block too, or the theme would only half apply.
-      const dark =
+      const dark: string[] =
         globals.match(/:root\[data-theme='dark'\] \{[\s\S]*?\n\}/g) ?? [];
       expect(
         dark.some((block) => block.includes(`${token}:`)),

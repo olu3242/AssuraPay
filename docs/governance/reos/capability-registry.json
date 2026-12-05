@@ -626,6 +626,29 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "One Lucide registry and semantic mappings, accessible status recognition, scoped Preview deployment and exact-candidate certification evidence. Provider-dependent RC checks remain separately blocked until approved access and credentials are verified."
+    },
+    {
+      "id": "delivery.counterparty-onboarding",
+      "title": "Agreement-scoped counterparty invitation and onboarding",
+      "kind": "platform",
+      "priority": 0,
+      "dependsOn": ["delivery.release-iconography"],
+      "evidence": {
+        "paths": [
+          "packages/agreement-creation/src/counterparty-invitations.ts",
+          "apps/web/lib/counterparty-invitations.ts",
+          "apps/web/app/components/counterparty-invitations.tsx",
+          "docs/product/COUNTERPARTY_ONBOARDING.md"
+        ],
+        "symbols": ["CounterpartyInvitationService", "InvitationTokenCodec"],
+        "tests": [
+          "packages/agreement-creation/src/counterparty-invitations.test.ts",
+          "apps/web/lib/counterparty-invitations.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "INV01-INV10 source and local certification. Existing invitation and notification persistence are extended; agreement participation grants no workspace membership. User deferred SMS adapter selection and real provider delivery. Hosted identity and authenticated E2E remain separately gated."
     }
   ]
 }

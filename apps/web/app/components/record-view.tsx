@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BusinessIcon } from './business-icon';
 import { RECORD_TAB_ICONS, recordIcon } from '../../lib/iconography';
+import { CounterpartyInvitations } from './counterparty-invitations';
 import { StatusBadge } from './status-badge';
 import { formatMinor, scopedGet, type ScopedResult } from './scoped-fetch';
 
@@ -273,6 +274,7 @@ export function RecordView({ type, id }: { type: string; id: string }) {
 
       {tab === 'related' && (
         <section data-testid="record-related">
+          {type === 'contracts' ? <CounterpartyInvitations contractId={id} /> : null}
           <article className="card">
             <h2>What this is attached to</h2>
             {parents.length === 0 ? (

@@ -240,6 +240,16 @@ const GOVERNED_DOCUMENTS = Object.freeze([
   'configurationApplications',
   'configurationTransitions',
   'configurationAlerts',
+  'invitationTokens',
+  'invitationClaims',
+  'invitationDocuments',
+  'invitationResponses',
+  'invitationContactChallenges',
+  'invitationIdentityLinks',
+  'invitationReminders',
+  'agreementParticipants',
+  'agreementAcceptances',
+  'referralAttributions',
   'marketingLeads',
   'marketingFormUses',
   'conversionEvents',
@@ -442,6 +452,10 @@ export class PostgresTrustStore implements TrustPersistence {
   }
 
   private async listScoped<T>(collection: string): Promise<T[]> {
+    // The canonical identity directory is global. Serialize provisioning before either lookup.
+    if (this.withinTransaction && collection === 'identities')
+      await this.sql`SELECT pg_advisory_xact_lock(72460126370001)`;
+
     const dedicated = DEDICATED[collection];
     try {
       if (collection === 'auditRecords') {
@@ -508,6 +522,16 @@ export class PostgresTrustStore implements TrustPersistence {
           this.sql,
         )) as unknown as T[];
       this.requireGoverned(collection);
+      if (
+        this.withinTransaction &&
+        ['invitations', 'invitationContactChallenges'].includes(collection)
+      ) {
+        const workspaceId = currentTrustScope()?.workspaceId;
+        const locked = await this.sql<
+          StoredRow[]
+        >`SELECT payload, payload_digest FROM trust_records WHERE collection = ${collection} AND workspace_id = ${workspaceId ?? null} ORDER BY record_id ASC FOR UPDATE`;
+        return locked.map((row) => rowToRecord<T>(row));
+      }
       const rows = await this.sql<
         StoredRow[]
       >`SELECT payload, payload_digest FROM trust_records WHERE collection = ${collection} ORDER BY created_at ASC, record_id ASC`;
