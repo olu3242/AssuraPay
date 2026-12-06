@@ -456,6 +456,7 @@ export function BootstrapConsole({
 
       <section className="panel">
         <h2>Identity</h2>
+        <p><Link href="/auth/forgot-password">Forgot your password?</Link></p>
         <label htmlFor="email">Email</label>
         <input
           id="email"

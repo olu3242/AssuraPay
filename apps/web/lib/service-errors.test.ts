@@ -1,6 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { serviceErrorResponse, userFacingServiceError } from './service-errors';
 describe('sanitized service failures', () => {
+  it('reports revoked, expired and inactive sessions as a non-cacheable generic 401', async () => {
+    for (const code of ['SESSION_INVALID', 'IDENTITY_INACTIVE']) {
+      const response = serviceErrorResponse(new Error(code))!;
+      expect(response.status).toBe(401);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      expect(await response.json()).toEqual({ error: 'UNAUTHENTICATED' });
+    }
+  });
   it('returns a retryable service failure while logging only a bounded diagnostic code', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {

@@ -117,8 +117,10 @@ export async function readCollection<T extends Identified & { workspaceId?: stri
 type Commitment = { id: string; workspaceId: string; currency: string; committedAmountMinor: number; status: string };
 type Reservation = { id: string; workspaceId: string; fundingCommitmentId: string; reservedAmountMinor: number; status: string };
 type Release = { id: string; workspaceId: string; currency: string; requestedAmountMinor: number; status: string };
-type Instruction = { id: string; workspaceId: string; currency: string; amountMinor: number; status: string };
-type Reconciliation = { id: string; workspaceId: string; currency: string; providerReportedAmountMinor: number; matched: boolean };
+type Instruction = { id: string; workspaceId: string; releaseRequestId?: string; currency: string; amountMinor: number; status: string; settledAt?: string };
+type Reconciliation = { id: string; workspaceId: string; paymentInstructionId?: string; currency: string; recordedAmountMinor?: number; providerReportedAmountMinor: number; matched: boolean };
+type Entitlement = { id: string; workspaceId: string; currency: string; netPayableAmountMinor: number; status: string };
+type Authorization = { id: string; workspaceId: string; releaseRequestId: string; currency: string; amountMinor: number; status: string };
 
 export type FinancialPosition = {
   currency: string;
@@ -145,6 +147,11 @@ export type FinancialPosition = {
   providerReportedSettledMinor: number;
   /** Reconciliations whose provider amount disagreed with ours. Non-zero is an exception to work, not a rounding note. */
   unmatchedReconciliations: number;
+  confirmedEntitlementMinor: number;
+  authorizedMinor: number;
+  reconciledMinor: number;
+  settledByMonth: { month: string; amountMinor: number }[];
+  undatedSettlements: number;
 };
 
 export type FinancialPositionReport = {
@@ -156,7 +163,11 @@ export type FinancialPositionReport = {
   basis: string;
 };
 
-const sum = <T>(rows: T[], amount: (row: T) => number) => rows.reduce((total, row) => total + amount(row), 0);
+const sum = <T>(rows: T[], amount: (row: T) => number) => rows.reduce((total, row) => {
+  const value = amount(row);
+  if (!Number.isSafeInteger(value) || value < 0 || !Number.isSafeInteger(total + value)) throw new Error('PERSISTENCE_FINANCIAL_AMOUNT_INVALID');
+  return total + value;
+}, 0);
 
 /**
  * The workspace's financial position, per currency, from rows alone.
@@ -169,15 +180,17 @@ const sum = <T>(rows: T[], amount: (row: T) => number) => rows.reduce((total, ro
  * default.
  */
 export async function getFinancialPosition(context: RequestContext): Promise<FinancialPositionReport> {
-  const [commitments, reservations, releases, instructions, reconciliations] = await Promise.all([
+  const [commitments, reservations, releases, instructions, reconciliations, entitlements, authorizations] = await Promise.all([
     rowsOf<Commitment>(context, 'fundingCommitments'),
     rowsOf<Reservation>(context, 'fundReservations'),
     rowsOf<Release>(context, 'releaseRequests'),
     rowsOf<Instruction>(context, 'paymentInstructions'),
     rowsOf<Reconciliation>(context, 'reconciliationRecords'),
+    rowsOf<Entitlement>(context, 'financialEntitlements'),
+    rowsOf<Authorization>(context, 'authorizationDecisions'),
   ]);
   return {
-    positions: computePositions({ commitments, reservations, releases, instructions, reconciliations }),
+    positions: computePositions({ commitments, reservations, releases, instructions, reconciliations, entitlements, authorizations }),
     basis: POSITION_BASIS,
   };
 }
@@ -193,6 +206,8 @@ export type PositionRows = {
   releases: Release[];
   instructions: Instruction[];
   reconciliations: Reconciliation[];
+  entitlements?: Entitlement[];
+  authorizations?: Authorization[];
 };
 
 /**
@@ -204,6 +219,8 @@ export type PositionRows = {
  */
 export function computePositions(rows: PositionRows): FinancialPosition[] {
   const { commitments, reservations, releases, instructions, reconciliations } = rows;
+  const entitlements = rows.entitlements ?? [];
+  const authorizations = rows.authorizations ?? [];
   const currencyOfCommitment = new Map(commitments.map((commitment) => [commitment.id, commitment.currency]));
   const reservationCurrency = (reservation: Reservation) =>
     currencyOfCommitment.get(reservation.fundingCommitmentId);
@@ -214,6 +231,8 @@ export function computePositions(rows: PositionRows): FinancialPosition[] {
       ...releases.map((row) => row.currency),
       ...instructions.map((row) => row.currency),
       ...reconciliations.map((row) => row.currency),
+      ...entitlements.map((row) => row.currency),
+      ...authorizations.map((row) => row.currency),
     ]),
   ].sort();
 
@@ -232,6 +251,12 @@ export function computePositions(rows: PositionRows): FinancialPosition[] {
         instructions.filter((row) => row.currency === currency && row.status === status),
         (row) => row.amountMinor,
       );
+    const liveReleases = releases.filter(row => row.currency === currency && row.status !== 'CANCELLED');
+    const authorizedReleases = liveReleases.filter(release => authorizations.some(row => row.releaseRequestId === release.id && row.currency === currency && row.status === 'AUTHORIZED' && row.amountMinor === release.requestedAmountMinor));
+    const settled = instructions.filter(row => row.currency === currency && row.status === 'SETTLED');
+    const reconciled = settled.filter(instruction => reconciliations.some(row => row.paymentInstructionId === instruction.id && row.currency === currency && row.matched && row.providerReportedAmountMinor === instruction.amountMinor && row.recordedAmountMinor === instruction.amountMinor));
+    const dated = settled.filter(row => row.settledAt && Number.isFinite(Date.parse(row.settledAt)));
+    const months = [...new Set(dated.map(row => new Date(row.settledAt!).toISOString().slice(0, 7)))].sort();
 
     return {
       currency,
@@ -253,6 +278,11 @@ export function computePositions(rows: PositionRows): FinancialPosition[] {
       ),
       unmatchedReconciliations: reconciliations.filter((row) => row.currency === currency && !row.matched)
         .length,
+      confirmedEntitlementMinor: sum(entitlements.filter(row => row.currency === currency && row.status === 'CONFIRMED'), row => row.netPayableAmountMinor),
+      authorizedMinor: sum(authorizedReleases, row => row.requestedAmountMinor),
+      reconciledMinor: sum(reconciled, row => row.amountMinor),
+      settledByMonth: months.map(month => ({ month, amountMinor: sum(dated.filter(row => new Date(row.settledAt!).toISOString().slice(0, 7) === month), row => row.amountMinor) })),
+      undatedSettlements: settled.length - dated.length,
     };
   });
 }

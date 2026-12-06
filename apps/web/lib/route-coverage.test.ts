@@ -45,6 +45,10 @@ export const ROUTE_COVERAGE_PUBLIC_ALLOWLIST: Readonly<Record<string, string>> =
       'Public. Sign-in is how a caller obtains a credential, so it cannot require one.',
     'v1/auth/register/route.ts':
       'Public. Registration precedes having any identity to authorize.',
+    'v1/auth/recover/route.ts':
+      'Public. A locked-out caller has no session. Same-origin bounded input requests recovery through Supabase and receives a generic acknowledgement without identifying an account.',
+    'v1/auth/reset-password/route.ts':
+      'Recovery-proof authenticated. Same-origin bounded input is exchanged upstream using recovery purpose; verified subject binding and one-time proof consumption precede password change and session revocation. It grants no workspace or financial authority.',
     'v1/auth/assertion/route.ts':
       'Public. It authenticates the session cookie in order to mint an assertion, so requiring an assertion would be circular. The session is the authority: no request field can name a subject, session or assurance level.',
     'v1/auth/verify-email/route.ts':
@@ -154,7 +158,9 @@ describe('route authorization coverage — every handler authorizes', () => {
     // session. The fifth is `verify-email`, added because registration produced an identity
     // that could never become ACTIVE and therefore could never sign in.
     // Two additional endpoints authenticate provider signatures instead of user sessions.
-    expect(Object.keys(ROUTE_COVERAGE_PUBLIC_ALLOWLIST)).toHaveLength(13);
+    // Recovery adds a generic email request and a recovery-proof reset endpoint:
+    // neither can require the session the caller is recovering, and neither grants authority.
+    expect(Object.keys(ROUTE_COVERAGE_PUBLIC_ALLOWLIST)).toHaveLength(15);
   });
 
   it('allowlists only routes the policy table classes as public or identity', () => {

@@ -5,6 +5,26 @@ const environment = () => ({ SUPABASE_URL: 'https://identity.example.test', SUPA
 const payload = () => ({ access_token: 'provider-token', refresh_token: 'refresh-value', expires_in: 3600, user: { id: 'subject-1', email: 'owner@example.test', email_confirmed_at: '2026-01-01T00:00:00Z' } });
 
 describe('Supabase authentication HTTP contract', () => {
+  it('requests recovery only to the configured application and exchanges a recovery-specific proof', async () => {
+    const transport = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ access_token: 'server-only-token' }));
+    const provider = new SupabaseAuthenticationProvider(() => ({ ...environment(), APP_BASE_URL: 'https://app.example.test' }), transport);
+    await provider.requestPasswordRecovery(' OWNER@example.test ');
+    const url = new URL(String(transport.mock.calls[0][0]));
+    expect(url.searchParams.get('redirect_to')).toBe('https://app.example.test/auth/recovery');
+    expect(JSON.parse(String(transport.mock.calls[0][1]?.body))).toEqual({ email: 'owner@example.test' });
+    await provider.exchangeRecoveryProof('a'.repeat(64));
+    expect(JSON.parse(String(transport.mock.calls[1][1]?.body))).toEqual({ token_hash: 'a'.repeat(64), type: 'recovery' });
+  });
+  it('verifies access tokens upstream before using their subject or expiry', async () => {
+    const claims = { sub: 'subject-1', exp: Math.floor(Date.now() / 1000) + 600 };
+    const accessToken = 'header.' + Buffer.from(JSON.stringify(claims)).toString('base64url') + '.signature';
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(Response.json(payload().user));
+    const provider = new SupabaseAuthenticationProvider(environment, transport);
+    expect(await provider.verifyAccessToken({ accessToken })).toMatchObject({ subject: 'subject-1', emailVerified: true });
+    expect(transport.mock.calls[0][1]).toMatchObject({ method: 'GET', headers: expect.objectContaining({ Authorization: 'Bearer ' + accessToken }) });
+    const denied = new SupabaseAuthenticationProvider(environment, vi.fn<typeof fetch>().mockResolvedValue(new Response('', { status: 401 })));
+    await expect(denied.verifyAccessToken({ accessToken })).rejects.toThrow('AUTHENTICATION_DENIED');
+  });
   it('verifies a password through the configured provider and returns no provider tokens', async () => {
     const transport = vi.fn<typeof fetch>().mockResolvedValue(Response.json(payload()));
     const provider = new SupabaseAuthenticationProvider(environment, transport);

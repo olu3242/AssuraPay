@@ -2,8 +2,15 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { paystackConfiguration } from './paystack';
+import { PerformanceAssuranceGateway } from './performance-assurance-gateway';
 
 describe('provider activation preserves non-custody', () => {
+  it('rejects an unsafe amount before any provider can receive a settlement instruction', async () => {
+    let contacted = false;
+    const gateway = new PerformanceAssuranceGateway(new InMemoryTrustStore(), { submitPayment: async () => { contacted = true; throw new Error('UNEXPECTED_PROVIDER_CALL'); }, getStatus: async () => ({ status: 'PENDING' }) });
+    await expect(gateway.submitPayment({ workspaceId: 'w', providerKey: 'paystack', idempotencyKey: 'k', amountMinor: Number.MAX_SAFE_INTEGER + 1, currency: 'NGN', beneficiaryReference: 'recipient' })).rejects.toThrow('PAYMENT_AMOUNT_INVALID');
+    expect(contacted).toBe(false);
+  });
   it('cannot activate live merchant-balance payments without institutional certification', () => {
     expect(() =>
       paystackConfiguration({

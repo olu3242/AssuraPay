@@ -6,15 +6,21 @@ const input = { workspaceId: 'workspace', providerKey: 'paystack', idempotencyKe
 async function harness() {
   const store = new InMemoryTrustStore();
   const records: Record<string, Record<string, unknown>> = {
+    blueprintMilestones: { id: 'milestone', blueprintId: 'blueprint', budgetAmountMinor: 10000, currency: 'NGN' },
+    performanceBlueprints: { id: 'blueprint', contractId: 'agreement', contractVersionId: 'document' },
+    agreements: { id: 'agreement', status: 'EXECUTED' },
+    documentVersions: { id: 'document', contractId: 'agreement', status: 'APPROVED', contentHash: 'a'.repeat(64) },
+    signaturePackages: { id: 'signature', contractId: 'agreement', documentVersionId: 'document', documentHash: 'a'.repeat(64), status: 'COMPLETED' },
+    agreementExecutionCertificates: { id: 'execution', packageId: 'signature', contractId: 'agreement', documentHash: 'a'.repeat(64), status: 'VALID' },
     paymentInstructions: { id: 'instruction', ...input, releaseRequestId: 'release' },
     releaseRequests: { id: 'release', milestoneId: 'milestone', status: 'CONDITIONS_MET', requestedAmountMinor: 10000, currency: 'NGN', financialEntitlementId: 'entitlement', invoiceId: 'invoice', fundReservationId: 'reservation' },
-    financialEntitlements: { id: 'entitlement', milestoneId: 'milestone', status: 'CONFIRMED', paymentEligibilityId: 'eligibility', currency: 'NGN' },
+    financialEntitlements: { id: 'entitlement', milestoneId: 'milestone', status: 'CONFIRMED', paymentEligibilityId: 'eligibility', netPayableAmountMinor: 10000, currency: 'NGN' },
     paymentEligibilities: { id: 'eligibility', milestoneId: 'milestone', eligible: true, completionCertificateId: 'certificate', paymentTriggerRuleId: 'trigger' },
     paymentTriggerRules: { id: 'trigger', milestoneId: 'milestone', status: 'ACTIVE', amountMinor: 10000, currency: 'NGN' },
     completionCertificates: { id: 'certificate', milestoneId: 'milestone', status: 'CERTIFIED' },
-    invoices: { id: 'invoice', milestoneId: 'milestone', status: 'APPROVED', financialEntitlementId: 'entitlement', currency: 'NGN' },
+    invoices: { id: 'invoice', milestoneId: 'milestone', status: 'APPROVED', financialEntitlementId: 'entitlement', amountMinor: 10000, currency: 'NGN' },
     fundReservations: { id: 'reservation', status: 'RESERVED', invoiceId: 'invoice', fundingCommitmentId: 'funding', reservedAmountMinor: 10000 },
-    fundingCommitments: { id: 'funding', milestoneId: 'milestone', status: 'CONFIRMED', currency: 'NGN', providerConfirmationReference: 'bank-confirmation' },
+    fundingCommitments: { id: 'funding', milestoneId: 'milestone', providerKey: 'paystack', committedAmountMinor: 10000, status: 'CONFIRMED', currency: 'NGN', providerConfirmationReference: 'bank-confirmation' },
     authorizationDecisions: { id: 'authorization', releaseRequestId: 'release', status: 'AUTHORIZED', amountMinor: 10000, currency: 'NGN', requiredApprovals: 1, requestedBy: 'requester' },
     financialApprovalDecisions: { id: 'vote', authorizationId: 'authorization', decision: 'APPROVE', approverId: 'independent-approver' },
   };

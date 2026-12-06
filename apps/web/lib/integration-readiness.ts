@@ -12,6 +12,8 @@ export function integrationReadiness(env: Record<string, string | undefined>, du
     loadGatewayConfig(env);
   } catch { return { ready: false, code: 'AUTHENTICATION_CONFIGURATION_REQUIRED' }; }
   if (env.LIVE_PAYMENTS_ENABLED === 'true' || (env.PAYMENT_MODE && env.PAYMENT_MODE !== 'sandbox')) return { ready: false, code: 'LIVE_PAYMENTS_NOT_AUTHORIZED' };
+  if (env.PAYMENT_PROVIDER && env.PAYMENT_PROVIDER !== 'paystack') return { ready: false, code: 'PAYMENT_PROVIDER_UNSUPPORTED' };
+  if (env.EMAIL_PROVIDER && !['resend', 'smtp'].includes(env.EMAIL_PROVIDER)) return { ready: false, code: 'EMAIL_PROVIDER_UNSUPPORTED' };
   if (env.PAYMENT_PROVIDER === 'paystack' && !env.PAYSTACK_SECRET_KEY?.startsWith('sk_test_')) return { ready: false, code: 'PAYSTACK_SANDBOX_KEY_REQUIRED' };
   if (env.EMAIL_PROVIDER === 'resend' && (!env.RESEND_API_KEY?.startsWith('re_') || !env.EMAIL_FROM)) return { ready: false, code: 'RESEND_CONFIGURATION_REQUIRED' };
   return { ready: true, code: 'CONFIGURATION_READY' };

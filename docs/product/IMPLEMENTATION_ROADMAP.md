@@ -2,6 +2,19 @@
 
 The roadmap advances AssuraPay through the maturity gates defined in `EXECUTION_ASSURANCE_MATURITY_MODEL.md`.
 
+## Delivery verification — December 5, 2026
+
+| Phase | Verified state | Remaining release dependency |
+| --- | --- | --- |
+| SB01–SB08 | Supabase `gpqetmxkwrgntbfoyabr` has 58 canonical migrations; baseline Preview uses `b4210a39b9e9f5b09ce690260594ff21d73a8cde` | The additive financial migration needs separate reviewed authorization |
+| AC01–AC08 | Real isolated Supabase Auth, confirmation SMTP, login and recovery have positive local evidence | Target-project test account/inbox and hosted recovery-template convergence |
+| FE01–FE10 | Financial gateway, claim caps, retry contracts, ten-agent checks and persona reporting are under final regression | Provider credentials, hosted migration, actual sandbox scenarios and exact-SHA Preview certification |
+| OP01–OP10 | Pending | Operational resilience, security and recovery evidence |
+| PC01–PC10 | Pending | Hosted financial UAT and institutional arrangements |
+| PR01–PR10 | Production unauthorized; live payments disabled | Explicit production approval and all preceding gates |
+
+See [financial certification](../operations/FINANCIAL_CERTIFICATION.md) for control evidence and boundaries. Source implementation is separate from provider approval, custody arrangements and hosted lifecycle certification.
+
 ## Gap implementation — December 4, 2026
 
 The historical stage labels below are planning milestones. Current source includes durable PostgreSQL repositories, Supabase credential authentication, protected lifecycle forms, Paystack sandbox adapters, Resend delivery and durable callback processing.

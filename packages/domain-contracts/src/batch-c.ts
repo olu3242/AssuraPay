@@ -81,6 +81,7 @@ export const paymentInstructionSchema = z
     releaseRequestId: identifier,
     providerKey: identifier,
     idempotencyKey: requiredText,
+    providerReferenceScheme: z.enum(['legacy-v0', 'workspace-v1']).optional(),
     // The digest of the payload this key was first used with, so a retry that drifted is refused
     // rather than silently accepted as the original.
     payloadDigest: requiredText,

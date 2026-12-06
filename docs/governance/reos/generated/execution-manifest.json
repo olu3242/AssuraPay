@@ -182,6 +182,7 @@
       "certify:batch8",
       "certify:batch9",
       "certify:browser",
+      "certify:browser:isolated",
       "certify:certification",
       "certify:change-control",
       "certify:clauses",
@@ -228,6 +229,7 @@
       "certify:persistence",
       "certify:portfolio-analytics",
       "certify:postgres",
+      "certify:postgres:isolated",
       "certify:predictive-execution",
       "certify:progress-measurement",
       "certify:quality-assurance",
@@ -244,7 +246,7 @@
       "certify:vendor-customer-performance",
       "certify:workflow-intelligence"
     ],
-    "targets": 88,
+    "targets": 90,
     "unscripted": [
       "packages/agreement-atlas",
       "packages/configuration",
@@ -259,7 +261,9 @@
   },
   "dependencyGraph": [
     {
-      "blocks": [],
+      "blocks": [
+        "delivery.financial-performance-certification"
+      ],
       "dependsOn": [
         "delivery.counterparty-onboarding"
       ],
@@ -269,7 +273,8 @@
     },
     {
       "blocks": [
-        "delivery.auth-runtime-remediation"
+        "delivery.auth-runtime-remediation",
+        "delivery.financial-performance-certification"
       ],
       "dependsOn": [
         "delivery.release-iconography"
@@ -279,9 +284,19 @@
       "status": "implemented"
     },
     {
+      "blocks": [],
+      "dependsOn": [
+        "delivery.auth-runtime-remediation"
+      ],
+      "id": "delivery.financial-performance-certification",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
       "blocks": [
         "delivery.auth-runtime-remediation",
-        "delivery.counterparty-onboarding"
+        "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification"
       ],
       "dependsOn": [
         "delivery.unified-product-experience"
@@ -294,6 +309,7 @@
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
         "delivery.release-iconography",
         "delivery.unified-product-experience"
       ],
@@ -309,6 +325,7 @@
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
         "delivery.release-iconography"
       ],
       "dependsOn": [
@@ -2647,6 +2664,7 @@
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2691,6 +2709,7 @@
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2714,6 +2733,7 @@
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2736,6 +2756,7 @@
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2789,6 +2810,7 @@
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2832,6 +2854,7 @@
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2866,6 +2889,7 @@
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2900,6 +2924,7 @@
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2933,6 +2958,7 @@
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -3015,6 +3041,7 @@
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience"
@@ -3909,15 +3936,16 @@
     }
   ],
   "identity": {
-    "branch": "feat/gap-harmonization",
+    "branch": "feat/financial-performance-certification",
     "clean": false,
-    "head": "319a74ed4321107fb26d18e465f7c72550665ff8",
+    "head": "b4210a39b9e9f5b09ce690260594ff21d73a8cde",
     "repository": "assurapay",
     "version": "0.1.0"
   },
   "implementedCapabilities": [
     "delivery.auth-runtime-remediation",
     "delivery.counterparty-onboarding",
+    "delivery.financial-performance-certification",
     "delivery.release-iconography",
     "delivery.repository-harmonization",
     "delivery.unified-product-experience",
@@ -4001,7 +4029,7 @@
     "trust.supabase-authentication"
   ],
   "lifecycleSummary": {
-    "certified": 7,
+    "certified": 8,
     "deferred": 1,
     "implemented": 0,
     "implementing": 3,
@@ -4010,7 +4038,7 @@
     "released": 76,
     "validated": 0
   },
-  "manifestDigest": "49221fedda73",
+  "manifestDigest": "2fdd496ae46d",
   "missingCapabilities": [],
   "packages": [
     {
@@ -4269,7 +4297,7 @@
       "moduleType": null,
       "name": "@assurapay/database",
       "sourceFiles": 22,
-      "sourceLines": 12274,
+      "sourceLines": 12276,
       "testFiles": [
         "packages/database/src/async-conformance.test.ts",
         "packages/database/src/postgres-client.test.ts",
@@ -4309,6 +4337,7 @@
         "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
         "packages/database-testing/src/durability-coverage.test.ts",
         "packages/database-testing/src/engine-identity.test.ts",
+        "packages/database-testing/src/financial-caps.postgres.test.ts",
         "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
         "packages/database-testing/src/flow-trigger.postgres.test.ts",
         "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
@@ -4342,7 +4371,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 33
+        "unit": 34
       },
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
@@ -4399,7 +4428,7 @@
       "moduleType": null,
       "name": "@assurapay/domain-contracts",
       "sourceFiles": 14,
-      "sourceLines": 4150,
+      "sourceLines": 4151,
       "testFiles": [
         "packages/domain-contracts/src/batch-a.test.ts",
         "packages/domain-contracts/src/batch-c.test.ts"
@@ -4606,10 +4635,11 @@
       "moduleType": null,
       "name": "@assurapay/identity",
       "sourceFiles": 6,
-      "sourceLines": 1488,
+      "sourceLines": 1570,
       "testFiles": [
         "packages/identity/src/assertions.test.ts",
         "packages/identity/src/credential-login.test.ts",
+        "packages/identity/src/credential-recovery.test.ts",
         "packages/identity/src/gateway.test.ts",
         "packages/identity/src/identity.test.ts",
         "packages/identity/src/issuance.test.ts",
@@ -4621,7 +4651,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 7
+        "unit": 8
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -4951,7 +4981,7 @@
       "moduleType": null,
       "name": "@assurapay/settlement-assurance",
       "sourceFiles": 1,
-      "sourceLines": 582,
+      "sourceLines": 595,
       "testFiles": [
         "packages/settlement-assurance/src/persisted-contracts-batch-c.test.ts",
         "packages/settlement-assurance/src/persisted-contracts.test.ts",
@@ -4992,8 +5022,9 @@
       "moduleType": null,
       "name": "@assurapay/settlement-execution",
       "sourceFiles": 5,
-      "sourceLines": 1532,
+      "sourceLines": 1614,
       "testFiles": [
+        "packages/settlement-execution/src/financial-closure.test.ts",
         "packages/settlement-execution/src/paystack-webhook.test.ts",
         "packages/settlement-execution/src/paystack.test.ts",
         "packages/settlement-execution/src/performance-assurance-gateway.test.ts",
@@ -5011,7 +5042,7 @@
         "integration": 1,
         "performance": 0,
         "security": 0,
-        "unit": 9
+        "unit": 10
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -5344,6 +5375,79 @@
       "status": "implemented",
       "title": "Agreement-scoped counterparty invitation and onboarding",
       "totalProbes": 8
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "delivery.financial-performance-certification",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/auth-test-stack.mjs"
+          ],
+          "query": "scripts/auth-test-stack.mjs",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/FINANCIAL_CERTIFICATION.md"
+          ],
+          "query": "docs/operations/FINANCIAL_CERTIFICATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/trust-app.ts",
+            "packages/identity/src/supabase-auth.test.ts",
+            "packages/identity/src/supabase-auth.ts"
+          ],
+          "query": "SupabaseAuthenticationProvider",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/public-boundaries.test.ts",
+            "apps/web/lib/trust-app.ts",
+            "packages/settlement-execution/src/financial-closure.test.ts",
+            "packages/settlement-execution/src/performance-assurance-gateway.test.ts",
+            "packages/settlement-execution/src/performance-assurance-gateway.ts",
+            "packages/settlement-execution/src/settlement-execution.non-custody.test.ts"
+          ],
+          "query": "PerformanceAssuranceGateway",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/auth-test-stack.test.ts"
+          ],
+          "query": "scripts/auth-test-stack.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/settlement-execution/src/financial-closure.test.ts"
+          ],
+          "query": "packages/settlement-execution/src/financial-closure.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 6 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "implemented",
+      "title": "Isolated identity tests and canonical financial control closure",
+      "totalProbes": 6
     },
     {
       "git": {
@@ -6178,6 +6282,7 @@
             "packages/database-testing/src/audit-role.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/durability-coverage.test.ts",
+            "packages/database-testing/src/financial-caps.postgres.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/identity-plane-rls.postgres.test.ts",
@@ -6248,6 +6353,7 @@
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/audit-role.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
+            "packages/database-testing/src/financial-caps.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
             "packages/database-testing/src/index.ts",
@@ -6560,6 +6666,7 @@
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
+            "packages/database-testing/src/financial-caps.postgres.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/notifications.postgres.test.ts",

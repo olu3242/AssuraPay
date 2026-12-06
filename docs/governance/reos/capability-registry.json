@@ -687,6 +687,27 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "AUTH01-AUTH10 source remediation for owner-confirmed gpqetmxkwrgntbfoyabr: explicit project binding, canonical environment aliases, verified migration tracing and sanitized service errors. Controlled hosted initialization and credential-backed journeys require separately recorded evidence; no live payment activation."
+    },
+    {
+      "id": "delivery.financial-performance-certification",
+      "title": "Isolated identity tests and canonical financial control closure",
+      "kind": "platform",
+      "priority": -2,
+      "dependsOn": ["delivery.auth-runtime-remediation"],
+      "evidence": {
+        "paths": [
+          "scripts/auth-test-stack.mjs",
+          "docs/operations/FINANCIAL_CERTIFICATION.md"
+        ],
+        "symbols": ["SupabaseAuthenticationProvider", "PerformanceAssuranceGateway"],
+        "tests": [
+          "scripts/auth-test-stack.test.ts",
+          "packages/settlement-execution/src/financial-closure.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "AC01-AC08 prerequisites and FE01-FE10 source/control closure. Use isolated Supabase Auth with real test-only email confirmation; reuse canonical financial and agent engines. Hosted positive identity, Paystack sandbox, Resend sender, SMS and institutional settlement certification require separately verified configuration and evidence. No live payment activation."
     }
   ]
 }

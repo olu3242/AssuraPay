@@ -2,6 +2,8 @@
 
 import { scopedGet } from './scoped-fetch';
 import { ProductWorkspaceTools } from './product-workspace-tools';
+import { FinancialCharts } from './financial-charts';
+import type { FinancialPosition } from '../../lib/financial-reads';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BusinessIcon } from './business-icon';
@@ -179,18 +181,19 @@ export function PersonaWorkspaceConsole({
     (item) => item.requires !== undefined && !phase.held.has(item.requires),
   );
   const entered = phase.open.has(workspace.id);
+  const reportingAvailable = phase.held.has('financial-position:read') || phase.held.has('approvals:read');
 
   return (
     <div data-testid="persona-workspace">
       {!entered && (
         <section className="card" data-testid="workspace-not-yours">
-          <h2>You do not have authority in this workspace</h2>
+          <h2>{reportingAvailable ? 'Your operational actions here are restricted' : 'You do not have authority in this workspace'}</h2>
           {/* Named rather than hidden. Someone following a link needs to know they lack the authority, not to
               meet a blank page. */}
           <p>
-            Nothing here is available to you yet. Ask a workspace administrator
+            {reportingAvailable ? 'Your authorized reporting is shown below. Additional operations require their own permissions.' : <>Nothing here is available to you yet. Ask a workspace administrator
             for the role this work needs, or switch to a workspace you hold
-            authority in.
+            authority in.</>}
           </p>
         </section>
       )}
@@ -265,15 +268,7 @@ export function PersonaWorkspaceSwitcher({
 // The dashboard
 // ---------------------------------------------------------------------------
 
-type PositionRow = {
-  currency: string;
-  confirmedCommittedMinor: number;
-  reservedMinor: number;
-  unreservedMinor: number;
-  settledMinor: number;
-  inFlightMinor: number;
-  unmatchedReconciliations: number;
-};
+type PositionRow = FinancialPosition;
 
 /**
  * Figures, for the caller who may read them.
@@ -359,7 +354,7 @@ function WorkspaceDashboard({ held }: { held: Set<string> }) {
     };
   }, [mayReadPosition, mayReadApprovals]);
 
-  if (!mayReadPosition && !mayReadApprovals) return null;
+  if (!mayReadPosition && !mayReadApprovals) return <section className="panel"><h2>Financial overview</h2><p>Your current permissions do not include financial reporting. No financial amounts are displayed.</p></section>;
 
   return (
     <section className="grid" data-testid="workspace-dashboard">
@@ -423,6 +418,7 @@ function WorkspaceDashboard({ held }: { held: Set<string> }) {
           </p>
         </article>
       )}
+      {mayReadPosition && Array.isArray(positions) && positions.length > 0 ? <FinancialCharts positions={positions} held={held} /> : null}
     </section>
   );
 }

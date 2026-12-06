@@ -265,6 +265,8 @@ export const ROUTE_PERMISSION_REQUIREMENTS: Readonly<
   '/api/v1/auth/assertion|POST': { access: 'public' },
   '/api/v1/auth/logout|POST': { access: 'identity' },
   '/api/v1/auth/register|POST': { access: 'public' },
+  '/api/v1/auth/recover|POST': { access: 'public' },
+  '/api/v1/auth/reset-password|POST': { access: 'public' },
   '/api/v1/auth/session|GET': { access: 'identity' },
   '/api/v1/auth/verify-email|POST': { access: 'public' },
   '/api/v1/authorization-decisions/[id]/approve|POST': {

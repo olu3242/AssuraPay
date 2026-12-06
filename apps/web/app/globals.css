@@ -673,6 +673,7 @@ main,
    viewport rather than squeezing the section links out of reach. */
 .app-navigation__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   margin-left: auto;
@@ -750,6 +751,11 @@ main,
     margin-left: 0;
     width: 100%;
   }
+}
+
+@media (max-width: 540px) {
+  .app-navigation__actions .app-workspace { flex: 1 1 100%; }
+  .app-workspace select { flex: 1; min-width: 0; max-width: none; width: 100%; }
 }
 
 /* ===========================================================================
@@ -935,3 +941,17 @@ main,
   border-inline-start: 3px solid var(--ap-primary);
   padding: 1rem;
 }
+/* Financial reporting uses the same persona accent and accessible record tables. */
+.financial-charts { grid-column: 1 / -1; min-width: 0; }
+.financial-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; }
+.financial-chart-grid figure { margin: 0; padding: 1rem; border: 1px solid var(--ap-border, #cbd5e1); border-radius: 0.75rem; min-width: 0; }
+.financial-chart-grid figcaption { font-weight: 700; margin-bottom: 0.75rem; }
+.financial-chart-grid svg { display: block; width: 100%; max-height: 220px; color: inherit; }
+.financial-chart-grid svg text { fill: currentColor; }
+.financial-chevrons { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; list-style: none; }
+.financial-chevrons li { border: 1px solid var(--ap-border, #cbd5e1); border-radius: 0.35rem; padding: 0.35rem 0.6rem; }
+.financial-chevrons li:not(:last-child)::after { content: ' ›'; font-weight: 700; }
+.financial-legend { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.4rem; border: 1px solid currentColor; border-radius: 50%; }
+.financial-charts table { width: 100%; table-layout: fixed; }
+.financial-charts td { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 650px) { .financial-chart-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -268,6 +268,79 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.financial-performance-certification",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/auth-test-stack.mjs"
+          ],
+          "query": "scripts/auth-test-stack.mjs",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/FINANCIAL_CERTIFICATION.md"
+          ],
+          "query": "docs/operations/FINANCIAL_CERTIFICATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/trust-app.ts",
+            "packages/identity/src/supabase-auth.test.ts",
+            "packages/identity/src/supabase-auth.ts"
+          ],
+          "query": "SupabaseAuthenticationProvider",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/public-boundaries.test.ts",
+            "apps/web/lib/trust-app.ts",
+            "packages/settlement-execution/src/financial-closure.test.ts",
+            "packages/settlement-execution/src/performance-assurance-gateway.test.ts",
+            "packages/settlement-execution/src/performance-assurance-gateway.ts",
+            "packages/settlement-execution/src/settlement-execution.non-custody.test.ts"
+          ],
+          "query": "PerformanceAssuranceGateway",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/auth-test-stack.test.ts"
+          ],
+          "query": "scripts/auth-test-stack.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/settlement-execution/src/financial-closure.test.ts"
+          ],
+          "query": "packages/settlement-execution/src/financial-closure.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 6 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "implemented",
+      "title": "Isolated identity tests and canonical financial control closure",
+      "totalProbes": 6
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.release-iconography",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -1094,6 +1167,7 @@
             "packages/database-testing/src/audit-role.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/durability-coverage.test.ts",
+            "packages/database-testing/src/financial-caps.postgres.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/identity-plane-rls.postgres.test.ts",
@@ -1164,6 +1238,7 @@
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/audit-role.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
+            "packages/database-testing/src/financial-caps.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
             "packages/database-testing/src/index.ts",
@@ -1476,6 +1551,7 @@
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
+            "packages/database-testing/src/financial-caps.postgres.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/notifications.postgres.test.ts",
@@ -2704,12 +2780,12 @@
       "totalProbes": 6
     }
   ],
-  "head": "319a74ed4321107fb26d18e465f7c72550665ff8",
+  "head": "b4210a39b9e9f5b09ce690260594ff21d73a8cde",
   "reosVersion": "1.0.0",
   "stage": "forensics",
   "summary": {
     "deferred": 0,
-    "implemented": 27,
+    "implemented": 28,
     "lost": 0,
     "missing": 0,
     "partial": 0,

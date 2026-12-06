@@ -1,6 +1,8 @@
 /** Stable public wording; diagnostics never contain paths, SQL, keys or caller input. */
 export function serviceErrorResponse(error: unknown): Response | undefined {
   const message = error instanceof Error ? error.message : '';
+  if (message === 'SESSION_INVALID' || message === 'IDENTITY_INACTIVE')
+    return Response.json({ error: 'UNAUTHENTICATED' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
   const infrastructure =
     /^(RUNTIME_|PERSISTENCE_|POSTGRES_|MIGRATION_|SUPABASE_)[A-Z0-9_]+/.exec(
       message,

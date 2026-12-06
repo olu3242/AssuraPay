@@ -20,6 +20,8 @@
     "test:unit": "vitest run",
     "test:integration": "vitest run --testNamePattern=integration",
     "test:e2e": "vitest run --testNamePattern=e2e",
+    "certify:browser:isolated": "node scripts/auth-test-stack.mjs test",
+    "certify:postgres:isolated": "node scripts/auth-test-stack.mjs postgres",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:reset": "node scripts/reset-db.js",

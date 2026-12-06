@@ -94,7 +94,10 @@ describe('route permission policy — public and identity classes', () => {
       // session cookie, and requiring an assertion to mint one is circular.
       '/api/v1/auth/assertion|POST',
       '/api/v1/auth/login|POST',
+      // Recovery discloses no identity; reset verifies and consumes a provider-issued credential.
+      '/api/v1/auth/recover|POST',
       '/api/v1/auth/register|POST',
+      '/api/v1/auth/reset-password|POST',
       // Email verification, for the same reason as the three above: the token in the body *is*
       // the credential, and the caller is proving possession of an address precisely because it
       // has no session yet. Requiring one would make the route unreachable by the only person who

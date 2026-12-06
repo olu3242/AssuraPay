@@ -100,6 +100,7 @@ async function foundSettlementChain(
   tenantId: string = TENANT,
   workspaceId: string = WORKSPACE,
   suffix = '',
+  entitlementLimit = 925_000,
 ): Promise<void> {
   await withTrustScope({ tenantId, workspaceId, actorId: ACTOR }, async () => {
     const store = new PostgresTrustStore(database.sql);
@@ -240,12 +241,12 @@ async function foundSettlementChain(
       milestoneId: k('ms-1'),
       paymentEligibilityId: k('pe-1'),
       currency: 'NGN',
-      grossEarnedAmountMinor: 1_000_000,
+      grossEarnedAmountMinor: entitlementLimit + 75_000,
       variationsAmountMinor: 0,
       retentionAmountMinor: 50_000,
       taxAmountMinor: 25_000,
       penaltyAmountMinor: 0,
-      netPayableAmountMinor: 925_000,
+      netPayableAmountMinor: entitlementLimit,
       status: 'DRAFT',
       calculatedAt: stamp,
     });
@@ -255,7 +256,7 @@ async function foundSettlementChain(
       milestoneId: k('ms-1'),
       financialEntitlementId: k('fe-1'),
       invoiceNumber: k('INV-000001'),
-      amountMinor: 925_000,
+      amountMinor: entitlementLimit,
       currency: 'NGN',
       status: 'SUBMITTED',
       submittedBy: ACTOR,
@@ -289,7 +290,7 @@ async function foundSettlementChain(
       financialEntitlementId: k('fe-1'),
       invoiceId: k('inv-1'),
       fundReservationId: k('fr-1'),
-      releaseType: 'FULL',
+      releaseType: entitlementLimit === 925_000 ? 'FULL' : 'PARTIAL',
       requestedAmountMinor: 925_000,
       currency: 'NGN',
       status: 'DRAFT',
@@ -905,7 +906,9 @@ describe('integration: Batch C mutation boundaries', () => {
 
   beforeAll(async () => {
     database = await migratedDatabase();
-    await foundSettlementChain(database);
+    // Independent contractual headroom lets the reservation tests reach their
+    // own guard while preserving immutable entitlement and invoice facts.
+    await foundSettlementChain(database, TENANT, WORKSPACE, '', 2_925_000);
     await as(database, (store) => store.append('paymentInstructions', instruction()));
   }, 300_000);
 

@@ -6,17 +6,17 @@
 
 | Field | Value |
 | --- | --- |
-| Branch | feat/gap-harmonization |
-| HEAD | 319a74ed4321107fb26d18e465f7c72550665ff8 |
+| Branch | feat/financial-performance-certification |
+| HEAD | b4210a39b9e9f5b09ce690260594ff21d73a8cde |
 | Worktree clean | no |
-| Uncommitted files | 16 |
-| Generated at | 2026-12-06T00:30:45.352Z |
+| Uncommitted files | 68 |
+| Generated at | 2026-12-06T04:00:15.876Z |
 
 ## Capability implemented
 
-`delivery.auth-runtime-remediation` — lifecycle **certified**
+`delivery.financial-performance-certification` — lifecycle **certified**
 
-## Files modified (350)
+## Files modified (379)
 
 - `.env.example`
 - `.gitattributes`
@@ -35,7 +35,9 @@
 - `apps/web/app/api/v1/approval-policies/route.ts`
 - `apps/web/app/api/v1/approval-requests/[id]/decisions/route.ts`
 - `apps/web/app/api/v1/auth/login/route.ts`
+- `apps/web/app/api/v1/auth/recover/route.ts`
 - `apps/web/app/api/v1/auth/register/route.ts`
+- `apps/web/app/api/v1/auth/reset-password/route.ts`
 - `apps/web/app/api/v1/completion-certificates/route.ts`
 - `apps/web/app/api/v1/configuration-catalog/route.ts`
 - `apps/web/app/api/v1/configurations/[id]/approve/route.ts`
@@ -103,6 +105,7 @@
 - `apps/web/app/components/conversion-report.tsx`
 - `apps/web/app/components/conversion.css`
 - `apps/web/app/components/counterparty-invitations.tsx`
+- `apps/web/app/components/financial-charts.tsx`
 - `apps/web/app/components/icon-reveal.tsx`
 - `apps/web/app/components/iconography.css`
 - `apps/web/app/components/invitation-recipient.tsx`
@@ -110,6 +113,7 @@
 - `apps/web/app/components/lifecycle-console.tsx`
 - `apps/web/app/components/lifecycle-records.tsx`
 - `apps/web/app/components/lookup-input.tsx`
+- `apps/web/app/components/password-recovery-console.tsx`
 - `apps/web/app/components/persona-theme-provider.tsx`
 - `apps/web/app/components/persona-workspace-console.tsx`
 - `apps/web/app/components/product-carousel.tsx`
@@ -159,9 +163,15 @@
 - `apps/web/lib/authentication-routes.test.ts`
 - `apps/web/lib/configuration-app.ts`
 - `apps/web/lib/configuration-monitor.ts`
+- `apps/web/lib/contextual-agents.test.ts`
 - `apps/web/lib/contextual-assistance.ts`
 - `apps/web/lib/counterparty-invitations.test.ts`
 - `apps/web/lib/counterparty-invitations.ts`
+- `apps/web/lib/credential-recovery.test.ts`
+- `apps/web/lib/credential-recovery.ts`
+- `apps/web/lib/financial-dashboard.test.ts`
+- `apps/web/lib/financial-reads.test.ts`
+- `apps/web/lib/financial-reads.ts`
 - `apps/web/lib/flow-app.ts`
 - `apps/web/lib/flow-relay-queue.postgres.test.ts`
 - `apps/web/lib/flow-relay-queue.ts`
@@ -227,6 +237,7 @@
 - `docs/evidence/unified-product/after-landing-mobile.png`
 - `docs/evidence/unified-product/before-landing.png`
 - `docs/evidence/unified-product/public-build-audit.json`
+- `docs/finance/MONETARY_INVARIANTS.md`
 - `docs/governance/execution-ledger/1ef37f36afd2-runtime.migration-directory.json`
 - `docs/governance/execution-ledger/1ef37f36afd2-trust.supabase-authentication.json`
 - `docs/governance/execution-ledger/319a74ed4321-delivery.auth-runtime-remediation.json`
@@ -236,6 +247,7 @@
 - `docs/governance/execution-ledger/INDEX.md`
 - `docs/governance/execution-ledger/SUPABASE_PROVISIONING_2026-12-05.md`
 - `docs/governance/execution-ledger/adfbfa9d1bb2-delivery.repository-harmonization.json`
+- `docs/governance/execution-ledger/b4210a39b9e9-delivery.financial-performance-certification.json`
 - `docs/governance/execution-ledger/b8b7c4757388-delivery.counterparty-onboarding.json`
 - `docs/governance/execution-ledger/c640ad5c9467-delivery.unified-product-experience.json`
 - `docs/governance/execution-ledger/f0d2f612e8db-delivery.counterparty-onboarding.json`
@@ -252,7 +264,9 @@
 - `docs/governance/reos/generated/execution-manifest.json`
 - `docs/governance/reos/generated/execution-report.json`
 - `docs/governance/reos/generated/forensics.json`
+- `docs/operations/FINANCIAL_CERTIFICATION.md`
 - `docs/operations/SUPABASE_REMEDIATION.md`
+- `docs/operations/financial-migration-plan.json`
 - `docs/operations/supabase-migration-plan.json`
 - `docs/product/COUNTERPARTY_ONBOARDING.md`
 - `docs/product/HARMONIZATION_REPORT.md`
@@ -260,7 +274,9 @@
 - `docs/product/RC1_GAP_MATRIX.md`
 - `docs/product/RELEASE_ICONOGRAPHY_CERTIFICATION.md`
 - `docs/product/UNIFIED_PRODUCT_IMPLEMENTATION.md`
+- `docs/security/SETTLEMENT_EXECUTION_SECURITY.md`
 - `docs/security/SUPABASE_AUTHENTICATION.md`
+- `docs/security/templates/recovery.html`
 - `e2e/authentication.ts`
 - `e2e/browser-app-chrome-e2e.spec.ts`
 - `e2e/browser-approvals-e2e.spec.ts`
@@ -274,6 +290,8 @@
 - `e2e/browser-persona-workspace-e2e.spec.ts`
 - `e2e/browser-product-workspace-e2e.spec.ts`
 - `e2e/browser-record-page-e2e.spec.ts`
+- `e2e/credential-recovery.spec.ts`
+- `e2e/financial-dashboard.spec.ts`
 - `landing-page.html`
 - `next.config.js`
 - `package.json`
@@ -293,11 +311,14 @@
 - `packages/database-testing/package.json`
 - `packages/database-testing/src/audit-role.postgres.test.ts`
 - `packages/database-testing/src/counterparty-invitations.postgres.test.ts`
+- `packages/database-testing/src/financial-caps.postgres.test.ts`
 - `packages/database-testing/src/hosted-compatibility.postgres.test.ts`
 - `packages/database-testing/src/money-integrality.postgres.test.ts`
 - `packages/database-testing/src/postgres-store.postgres.test.ts`
 - `packages/database-testing/src/store-boundary.postgres.test.ts`
+- `packages/database-testing/src/wave5-batch-c-repository.postgres.test.ts`
 - `packages/database-testing/src/wave6-batch-l-repository.postgres.test.ts`
+- `packages/database/src/batch-c-repository.ts`
 - `packages/database/src/batch-l-repository.ts`
 - `packages/database/src/migrations.ts`
 - `packages/database/src/postgres-client.test.ts`
@@ -306,8 +327,10 @@
 - `packages/database/src/rls-certification.ts`
 - `packages/database/src/transaction-concurrency.test.ts`
 - `packages/database/src/trust-store.ts`
+- `packages/domain-contracts/src/batch-c.ts`
 - `packages/domain/src/trust-foundation.e2e.test.ts`
 - `packages/identity/src/credential-login.test.ts`
+- `packages/identity/src/credential-recovery.test.ts`
 - `packages/identity/src/identity.test.ts`
 - `packages/identity/src/index.ts`
 - `packages/identity/src/supabase-auth.test.ts`
@@ -336,6 +359,9 @@
 - `packages/runtime/src/migrations-directory.ts`
 - `packages/runtime/src/persistence-runtime.postgres.test.ts`
 - `packages/runtime/src/persistence-runtime.ts`
+- `packages/settlement-assurance/src/index.ts`
+- `packages/settlement-assurance/src/settlement-assurance.non-custody.test.ts`
+- `packages/settlement-execution/src/financial-closure.test.ts`
 - `packages/settlement-execution/src/index.ts`
 - `packages/settlement-execution/src/paystack-webhook.test.ts`
 - `packages/settlement-execution/src/paystack-webhook.ts`
@@ -353,6 +379,8 @@
 - `playwright.config.ts`
 - `playwright.workflow.config.ts`
 - `pnpm-lock.yaml`
+- `scripts/auth-test-stack.mjs`
+- `scripts/auth-test-stack.test.ts`
 - `scripts/persona-authentication.mjs`
 - `scripts/provision-persona-tester.mjs`
 - `scripts/release-certification.test.ts`
@@ -365,6 +393,7 @@
 - `supabase/migrations/20261204214521_governed_product_configuration.sql`
 - `supabase/migrations/20261205164033_counterparty_invitation_onboarding.sql`
 - `supabase/migrations/20261205212703_server_only_data_api_boundary.sql`
+- `supabase/migrations/20261206013816_financial_release_entitlement_caps.sql`
 - `tsconfig.json`
 - `vitest.config.ts`
 - `vitest.postgres.config.ts`
@@ -373,15 +402,16 @@
 
 | Validator | Result | Checked | Errors | Warnings |
 | --- | --- | --- | --- | --- |
-| architecture | pass | 327 | 0 | 0 |
+| architecture | pass | 330 | 0 | 0 |
 | dependencies | pass | 32 | 0 | 2 |
-| security | pass | 494 | 0 | 0 |
-| execution-contract | pass | 326 | 0 | 1 |
+| security | pass | 500 | 0 | 0 |
+| execution-contract | pass | 353 | 0 | 2 |
 
 ### Findings
 
 - **warning** `dependency/unused-declaration` (apps/web/package.json) — apps/web declares @assurapay/domain but never imports it.
 - **warning** `dependency/unused-declaration` (packages/domain/package.json) — packages/domain declares @assurapay/shared but never imports it.
+- **warning** `contract/tests-not-updated` (packages/domain-contracts/src) — packages/domain-contracts has modified source but no modified tests in this change.
 - **warning** `contract/tests-not-updated` (packages/parties/src) — packages/parties has modified source but no modified tests in this change.
 
 ## Governance
@@ -408,8 +438,8 @@ No newly introduced violations.
 
 ## Ledger
 
-Recorded as `319a74ed4321-delivery.auth-runtime-remediation` in `docs/governance/execution-ledger/`.
+Recorded as `b4210a39b9e9-delivery.financial-performance-certification` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`319a74ed4321107fb26d18e465f7c72550665ff8`
+`b4210a39b9e9f5b09ce690260594ff21d73a8cde`

@@ -111,11 +111,16 @@ test.describe('browser-flow-relay-e2e: the relay runs itself', () => {
 
     // From here on, no `/advance` call. The worker's interval is five seconds, so a generous window
     // still fails well inside the test timeout if nothing is running.
+    let settled: Awaited<ReturnType<typeof status>> | undefined;
     await expect
       .poll(
         async () => {
           const current = await status(page, workspaceId);
-          return current.lastDrainedAt ? 'drained' : (current.workspace ?? current.worker);
+          if (current.lastDrainedAt && current.workspace === 'UP_TO_DATE' && !current.due) {
+            settled = current;
+            return 'drained';
+          }
+          return current.workspace ?? current.worker;
         },
         {
           timeout: 60_000,
@@ -127,13 +132,15 @@ test.describe('browser-flow-relay-e2e: the relay runs itself', () => {
       )
       .toBe('drained');
 
-    const settled = await status(page, workspaceId);
     // Drained, not merely attempted: no failures recorded and nothing outstanding.
-    expect(settled.workspace).toBe('UP_TO_DATE');
-    expect(settled.due).toBe(false);
-    expect(settled.attempts).toBe(0);
-    expect(settled.deadLettered).toBe(false);
-    expect(settled.lastDrainedAt).toBeTruthy();
+    // Assert one observed quiescent snapshot; a subsequent worker claim is valid
+    // progress and must not make a later HTTP read a contradictory assertion.
+    expect(settled).toBeDefined();
+    expect(settled!.workspace).toBe('UP_TO_DATE');
+    expect(settled!.due).toBe(false);
+    expect(settled!.attempts).toBe(0);
+    expect(settled!.deadLettered).toBe(false);
+    expect(settled!.lastDrainedAt).toBeTruthy();
   });
 
   test('keeps draining as new events arrive, rather than once per workspace', async ({ page }) => {
