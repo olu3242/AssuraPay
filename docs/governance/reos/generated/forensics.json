@@ -341,6 +341,109 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.operational-resilience",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/operational-reads.ts"
+          ],
+          "query": "apps/web/lib/operational-reads.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/operations/page.tsx"
+          ],
+          "query": "apps/web/app/operations/page.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/rehearse-recovery.ts"
+          ],
+          "query": "scripts/rehearse-recovery.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/OPERATIONAL_RESILIENCE.md"
+          ],
+          "query": "docs/operations/OPERATIONAL_RESILIENCE.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/operations/route.ts",
+            "apps/web/lib/operational-reads.test.ts",
+            "apps/web/lib/operational-reads.ts"
+          ],
+          "query": "readOperations",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/rehearse-recovery.ts"
+          ],
+          "query": "rehearseRecovery",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/flow-relay/status/route.ts",
+            "apps/web/app/api/v1/operations/route.ts",
+            "apps/web/lib/flow-relay-worker.test.ts",
+            "apps/web/lib/relay-observation.ts"
+          ],
+          "query": "relayObservation",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/operational-reads.test.ts"
+          ],
+          "query": "apps/web/lib/operational-reads.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/flow-relay-worker.test.ts"
+          ],
+          "query": "apps/web/lib/flow-relay-worker.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/recovery-archive.test.ts"
+          ],
+          "query": "scripts/recovery-archive.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 10 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 10,
+      "status": "implemented",
+      "title": "Workspace operational evidence and isolated encrypted recovery",
+      "totalProbes": 10
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.release-iconography",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -794,6 +897,7 @@
             "apps/web/lib/flow-app.ts",
             "apps/web/lib/flow-relay-queue.ts",
             "apps/web/lib/marketing.ts",
+            "apps/web/lib/operational-reads.ts",
             "apps/web/lib/performance-facts.ts",
             "apps/web/lib/persistence.ts",
             "apps/web/lib/provider-events.ts",
@@ -1217,6 +1321,7 @@
             "packages/runtime/src/config.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/persistence-runtime.ts",
+            "scripts/rehearse-recovery.ts",
             "supabase/migrations/202608080001_trust_schema_ownership_reconciliation.sql",
             "supabase/migrations/202608110004_wave6_batch_e_performance_blueprint.sql",
             "supabase/migrations/202608110005_wave6_batch_f_agreement_creation.sql",
@@ -1264,6 +1369,7 @@
             "packages/database/src/schema-ownership.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/rehearse-recovery.ts",
             "scripts/run-migrations.ts"
           ],
           "query": "applyMigrations",
@@ -1283,6 +1389,7 @@
             "packages/database-testing/src/wave6-batch-f-repository.postgres.test.ts",
             "packages/database/src/migrations.ts",
             "packages/runtime/src/persistence-runtime.ts",
+            "scripts/rehearse-recovery.ts",
             "scripts/run-migrations.ts"
           ],
           "query": "verifySchemaCompatibility",
@@ -1365,6 +1472,7 @@
         {
           "kind": "symbol",
           "matches": [
+            "apps/web/lib/persistence-recovery.test.ts",
             "apps/web/lib/persistence.ts",
             "packages/database-testing/src/index.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
@@ -1390,6 +1498,7 @@
         {
           "kind": "symbol",
           "matches": [
+            "apps/web/lib/persistence-recovery.test.ts",
             "apps/web/lib/persistence.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/persistence-runtime.ts"
@@ -1575,7 +1684,8 @@
             "packages/database-testing/src/wave6-workspace-bootstrap.postgres.test.ts",
             "packages/database/src/trust-scope.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
-            "packages/runtime/src/rls-runtime.postgres.test.ts"
+            "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/rehearse-recovery.ts"
           ],
           "query": "withTrustScope",
           "satisfied": true
@@ -2490,6 +2600,7 @@
             "apps/web/app/api/v1/model-registrations/route.ts",
             "apps/web/app/api/v1/negotiation-rounds/route.ts",
             "apps/web/app/api/v1/notifications/route.ts",
+            "apps/web/app/api/v1/operations/route.ts",
             "apps/web/app/api/v1/organizations/route.ts",
             "apps/web/app/api/v1/parties/[id]/verification-requests/route.ts",
             "apps/web/app/api/v1/parties/route.ts",
@@ -2618,6 +2729,7 @@
           "matches": [
             "apps/web/app/api/v1/contracts/route.ts",
             "apps/web/app/api/v1/flow-relay/status/route.ts",
+            "apps/web/app/api/v1/operations/route.ts",
             "apps/web/app/api/v1/providers/status/route.ts",
             "apps/web/app/api/v1/workspaces/route.ts",
             "apps/web/lib/financial-reads.ts",
@@ -2780,12 +2892,12 @@
       "totalProbes": 6
     }
   ],
-  "head": "b4210a39b9e9f5b09ce690260594ff21d73a8cde",
+  "head": "dc6154afd5f03a855a462f915d94f62f3d6cd91f",
   "reosVersion": "1.0.0",
   "stage": "forensics",
   "summary": {
     "deferred": 0,
-    "implemented": 28,
+    "implemented": 29,
     "lost": 0,
     "missing": 0,
     "partial": 0,

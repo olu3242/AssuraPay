@@ -6,6 +6,11 @@ export class NotificationDeliveryError extends Error {
 
 const escape = (text: string) => text.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
 
+/** Keep independent workers loadable while delivery configuration is unavailable. */
+export function createDeferredResendTransport(environment: Record<string, string | undefined>, transport: typeof fetch = fetch): NotificationTransport {
+  return { id: 'resend', send: async input => createResendTransport(environment, transport).send(input) };
+}
+
 /** The same versioned content is rendered as text and escaped branded HTML. */
 export function createResendTransport(
   environment: Record<string, string | undefined>,

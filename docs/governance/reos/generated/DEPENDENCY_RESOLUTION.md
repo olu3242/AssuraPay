@@ -35,11 +35,12 @@
 
 None.
 
-## Completed (84)
+## Completed (85)
 
 - delivery.auth-runtime-remediation
 - delivery.counterparty-onboarding
 - delivery.financial-performance-certification
+- delivery.operational-resilience
 - delivery.release-iconography
 - delivery.repository-harmonization
 - delivery.unified-product-experience

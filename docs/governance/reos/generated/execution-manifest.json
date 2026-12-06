@@ -4,7 +4,7 @@
       "directory": "apps/web",
       "framework": "next",
       "name": "@assurapay/web",
-      "routes": 35,
+      "routes": 37,
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
         "@assurapay/agreement-atlas",
@@ -234,6 +234,7 @@
       "certify:progress-measurement",
       "certify:quality-assurance",
       "certify:reconciliation-ledger",
+      "certify:recovery",
       "certify:release-evidence",
       "certify:renewal-relationship-intelligence",
       "certify:reos",
@@ -246,7 +247,7 @@
       "certify:vendor-customer-performance",
       "certify:workflow-intelligence"
     ],
-    "targets": 90,
+    "targets": 91,
     "unscripted": [
       "packages/agreement-atlas",
       "packages/configuration",
@@ -262,7 +263,8 @@
   "dependencyGraph": [
     {
       "blocks": [
-        "delivery.financial-performance-certification"
+        "delivery.financial-performance-certification",
+        "delivery.operational-resilience"
       ],
       "dependsOn": [
         "delivery.counterparty-onboarding"
@@ -274,7 +276,8 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
-        "delivery.financial-performance-certification"
+        "delivery.financial-performance-certification",
+        "delivery.operational-resilience"
       ],
       "dependsOn": [
         "delivery.release-iconography"
@@ -284,7 +287,9 @@
       "status": "implemented"
     },
     {
-      "blocks": [],
+      "blocks": [
+        "delivery.operational-resilience"
+      ],
       "dependsOn": [
         "delivery.auth-runtime-remediation"
       ],
@@ -293,10 +298,20 @@
       "status": "implemented"
     },
     {
+      "blocks": [],
+      "dependsOn": [
+        "delivery.financial-performance-certification"
+      ],
+      "id": "delivery.operational-resilience",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
-        "delivery.financial-performance-certification"
+        "delivery.financial-performance-certification",
+        "delivery.operational-resilience"
       ],
       "dependsOn": [
         "delivery.unified-product-experience"
@@ -310,6 +325,7 @@
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.unified-product-experience"
       ],
@@ -326,6 +342,7 @@
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.operational-resilience",
         "delivery.release-iconography"
       ],
       "dependsOn": [
@@ -2665,6 +2682,7 @@
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2710,6 +2728,7 @@
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2734,6 +2753,7 @@
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2757,6 +2777,7 @@
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2811,6 +2832,7 @@
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2855,6 +2877,7 @@
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2890,6 +2913,7 @@
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2925,6 +2949,7 @@
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -2959,6 +2984,7 @@
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
@@ -3042,6 +3068,7 @@
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience"
@@ -3938,7 +3965,7 @@
   "identity": {
     "branch": "feat/financial-performance-certification",
     "clean": false,
-    "head": "b4210a39b9e9f5b09ce690260594ff21d73a8cde",
+    "head": "dc6154afd5f03a855a462f915d94f62f3d6cd91f",
     "repository": "assurapay",
     "version": "0.1.0"
   },
@@ -3946,6 +3973,7 @@
     "delivery.auth-runtime-remediation",
     "delivery.counterparty-onboarding",
     "delivery.financial-performance-certification",
+    "delivery.operational-resilience",
     "delivery.release-iconography",
     "delivery.repository-harmonization",
     "delivery.unified-product-experience",
@@ -4029,7 +4057,7 @@
     "trust.supabase-authentication"
   ],
   "lifecycleSummary": {
-    "certified": 8,
+    "certified": 9,
     "deferred": 1,
     "implemented": 0,
     "implementing": 3,
@@ -4038,7 +4066,7 @@
     "released": 76,
     "validated": 0
   },
-  "manifestDigest": "2fdd496ae46d",
+  "manifestDigest": "338236be5c85",
   "missingCapabilities": [],
   "packages": [
     {
@@ -4702,8 +4730,9 @@
       "moduleType": null,
       "name": "@assurapay/notifications",
       "sourceFiles": 8,
-      "sourceLines": 1368,
+      "sourceLines": 1372,
       "testFiles": [
+        "packages/notifications/src/deferred-resend.test.ts",
         "packages/notifications/src/invitation-delivery.test.ts",
         "packages/notifications/src/marketing-template.test.ts",
         "packages/notifications/src/notification-retry.test.ts",
@@ -4716,7 +4745,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 6
+        "unit": 7
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -5456,6 +5485,109 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.operational-resilience",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/operational-reads.ts"
+          ],
+          "query": "apps/web/lib/operational-reads.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/operations/page.tsx"
+          ],
+          "query": "apps/web/app/operations/page.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/rehearse-recovery.ts"
+          ],
+          "query": "scripts/rehearse-recovery.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/OPERATIONAL_RESILIENCE.md"
+          ],
+          "query": "docs/operations/OPERATIONAL_RESILIENCE.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/operations/route.ts",
+            "apps/web/lib/operational-reads.test.ts",
+            "apps/web/lib/operational-reads.ts"
+          ],
+          "query": "readOperations",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/rehearse-recovery.ts"
+          ],
+          "query": "rehearseRecovery",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/flow-relay/status/route.ts",
+            "apps/web/app/api/v1/operations/route.ts",
+            "apps/web/lib/flow-relay-worker.test.ts",
+            "apps/web/lib/relay-observation.ts"
+          ],
+          "query": "relayObservation",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/operational-reads.test.ts"
+          ],
+          "query": "apps/web/lib/operational-reads.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/flow-relay-worker.test.ts"
+          ],
+          "query": "apps/web/lib/flow-relay-worker.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/recovery-archive.test.ts"
+          ],
+          "query": "scripts/recovery-archive.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 10 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 10,
+      "status": "implemented",
+      "title": "Workspace operational evidence and isolated encrypted recovery",
+      "totalProbes": 10
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.release-iconography",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -5909,6 +6041,7 @@
             "apps/web/lib/flow-app.ts",
             "apps/web/lib/flow-relay-queue.ts",
             "apps/web/lib/marketing.ts",
+            "apps/web/lib/operational-reads.ts",
             "apps/web/lib/performance-facts.ts",
             "apps/web/lib/persistence.ts",
             "apps/web/lib/provider-events.ts",
@@ -6332,6 +6465,7 @@
             "packages/runtime/src/config.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/persistence-runtime.ts",
+            "scripts/rehearse-recovery.ts",
             "supabase/migrations/202608080001_trust_schema_ownership_reconciliation.sql",
             "supabase/migrations/202608110004_wave6_batch_e_performance_blueprint.sql",
             "supabase/migrations/202608110005_wave6_batch_f_agreement_creation.sql",
@@ -6379,6 +6513,7 @@
             "packages/database/src/schema-ownership.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/rehearse-recovery.ts",
             "scripts/run-migrations.ts"
           ],
           "query": "applyMigrations",
@@ -6398,6 +6533,7 @@
             "packages/database-testing/src/wave6-batch-f-repository.postgres.test.ts",
             "packages/database/src/migrations.ts",
             "packages/runtime/src/persistence-runtime.ts",
+            "scripts/rehearse-recovery.ts",
             "scripts/run-migrations.ts"
           ],
           "query": "verifySchemaCompatibility",
@@ -6480,6 +6616,7 @@
         {
           "kind": "symbol",
           "matches": [
+            "apps/web/lib/persistence-recovery.test.ts",
             "apps/web/lib/persistence.ts",
             "packages/database-testing/src/index.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
@@ -6505,6 +6642,7 @@
         {
           "kind": "symbol",
           "matches": [
+            "apps/web/lib/persistence-recovery.test.ts",
             "apps/web/lib/persistence.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/persistence-runtime.ts"
@@ -6690,7 +6828,8 @@
             "packages/database-testing/src/wave6-workspace-bootstrap.postgres.test.ts",
             "packages/database/src/trust-scope.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
-            "packages/runtime/src/rls-runtime.postgres.test.ts"
+            "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/rehearse-recovery.ts"
           ],
           "query": "withTrustScope",
           "satisfied": true
@@ -7605,6 +7744,7 @@
             "apps/web/app/api/v1/model-registrations/route.ts",
             "apps/web/app/api/v1/negotiation-rounds/route.ts",
             "apps/web/app/api/v1/notifications/route.ts",
+            "apps/web/app/api/v1/operations/route.ts",
             "apps/web/app/api/v1/organizations/route.ts",
             "apps/web/app/api/v1/parties/[id]/verification-requests/route.ts",
             "apps/web/app/api/v1/parties/route.ts",
@@ -7733,6 +7873,7 @@
           "matches": [
             "apps/web/app/api/v1/contracts/route.ts",
             "apps/web/app/api/v1/flow-relay/status/route.ts",
+            "apps/web/app/api/v1/operations/route.ts",
             "apps/web/app/api/v1/providers/status/route.ts",
             "apps/web/app/api/v1/workspaces/route.ts",
             "apps/web/lib/financial-reads.ts",
@@ -8176,6 +8317,12 @@
         "compositionRoot": "apps/web/lib/marketing.test.ts",
         "registeredEngines": [
           "MarketingService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/operational-reads.test.ts",
+        "registeredEngines": [
+          "PermissionService"
         ]
       },
       {

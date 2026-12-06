@@ -5,7 +5,7 @@
       "directory": "apps/web",
       "framework": "next",
       "name": "@assurapay/web",
-      "routes": 35,
+      "routes": 37,
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
         "@assurapay/agreement-atlas",
@@ -513,6 +513,12 @@
       "packageDirectory": "packages/settlement-execution",
       "script": "certify:reconciliation-ledger",
       "testNamePattern": "48"
+    },
+    {
+      "command": "tsx scripts/rehearse-recovery.ts",
+      "packageDirectory": null,
+      "script": "certify:recovery",
+      "testNamePattern": null
     },
     {
       "command": "node scripts/release-certification.ts",
@@ -1196,6 +1202,11 @@
       "category": "operations",
       "path": "docs/operations/FINANCIAL_CERTIFICATION.md",
       "title": "Financial execution and performance assurance certification"
+    },
+    {
+      "category": "operations",
+      "path": "docs/operations/OPERATIONAL_RESILIENCE.md",
+      "title": "Financial closure and operational resilience"
     },
     {
       "category": "operations",
@@ -2967,8 +2978,9 @@
       "moduleType": null,
       "name": "@assurapay/notifications",
       "sourceFiles": 8,
-      "sourceLines": 1368,
+      "sourceLines": 1372,
       "testFiles": [
+        "packages/notifications/src/deferred-resend.test.ts",
         "packages/notifications/src/invitation-delivery.test.ts",
         "packages/notifications/src/marketing-template.test.ts",
         "packages/notifications/src/notification-retry.test.ts",
@@ -2981,7 +2993,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 6
+        "unit": 7
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -3412,6 +3424,7 @@
         "origin/feat/engines-61-70-agent-runtime",
         "origin/feat/escrow-agreement-convergence-e2e",
         "origin/feat/f1-batch-e-performance-blueprint",
+        "origin/feat/financial-performance-certification",
         "origin/feat/flow-orchestration-os",
         "origin/feat/flow-os-operations",
         "origin/feat/flow-os-recovery-operator",
@@ -3454,29 +3467,23 @@
       "dirtyFiles": [
         ".github/workflows/ci.yml",
         ".gitignore",
-        "apps/web/app/api/v1/auth/recover/route.ts",
-        "apps/web/app/api/v1/auth/reset-password/route.ts",
-        "apps/web/app/auth/[mode]/page.tsx",
-        "apps/web/app/components/bootstrap-console.tsx",
-        "apps/web/app/components/financial-charts.tsx",
-        "apps/web/app/components/iconography.css",
-        "apps/web/app/components/password-recovery-console.tsx",
-        "apps/web/app/components/persona-workspace-console.tsx",
-        "apps/web/app/globals.css",
-        "apps/web/lib/contextual-agents.test.ts",
-        "apps/web/lib/credential-recovery.test.ts",
-        "apps/web/lib/credential-recovery.ts",
-        "apps/web/lib/financial-dashboard.test.ts",
-        "apps/web/lib/financial-reads.test.ts",
-        "apps/web/lib/financial-reads.ts",
-        "apps/web/lib/integration-readiness.ts",
-        "apps/web/lib/route-coverage.test.ts",
-        "apps/web/lib/route-permissions.test.ts",
+        "apps/web/app/api/v1/flow-relay/status/route.ts",
+        "apps/web/app/api/v1/operations/route.ts",
+        "apps/web/app/components/operational-console.tsx",
+        "apps/web/app/operations/page.tsx",
+        "apps/web/app/records/[type]/page.tsx",
+        "apps/web/lib/flow-app.ts",
+        "apps/web/lib/flow-relay-worker.test.ts",
+        "apps/web/lib/flow-relay-worker.ts",
+        "apps/web/lib/operational-reads.test.ts",
+        "apps/web/lib/operational-reads.ts",
+        "apps/web/lib/operational-telemetry.ts",
+        "apps/web/lib/persistence-recovery.test.ts",
+        "apps/web/lib/persistence.ts",
+        "apps/web/lib/persona-workspaces.ts",
+        "apps/web/lib/personas.ts",
+        "apps/web/lib/relay-observation.ts",
         "apps/web/lib/route-permissions.ts",
-        "apps/web/lib/service-errors.test.ts",
-        "apps/web/lib/service-errors.ts",
-        "docs/DATA_SCHEMA.md",
-        "docs/finance/MONETARY_INVARIANTS.md",
         "docs/governance/reos/capability-registry.json",
         "docs/governance/reos/generated/CERTIFICATION_REPORT.md",
         "docs/governance/reos/generated/DEPENDENCY_RESOLUTION.md",
@@ -3487,42 +3494,20 @@
         "docs/governance/reos/generated/execution-manifest.json",
         "docs/governance/reos/generated/forensics.json",
         "docs/operations/FINANCIAL_CERTIFICATION.md",
-        "docs/operations/financial-migration-plan.json",
-        "docs/product/IMPLEMENTATION_ROADMAP.md",
-        "docs/security/SETTLEMENT_EXECUTION_SECURITY.md",
-        "docs/security/SUPABASE_AUTHENTICATION.md",
-        "docs/security/templates/recovery.html",
-        "e2e/browser-approvals-e2e.spec.ts",
+        "docs/operations/OPERATIONAL_RESILIENCE.md",
+        "e2e/browser-financial-reads-e2e.spec.ts",
         "e2e/browser-flow-relay-e2e.spec.ts",
-        "e2e/credential-recovery.spec.ts",
-        "e2e/financial-dashboard.spec.ts",
         "package.json",
-        "packages/database-testing/src/financial-caps.postgres.test.ts",
-        "packages/database-testing/src/wave5-batch-c-repository.postgres.test.ts",
-        "packages/database/src/batch-c-repository.ts",
-        "packages/database/src/migrations.ts",
-        "packages/domain-contracts/src/batch-c.ts",
-        "packages/identity/src/credential-recovery.test.ts",
-        "packages/identity/src/index.ts",
-        "packages/identity/src/supabase-auth.test.ts",
-        "packages/identity/src/supabase-auth.ts",
-        "packages/settlement-assurance/src/index.ts",
-        "packages/settlement-assurance/src/settlement-assurance.non-custody.test.ts",
-        "packages/settlement-execution/src/financial-closure.test.ts",
-        "packages/settlement-execution/src/index.ts",
-        "packages/settlement-execution/src/paystack.test.ts",
-        "packages/settlement-execution/src/paystack.ts",
-        "packages/settlement-execution/src/performance-assurance-gateway.test.ts",
-        "packages/settlement-execution/src/performance-assurance-gateway.ts",
-        "packages/settlement-execution/src/settlement-execution.non-custody.test.ts",
-        "packages/settlement-execution/src/settlement-execution.test.ts",
-        "playwright.config.ts",
-        "scripts/auth-test-stack.mjs",
-        "scripts/auth-test-stack.test.ts",
-        "supabase/migrations/20261206013816_financial_release_entitlement_caps.sql"
+        "packages/notifications/src/deferred-resend.test.ts",
+        "packages/notifications/src/resend-transport.ts",
+        "scripts/recovery-archive.mjs",
+        "scripts/recovery-archive.test.ts",
+        "scripts/rehearse-recovery.ts",
+        "scripts/run-flow-relay.test.ts",
+        "scripts/run-flow-relay.ts"
       ],
-      "head": "b4210a39b9e9f5b09ce690260594ff21d73a8cde",
-      "headShort": "b4210a3",
+      "head": "dc6154afd5f03a855a462f915d94f62f3d6cd91f",
+      "headShort": "dc6154a",
       "reflogAvailable": true,
       "remotes": [
         "origin"
@@ -3530,7 +3515,7 @@
       "tags": [
         "rc-engine-60"
       ],
-      "upstream": null
+      "upstream": "origin/feat/financial-performance-certification"
     },
     "name": "assurapay",
     "packageManager": "pnpm@11.3.0",
@@ -3667,6 +3652,12 @@
         ]
       },
       {
+        "compositionRoot": "apps/web/lib/operational-reads.test.ts",
+        "registeredEngines": [
+          "PermissionService"
+        ]
+      },
+      {
         "compositionRoot": "apps/web/lib/provider-operations.ts",
         "registeredEngines": [
           "RefundPolicyService"
@@ -3770,23 +3761,24 @@
       "integration": 15,
       "performance": 2,
       "security": 3,
-      "unit": 126
+      "unit": 127
     },
-    "files": 161
+    "files": 162
   },
   "totals": {
     "applications": 1,
-    "documents": 165,
+    "documents": 166,
     "engines": 60,
     "migrations": 59,
     "packages": 31,
-    "testFiles": 161
+    "testFiles": 162
   },
   "workflows": [
     {
       "jobs": [
         "browser",
         "postgres",
+        "recovery",
         "verify"
       ],
       "name": "AssuraPay CI",

@@ -20,7 +20,10 @@ function uniqueEmail(label: string): string {
   return `relay-${label}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@assurapay.test`;
 }
 
-async function foundWorkspace(page: Page, label: string): Promise<{ workspaceId: string }> {
+async function foundWorkspace(
+  page: Page,
+  label: string,
+): Promise<{ workspaceId: string }> {
   await page.goto('/start');
   await page.getByTestId('email').fill(uniqueEmail(label));
   await page.getByTestId('display-name').fill(`Relay ${label}`);
@@ -28,17 +31,28 @@ async function foundWorkspace(page: Page, label: string): Promise<{ workspaceId:
   await expect(page.getByTestId('outcome-ok')).toBeVisible();
   await page.getByTestId('sign-in').click();
   await expect(page.getByTestId('session-summary')).toBeVisible();
-  await page.getByTestId('organization-name').fill(`Relay ${label} Organization`);
+  await page
+    .getByTestId('organization-name')
+    .fill(`Relay ${label} Organization`);
   await page.getByTestId('found-tenant').click();
-  await expect(page.getByTestId('outcome-ok')).toContainText('Tenant founding succeeded');
-  const workspaceId = (await page.getByTestId('membership-workspace').innerText()).trim();
+  await expect(page.getByTestId('outcome-ok')).toContainText(
+    'Tenant founding succeeded',
+  );
+  const workspaceId = (
+    await page.getByTestId('membership-workspace').innerText()
+  ).trim();
   await page.getByTestId(`activate-${workspaceId}`).click();
   await expect(page.getByTestId('session-workspace')).toHaveText(workspaceId);
   return { workspaceId };
 }
 
-async function assertion(page: Page, workspaceId: string): Promise<Record<string, string>> {
-  const response = await page.request.post('/api/v1/auth/assertion', { data: { workspaceId } });
+async function assertion(
+  page: Page,
+  workspaceId: string,
+): Promise<Record<string, string>> {
+  const response = await page.request.post('/api/v1/auth/assertion', {
+    data: { workspaceId },
+  });
   expect(response.ok()).toBe(true);
   const { assertion: token } = (await response.json()) as { assertion: string };
   return { 'x-assurapay-identity-assertion': token };
@@ -62,6 +76,39 @@ async function status(page: Page, workspaceId: string): Promise<RelayStatus> {
 }
 
 test.describe('browser-flow-relay-e2e: the relay runs itself', () => {
+  test('shows real workspace operations without financial authority or invented provider health', async ({
+    page,
+  }, testInfo) => {
+    const unauthenticated = await page.request.get('/api/v1/operations');
+    expect(unauthenticated.ok()).toBe(false);
+    const { workspaceId } = await foundWorkspace(page, 'operations');
+    const response = await page.request.get('/api/v1/operations', {
+      headers: {
+        ...(await assertion(page, workspaceId)),
+        'x-correlation-id': 'browser-operations-proof',
+      },
+    });
+    expect(response.status()).toBe(200);
+    expect(response.headers()['cache-control']).toBe('no-store');
+    expect(response.headers()['x-correlation-id']).toBe(
+      'browser-operations-proof',
+    );
+    const snapshot = await response.json();
+    expect(snapshot.coverage.payments).toBe('RESTRICTED');
+    expect(snapshot.metrics.failedPayments).toBeUndefined();
+    expect(snapshot.providerConnectivity).toBe('NOT_PROBED');
+    await page.goto('/operations');
+    await expect(page.getByTestId('operational-console')).toContainText(
+      'Restricted by your permissions',
+    );
+    await expect(page.getByTestId('operational-console')).toContainText(
+      'Provider connectivity has not been probed',
+    );
+    await page.screenshot({
+      path: testInfo.outputPath('workspace-operations.png'),
+      fullPage: true,
+    });
+  });
   test('drains the events founding itself commits', async ({ page }) => {
     // Written expecting NO_ORCHESTRATED_EVENTS and corrected: founding a tenant *is* orchestrated
     // activity — it creates a workspace, grants a membership and commits those events — so no
@@ -69,22 +116,21 @@ test.describe('browser-flow-relay-e2e: the relay runs itself', () => {
     // founding alone is enough to put a workspace in the queue, and the worker drains it unasked.
     const { workspaceId } = await foundWorkspace(page, 'fresh');
     const initial = await status(page, workspaceId);
-    expect(initial.worker).toBe('RUNNING');
+    expect(initial.worker).toBe('SCHEDULED_IN_THIS_PROCESS');
     expect(initial.workspace).not.toBe('NO_ORCHESTRATED_EVENTS');
 
     await expect
-      .poll(
-        async () => (await status(page, workspaceId)).workspace,
-        {
-          timeout: 60_000,
-          intervals: [1_000, 2_000, 3_000, 5_000],
-          message: 'founding committed events that the relay never drained',
-        },
-      )
+      .poll(async () => (await status(page, workspaceId)).workspace, {
+        timeout: 60_000,
+        intervals: [1_000, 2_000, 3_000, 5_000],
+        message: 'founding committed events that the relay never drained',
+      })
       .toBe('UP_TO_DATE');
   });
 
-  test('claims, drains and records a workspace with no human asking it to', async ({ page }) => {
+  test('claims, drains and records a workspace with no human asking it to', async ({
+    page,
+  }) => {
     const { workspaceId } = await foundWorkspace(page, 'advance');
     const headers = await assertion(page, workspaceId);
 
@@ -92,7 +138,10 @@ test.describe('browser-flow-relay-e2e: the relay runs itself', () => {
     // founding administrator deliberately cannot.
     const granted = await page.request.post('/api/v1/roles/assignments', {
       headers,
-      data: { userId: (await page.getByTestId('session-user').innerText()).trim(), role: 'CONTRACT_AUTHOR' },
+      data: {
+        userId: (await page.getByTestId('session-user').innerText()).trim(),
+        role: 'CONTRACT_AUTHOR',
+      },
     });
     expect(granted.status(), await granted.text()).toBe(201);
 
@@ -116,7 +165,11 @@ test.describe('browser-flow-relay-e2e: the relay runs itself', () => {
       .poll(
         async () => {
           const current = await status(page, workspaceId);
-          if (current.lastDrainedAt && current.workspace === 'UP_TO_DATE' && !current.due) {
+          if (
+            current.lastDrainedAt &&
+            current.workspace === 'UP_TO_DATE' &&
+            !current.due
+          ) {
             settled = current;
             return 'drained';
           }
@@ -143,7 +196,9 @@ test.describe('browser-flow-relay-e2e: the relay runs itself', () => {
     expect(settled!.lastDrainedAt).toBeTruthy();
   });
 
-  test('keeps draining as new events arrive, rather than once per workspace', async ({ page }) => {
+  test('keeps draining as new events arrive, rather than once per workspace', async ({
+    page,
+  }) => {
     const { workspaceId } = await foundWorkspace(page, 'repeat');
     const userId = (await page.getByTestId('session-user').innerText()).trim();
     await page.request.post('/api/v1/roles/assignments', {
@@ -189,7 +244,9 @@ test.describe('browser-flow-relay-e2e: the relay runs itself', () => {
     // second time.
     await commitContract('second');
     const second = await waitForDrain(first);
-    expect(new Date(second).getTime()).toBeGreaterThan(new Date(first).getTime());
+    expect(new Date(second).getTime()).toBeGreaterThan(
+      new Date(first).getTime(),
+    );
   });
 });
 
@@ -199,7 +256,9 @@ test.describe('browser-flow-relay-e2e: the status route is governed', () => {
     expect(response.ok()).toBe(false);
   });
 
-  test('tells a tenant about its own workspace and never about another', async ({ page }) => {
+  test('tells a tenant about its own workspace and never about another', async ({
+    page,
+  }) => {
     // The disclosure boundary. The queue table is unscoped so a worker can find work before it knows
     // whose it is; the route must not pass that view on. A response naming any workspace but the
     // caller's own would be a cross-tenant leak.

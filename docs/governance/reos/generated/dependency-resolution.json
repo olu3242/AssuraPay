@@ -78,6 +78,7 @@
     "delivery.auth-runtime-remediation",
     "delivery.counterparty-onboarding",
     "delivery.financial-performance-certification",
+    "delivery.operational-resilience",
     "delivery.release-iconography",
     "delivery.repository-harmonization",
     "delivery.unified-product-experience",
@@ -307,7 +308,7 @@
       "title": "Engine 09 — Notification & Communication"
     }
   ],
-  "head": "b4210a39b9e9f5b09ce690260594ff21d73a8cde",
+  "head": "dc6154afd5f03a855a462f915d94f62f3d6cd91f",
   "rejected": [
     {
       "id": "engine:09",

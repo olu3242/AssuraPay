@@ -28,6 +28,10 @@ export class RouteAccessError extends Error {
 export const ROUTE_PERMISSION_REQUIREMENTS: Readonly<
   Record<string, RouteAccess>
 > = {
+  '/api/v1/operations|GET': {
+    access: 'permission',
+    permissionKey: 'flow-relay:read',
+  },
   '/api/v1/counterparty-invitations/options|GET': {
     access: 'permission',
     permissionKey: 'contracts:create',

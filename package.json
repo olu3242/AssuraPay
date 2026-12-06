@@ -22,6 +22,8 @@
     "test:e2e": "vitest run --testNamePattern=e2e",
     "certify:browser:isolated": "node scripts/auth-test-stack.mjs test",
     "certify:postgres:isolated": "node scripts/auth-test-stack.mjs postgres",
+    "certify:recovery": "tsx scripts/rehearse-recovery.ts",
+    "worker:relay": "tsx scripts/run-flow-relay.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:reset": "node scripts/reset-db.js",

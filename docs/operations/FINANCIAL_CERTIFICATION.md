@@ -2,7 +2,7 @@
 
 The hosted target remains Supabase `gpqetmxkwrgntbfoyabr`, Vercel `assura-pay-web` Preview and GitHub PR #62. Live payments, production deployment and a main merge remain unauthorized.
 
-The financial candidate is isolated on `feat/financial-performance-certification`, based on PR #62. This preserves the baseline branch Preview while the additive hosted migration awaits its own authorization. A candidate Preview cannot be called functional until its exact schema, configuration and authenticated UAT pass.
+The financial candidate is isolated on `feat/financial-performance-certification`, based on PR #62. This preserves the baseline branch Preview. On December 6, 2026 the owner explicitly authorized the exact 59-migration plan recorded below. Execution is blocked by absent privileged operator access, rather than pending approval; see [operational resilience](OPERATIONAL_RESILIENCE.md). A candidate Preview cannot be called functional until its exact schema, configuration and authenticated UAT pass.
 
 ## Verified baseline
 

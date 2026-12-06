@@ -7,16 +7,16 @@
 | Field | Value |
 | --- | --- |
 | Branch | feat/financial-performance-certification |
-| HEAD | b4210a39b9e9f5b09ce690260594ff21d73a8cde |
+| HEAD | dc6154afd5f03a855a462f915d94f62f3d6cd91f |
 | Worktree clean | no |
-| Uncommitted files | 68 |
-| Generated at | 2026-12-06T04:00:15.876Z |
+| Uncommitted files | 40 |
+| Generated at | 2026-12-06T14:12:28.311Z |
 
 ## Capability implemented
 
-`delivery.financial-performance-certification` — lifecycle **certified**
+`delivery.operational-resilience` — lifecycle **certified**
 
-## Files modified (379)
+## Files modified (398)
 
 - `.env.example`
 - `.gitattributes`
@@ -63,11 +63,13 @@
 - `apps/web/app/api/v1/execution-workspaces/route.ts`
 - `apps/web/app/api/v1/final-settlement-accounts/[id]/close/route.ts`
 - `apps/web/app/api/v1/final-settlement-accounts/route.ts`
+- `apps/web/app/api/v1/flow-relay/status/route.ts`
 - `apps/web/app/api/v1/flows/route.ts`
 - `apps/web/app/api/v1/invitation-participation/[action]/route.ts`
 - `apps/web/app/api/v1/invitation-participation/route.ts`
 - `apps/web/app/api/v1/milestones/route.ts`
 - `apps/web/app/api/v1/notifications/route.ts`
+- `apps/web/app/api/v1/operations/route.ts`
 - `apps/web/app/api/v1/parties/route.ts`
 - `apps/web/app/api/v1/payment-eligibilities/route.ts`
 - `apps/web/app/api/v1/payment-eligibility/route.ts`
@@ -113,6 +115,7 @@
 - `apps/web/app/components/lifecycle-console.tsx`
 - `apps/web/app/components/lifecycle-records.tsx`
 - `apps/web/app/components/lookup-input.tsx`
+- `apps/web/app/components/operational-console.tsx`
 - `apps/web/app/components/password-recovery-console.tsx`
 - `apps/web/app/components/persona-theme-provider.tsx`
 - `apps/web/app/components/persona-workspace-console.tsx`
@@ -139,6 +142,7 @@
 - `apps/web/app/invitations/page.tsx`
 - `apps/web/app/layout.tsx`
 - `apps/web/app/legal/[[...section]]/page.tsx`
+- `apps/web/app/operations/page.tsx`
 - `apps/web/app/organization/[[...section]]/page.tsx`
 - `apps/web/app/page.tsx`
 - `apps/web/app/parties/[[...path]]/page.tsx`
@@ -146,6 +150,7 @@
 - `apps/web/app/performance-readiness/[[...path]]/page.tsx`
 - `apps/web/app/providers/page.tsx`
 - `apps/web/app/records/[type]/[id]/page.tsx`
+- `apps/web/app/records/[type]/page.tsx`
 - `apps/web/app/robots.ts`
 - `apps/web/app/scenarios/page.tsx`
 - `apps/web/app/settings/[[...section]]/page.tsx`
@@ -190,8 +195,13 @@
 - `apps/web/lib/marketing-notifications.ts`
 - `apps/web/lib/marketing.test.ts`
 - `apps/web/lib/marketing.ts`
+- `apps/web/lib/operational-reads.test.ts`
+- `apps/web/lib/operational-reads.ts`
+- `apps/web/lib/operational-telemetry.ts`
 - `apps/web/lib/performance-facts.test.ts`
 - `apps/web/lib/performance-facts.ts`
+- `apps/web/lib/persistence-recovery.test.ts`
+- `apps/web/lib/persistence.ts`
 - `apps/web/lib/persona-authentication.test.ts`
 - `apps/web/lib/persona-workspaces.test.ts`
 - `apps/web/lib/persona-workspaces.ts`
@@ -208,6 +218,7 @@
 - `apps/web/lib/public-boundaries.test.ts`
 - `apps/web/lib/record-documents.ts`
 - `apps/web/lib/record-route.ts`
+- `apps/web/lib/relay-observation.ts`
 - `apps/web/lib/route-coverage.test.ts`
 - `apps/web/lib/route-permissions.test.ts`
 - `apps/web/lib/route-permissions.ts`
@@ -250,6 +261,7 @@
 - `docs/governance/execution-ledger/b4210a39b9e9-delivery.financial-performance-certification.json`
 - `docs/governance/execution-ledger/b8b7c4757388-delivery.counterparty-onboarding.json`
 - `docs/governance/execution-ledger/c640ad5c9467-delivery.unified-product-experience.json`
+- `docs/governance/execution-ledger/dc6154afd5f0-delivery.operational-resilience.json`
 - `docs/governance/execution-ledger/f0d2f612e8db-delivery.counterparty-onboarding.json`
 - `docs/governance/execution-ledger/f3641cb94ffc-delivery.repository-harmonization.json`
 - `docs/governance/execution-ledger/fd54a129acf5-delivery.release-iconography.json`
@@ -265,6 +277,7 @@
 - `docs/governance/reos/generated/execution-report.json`
 - `docs/governance/reos/generated/forensics.json`
 - `docs/operations/FINANCIAL_CERTIFICATION.md`
+- `docs/operations/OPERATIONAL_RESILIENCE.md`
 - `docs/operations/SUPABASE_REMEDIATION.md`
 - `docs/operations/financial-migration-plan.json`
 - `docs/operations/supabase-migration-plan.json`
@@ -337,6 +350,7 @@
 - `packages/identity/src/supabase-auth.ts`
 - `packages/identity/src/verification.test.ts`
 - `packages/notifications/package.json`
+- `packages/notifications/src/deferred-resend.test.ts`
 - `packages/notifications/src/index.ts`
 - `packages/notifications/src/invitation-delivery.test.ts`
 - `packages/notifications/src/marketing-template.test.ts`
@@ -383,8 +397,13 @@
 - `scripts/auth-test-stack.test.ts`
 - `scripts/persona-authentication.mjs`
 - `scripts/provision-persona-tester.mjs`
+- `scripts/recovery-archive.mjs`
+- `scripts/recovery-archive.test.ts`
+- `scripts/rehearse-recovery.ts`
 - `scripts/release-certification.test.ts`
 - `scripts/release-certification.ts`
+- `scripts/run-flow-relay.test.ts`
+- `scripts/run-flow-relay.ts`
 - `scripts/run-migrations.js`
 - `scripts/run-migrations.test.ts`
 - `scripts/run-migrations.ts`
@@ -402,10 +421,10 @@
 
 | Validator | Result | Checked | Errors | Warnings |
 | --- | --- | --- | --- | --- |
-| architecture | pass | 330 | 0 | 0 |
+| architecture | pass | 331 | 0 | 0 |
 | dependencies | pass | 32 | 0 | 2 |
-| security | pass | 500 | 0 | 0 |
-| execution-contract | pass | 353 | 0 | 2 |
+| security | pass | 510 | 0 | 0 |
+| execution-contract | pass | 372 | 0 | 2 |
 
 ### Findings
 
@@ -438,8 +457,8 @@ No newly introduced violations.
 
 ## Ledger
 
-Recorded as `b4210a39b9e9-delivery.financial-performance-certification` in `docs/governance/execution-ledger/`.
+Recorded as `dc6154afd5f0-delivery.operational-resilience` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`b4210a39b9e9f5b09ce690260594ff21d73a8cde`
+`dc6154afd5f03a855a462f915d94f62f3d6cd91f`

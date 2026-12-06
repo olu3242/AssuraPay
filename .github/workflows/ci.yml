@@ -6,6 +6,32 @@ on:
     branches: [main]
 
 jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.3.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Restore an encrypted canonical application snapshot in isolation
+        run: pnpm certify:recovery
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovery-evidence-${{ github.event.pull_request.head.sha || github.sha }}
+          path: artifacts/recovery-rehearsal/evidence.json
+          if-no-files-found: error
+          retention-days: 7
   verify:
     runs-on: ubuntu-latest
     steps:

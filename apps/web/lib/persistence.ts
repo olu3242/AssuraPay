@@ -33,14 +33,22 @@ const globalRuntime = globalThis as typeof globalThis & {
  * initialization instead of racing to create two pools.
  */
 export function getPersistenceRuntime(): Promise<PersistenceRuntime> {
-  globalRuntime.assurapayPersistenceRuntime ??= createPersistenceRuntime({
+  if (!globalRuntime.assurapayPersistenceRuntime) {
+    const pending = createPersistenceRuntime({
     // Sanitized lifecycle evidence. Structured rather than prose so a log processor can
     // read it; never carries a URL, credential or parameter value.
     onEvidence: (evidence) => {
       if (process.env.VITEST) return;
       console.info(JSON.stringify({ component: 'persistence-runtime', ...evidence }));
     },
-  });
+    });
+    globalRuntime.assurapayPersistenceRuntime = pending;
+    // Preserve one initialization for concurrent callers; let a later request retry a failed start.
+    void pending.catch(() => {
+      if (globalRuntime.assurapayPersistenceRuntime === pending)
+        globalRuntime.assurapayPersistenceRuntime = undefined;
+    });
+  }
   return globalRuntime.assurapayPersistenceRuntime;
 }
 

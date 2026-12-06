@@ -21,6 +21,7 @@ apps/web/apps/
 
 /artifacts/local-verification/
 /artifacts/auth-test-stack/
+/artifacts/recovery-rehearsal/
 .env.*.local
 /supabase/.temp/
 

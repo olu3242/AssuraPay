@@ -655,9 +655,7 @@
       "title": "Approved Supabase project and packaged authentication runtime",
       "kind": "platform",
       "priority": -1,
-      "dependsOn": [
-        "delivery.counterparty-onboarding"
-      ],
+      "dependsOn": ["delivery.counterparty-onboarding"],
       "evidence": {
         "paths": [
           "config/supabase-project.json",
@@ -669,10 +667,7 @@
           "docs/operations/supabase-migration-plan.json",
           "supabase/migrations/20261205212703_server_only_data_api_boundary.sql"
         ],
-        "symbols": [
-          "validateSupabaseProject",
-          "resolveMigrationsDirectory"
-        ],
+        "symbols": ["validateSupabaseProject", "resolveMigrationsDirectory"],
         "tests": [
           "packages/shared/src/supabase-project.test.ts",
           "packages/runtime/src/migrations-directory.test.ts",
@@ -699,7 +694,10 @@
           "scripts/auth-test-stack.mjs",
           "docs/operations/FINANCIAL_CERTIFICATION.md"
         ],
-        "symbols": ["SupabaseAuthenticationProvider", "PerformanceAssuranceGateway"],
+        "symbols": [
+          "SupabaseAuthenticationProvider",
+          "PerformanceAssuranceGateway"
+        ],
         "tests": [
           "scripts/auth-test-stack.test.ts",
           "packages/settlement-execution/src/financial-closure.test.ts"
@@ -708,6 +706,30 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "AC01-AC08 prerequisites and FE01-FE10 source/control closure. Use isolated Supabase Auth with real test-only email confirmation; reuse canonical financial and agent engines. Hosted positive identity, Paystack sandbox, Resend sender, SMS and institutional settlement certification require separately verified configuration and evidence. No live payment activation."
+    },
+    {
+      "id": "delivery.operational-resilience",
+      "title": "Workspace operational evidence and isolated encrypted recovery",
+      "kind": "platform",
+      "priority": -3,
+      "dependsOn": ["delivery.financial-performance-certification"],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/operational-reads.ts",
+          "apps/web/app/operations/page.tsx",
+          "scripts/rehearse-recovery.ts",
+          "docs/operations/OPERATIONAL_RESILIENCE.md"
+        ],
+        "symbols": ["readOperations", "rehearseRecovery", "relayObservation"],
+        "tests": [
+          "apps/web/lib/operational-reads.test.ts",
+          "apps/web/lib/flow-relay-worker.test.ts",
+          "scripts/recovery-archive.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "User-requested FC01-FC10 independent source scope. Canonical worker telemetry, permission-scoped observations, record drill-down and isolated application backup/restore rehearsal. Explicit migration 59 authorization is recorded separately from missing operator access. Hosted Auth/MFA, provider connectivity, institutional custody, external worker supervision, offsite backup/RPO/RTO and full pilot scenarios require external evidence. No hosted, pilot or production certification is inferred from local checks."
     }
   ]
 }

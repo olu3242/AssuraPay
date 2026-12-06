@@ -288,6 +288,11 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
     personas: ['organization-administrator', 'workspace-administrator'],
     modules: [
       { label: 'Organization', href: '/organization', requires: 'roles:read' },
+      {
+        label: 'Workspace operations',
+        href: '/operations',
+        requires: 'flow-relay:read',
+      },
       { label: 'Parties', href: '/parties' },
       { label: 'Legal', href: '/legal' },
       RELEASE_APPROVAL,

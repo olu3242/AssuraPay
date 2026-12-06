@@ -10,9 +10,9 @@
 | Repository | assurapay |
 | Version | 0.1.0 |
 | Branch | feat/financial-performance-certification |
-| HEAD | b4210a39b9e9f5b09ce690260594ff21d73a8cde |
+| HEAD | dc6154afd5f03a855a462f915d94f62f3d6cd91f |
 | Worktree clean | no |
-| Manifest digest | 2fdd496ae46d |
+| Manifest digest | 338236be5c85 |
 | REOS version | 1.0.0 |
 
 ## Architecture
@@ -27,7 +27,7 @@
 | Lifecycle | Count |
 | --- | --- |
 | implementing | 3 |
-| certified | 8 |
+| certified | 9 |
 | released | 76 |
 | deferred | 1 |
 
@@ -106,6 +106,7 @@ from repository evidence: package presence, test files, and certification wiring
 | delivery.auth-runtime-remediation | Approved Supabase project and packaged authentication runtime | implemented | certified | 18/18 | All 18 evidence probes satisfied at HEAD. |
 | delivery.counterparty-onboarding | Agreement-scoped counterparty invitation and onboarding | implemented | certified | 8/8 | All 8 evidence probes satisfied at HEAD. |
 | delivery.financial-performance-certification | Isolated identity tests and canonical financial control closure | implemented | certified | 6/6 | All 6 evidence probes satisfied at HEAD. |
+| delivery.operational-resilience | Workspace operational evidence and isolated encrypted recovery | implemented | certified | 10/10 | All 10 evidence probes satisfied at HEAD. |
 | delivery.release-iconography | Release evidence and semantic iconography harmonization | implemented | certified | 9/9 | All 9 evidence probes satisfied at HEAD. |
 | delivery.repository-harmonization | Harmonized credential tooling, delivery retries and lifecycle workspaces | implemented | certified | 19/19 | All 19 evidence probes satisfied at HEAD. |
 | delivery.unified-product-experience | Unified governed product, conversion and configuration experience | implemented | certified | 12/12 | All 12 evidence probes satisfied at HEAD. |
@@ -164,5 +165,5 @@ from repository evidence: package presence, test files, and certification wiring
 
 ## Certification coverage
 
-- Certification scripts: 90
+- Certification scripts: 91
 - Packages without a certification script: packages/agreement-atlas, packages/configuration, packages/database, packages/database-testing, packages/domain, packages/domain-contracts, packages/flow-orchestration, packages/notifications, packages/progressive-trust
