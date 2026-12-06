@@ -680,7 +680,8 @@
           "scripts/verify-runtime-package.test.ts",
           "scripts/run-migrations.test.ts",
           "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
-          "packages/database/src/postgres-client.test.ts"
+          "packages/database/src/postgres-client.test.ts",
+          "packages/database-testing/src/audit-role.postgres.test.ts"
         ]
       },
       "certify": "certify",

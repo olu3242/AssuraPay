@@ -3911,7 +3911,7 @@
   "identity": {
     "branch": "feat/gap-harmonization",
     "clean": false,
-    "head": "975b573532132ae5bd7adb03edcd6f2a4ecaa87b",
+    "head": "319a74ed4321107fb26d18e465f7c72550665ff8",
     "repository": "assurapay",
     "version": "0.1.0"
   },
@@ -4010,7 +4010,7 @@
     "released": 76,
     "validated": 0
   },
-  "manifestDigest": "8c41c76d65d9",
+  "manifestDigest": "49221fedda73",
   "missingCapabilities": [],
   "packages": [
     {
@@ -4269,7 +4269,7 @@
       "moduleType": null,
       "name": "@assurapay/database",
       "sourceFiles": 22,
-      "sourceLines": 12271,
+      "sourceLines": 12274,
       "testFiles": [
         "packages/database/src/async-conformance.test.ts",
         "packages/database/src/postgres-client.test.ts",
@@ -4305,6 +4305,7 @@
       "testFiles": [
         "packages/database-testing/src/approval-inbox.postgres.test.ts",
         "packages/database-testing/src/atlas.postgres.test.ts",
+        "packages/database-testing/src/audit-role.postgres.test.ts",
         "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
         "packages/database-testing/src/durability-coverage.test.ts",
         "packages/database-testing/src/engine-identity.test.ts",
@@ -4341,7 +4342,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 32
+        "unit": 33
       },
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
@@ -5236,13 +5237,21 @@
           ],
           "query": "packages/database/src/postgres-client.test.ts",
           "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/database-testing/src/audit-role.postgres.test.ts"
+          ],
+          "query": "packages/database-testing/src/audit-role.postgres.test.ts",
+          "satisfied": true
         }
       ],
-      "rationale": "All 17 evidence probes satisfied at HEAD.",
-      "satisfiedProbes": 17,
+      "rationale": "All 18 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 18,
       "status": "implemented",
       "title": "Approved Supabase project and packaged authentication runtime",
-      "totalProbes": 17
+      "totalProbes": 18
     },
     {
       "git": {
@@ -6166,6 +6175,7 @@
             "packages/audit-ledger/src/audit-ledger.postgres.test.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
+            "packages/database-testing/src/audit-role.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/durability-coverage.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
@@ -6236,6 +6246,7 @@
             "apps/web/lib/record-reads.postgres.test.ts",
             "apps/web/lib/unified-product.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
+            "packages/database-testing/src/audit-role.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/hosted-compatibility.postgres.test.ts",

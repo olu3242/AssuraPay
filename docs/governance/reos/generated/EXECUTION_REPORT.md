@@ -7,16 +7,16 @@
 | Field | Value |
 | --- | --- |
 | Branch | feat/gap-harmonization |
-| HEAD | 975b573532132ae5bd7adb03edcd6f2a4ecaa87b |
+| HEAD | 319a74ed4321107fb26d18e465f7c72550665ff8 |
 | Worktree clean | no |
-| Uncommitted files | 53 |
-| Generated at | 2026-12-05T22:52:18.324Z |
+| Uncommitted files | 16 |
+| Generated at | 2026-12-06T00:30:45.352Z |
 
 ## Capability implemented
 
 `delivery.auth-runtime-remediation` — lifecycle **certified**
 
-## Files modified (344)
+## Files modified (350)
 
 - `.env.example`
 - `.gitattributes`
@@ -229,10 +229,12 @@
 - `docs/evidence/unified-product/public-build-audit.json`
 - `docs/governance/execution-ledger/1ef37f36afd2-runtime.migration-directory.json`
 - `docs/governance/execution-ledger/1ef37f36afd2-trust.supabase-authentication.json`
+- `docs/governance/execution-ledger/319a74ed4321-delivery.auth-runtime-remediation.json`
 - `docs/governance/execution-ledger/5bd647999b93-delivery.release-iconography.json`
 - `docs/governance/execution-ledger/6be35a49f408-delivery.unified-product-experience.json`
 - `docs/governance/execution-ledger/975b57353213-delivery.auth-runtime-remediation.json`
 - `docs/governance/execution-ledger/INDEX.md`
+- `docs/governance/execution-ledger/SUPABASE_PROVISIONING_2026-12-05.md`
 - `docs/governance/execution-ledger/adfbfa9d1bb2-delivery.repository-harmonization.json`
 - `docs/governance/execution-ledger/b8b7c4757388-delivery.counterparty-onboarding.json`
 - `docs/governance/execution-ledger/c640ad5c9467-delivery.unified-product-experience.json`
@@ -289,15 +291,19 @@
 - `packages/configuration/src/configuration.test.ts`
 - `packages/configuration/src/index.ts`
 - `packages/database-testing/package.json`
+- `packages/database-testing/src/audit-role.postgres.test.ts`
 - `packages/database-testing/src/counterparty-invitations.postgres.test.ts`
 - `packages/database-testing/src/hosted-compatibility.postgres.test.ts`
+- `packages/database-testing/src/money-integrality.postgres.test.ts`
 - `packages/database-testing/src/postgres-store.postgres.test.ts`
 - `packages/database-testing/src/store-boundary.postgres.test.ts`
+- `packages/database-testing/src/wave6-batch-l-repository.postgres.test.ts`
 - `packages/database/src/batch-l-repository.ts`
 - `packages/database/src/migrations.ts`
 - `packages/database/src/postgres-client.test.ts`
 - `packages/database/src/postgres-client.ts`
 - `packages/database/src/postgres-store.ts`
+- `packages/database/src/rls-certification.ts`
 - `packages/database/src/transaction-concurrency.test.ts`
 - `packages/database/src/trust-store.ts`
 - `packages/domain/src/trust-foundation.e2e.test.ts`
@@ -367,10 +373,10 @@
 
 | Validator | Result | Checked | Errors | Warnings |
 | --- | --- | --- | --- | --- |
-| architecture | pass | 326 | 0 | 0 |
+| architecture | pass | 327 | 0 | 0 |
 | dependencies | pass | 32 | 0 | 2 |
 | security | pass | 494 | 0 | 0 |
-| execution-contract | pass | 319 | 0 | 1 |
+| execution-contract | pass | 326 | 0 | 1 |
 
 ### Findings
 
@@ -402,8 +408,8 @@ No newly introduced violations.
 
 ## Ledger
 
-Recorded as `975b57353213-delivery.auth-runtime-remediation` in `docs/governance/execution-ledger/`.
+Recorded as `319a74ed4321-delivery.auth-runtime-remediation` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`975b573532132ae5bd7adb03edcd6f2a4ecaa87b`
+`319a74ed4321107fb26d18e465f7c72550665ff8`

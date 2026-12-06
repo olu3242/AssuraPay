@@ -374,6 +374,7 @@ export type PostgresTrustStoreOptions = {
   withinTransaction?: boolean;
 };
 const LOCK_ON_TRANSACTIONAL_READ = new Set<string>(['signaturePackages']);
+const AUDIT_CHAIN_LOCK_NAMESPACE = 0x41554144;
 type RelationalUpdate = {
   update(sql: SqlClient, record: Record<string, unknown>): Promise<number>;
 };
@@ -769,8 +770,10 @@ export class PostgresTrustStore implements TrustPersistence {
       'id' | 'createdAt' | 'integrityHash' | 'previousHash'
     >,
   ): Promise<AuditRecord> {
-    await sql`LOCK TABLE trust_audit_records IN EXCLUSIVE MODE`;
     const tenantId = input.tenantId ?? '';
+    // Serialize each chain without requiring UPDATE/DELETE rights on append-only history.
+    // Transaction locks release on rollback too; hash collisions only serialize extra tenants.
+    await sql`SELECT pg_advisory_xact_lock(${AUDIT_CHAIN_LOCK_NAMESPACE}, hashtext(${tenantId}))`;
     const [tail] = await sql<
       { chain_position: string; integrity_hash: string }[]
     >`SELECT chain_position, integrity_hash FROM trust_audit_records WHERE coalesce(tenant_id, '')=${tenantId} ORDER BY chain_position DESC LIMIT 1`;
