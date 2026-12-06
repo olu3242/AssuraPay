@@ -106,7 +106,7 @@ const shapes = {
     .object({
       name: text,
       stepTitles: z
-        .record(text)
+        .record(z.string(), text)
         .default({})
         .refine(
           (titles) =>

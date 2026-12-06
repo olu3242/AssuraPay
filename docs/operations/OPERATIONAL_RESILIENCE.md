@@ -2,6 +2,8 @@
 
 FC01–FC10 continues PR #63 against Supabase `gpqetmxkwrgntbfoyabr` and Vercel `eduradiusllc/assura-pay-web` Preview. No main merge, production promotion or live payment activation is authorized. Source completion and operational certification are separate outcomes.
 
+The independent dependency audit also required the [runtime security upgrade](../security/RUNTIME_DEPENDENCIES.md). Final certification must cover the patched framework, asynchronous request APIs, validation compatibility and the production advisory gate rather than relying on the earlier Next.js 14 build.
+
 ## Hosted migration boundary
 
 The owner explicitly authorized plan `039c26791e60cee24299569cea7ac771aa275efe87f6bfaa85caac4197cc758d` on December 6, 2026. The [financial review](FINANCIAL_CERTIFICATION.md) and [ordered plan](financial-migration-plan.json) remain unchanged. Migration 59 checksum is `41e9bc5b82b7f6ee57e8dc0892ecc184e8f435214c223fa6d41a95cce538cfe6`.

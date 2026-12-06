@@ -194,6 +194,7 @@
       "certify:contract-version",
       "certify:definition-of-done",
       "certify:deliverables",
+      "certify:dependency-audit",
       "certify:dependency-intelligence",
       "certify:digital-execution",
       "certify:dispute-resolution",
@@ -247,7 +248,7 @@
       "certify:vendor-customer-performance",
       "certify:workflow-intelligence"
     ],
-    "targets": 91,
+    "targets": 92,
     "unscripted": [
       "packages/agreement-atlas",
       "packages/configuration",
@@ -264,7 +265,8 @@
     {
       "blocks": [
         "delivery.financial-performance-certification",
-        "delivery.operational-resilience"
+        "delivery.operational-resilience",
+        "security.runtime-dependencies"
       ],
       "dependsOn": [
         "delivery.counterparty-onboarding"
@@ -277,7 +279,8 @@
       "blocks": [
         "delivery.auth-runtime-remediation",
         "delivery.financial-performance-certification",
-        "delivery.operational-resilience"
+        "delivery.operational-resilience",
+        "security.runtime-dependencies"
       ],
       "dependsOn": [
         "delivery.release-iconography"
@@ -288,7 +291,8 @@
     },
     {
       "blocks": [
-        "delivery.operational-resilience"
+        "delivery.operational-resilience",
+        "security.runtime-dependencies"
       ],
       "dependsOn": [
         "delivery.auth-runtime-remediation"
@@ -298,7 +302,9 @@
       "status": "implemented"
     },
     {
-      "blocks": [],
+      "blocks": [
+        "security.runtime-dependencies"
+      ],
       "dependsOn": [
         "delivery.financial-performance-certification"
       ],
@@ -311,7 +317,8 @@
         "delivery.auth-runtime-remediation",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
-        "delivery.operational-resilience"
+        "delivery.operational-resilience",
+        "security.runtime-dependencies"
       ],
       "dependsOn": [
         "delivery.unified-product-experience"
@@ -327,7 +334,8 @@
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
         "delivery.release-iconography",
-        "delivery.unified-product-experience"
+        "delivery.unified-product-experience",
+        "security.runtime-dependencies"
       ],
       "dependsOn": [
         "runtime.migration-directory",
@@ -343,7 +351,8 @@
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
-        "delivery.release-iconography"
+        "delivery.release-iconography",
+        "security.runtime-dependencies"
       ],
       "dependsOn": [
         "delivery.repository-harmonization"
@@ -2694,6 +2703,7 @@
         "persistence.rls-certification",
         "persistence.schema-ownership-reconciliation",
         "runtime.migration-directory",
+        "security.runtime-dependencies",
         "trust.supabase-authentication"
       ],
       "dependsOn": [
@@ -2739,6 +2749,7 @@
         "persistence.rls-certification",
         "persistence.schema-ownership-reconciliation",
         "runtime.migration-directory",
+        "security.runtime-dependencies",
         "trust.supabase-authentication"
       ],
       "dependsOn": [
@@ -2763,6 +2774,7 @@
         "persistence.rls-certification",
         "persistence.schema-ownership-reconciliation",
         "runtime.migration-directory",
+        "security.runtime-dependencies",
         "trust.supabase-authentication"
       ],
       "dependsOn": [
@@ -2790,6 +2802,7 @@
         "persistence.rls-certification",
         "persistence.schema-ownership-reconciliation",
         "runtime.migration-directory",
+        "security.runtime-dependencies",
         "trust.supabase-authentication"
       ],
       "dependsOn": [
@@ -2847,6 +2860,7 @@
         "persistence.schema-ownership-reconciliation",
         "runtime.agent-registration",
         "runtime.migration-directory",
+        "security.runtime-dependencies",
         "settlement.non-custody-guard",
         "trust.grant-administration-api",
         "trust.identity-assertions",
@@ -2881,6 +2895,7 @@
         "delivery.release-iconography",
         "delivery.repository-harmonization",
         "delivery.unified-product-experience",
+        "security.runtime-dependencies",
         "trust.supabase-authentication"
       ],
       "dependsOn": [
@@ -2889,6 +2904,15 @@
       "id": "runtime.migration-directory",
       "lifecycle": "certified",
       "status": "implemented"
+    },
+    {
+      "blocks": [],
+      "dependsOn": [
+        "delivery.operational-resilience"
+      ],
+      "id": "security.runtime-dependencies",
+      "lifecycle": "implementing",
+      "status": "partial"
     },
     {
       "blocks": [],
@@ -2928,6 +2952,7 @@
         "persistence.schema-ownership-reconciliation",
         "runtime.agent-registration",
         "runtime.migration-directory",
+        "security.runtime-dependencies",
         "trust.grant-administration-api",
         "trust.identity-gateway",
         "trust.permission-enforcement",
@@ -2964,6 +2989,7 @@
         "persistence.schema-ownership-reconciliation",
         "runtime.agent-registration",
         "runtime.migration-directory",
+        "security.runtime-dependencies",
         "trust.grant-administration-api",
         "trust.permission-enforcement",
         "trust.permission-grant-catalogue",
@@ -2999,6 +3025,7 @@
         "persistence.schema-ownership-reconciliation",
         "runtime.agent-registration",
         "runtime.migration-directory",
+        "security.runtime-dependencies",
         "trust.grant-administration-api",
         "trust.permission-grant-catalogue",
         "trust.route-permission-integration",
@@ -3071,7 +3098,8 @@
         "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
-        "delivery.unified-product-experience"
+        "delivery.unified-product-experience",
+        "security.runtime-dependencies"
       ],
       "dependsOn": [
         "runtime.migration-directory"
@@ -3746,6 +3774,25 @@
   "executionBacklog": [
     {
       "blockedBy": [],
+      "blocks": [],
+      "dependsOn": [
+        "delivery.operational-resilience"
+      ],
+      "executable": true,
+      "id": "security.runtime-dependencies",
+      "lifecycle": "implementing",
+      "priority": -4,
+      "requiresLiveInfrastructure": false,
+      "scope": {
+        "estimated": false,
+        "files": 3,
+        "tests": 2
+      },
+      "status": "partial",
+      "title": "Patched web runtime and verified production dependency audit"
+    },
+    {
+      "blockedBy": [],
       "blocks": [
         "engine:07",
         "engine:08",
@@ -3965,7 +4012,7 @@
   "identity": {
     "branch": "feat/financial-performance-certification",
     "clean": false,
-    "head": "dc6154afd5f03a855a462f915d94f62f3d6cd91f",
+    "head": "9a4a8e94ecbd20dcd1a26835cd884ac86f83d671",
     "repository": "assurapay",
     "version": "0.1.0"
   },
@@ -4060,13 +4107,13 @@
     "certified": 9,
     "deferred": 1,
     "implemented": 0,
-    "implementing": 3,
+    "implementing": 4,
     "missing": 0,
     "planned": 0,
     "released": 76,
     "validated": 0
   },
-  "manifestDigest": "338236be5c85",
+  "manifestDigest": "7a30a46eb17c",
   "missingCapabilities": [],
   "packages": [
     {
@@ -4459,14 +4506,15 @@
       "sourceLines": 4151,
       "testFiles": [
         "packages/domain-contracts/src/batch-a.test.ts",
-        "packages/domain-contracts/src/batch-c.test.ts"
+        "packages/domain-contracts/src/batch-c.test.ts",
+        "packages/domain-contracts/src/resource-bounds.test.ts"
       ],
       "tests": {
         "e2e": 0,
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 2
+        "unit": 3
       },
       "workspaceDependencies": []
     },
@@ -7124,6 +7172,78 @@
       "status": "implemented",
       "title": "Configured migration directory for deployment readiness",
       "totalProbes": 3
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": false,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "security.runtime-dependencies",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/audit-production.mjs"
+          ],
+          "query": "scripts/audit-production.mjs",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/security/RUNTIME_DEPENDENCIES.md"
+          ],
+          "query": "docs/security/RUNTIME_DEPENDENCIES.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "pnpm-workspace.yaml"
+          ],
+          "query": "pnpm-workspace.yaml",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/audit-production.test.ts"
+          ],
+          "query": "assessProductionAudit",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [],
+          "query": "auditProductionDependencies",
+          "satisfied": false
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/audit-production.test.ts"
+          ],
+          "query": "scripts/audit-production.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/domain-contracts/src/resource-bounds.test.ts"
+          ],
+          "query": "packages/domain-contracts/src/resource-bounds.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "6 of 7 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "partial",
+      "title": "Patched web runtime and verified production dependency audit",
+      "totalProbes": 7
     },
     {
       "git": {

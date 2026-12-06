@@ -1,11 +1,7 @@
-import {
-  requirePageIdentity,
-  withPageIdentity,
-} from '../../../../lib/protected-page';
+import { requirePageIdentity, withPageIdentity, } from '../../../../lib/protected-page';
 import { notFound } from 'next/navigation';
 import { RecordView } from '../../../components/record-view';
 import { recordType } from '../../../../lib/record-reads';
-
 /**
  * A record page, for any type in the canonical chain.
  *
@@ -21,16 +17,17 @@ import { recordType } from '../../../../lib/record-reads';
  * An unknown type is a 404 from the server rather than an empty shell, so a mistyped link fails
  * visibly instead of looking like a record with nothing in it.
  */
-async function RecordPage({
-  params,
-}: {
-  params: { type: string; id: string };
+async function RecordPage({ params, }: {
+    params: Promise<{
+        type: string;
+        id: string;
+    }>;
 }) {
-  const definition = recordType(params.type);
-  if (!definition) notFound();
-
-  return (
-    <main className="shell">
+    const resolvedparams = await params;
+    const definition = recordType(resolvedparams.type);
+    if (!definition)
+        notFound();
+    return (<main className="shell">
       <p className="eyebrow">{definition.title}</p>
       <h1>{definition.title}</h1>
       <p className="lead">
@@ -38,9 +35,7 @@ async function RecordPage({
         directions, and the append-only history of every transition recorded
         against it.
       </p>
-      <RecordView type={definition.id} id={params.id} />
-    </main>
-  );
+      <RecordView type={definition.id} id={resolvedparams.id}/>
+    </main>);
 }
-
 export default withPageIdentity(RecordPage);

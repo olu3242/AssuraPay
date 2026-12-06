@@ -1984,6 +1984,78 @@
     {
       "git": {
         "historicalCommits": [],
+        "reachableFromHead": false,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "security.runtime-dependencies",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/audit-production.mjs"
+          ],
+          "query": "scripts/audit-production.mjs",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/security/RUNTIME_DEPENDENCIES.md"
+          ],
+          "query": "docs/security/RUNTIME_DEPENDENCIES.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "pnpm-workspace.yaml"
+          ],
+          "query": "pnpm-workspace.yaml",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/audit-production.test.ts"
+          ],
+          "query": "assessProductionAudit",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [],
+          "query": "auditProductionDependencies",
+          "satisfied": false
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/audit-production.test.ts"
+          ],
+          "query": "scripts/audit-production.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/domain-contracts/src/resource-bounds.test.ts"
+          ],
+          "query": "packages/domain-contracts/src/resource-bounds.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "6 of 7 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "partial",
+      "title": "Patched web runtime and verified production dependency audit",
+      "totalProbes": 7
+    },
+    {
+      "git": {
+        "historicalCommits": [],
         "reachableFromHead": true,
         "refsContaining": [],
         "removedFromHead": false
@@ -2892,7 +2964,7 @@
       "totalProbes": 6
     }
   ],
-  "head": "dc6154afd5f03a855a462f915d94f62f3d6cd91f",
+  "head": "9a4a8e94ecbd20dcd1a26835cd884ac86f83d671",
   "reosVersion": "1.0.0",
   "stage": "forensics",
   "summary": {
@@ -2900,7 +2972,7 @@
     "implemented": 29,
     "lost": 0,
     "missing": 0,
-    "partial": 0,
+    "partial": 1,
     "unreachable": 0
   }
 }

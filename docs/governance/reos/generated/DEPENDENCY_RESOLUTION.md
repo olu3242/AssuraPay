@@ -6,22 +6,23 @@
 
 | Field | Value |
 | --- | --- |
-| Capability | engine:06 |
-| Title | Engine 06 — Counterparty & Transaction Risk |
+| Capability | security.runtime-dependencies |
+| Title | Patched web runtime and verified production dependency audit |
 | Current status | partial |
 | Lifecycle | implementing |
-| Priority | 106 |
-| Reason | Highest-priority executable capability (priority 106, lifecycle implementing) — unblocks 54 downstream capability/-ies |
-| Depends on | engine:05 |
+| Priority | -4 |
+| Reason | Highest-priority executable capability (priority -4, lifecycle implementing) |
+| Depends on | delivery.operational-resilience |
 | Unmet dependencies | none |
-| Blocks (transitive) | engine:07, engine:08, engine:09, engine:10, engine:11, engine:12, engine:13, engine:14, engine:15, engine:16, engine:17, engine:18, engine:19, engine:20, engine:21, engine:22, engine:23, engine:24, engine:25, engine:26, engine:27, engine:28, engine:29, engine:30, engine:31, engine:32, engine:33, engine:34, engine:35, engine:36, engine:37, engine:38, engine:39, engine:40, engine:41, engine:42, engine:43, engine:44, engine:45, engine:46, engine:47, engine:48, engine:49, engine:50, engine:51, engine:52, engine:53, engine:54, engine:55, engine:56, engine:57, engine:58, engine:59, engine:60 |
-| Declared scope | 0 file(s), 0 test suite(s) |
+| Blocks (transitive) | — |
+| Declared scope | 3 file(s), 2 test suite(s) |
 | Requires live infrastructure | no |
 
 ## Executable queue
 
 | Capability | Title | Lifecycle | Priority | Blocks | Live infra |
 | --- | --- | --- | --- | --- | --- |
+| security.runtime-dependencies | Patched web runtime and verified production dependency audit | implementing | -4 | — | no |
 | engine:06 | Engine 06 — Counterparty & Transaction Risk | implementing | 106 | 54 | no |
 | engine:09 | Engine 09 — Notification & Communication | implementing | 109 | 51 | no |
 

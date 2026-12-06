@@ -10,9 +10,9 @@
 | Repository | assurapay |
 | Version | 0.1.0 |
 | Branch | feat/financial-performance-certification |
-| HEAD | dc6154afd5f03a855a462f915d94f62f3d6cd91f |
+| HEAD | 9a4a8e94ecbd20dcd1a26835cd884ac86f83d671 |
 | Worktree clean | no |
-| Manifest digest | 338236be5c85 |
+| Manifest digest | 7a30a46eb17c |
 | REOS version | 1.0.0 |
 
 ## Architecture
@@ -26,7 +26,7 @@
 
 | Lifecycle | Count |
 | --- | --- |
-| implementing | 3 |
+| implementing | 4 |
 | certified | 9 |
 | released | 76 |
 | deferred | 1 |
@@ -122,6 +122,7 @@ from repository evidence: package presence, test files, and certification wiring
 | reos.execution-os | Repository Execution Operating System | implemented | released | 7/7 | All 7 evidence probes satisfied at HEAD. |
 | runtime.agent-registration | Agent Runtime registration | implemented | released | 3/3 | All 3 evidence probes satisfied at HEAD. |
 | runtime.migration-directory | Configured migration directory for deployment readiness | implemented | certified | 3/3 | All 3 evidence probes satisfied at HEAD. |
+| security.runtime-dependencies | Patched web runtime and verified production dependency audit | partial | implementing | 6/7 | 6 of 7 evidence probes satisfied at HEAD. |
 | settlement.non-custody-guard | Non-custody architectural guard | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
 | trust.grant-administration-api | HTTP surface for workspace founding and role assignment | implemented | released | 6/6 | All 6 evidence probes satisfied at HEAD. |
 | trust.identity-assertions | HMAC identity assertions | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
@@ -155,15 +156,16 @@ from repository evidence: package presence, test files, and certification wiring
 
 ## Execution backlog
 
-3 open item(s). Highest-priority first.
+4 open item(s). Highest-priority first.
 
 | Capability | Title | Lifecycle | Priority | Executable | Blocked by | Blocks |
 | --- | --- | --- | --- | --- | --- | --- |
+| security.runtime-dependencies | Patched web runtime and verified production dependency audit | implementing | -4 | yes | — | — |
 | engine:06 | Engine 06 — Counterparty & Transaction Risk | implementing | 106 | yes | — | 54 |
 | engine:09 | Engine 09 — Notification & Communication | implementing | 109 | yes | — | 51 |
 | engine:10 | Engine 10 — Enterprise Configuration | implementing | 110 | no | engine:09 | 50 |
 
 ## Certification coverage
 
-- Certification scripts: 91
+- Certification scripts: 92
 - Packages without a certification script: packages/agreement-atlas, packages/configuration, packages/database, packages/database-testing, packages/domain, packages/domain-contracts, packages/flow-orchestration, packages/notifications, packages/progressive-trust

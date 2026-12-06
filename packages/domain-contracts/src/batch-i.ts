@@ -210,7 +210,7 @@ export const riskAssessmentSchema = z
     analysisRunId: identifier,
     version: revisionNumber,
     // Each dimension is a score out of a hundred; `assess()` refuses `INVALID_RISK_SCORE` otherwise.
-    dimensions: z.record(percentage),
+    dimensions: z.record(z.string(), percentage),
     score: percentage,
     level: z.enum(['LOW', 'MODERATE', 'HIGH', 'CRITICAL']),
     explanations: z.array(riskExplanationSchema),
@@ -283,7 +283,7 @@ export const intelligenceItemSchema = z
   .object({
     id: identifier,
     type: z.enum(['PARTY', 'OBLIGATION', 'MILESTONE', 'KPI', 'PAYMENT_TRIGGER']),
-    value: z.record(z.unknown()),
+    value: z.record(z.string(), z.unknown()),
     // Every item, without exemption: `propose()` refuses the whole version if any item cites nothing.
     // An extracted obligation with no source is a claim about the agreement that cannot be checked
     // against it, and these items become parties, milestones and payment triggers downstream.

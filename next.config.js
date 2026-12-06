@@ -4,12 +4,12 @@ const nextConfig = {
   reactStrictMode: true,
   productionBrowserSourceMaps: false,
   poweredByHeader: false,
+  outputFileTracingRoot: __dirname,
+  outputFileTracingIncludes: {
+    '/*': [path.posix.join('../../', 'supabase', 'migrations', '**', '*.sql')],
+  },
   experimental: {
     externalDir: true,
-    outputFileTracingRoot: __dirname,
-    outputFileTracingIncludes: {
-      '/*': [path.posix.join('../../', 'supabase', 'migrations', '**', '*.sql')],
-    },
   },
 };
 

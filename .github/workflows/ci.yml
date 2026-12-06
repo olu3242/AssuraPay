@@ -52,6 +52,8 @@ jobs:
       # repo:certify runs lint, typecheck, unit/integration/e2e tests,
       # architecture, dependency, security and contract validation, and the
       # production build. It is the single certification gate.
+      - name: Refuse production dependency advisories or unavailable audit evidence
+        run: pnpm certify:dependency-audit
       - run: pnpm repo:certify
       - name: Bind certification to the exact source revision
         if: always()
@@ -67,6 +69,7 @@ jobs:
             docs/governance/reos/generated/certification.json
             docs/governance/reos/generated/CERTIFICATION_REPORT.md
             artifacts/release-certification/provenance.json
+            artifacts/release-certification/dependency-audit.json
           retention-days: 14
 
   # Durability is a separate job because it needs a database, and because it must

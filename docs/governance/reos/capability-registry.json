@@ -730,6 +730,21 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "User-requested FC01-FC10 independent source scope. Canonical worker telemetry, permission-scoped observations, record drill-down and isolated application backup/restore rehearsal. Explicit migration 59 authorization is recorded separately from missing operator access. Hosted Auth/MFA, provider connectivity, institutional custody, external worker supervision, offsite backup/RPO/RTO and full pilot scenarios require external evidence. No hosted, pilot or production certification is inferred from local checks."
+    },
+    {
+      "id": "security.runtime-dependencies",
+      "title": "Patched web runtime and verified production dependency audit",
+      "kind": "platform",
+      "priority": -4,
+      "dependsOn": ["delivery.operational-resilience"],
+      "evidence": {
+        "paths": ["scripts/audit-production.mjs", "docs/security/RUNTIME_DEPENDENCIES.md", "pnpm-workspace.yaml"],
+        "symbols": ["assessProductionAudit", "auditProductionDependencies"],
+        "tests": ["scripts/audit-production.test.ts", "packages/domain-contracts/src/resource-bounds.test.ts"]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "FC02/FC10 production dependency findings require patched Next 15, React 19 and Zod 4 compatibility. Preserve canonical authorization, financial controls, stored schema versions and the reviewed migration plan. Production advisory evidence fails closed. Hosted Auth, provider, pilot and production decisions still require their own evidence."
     }
   ]
 }

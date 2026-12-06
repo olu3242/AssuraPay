@@ -42,10 +42,10 @@ describe('invitation HTTP boundary over canonical services',()=>{
   });
   it('requires the route funnel and lets a verified recipient claim without joining any workspace',async()=>{
     const token=await invite();mocks.authorize.mockResolvedValue(guest);mocks.authorize.mockClear();
-    const response=await invitationAction(request('/api/v1/invitation-participation/claim',{},token),{params:{action:'claim'}});expect(response.status).toBe(201);expect(mocks.authorize).toHaveBeenCalledTimes(1);
+    const response=await invitationAction(request('/api/v1/invitation-participation/claim',{},token),{params:Promise.resolve({action:'claim'})});expect(response.status).toBe(201);expect(mocks.authorize).toHaveBeenCalledTimes(1);
     expect(await response.json()).toEqual({invitationAccepted:true,agreementAccepted:false});expect(guest.memberships).toEqual([]);expect(guest.activeWorkspaceId).toBeUndefined();expect(await mocks.state.store.list('memberships')).toEqual([]);
     expect((await reviewInvitation(request('/api/v1/invitation-participation',undefined,token))).status).toBe(200);
-    expect((await invitationAction(request('/api/v1/invitation-participation/claim',{},token),{params:{action:'claim'}})).status).not.toBe(201);
+    expect((await invitationAction(request('/api/v1/invitation-participation/claim',{},token),{params:Promise.resolve({action:'claim'})})).status).not.toBe(201);
   });
   it('refuses wrong identities and cannot turn request fields into tenancy or financial authority',async()=>{
     expect(invitationInput.safeParse({...input,tenantId:'foreign',actorUserId:'seller',financialAuthority:true}).success).toBe(false);

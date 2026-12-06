@@ -1,13 +1,14 @@
 import { BootstrapConsole } from '../../components/bootstrap-console';
 import { PasswordRecoveryConsole } from '../../components/password-recovery-console';
 export const metadata = { referrer: 'no-referrer' as const, robots: { index: false, follow: false } };
-export default function AuthPage({
-  params,
-  searchParams,
-}: {
-  params: { mode: string };
-  searchParams: Record<string, string | string[] | undefined>;
-}) {
+export default async function AuthPage(
+  props: {
+    params: Promise<{ mode: string }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   if (params.mode === 'forgot-password' || params.mode === 'recovery') return <PasswordRecoveryConsole reset={params.mode === 'recovery'} />;
   const invitationRole =
     searchParams.next === '/invitations/claim' &&

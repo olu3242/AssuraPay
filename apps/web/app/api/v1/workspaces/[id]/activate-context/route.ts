@@ -19,10 +19,8 @@ import {
  * minted from did not know it. Authorization is decided first and persistence follows, so a refused
  * activation writes nothing.
  */
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } },
-) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const current = await authorizedContextForRoute(request);
     const context = await trust.organizations.activateContext(

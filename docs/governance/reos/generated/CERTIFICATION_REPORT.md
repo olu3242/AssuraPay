@@ -5,8 +5,8 @@
 | Field | Value |
 | --- | --- |
 | Branch | feat/financial-performance-certification |
-| HEAD | dc6154afd5f03a855a462f915d94f62f3d6cd91f |
-| Generated at | 2026-12-06T14:07:52.460Z |
+| HEAD | 9a4a8e94ecbd20dcd1a26835cd884ac86f83d671 |
+| Generated at | 2026-12-06T15:14:28.016Z |
 | Result | **PASSED** |
 | Steps | 11 passed, 0 failed, 0 skipped |
 
@@ -14,14 +14,14 @@
 
 | Step | Description | Result | Duration | Findings |
 | --- | --- | --- | --- | --- |
-| lint | ESLint across the workspace | pass | 40929 ms | — |
-| typecheck | TypeScript project typecheck | pass | 10337 ms | — |
-| test:unit | Unit tests | pass | 391487 ms | — |
-| test:integration | Integration tests | pass | 157159 ms | — |
-| test:e2e | End-to-end tests | pass | 420808 ms | — |
-| architecture | Architecture validation | pass | 9008 ms | — |
-| dependencies | Dependency validation | pass | 1387 ms | 2 |
-| security | Security validation | pass | 1097 ms | — |
-| contract | Execution contract validation | pass | 1618 ms | 2 |
+| lint | ESLint across the workspace | pass | 25975 ms | — |
+| typecheck | TypeScript project typecheck | pass | 12949 ms | — |
+| test:unit | Unit tests | pass | 385538 ms | — |
+| test:integration | Integration tests | pass | 128835 ms | — |
+| test:e2e | End-to-end tests | pass | 380131 ms | — |
+| architecture | Architecture validation | pass | 5846 ms | — |
+| dependencies | Dependency validation | pass | 836 ms | 2 |
+| security | Security validation | pass | 749 ms | — |
+| contract | Execution contract validation | pass | 1176 ms | 1 |
 | governance | Reconciliation governance policy | pass | 3 ms | 15 |
-| build | Production build | pass | 92997 ms | — |
+| build | Production build | pass | 99634 ms | — |

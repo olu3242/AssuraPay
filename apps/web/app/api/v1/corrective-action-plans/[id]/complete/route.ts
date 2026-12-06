@@ -1,1 +1,4 @@
-import {completion,errorResponse,authorizedContextForRoute} from '../../../../../../lib/trust-app';export async function POST(r:Request,{params}:{params:{id:string}}){try{return Response.json(await completion.issues.completeCapa(await authorizedContextForRoute(r),params.id))}catch(e){return errorResponse(e)}}
+import {completion,errorResponse,authorizedContextForRoute} from '../../../../../../lib/trust-app';export async function POST(r:Request, props:{params: Promise<{id:string}>}) {
+  const params = await props.params;
+  try{return Response.json(await completion.issues.completeCapa(await authorizedContextForRoute(r),params.id))}catch(e){return errorResponse(e)}
+}
