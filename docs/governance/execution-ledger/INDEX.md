@@ -3,7 +3,7 @@
 > Append-only history of REOS executions. Generated index — the `*.json`
 > entries beside it are the records and are never rewritten.
 
-35 execution(s) recorded.
+47 execution(s) recorded.
 
 | Recorded at | Capability | Lifecycle | Branch | Commit | Validation | Certification | Manifest |
 |---|---|---|---|---|---|---|---|
@@ -42,3 +42,15 @@
 | 2026-08-18T21:11:42.270Z | `persistence.domain-store-durability` | planned | `feat/l1-batch-l-enterprise-analytics` | `60602ed` | pass | fail | `7bafdfc5895e` |
 | 2026-08-18T22:12:34.062Z | `persistence.domain-store-durability` | planned | `feat/m1-batch-m-agent-runtime` | `a0d6e74` | pass | pass | `7bb6d7ebf90f` |
 | 2026-08-18T23:24:12.853Z | `persistence.domain-store-durability` | certified | `feat/n1-close-the-durability-capability` | `57053fa` | pass | pass | `6ef9c473e4cc` |
+| 2026-12-04T00:47:57.406Z | `runtime.migration-directory` | certified | `main` | `1ef37f3` | pass | pass | `8b321fe44ae2` |
+| 2026-12-04T00:48:30.992Z | `trust.supabase-authentication` | certified | `main` | `1ef37f3` | pass | pass | `8b321fe44ae2` |
+| 2026-12-04T20:45:30.028Z | `delivery.repository-harmonization` | certified | `feat/gap-harmonization` | `f3641cb` | pass | pass | `74d333f235e5` |
+| 2026-12-04T20:47:50.169Z | `delivery.repository-harmonization` | certified | `feat/gap-harmonization` | `adfbfa9` | pass | pass | `575da0500f6f` |
+| 2026-12-04T23:44:26.921Z | `delivery.unified-product-experience` | certified | `feat/gap-harmonization` | `6be35a4` | pass | pass | `94f321e017eb` |
+| 2026-12-04T23:48:35.945Z | `delivery.unified-product-experience` | certified | `feat/gap-harmonization` | `c640ad5` | pass | pass | `6bd0e26f14c6` |
+| 2026-12-05T16:11:27.551Z | `delivery.release-iconography` | certified | `feat/gap-harmonization` | `5bd6479` | pass | pass | `d647ddecdedb` |
+| 2026-12-05T16:18:46.472Z | `delivery.release-iconography` | certified | `feat/gap-harmonization` | `fd54a12` | pass | pass | `885b02ee8567` |
+| 2026-12-05T20:20:29.769Z | `delivery.counterparty-onboarding` | certified | `feat/gap-harmonization` | `b8b7c47` | pass | pass | `542c2b41e5b0` |
+| 2026-12-05T20:41:19.092Z | `delivery.counterparty-onboarding` | certified | `feat/gap-harmonization` | `f0d2f61` | pass | pass | `2cf71d607edf` |
+| 2026-12-05T22:52:18.225Z | `delivery.auth-runtime-remediation` | certified | `feat/gap-harmonization` | `975b573` | pass | pass | `8c41c76d65d9` |
+| 2026-12-06T00:04:41.626Z | `delivery.auth-runtime-remediation` | certified | `feat/gap-harmonization` | `319a74e` | pass | pass | `49221fedda73` |

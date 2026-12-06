@@ -1,0 +1,135 @@
+{
+  "sourceMapFiles": 0,
+  "checkedAt": "2026-12-05T16:09:41.459Z",
+  "base": "http://127.0.0.1:3024",
+  "scope": "local",
+  "head": "5bd647999b9382458ee1a4e69376e210ae9798b2",
+  "sourceChanges": [
+    ".github/workflows/ci.yml",
+    ".gitignore",
+    "apps/web/app/components/app-navigation.tsx",
+    "apps/web/app/components/configuration-console.tsx",
+    "apps/web/app/components/conversion-landing.tsx",
+    "apps/web/app/components/lifecycle-console.tsx",
+    "apps/web/app/components/lifecycle-records.tsx",
+    "apps/web/app/components/lookup-input.tsx",
+    "apps/web/app/components/persona-workspace-console.tsx",
+    "apps/web/app/components/product-carousel.tsx",
+    "apps/web/app/components/product-workspace-tools.tsx",
+    "apps/web/app/components/record-view.tsx",
+    "apps/web/app/components/theme.tsx",
+    "apps/web/app/contact/page.tsx",
+    "apps/web/app/layout.tsx",
+    "apps/web/app/workspace/[persona]/page.tsx",
+    "apps/web/lib/app-chrome.test.ts",
+    "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+    "apps/web/src/components/assurapay/AssuraPayTemplateCarousel.tsx",
+    "apps/web/src/components/assurapay/IntakeParser.tsx",
+    "apps/web/src/components/assurapay/templates.ts",
+    "docs/governance/reos/capability-registry.json",
+    "docs/product/IMPLEMENTATION_ROADMAP.md",
+    "e2e/browser-landing-interactions.spec.ts",
+    "package.json",
+    "apps/web/app/components/business-icon.tsx",
+    "apps/web/app/components/icon-reveal.tsx",
+    "apps/web/app/components/iconography.css",
+    "apps/web/app/components/status-badge.tsx",
+    "apps/web/lib/iconography.test.ts",
+    "apps/web/lib/iconography.ts",
+    "docs/product/RELEASE_ICONOGRAPHY_CERTIFICATION.md",
+    "scripts/release-certification.test.ts",
+    "scripts/release-certification.ts"
+  ],
+  "responseStatus": 200,
+  "assets": [
+    {
+      "path": "/_next/static/chunks/webpack-b22dba5fc71eebf9.js",
+      "decodedBytes": 3557,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/72a3460d-af96af6d936c0b06.js",
+      "decodedBytes": 172834,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/947-7895bd28766fdb2f.js",
+      "decodedBytes": 124349,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/main-app-002d69ef5fe866c9.js",
+      "decodedBytes": 462,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/813-a0d4a35d296f8a2f.js",
+      "decodedBytes": 26055,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/967-ba934c4bd45edd4e.js",
+      "decodedBytes": 26831,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/app/page-a3b341618c962a1f.js",
+      "decodedBytes": 24170,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/polyfills-42372ed130431b0a.js",
+      "decodedBytes": 112594,
+      "status": 200
+    }
+  ],
+  "forbiddenMarkers": [
+    "COMMERCIAL_COMMITMENT_FLOW",
+    "PerformanceAssuranceGateway",
+    "Agent Control Center",
+    "contextualAssistance",
+    "CONFIGURED_",
+    "UC002"
+  ],
+  "decodedJavaScriptBytes": 490852,
+  "widths": [
+    {
+      "width": 320,
+      "fits": true,
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "fits": true,
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "fits": true,
+      "overflow": []
+    },
+    {
+      "width": 1024,
+      "fits": true,
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "fits": true,
+      "overflow": []
+    },
+    {
+      "width": 1920,
+      "fits": true,
+      "overflow": []
+    }
+  ],
+  "glyphs": 54,
+  "reducedMotion": true,
+  "keyboard": true,
+  "mobileMenu": true,
+  "pageErrors": [],
+  "limitations": [
+    "Public rendering and interaction only; no hosted identity, email or payment-provider certification"
+  ]
+}

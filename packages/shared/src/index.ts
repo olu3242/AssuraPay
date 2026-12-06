@@ -452,3 +452,4 @@ export type LedgerEntry = {
   createdAt: string;
 };
 export * from './trust';
+export * from './supabase-project';

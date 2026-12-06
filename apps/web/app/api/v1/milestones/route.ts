@@ -1,3 +1,4 @@
+import { recordCollectionResponse } from '../../../../lib/record-route';
 import {
   governance,
   authorizedContextForRoute,
@@ -14,3 +15,5 @@ export async function POST(request: Request) {
     return errorResponse(error);
   }
 }
+
+export async function GET(request: Request) { try { return await recordCollectionResponse(await authorizedContextForRoute(request), 'milestones', request.url); } catch(error) { return errorResponse(error); } }

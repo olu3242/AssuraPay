@@ -1,4 +1,7 @@
-import { ROUTE_PERMISSION_REQUIREMENTS, routePermissionKeys } from './route-permissions';
+import {
+  ROUTE_PERMISSION_REQUIREMENTS,
+  routePermissionKeys,
+} from './route-permissions';
 
 /**
  * The persona catalogue — named grant compositions over the permission keys that already exist.
@@ -102,7 +105,15 @@ export const PERSONAS: readonly Persona[] = Object.freeze([
     rationale:
       'Administers the tenant and its workspaces. Holds no execution, certification or money authority: ' +
       'the principal who can create a workspace and grant access must not also be able to pay out of it.',
-    grants: ['workspaces:create', 'roles:assign', 'roles:read'],
+    grants: [
+      'workspaces:create',
+      'roles:assign',
+      'roles:read',
+      'configurations:read',
+      'configurations:approve',
+      'configurations:publish',
+      'conversions:read',
+    ],
     mustNotHold: [CERTIFY, APPROVE_RELEASE, SUBMIT_PAYMENT],
   },
   {
@@ -111,7 +122,14 @@ export const PERSONAS: readonly Persona[] = Object.freeze([
     rationale:
       'Administers one workspace’s membership and configuration. Distinct from the organization administrator ' +
       'because its reach stops at the workspace boundary.',
-    grants: ['roles:read', 'permissions:evaluate', 'approval-thresholds:create'],
+    grants: [
+      'roles:read',
+      'permissions:evaluate',
+      'approval-thresholds:create',
+      'configurations:read',
+      'configurations:create',
+      'conversions:read',
+    ],
     mustNotHold: [CERTIFY, APPROVE_RELEASE, SUBMIT_PAYMENT],
   },
   {
@@ -120,8 +138,17 @@ export const PERSONAS: readonly Persona[] = Object.freeze([
     rationale:
       'Owns the commercial agreement: drafting, parties, versions and submission for approval. Cannot approve ' +
       'its own agreement — the drafter and the decider are separate principals.',
-    grants: ['agreement-contracts:create', 'contract-drafts:submit', 'approval-requests:create'],
-    mustNotHold: ['approval-requests:decide', CERTIFY, APPROVE_RELEASE, SUBMIT_PAYMENT],
+    grants: [
+      'agreement-contracts:create',
+      'contract-drafts:submit',
+      'approval-requests:create',
+    ],
+    mustNotHold: [
+      'approval-requests:decide',
+      CERTIFY,
+      APPROVE_RELEASE,
+      SUBMIT_PAYMENT,
+    ],
   },
   {
     id: 'execution-lead',
@@ -135,7 +162,12 @@ export const PERSONAS: readonly Persona[] = Object.freeze([
       'blueprint-milestones:compute-critical-path',
       'acceptance-criteria:create',
     ],
-    mustNotHold: ['acceptance-decisions:create', CERTIFY, APPROVE_RELEASE, SUBMIT_PAYMENT],
+    mustNotHold: [
+      'acceptance-decisions:create',
+      CERTIFY,
+      APPROVE_RELEASE,
+      SUBMIT_PAYMENT,
+    ],
   },
   {
     id: 'reviewer',
@@ -152,8 +184,17 @@ export const PERSONAS: readonly Persona[] = Object.freeze([
     rationale:
       'Human authority over agreements and change. Decides what others requested, and never requests what it ' +
       'decides.',
-    grants: ['approval-requests:decide', 'change-requests:decide', APPROVE_RELEASE],
-    mustNotHold: ['approval-requests:create', 'change-requests:create', CERTIFY, SUBMIT_PAYMENT],
+    grants: [
+      'approval-requests:decide',
+      'change-requests:decide',
+      APPROVE_RELEASE,
+    ],
+    mustNotHold: [
+      'approval-requests:create',
+      'change-requests:create',
+      CERTIFY,
+      SUBMIT_PAYMENT,
+    ],
   },
   {
     id: 'finance',
@@ -162,7 +203,11 @@ export const PERSONAS: readonly Persona[] = Object.freeze([
       'Executes settlement against certified work: instructions, status and reconciliation. Holds the payment ' +
       'authority and therefore neither the certification that justifies it nor the release approval that ' +
       'authorises it.',
-    grants: [SUBMIT_PAYMENT, 'payment-instructions:create', 'payment-instructions:refresh-status'],
+    grants: [
+      SUBMIT_PAYMENT,
+      'payment-instructions:create',
+      'payment-instructions:refresh-status',
+    ],
     mustNotHold: [CERTIFY, APPROVE_RELEASE],
   },
   {
@@ -172,7 +217,12 @@ export const PERSONAS: readonly Persona[] = Object.freeze([
       'The delivering counterparty. Submits evidence of its own work and can neither accept it nor be paid ' +
       'without a decision by someone else.',
     grants: ['evidence-requirements:create'],
-    mustNotHold: ['acceptance-decisions:create', CERTIFY, APPROVE_RELEASE, SUBMIT_PAYMENT],
+    mustNotHold: [
+      'acceptance-decisions:create',
+      CERTIFY,
+      APPROVE_RELEASE,
+      SUBMIT_PAYMENT,
+    ],
   },
   {
     id: 'customer',
@@ -203,7 +253,12 @@ export const PERSONAS: readonly Persona[] = Object.freeze([
       'payment-instructions:read',
     ],
     // Deciding a dispute must not carry the authority to act on its financial consequence.
-    mustNotHold: [CERTIFY, APPROVE_RELEASE, SUBMIT_PAYMENT, 'payment-instructions:reverse'],
+    mustNotHold: [
+      CERTIFY,
+      APPROVE_RELEASE,
+      SUBMIT_PAYMENT,
+      'payment-instructions:reverse',
+    ],
   },
   {
     id: 'auditor',
@@ -211,7 +266,11 @@ export const PERSONAS: readonly Persona[] = Object.freeze([
     rationale:
       'Reads the record and changes nothing. The only persona defined by what it cannot do: every write in the ' +
       'platform is outside its reach, which is what makes its reading of the history trustworthy.',
-    grants: ['contracts:read', 'completion-certificates:verify', 'evidence-packages:verify'],
+    grants: [
+      'contracts:read',
+      'completion-certificates:verify',
+      'evidence-packages:verify',
+    ],
     mustNotHold: [
       CERTIFY,
       APPROVE_RELEASE,
@@ -232,7 +291,11 @@ export function persona(id: PersonaId): Persona {
 
 /** Every permission key any persona claims. */
 export function personaGrantKeys(): string[] {
-  return [...new Set(PERSONAS.flatMap((entry) => [...entry.grants, ...entry.mustNotHold]))].sort();
+  return [
+    ...new Set(
+      PERSONAS.flatMap((entry) => [...entry.grants, ...entry.mustNotHold]),
+    ),
+  ].sort();
 }
 
 /**
@@ -244,7 +307,11 @@ export function personaGrantKeys(): string[] {
 export function routesReachableBy(entry: Persona): string[] {
   const held = new Set(entry.grants);
   return Object.entries(ROUTE_PERMISSION_REQUIREMENTS)
-    .filter(([, requirement]) => requirement.access === 'permission' && held.has(requirement.permissionKey))
+    .filter(
+      ([, requirement]) =>
+        requirement.access === 'permission' &&
+        held.has(requirement.permissionKey),
+    )
     .map(([route]) => route)
     .sort();
 }
@@ -253,7 +320,11 @@ export function routesReachableBy(entry: Persona): string[] {
 export function routesDeniedTo(entry: Persona): string[] {
   const held = new Set(entry.grants);
   return Object.entries(ROUTE_PERMISSION_REQUIREMENTS)
-    .filter(([, requirement]) => requirement.access === 'permission' && !held.has(requirement.permissionKey))
+    .filter(
+      ([, requirement]) =>
+        requirement.access === 'permission' &&
+        !held.has(requirement.permissionKey),
+    )
     .map(([route]) => route)
     .sort();
 }

@@ -1,44 +1,15 @@
-import { loadIdentityVerificationConfig } from '@assurapay/identity';
-import { trust, errorResponse } from '../../../../../lib/trust-app';
+import { supabaseAuthentication, errorResponse } from '../../../../../lib/trust-app';
 
-/**
- * Registers an identity and, depending on the configured channel, hands back its verification
- * token.
- *
- * The token is what `POST /v1/auth/verify-email` consumes to move the identity from
- * `PENDING_VERIFICATION` to `ACTIVE`. Until this route existed in this shape there was no way to
- * make that transition at all through HTTP, so every identity the platform created was permanently
- * unable to sign in — see `packages/identity/src/verification.ts`.
- *
- * `emailVerificationToken` is included **only** when the deployment declares `DIRECT_RETURN`, which
- * is a statement that it has no delivery channel because Engine 09 is deferred. The configuration
- * is read per request rather than captured at module load so that a deployment cannot be changed
- * out from under a running process without the next request reflecting it, and it is read *before*
- * the identity is created so a misconfigured deployment refuses rather than creating an identity
- * whose token it then cannot deliver.
- */
+/** Supabase delivers confirmation; local identity is provisioned after verified sign-in. */
 export async function POST(request: Request) {
   try {
-    const verification = loadIdentityVerificationConfig(process.env);
+    const origin = request.headers.get('origin');
+    if (request.headers.get('sec-fetch-site') === 'cross-site' || (origin && origin !== new URL(request.url).origin))
+      return Response.json({ error: 'AUTHENTICATION_ORIGIN_DENIED' }, { status: 403 });
     const body = await request.json();
-    const { identity, emailVerificationToken } = await trust.identity.register({
-      email: body.email,
-      displayName: body.displayName,
-      correlationId: request.headers.get('x-correlation-id') ?? crypto.randomUUID(),
-      verificationTokenTtlMs: verification.tokenTtlMs,
-    });
-
-    // The stored digest never leaves the server, on any channel. Stripped the same way the login
-    // route strips `sessionTokenHash`.
-    const { emailVerificationTokenHash: _digest, ...safeIdentity } = identity;
-
-    return Response.json(
-      verification.channel === 'DIRECT_RETURN'
-        ? { ...safeIdentity, emailVerificationToken }
-        : safeIdentity,
-      { status: 201 },
-    );
-  } catch (error) {
-    return errorResponse(error);
-  }
+    if (!body || typeof body.email !== 'string' || !body.email.includes('@') || typeof body.password !== 'string' || body.password.length < 12 || body.password.length > 4096 || typeof body.displayName !== 'string' || !body.displayName.trim())
+      return Response.json({ error: 'REGISTRATION_INPUT_INVALID' }, { status: 400 });
+    await supabaseAuthentication.signUp({ email: body.email, password: body.password, displayName: body.displayName.trim() });
+    return Response.json({ verificationRequired: true, message: 'Check your email to confirm your address, then sign in.' }, { status: 202, headers: { 'Cache-Control': 'no-store' } });
+  } catch (error) { return errorResponse(error); }
 }

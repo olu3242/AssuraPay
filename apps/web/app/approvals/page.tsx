@@ -1,3 +1,7 @@
+import {
+  requirePageIdentity,
+  withPageIdentity,
+} from '../../lib/protected-page';
 import { ApprovalInboxConsole } from '../components/approval-inbox';
 
 /**
@@ -12,7 +16,7 @@ import { ApprovalInboxConsole } from '../components/approval-inbox';
  * It only highlights: the inbox is still the caller's own, scoped by their own assertion, so a link
  * to someone else's task shows them their queue rather than that task.
  */
-export default function ApprovalsPage({
+async function ApprovalsPage({
   searchParams,
 }: {
   searchParams?: { task?: string };
@@ -22,10 +26,13 @@ export default function ApprovalsPage({
       <p className="eyebrow">Approvals</p>
       <h1>Waiting for your decision</h1>
       <p className="lead">
-        Releasing money needs a person. Each item below is an execution step that cannot continue
-        until someone with the right role decides, and your decision is recorded against it.
+        Releasing money needs a person. Each item below is an execution step
+        that cannot continue until someone with the right role decides, and your
+        decision is recorded against it.
       </p>
       <ApprovalInboxConsole highlightTaskId={searchParams?.task} />
     </main>
   );
 }
+
+export default withPageIdentity(ApprovalsPage);

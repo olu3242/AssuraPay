@@ -33,6 +33,15 @@ function durableEnvironment(overrides: Record<string, string | undefined> = {}) 
 }
 
 describe('durable environments require PostgreSQL', () => {
+  it('carries the server trust anchor without publishing it in readiness metadata', () => {
+    const certificate='-----BEGIN CERTIFICATE-----\\noperator-trust-anchor\\n-----END CERTIFICATE-----';
+    const config=loadPersistenceConfig(durableEnvironment({ASSURAPAY_DATABASE_SSL:'verify-full',ASSURAPAY_DATABASE_CA_CERT:certificate}));
+    expect(config.sslCaCertificate).toContain('\noperator-trust-anchor\n');
+    expect(JSON.stringify(describePersistenceConfig(config))).not.toContain('operator-trust-anchor');
+  });
+  it('refuses a database from a different declared Supabase project', () => {
+    expect(()=>loadPersistenceConfig(durableEnvironment({SUPABASE_PROJECT_REF:'gpqetmxkwrgntbfoyabr',SUPABASE_URL:'https://gpqetmxkwrgntbfoyabr.supabase.co',ASSURAPAY_DATABASE_URL:'postgres://app:secret@db.aaaaaaaaaaaaaaaaaaaa.supabase.co/postgres'}))).toThrow('PERSISTENCE_CONFIG_PROJECT_MISMATCH');
+  });
   it('resolves the postgres adapter for every durable deployment class', () => {
     for (const deployment of DURABLE_DEPLOYMENT_CLASSES) {
       const config = loadPersistenceConfig(durableEnvironment({ ASSURAPAY_DEPLOYMENT: deployment }));

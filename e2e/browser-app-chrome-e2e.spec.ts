@@ -1,3 +1,4 @@
+import { registerAndConfirm } from './authentication';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -22,7 +23,7 @@ async function register(page: Page, label: string): Promise<void> {
   await page.goto('/start');
   await page.getByTestId('email').fill(uniqueEmail(label));
   await page.getByTestId('display-name').fill(`Chrome ${label}`);
-  await page.getByTestId('register').click();
+  await registerAndConfirm(page);
   await expect(page.getByTestId('outcome-ok')).toBeVisible();
   await page.getByTestId('sign-in').click();
   await expect(page.getByTestId('session-summary')).toBeVisible();
@@ -30,40 +31,59 @@ async function register(page: Page, label: string): Promise<void> {
 
 async function foundAndActivate(page: Page, label: string): Promise<string> {
   await register(page, label);
-  await page.getByTestId('organization-name').fill(`Chrome ${label} Organization`);
+  await page
+    .getByTestId('organization-name')
+    .fill(`Chrome ${label} Organization`);
   await page.getByTestId('found-tenant').click();
-  await expect(page.getByTestId('outcome-ok')).toContainText('Tenant founding succeeded');
-  const workspaceId = (await page.getByTestId('membership-workspace').innerText()).trim();
+  await expect(page.getByTestId('outcome-ok')).toContainText(
+    'Tenant founding succeeded',
+  );
+  const workspaceId = (
+    await page.getByTestId('membership-workspace').innerText()
+  ).trim();
   await page.getByTestId(`activate-${workspaceId}`).click();
   await expect(page.getByTestId('session-workspace')).toHaveText(workspaceId);
   return workspaceId;
 }
 
 test.describe('browser-app-chrome-e2e: one header, on the right pages', () => {
-  test('renders the application header on a subpage and not on the landing page', async ({ page }) => {
+  test('renders the application header on a subpage and not on the landing page', async ({
+    page,
+  }) => {
     // The landing page carries its own chrome, scoped under `#preferred-landing` with its own
     // semantic layer over the same tokens. Two brands on one screen is the thing to avoid.
     await page.goto('/');
     await expect(page.getByTestId('app-navigation')).toHaveCount(0);
 
+    await register(page, 'private-header');
     await page.goto('/settlements');
     await expect(page.getByTestId('app-navigation')).toBeVisible();
   });
 
-  test('marks the section the reader is in, including from a record page', async ({ page }) => {
+  test('marks the section the reader is in, including from a record page', async ({
+    page,
+  }) => {
+    await register(page, 'private-section');
     await page.goto('/settlements');
-    const current = page.locator('[data-testid="app-navigation"] a[aria-current="page"]');
+    const current = page.locator(
+      '[data-testid="app-navigation"] a[aria-current="page"]',
+    );
     await expect(current).toHaveCount(1);
-    await expect(current).toHaveText('Settlements');
+    await expect(current).toHaveText('Financial Assurance');
   });
 
-  test('offers every destination it lists, so no header link 404s', async ({ page }) => {
+  test('offers every destination it lists, so no header link 404s', async ({
+    page,
+  }) => {
+    await register(page, 'private-links');
     // A dead link in the chrome appears on every page at once. `/performance` was exactly that
     // before it was corrected to `/performance-blueprint`.
     await page.goto('/settlements');
     const links = await page
       .locator('[data-testid="app-navigation"] nav a')
-      .evaluateAll((all) => all.map((link) => (link as HTMLAnchorElement).getAttribute('href')));
+      .evaluateAll((all) =>
+        all.map((link) => (link as HTMLAnchorElement).getAttribute('href')),
+      );
     expect(links.length).toBeGreaterThan(5);
     for (const href of links) {
       const response = await page.request.get(href!);
@@ -73,7 +93,9 @@ test.describe('browser-app-chrome-e2e: one header, on the right pages', () => {
 });
 
 test.describe('browser-app-chrome-e2e: the workspace switcher reflects the session', () => {
-  test('offers neither a switcher nor the primary action with no workspace active', async ({ page }) => {
+  test('offers neither a switcher nor the primary action with no workspace active', async ({
+    page,
+  }) => {
     // Registered and signed in, but no tenant founded, so there is no workspace to act in. Offering
     // "New agreement" here would lead to a route that refuses, which is worse than not offering it.
     await register(page, 'noworkspace');
@@ -83,29 +105,39 @@ test.describe('browser-app-chrome-e2e: the workspace switcher reflects the sessi
     await expect(page.getByTestId('new-agreement')).toHaveCount(0);
   });
 
-  test('shows the active workspace and the primary action once one is active', async ({ page }) => {
+  test('shows the active workspace and the primary action once one is active', async ({
+    page,
+  }) => {
     const workspaceId = await foundAndActivate(page, 'active');
 
     await page.goto('/settlements');
     await expect(page.getByTestId('workspace-switcher')).toBeVisible();
     // The value is the workspace the *session* says is active, read back from the server rather
     // than remembered from the page that activated it.
-    await expect(page.getByTestId('workspace-switcher-select')).toHaveValue(workspaceId);
+    await expect(page.getByTestId('workspace-switcher-select')).toHaveValue(
+      workspaceId,
+    );
 
     const action = page.getByTestId('new-agreement');
     await expect(action).toBeVisible();
     // And it goes somewhere that opens, rather than somewhere that refuses.
-    const response = await page.request.get((await action.getAttribute('href'))!);
+    const response = await page.request.get(
+      (await action.getAttribute('href'))!,
+    );
     expect(response.status()).toBeLessThan(400);
   });
 
-  test('keeps showing the active workspace across a navigation', async ({ page }) => {
+  test('keeps showing the active workspace across a navigation', async ({
+    page,
+  }) => {
     // The header re-reads the session on navigation. Without that, activating a workspace on
     // `/start` would leave every other page's header showing the previous one until a full reload.
     const workspaceId = await foundAndActivate(page, 'persist');
     for (const route of ['/settlements', '/execution', '/approvals']) {
       await page.goto(route);
-      await expect(page.getByTestId('workspace-switcher-select')).toHaveValue(workspaceId);
+      await expect(page.getByTestId('workspace-switcher-select')).toHaveValue(
+        workspaceId,
+      );
     }
   });
 
@@ -116,10 +148,14 @@ test.describe('browser-app-chrome-e2e: the workspace switcher reflects the sessi
     await page.goto('/settlements');
     // Waited for explicitly: `evaluateAll` does not retry the way `toHaveValue` does, so reading the
     // options straight after navigation returned an empty list from a select that had not rendered.
-    await expect(page.getByTestId('workspace-switcher-select')).toHaveValue(workspaceId);
+    await expect(page.getByTestId('workspace-switcher-select')).toHaveValue(
+      workspaceId,
+    );
     const options = await page
       .locator('[data-testid="workspace-switcher-select"] option')
-      .evaluateAll((all) => all.map((option) => (option as HTMLOptionElement).value));
+      .evaluateAll((all) =>
+        all.map((option) => (option as HTMLOptionElement).value),
+      );
     expect(options).toEqual([workspaceId]);
   });
 });

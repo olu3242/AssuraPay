@@ -9,15 +9,15 @@
 | --- | --- |
 | Repository | assurapay |
 | Version | 0.1.0 |
-| Branch | feat/email-notifications |
-| HEAD | 944e9af4537a975bb02aceabcc93eedced70c5ce |
+| Branch | feat/gap-harmonization |
+| HEAD | 319a74ed4321107fb26d18e465f7c72550665ff8 |
 | Worktree clean | no |
-| Manifest digest | 4359858e55e2 |
+| Manifest digest | 49221fedda73 |
 | REOS version | 1.0.0 |
 
 ## Architecture
 
-- Packages: 30
+- Packages: 31
 - Applications: 1
 - Waves: 6
 - Canonical chain: Contract → PerformanceBlueprint → Milestone → DefinitionOfDonePackage → ExecutionWorkspace → CompletionCertificate → PaymentEligibility → FinancialEntitlement → ReleaseRequest → PaymentInstruction → ReconciliationRecord
@@ -26,9 +26,10 @@
 
 | Lifecycle | Count |
 | --- | --- |
-| implementing | 2 |
+| implementing | 3 |
+| certified | 7 |
 | released | 76 |
-| deferred | 2 |
+| deferred | 1 |
 
 ## Engine reconciliation
 
@@ -46,7 +47,7 @@ from repository evidence: package presence, test files, and certification wiring
 | 07 | Compliance Foundation | 1 | Deferred | deferred | deferred | — | no |
 | 08 | Audit & Evidence Ledger | 1 | Conditionally implemented | implemented | released | packages/audit-ledger | **yes** |
 | 09 | Notification & Communication | 1 | Conditionally implemented | partial | implementing | packages/notifications | no |
-| 10 | Enterprise Configuration | 1 | Deferred | deferred | deferred | — | no |
+| 10 | Enterprise Configuration | 1 | Conditionally implemented | partial | implementing | packages/configuration | no |
 | 11 | Contract Authoring | 2 | — | implemented | released | packages/agreement-creation | no |
 | 12 | Clause Intelligence | 2 | — | implemented | released | packages/agreement-creation | no |
 | 13 | Negotiation | 2 | — | implemented | released | packages/agreement-creation | no |
@@ -102,6 +103,11 @@ from repository evidence: package presence, test files, and certification wiring
 
 | Capability | Title | Status | Lifecycle | Probes | Rationale |
 | --- | --- | --- | --- | --- | --- |
+| delivery.auth-runtime-remediation | Approved Supabase project and packaged authentication runtime | implemented | certified | 18/18 | All 18 evidence probes satisfied at HEAD. |
+| delivery.counterparty-onboarding | Agreement-scoped counterparty invitation and onboarding | implemented | certified | 8/8 | All 8 evidence probes satisfied at HEAD. |
+| delivery.release-iconography | Release evidence and semantic iconography harmonization | implemented | certified | 9/9 | All 9 evidence probes satisfied at HEAD. |
+| delivery.repository-harmonization | Harmonized credential tooling, delivery retries and lifecycle workspaces | implemented | certified | 19/19 | All 19 evidence probes satisfied at HEAD. |
+| delivery.unified-product-experience | Unified governed product, conversion and configuration experience | implemented | certified | 12/12 | All 12 evidence probes satisfied at HEAD. |
 | persistence.async-domain-repository-interface | Asynchronous domain repository interface (satisfied by removal) | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
 | persistence.async-repository-interface | Asynchronous repository interface | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
 | persistence.domain-store-durability | Domain store durability for Engines 06-70 | implemented | released | 8/8 | All 8 evidence probes satisfied at HEAD. |
@@ -113,6 +119,7 @@ from repository evidence: package presence, test files, and certification wiring
 | persistence.schema-ownership-reconciliation | Trust schema ownership reconciliation | implemented | released | 8/8 | All 8 evidence probes satisfied at HEAD. |
 | reos.execution-os | Repository Execution Operating System | implemented | released | 7/7 | All 7 evidence probes satisfied at HEAD. |
 | runtime.agent-registration | Agent Runtime registration | implemented | released | 3/3 | All 3 evidence probes satisfied at HEAD. |
+| runtime.migration-directory | Configured migration directory for deployment readiness | implemented | certified | 3/3 | All 3 evidence probes satisfied at HEAD. |
 | settlement.non-custody-guard | Non-custody architectural guard | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
 | trust.grant-administration-api | HTTP surface for workspace founding and role assignment | implemented | released | 6/6 | All 6 evidence probes satisfied at HEAD. |
 | trust.identity-assertions | HMAC identity assertions | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
@@ -122,6 +129,7 @@ from repository evidence: package presence, test files, and certification wiring
 | trust.route-permission-integration | Route-level permission mapping | implemented | released | 6/6 | All 6 evidence probes satisfied at HEAD. |
 | trust.route-permission-rollout | Route migration to authorized context | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
 | trust.session-assertion-issuance | Identity assertion issuance from an authenticated session | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
+| trust.supabase-authentication | Supabase credential verification before session issuance | implemented | certified | 6/6 | All 6 evidence probes satisfied at HEAD. |
 
 ## Reconciliation findings
 
@@ -131,7 +139,7 @@ from repository evidence: package presence, test files, and certification wiring
 | warning | catalog/certification-numbering-collision | certify:dod certifies packages/governance-core using batch number 08, but catalog engine 08 (Audit & Evidence Ledger) maps to packages/audit-ledger. The certify:* batch numbering and the catalog engine numbering are two different identifier spaces using the same numbers. |
 | warning | catalog/certification-numbering-collision | certify:execution certifies packages/governance-core using batch number 06, but catalog engine 06 (Counterparty & Transaction Risk) maps to packages/progressive-trust. The certify:* batch numbering and the catalog engine numbering are two different identifier spaces using the same numbers. |
 | warning | catalog/certification-numbering-collision | certify:milestones certifies packages/governance-core using batch number 07, but catalog engine 07 (Compliance Foundation) maps to no implementation package. The certify:* batch numbering and the catalog engine numbering are two different identifier spaces using the same numbers. |
-| warning | catalog/certification-numbering-collision | certify:payment-triggers certifies packages/governance-core using batch number 10, but catalog engine 10 (Enterprise Configuration) maps to no implementation package. The certify:* batch numbering and the catalog engine numbering are two different identifier spaces using the same numbers. |
+| warning | catalog/certification-numbering-collision | certify:payment-triggers certifies packages/governance-core using batch number 10, but catalog engine 10 (Enterprise Configuration) maps to packages/configuration. The certify:* batch numbering and the catalog engine numbering are two different identifier spaces using the same numbers. |
 | warning | catalog/status-divergence | Engine 01 (Identity & Digital Trust) is declared "Conditionally implemented" but repository evidence shows "implemented". |
 | warning | catalog/status-divergence | Engine 02 (Organization & Multi-Tenant) is declared "Conditionally implemented" but repository evidence shows "implemented". |
 | warning | catalog/status-divergence | Engine 03 (Roles, Permissions & Governance) is declared "Conditionally implemented" but repository evidence shows "implemented". |
@@ -145,14 +153,15 @@ from repository evidence: package presence, test files, and certification wiring
 
 ## Execution backlog
 
-2 open item(s). Highest-priority first.
+3 open item(s). Highest-priority first.
 
 | Capability | Title | Lifecycle | Priority | Executable | Blocked by | Blocks |
 | --- | --- | --- | --- | --- | --- | --- |
 | engine:06 | Engine 06 — Counterparty & Transaction Risk | implementing | 106 | yes | — | 54 |
 | engine:09 | Engine 09 — Notification & Communication | implementing | 109 | yes | — | 51 |
+| engine:10 | Engine 10 — Enterprise Configuration | implementing | 110 | no | engine:09 | 50 |
 
 ## Certification coverage
 
-- Certification scripts: 87
-- Packages without a certification script: packages/agreement-atlas, packages/database, packages/database-testing, packages/domain, packages/domain-contracts, packages/flow-orchestration, packages/notifications, packages/progressive-trust
+- Certification scripts: 88
+- Packages without a certification script: packages/agreement-atlas, packages/configuration, packages/database, packages/database-testing, packages/domain, packages/domain-contracts, packages/flow-orchestration, packages/notifications, packages/progressive-trust

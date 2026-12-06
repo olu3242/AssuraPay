@@ -27,14 +27,21 @@
 
 ## Blocked
 
-Nothing blocked.
+| Capability | Status | Blocked by |
+| --- | --- | --- |
+| engine:10 | partial | engine:09 |
 
 ## Awaiting live infrastructure
 
 None.
 
-## Completed (76)
+## Completed (83)
 
+- delivery.auth-runtime-remediation
+- delivery.counterparty-onboarding
+- delivery.release-iconography
+- delivery.repository-harmonization
+- delivery.unified-product-experience
 - engine:01
 - engine:02
 - engine:03
@@ -102,6 +109,7 @@ None.
 - persistence.schema-ownership-reconciliation
 - reos.execution-os
 - runtime.agent-registration
+- runtime.migration-directory
 - settlement.non-custody-guard
 - trust.grant-administration-api
 - trust.identity-assertions
@@ -111,3 +119,4 @@ None.
 - trust.route-permission-integration
 - trust.route-permission-rollout
 - trust.session-assertion-issuance
+- trust.supabase-authentication

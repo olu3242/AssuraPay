@@ -1,3 +1,7 @@
+import {
+  requirePageIdentity,
+  withPageIdentity,
+} from '../../../lib/protected-page';
 /**
  * Agreement review — a section of the application, described in the user's language.
  *
@@ -11,19 +15,41 @@
  */
 
 const SECTIONS = [
-        { title: 'Analysis', detail: 'See what the document says about payment, delivery and obligations, with the clause each point came from.' },
-        { title: 'Risk findings', detail: 'Points worth a second look, each citing where in the document it came from.' },
-        { title: 'Fixed versions', detail: 'An accepted reading is locked. A new reading supersedes it rather than overwriting it.' },
-        { title: 'Document store', detail: 'The signed document, held once and referenced everywhere else.' },
-        { title: 'Structured terms', detail: 'Parties, obligations, milestones and payment triggers, as structured records.' },
+  {
+    title: 'Analysis',
+    detail:
+      'See what the document says about payment, delivery and obligations, with the clause each point came from.',
+  },
+  {
+    title: 'Risk findings',
+    detail:
+      'Points worth a second look, each citing where in the document it came from.',
+  },
+  {
+    title: 'Fixed versions',
+    detail:
+      'An accepted reading is locked. A new reading supersedes it rather than overwriting it.',
+  },
+  {
+    title: 'Document store',
+    detail: 'The signed document, held once and referenced everywhere else.',
+  },
+  {
+    title: 'Structured terms',
+    detail:
+      'Parties, obligations, milestones and payment triggers, as structured records.',
+  },
 ] as const;
 
-export default function AgreementReviewPage() {
+async function AgreementReviewPage() {
   return (
     <main className="shell">
       <p className="eyebrow">Agreement review</p>
       <h1>What the agreement actually commits you to</h1>
-      <p className="lead">A reading of a signed agreement stays advisory until someone with authority accepts it. Once accepted it is fixed and cannot be edited.</p>
+      <p className="lead">
+        A reading of a signed agreement stays advisory until someone with
+        authority accepts it. Once accepted it is fixed and cannot be edited.
+      </p>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>
@@ -35,3 +61,5 @@ export default function AgreementReviewPage() {
     </main>
   );
 }
+
+export default withPageIdentity(AgreementReviewPage);

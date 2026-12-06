@@ -16,6 +16,8 @@
  * variable a client can be told to change.
  */
 
+import { validateSupabaseProject } from '@assurapay/shared';
+
 export type DeploymentClass =
   | 'production'
   | 'staging'
@@ -47,6 +49,7 @@ export const FORBIDDEN_CLIENT_VARIABLES: readonly string[] = Object.freeze([
   'NEXT_PUBLIC_POSTGRES_URL',
   'NEXT_PUBLIC_PERSISTENCE_MODE',
   'NEXT_PUBLIC_PERSISTENCE_ADAPTER',
+  'NEXT_PUBLIC_ASSURAPAY_DATABASE_CA_CERT',
 ]);
 
 export type PersistenceRuntimeConfig = {
@@ -55,6 +58,7 @@ export type PersistenceRuntimeConfig = {
   /** Present whenever `adapter` is `postgres`. Never logged. */
   databaseUrl?: string;
   ssl: 'disable' | 'require' | 'verify-full';
+  sslCaCertificate?: string;
   poolMax: number;
   connectTimeoutSeconds: number;
   idleTimeoutSeconds: number;
@@ -72,6 +76,8 @@ export type PersistenceRuntimeConfig = {
   /** Whether startup verifies the required tables exist. On by default. */
   verifySchema: boolean;
   applicationName: string;
+  /** Absolute path for packaged deployments that do not include the repository tree. */
+  migrationsDirectory?: string;
 };
 
 export type PersistenceConfigErrorCode =
@@ -80,6 +86,7 @@ export type PersistenceConfigErrorCode =
   | 'PERSISTENCE_CONFIG_DURABLE_REQUIRES_POSTGRES'
   | 'PERSISTENCE_CONFIG_DATABASE_URL_REQUIRED'
   | 'PERSISTENCE_CONFIG_DATABASE_URL_INVALID'
+  | 'PERSISTENCE_CONFIG_PROJECT_MISMATCH'
   | 'PERSISTENCE_CONFIG_SSL_REQUIRED'
   | 'PERSISTENCE_CONFIG_BOUND_INVALID'
   | 'PERSISTENCE_CONFIG_CLIENT_VARIABLE_FORBIDDEN';
@@ -241,6 +248,10 @@ export function loadPersistenceConfig(
       );
   }
 
+  if (adapter === 'postgres' && environment.SUPABASE_PROJECT_REF) {
+    try { validateSupabaseProject(environment, databaseUrl); }
+    catch { throw new PersistenceConfigError('PERSISTENCE_CONFIG_PROJECT_MISMATCH', 'authentication and database must target the approved Supabase project'); }
+  }
   const declaredSsl = environment.ASSURAPAY_DATABASE_SSL?.trim().toLowerCase();
   if (declaredSsl !== undefined && !['disable', 'require', 'verify-full', ''].includes(declaredSsl))
     throw new PersistenceConfigError(
@@ -268,6 +279,7 @@ export function loadPersistenceConfig(
     deployment,
     adapter,
     ssl,
+    sslCaCertificate: environment.ASSURAPAY_DATABASE_CA_CERT?.trim().replace(/\\n/g, '\n') || undefined,
     poolMax: integer(environment, 'ASSURAPAY_DATABASE_POOL_MAX', 10, { min: 1, max: 200 }),
     connectTimeoutSeconds: integer(environment, 'ASSURAPAY_DATABASE_CONNECT_TIMEOUT_SECONDS', 10, {
       min: 1,
@@ -294,6 +306,7 @@ export function loadPersistenceConfig(
     verifyMigrations: boolean(environment, 'ASSURAPAY_VERIFY_MIGRATIONS', true),
     verifySchema: boolean(environment, 'ASSURAPAY_VERIFY_SCHEMA', true),
     applicationName: environment.ASSURAPAY_APPLICATION_NAME?.trim() || 'assurapay-web',
+    migrationsDirectory: environment.ASSURAPAY_MIGRATIONS_DIRECTORY?.trim() || undefined,
   };
 
   if (adapter === 'postgres') config.databaseUrl = databaseUrl;

@@ -38,13 +38,13 @@
 
 :root {
   /* ---- surfaces, from back to front ---- */
-  --ap-bg: #ffffff;
+  --ap-bg: #f8fafc;
   --ap-surface: #ffffff;
   --ap-soft: #f7f9fd;
-  --ap-line: #e2e8f2;
+  --ap-line: #e2e8f0;
 
   /* ---- ink ---- */
-  --ap-text: #0f1b35;
+  --ap-text: #0f172a;
   --ap-muted: #58677f;
 
   /* ---- brand ---- */
@@ -66,7 +66,12 @@
   --ap-radius-sm: 8px;
 
   color-scheme: light;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
 }
 
 /* ---------------------------------------------------------------------------
@@ -189,27 +194,61 @@
   --ap-accent-text: var(--ap-accent);
 }
 
-[data-persona='buyer'] { --ap-accent: #1D4ED8; }
-[data-persona='seller'] { --ap-accent: #047857; }
-[data-persona='enterprise'] { --ap-accent: #4338CA; }
-[data-persona='finance'] { --ap-accent: #0E7490; }
-[data-persona='verifier'] { --ap-accent: #B45309; }
-[data-persona='disputes'] { --ap-accent: #7E22CE; }
-[data-persona='compliance'] { --ap-accent: #475569; }
-[data-persona='admin'] { --ap-accent: #172554; }
+[data-persona='buyer'] {
+  --ap-accent: #1d4ed8;
+}
+[data-persona='seller'] {
+  --ap-accent: #047857;
+}
+[data-persona='enterprise'] {
+  --ap-accent: #4338ca;
+}
+[data-persona='finance'] {
+  --ap-accent: #0e7490;
+}
+[data-persona='verifier'] {
+  --ap-accent: #b45309;
+}
+[data-persona='disputes'] {
+  --ap-accent: #7e22ce;
+}
+[data-persona='compliance'] {
+  --ap-accent: #475569;
+}
+[data-persona='admin'] {
+  --ap-accent: #0f172a;
+}
 
 /* The light theme needs no second value: the fill is already the readable one. Declared once here so
    the dark block below is the only place the two diverge. */
-[data-persona] { --ap-accent-text: var(--ap-accent); }
+[data-persona] {
+  --ap-accent-text: var(--ap-accent);
+}
 
-:root[data-theme='dark'] [data-persona='buyer'] { --ap-accent-text: #93B4FF; }
-:root[data-theme='dark'] [data-persona='seller'] { --ap-accent-text: #6EE7B7; }
-:root[data-theme='dark'] [data-persona='enterprise'] { --ap-accent-text: #A5B4FC; }
-:root[data-theme='dark'] [data-persona='finance'] { --ap-accent-text: #67E8F9; }
-:root[data-theme='dark'] [data-persona='verifier'] { --ap-accent-text: #FCD34D; }
-:root[data-theme='dark'] [data-persona='disputes'] { --ap-accent-text: #D8B4FE; }
-:root[data-theme='dark'] [data-persona='compliance'] { --ap-accent-text: #CBD5E1; }
-:root[data-theme='dark'] [data-persona='admin'] { --ap-accent-text: #A5C4FF; }
+:root[data-theme='dark'] [data-persona='buyer'] {
+  --ap-accent-text: #93b4ff;
+}
+:root[data-theme='dark'] [data-persona='seller'] {
+  --ap-accent-text: #6ee7b7;
+}
+:root[data-theme='dark'] [data-persona='enterprise'] {
+  --ap-accent-text: #a5b4fc;
+}
+:root[data-theme='dark'] [data-persona='finance'] {
+  --ap-accent-text: #67e8f9;
+}
+:root[data-theme='dark'] [data-persona='verifier'] {
+  --ap-accent-text: #fcd34d;
+}
+:root[data-theme='dark'] [data-persona='disputes'] {
+  --ap-accent-text: #d8b4fe;
+}
+:root[data-theme='dark'] [data-persona='compliance'] {
+  --ap-accent-text: #cbd5e1;
+}
+:root[data-theme='dark'] [data-persona='admin'] {
+  --ap-accent-text: #a5c4ff;
+}
 
 /* ===========================================================================
    Base
@@ -849,4 +888,50 @@ main,
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Canonical lifecycle forms share the application palette in both themes. */
+.lifecycle-console {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.lifecycle-console select,
+.lifecycle-field input,
+.lifecycle-field textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-radius-sm);
+  background: var(--ap-surface);
+  color: var(--ap-text);
+  font: inherit;
+}
+.lifecycle-form fieldset {
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-radius-sm);
+  padding: 1rem;
+  margin: 1rem 0;
+  min-width: 0;
+}
+.lifecycle-field {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+.lifecycle-check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+.lifecycle-check input {
+  width: auto;
+}
+.lifecycle-console code {
+  overflow-wrap: anywhere;
+}
+.lifecycle-form [role='alert'] {
+  border-inline-start: 3px solid var(--ap-primary);
+  padding: 1rem;
 }

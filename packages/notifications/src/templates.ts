@@ -32,9 +32,13 @@ export type NotificationTemplateId =
   | 'human-task-raised'
   | 'flow-suspended'
   | 'flow-failed'
-  | 'flow-completed';
+  | 'flow-completed'
+  | 'lead-received'
+  | 'counterparty-invitation'
+  | 'counterparty-invitation-status';
 
-const SIGN_OFF = 'Sign in to AssuraPay to act on this. This message carries no agreement details.';
+const SIGN_OFF =
+  'Sign in to AssuraPay to act on this. This message carries no agreement details.';
 
 /**
  * Why the action is a path and not a link.
@@ -47,75 +51,92 @@ const SIGN_OFF = 'Sign in to AssuraPay to act on this. This message carries no a
  * `ASSURAPAY_DATABASE_SSL` is stated, with no default, and render it in front of this path.
  */
 
-export const NOTIFICATION_TEMPLATES: Record<NotificationTemplateId, NotificationTemplate> =
-  Object.freeze({
-    'human-task-raised': {
-      id: 'human-task-raised',
-      version: 1,
-      requiredVariables: ['recipientName', 'stepTitle', 'requiredRole', 'flowReference', 'actionPath'],
-      subject: 'Action required: {{stepTitle}}',
-      body: [
-        'Hello {{recipientName}},',
-        '',
-        'A step in an AssuraPay execution journey is waiting for a decision from someone holding',
-        'the {{requiredRole}} role.',
-        '',
-        'Step: {{stepTitle}}',
-        'Journey reference: {{flowReference}}',
-        'Where to act: {{actionPath}}',
-        '',
-        SIGN_OFF,
-      ].join('\n'),
-    },
-    'flow-suspended': {
-      id: 'flow-suspended',
-      version: 1,
-      requiredVariables: ['recipientName', 'flowReference', 'reason'],
-      subject: 'Execution journey suspended: {{flowReference}}',
-      body: [
-        'Hello {{recipientName}},',
-        '',
-        'An AssuraPay execution journey you started has been suspended and will not advance until',
-        'it is resumed.',
-        '',
-        'Journey reference: {{flowReference}}',
-        'Reason recorded: {{reason}}',
-        '',
-        SIGN_OFF,
-      ].join('\n'),
-    },
-    'flow-failed': {
-      id: 'flow-failed',
-      version: 1,
-      requiredVariables: ['recipientName', 'flowReference'],
-      subject: 'Execution journey failed: {{flowReference}}',
-      body: [
-        'Hello {{recipientName}},',
-        '',
-        'An AssuraPay execution journey you started has failed and has stopped advancing. No',
-        'payment or settlement state has been changed by this failure.',
-        '',
-        'Journey reference: {{flowReference}}',
-        '',
-        SIGN_OFF,
-      ].join('\n'),
-    },
-    'flow-completed': {
-      id: 'flow-completed',
-      version: 1,
-      requiredVariables: ['recipientName', 'flowReference'],
-      subject: 'Execution journey completed: {{flowReference}}',
-      body: [
-        'Hello {{recipientName}},',
-        '',
-        'An AssuraPay execution journey you started has completed every step.',
-        '',
-        'Journey reference: {{flowReference}}',
-        '',
-        SIGN_OFF,
-      ].join('\n'),
-    },
-  });
+export const NOTIFICATION_TEMPLATES: Record<
+  NotificationTemplateId,
+  NotificationTemplate
+> = Object.freeze({
+  'counterparty-invitation': { id: 'counterparty-invitation', version: 1, requiredVariables: [], subject: 'You have been invited to do business', body: 'Verify your invited contact to review this transactional invitation. Receiving it creates no contractual or financial obligation.' },
+  'counterparty-invitation-status': { id: 'counterparty-invitation-status', version: 1, requiredVariables: ['reference','state'], subject: 'Commercial invitation update', body: 'Invitation {{reference}}: {{state}}. Sign in to the authorized agreement workspace to review. No financial authority is granted by this notification.' },
+  'lead-received': {
+    id: 'lead-received',
+    version: 1,
+    requiredVariables: ['leadReference'],
+    subject: 'New AssuraPay enquiry',
+    body: 'An enquiry is waiting for qualification. Reference: {{leadReference}}. Sign in to the authorized conversion report. Contact details are retained inside the application.',
+  },
+  'human-task-raised': {
+    id: 'human-task-raised',
+    version: 1,
+    requiredVariables: [
+      'recipientName',
+      'stepTitle',
+      'requiredRole',
+      'flowReference',
+      'actionPath',
+    ],
+    subject: 'Action required: {{stepTitle}}',
+    body: [
+      'Hello {{recipientName}},',
+      '',
+      'A step in an AssuraPay execution journey is waiting for a decision from someone holding',
+      'the {{requiredRole}} role.',
+      '',
+      'Step: {{stepTitle}}',
+      'Journey reference: {{flowReference}}',
+      'Where to act: {{actionPath}}',
+      '',
+      SIGN_OFF,
+    ].join('\n'),
+  },
+  'flow-suspended': {
+    id: 'flow-suspended',
+    version: 1,
+    requiredVariables: ['recipientName', 'flowReference', 'reason'],
+    subject: 'Execution journey suspended: {{flowReference}}',
+    body: [
+      'Hello {{recipientName}},',
+      '',
+      'An AssuraPay execution journey you started has been suspended and will not advance until',
+      'it is resumed.',
+      '',
+      'Journey reference: {{flowReference}}',
+      'Reason recorded: {{reason}}',
+      '',
+      SIGN_OFF,
+    ].join('\n'),
+  },
+  'flow-failed': {
+    id: 'flow-failed',
+    version: 1,
+    requiredVariables: ['recipientName', 'flowReference'],
+    subject: 'Execution journey failed: {{flowReference}}',
+    body: [
+      'Hello {{recipientName}},',
+      '',
+      'An AssuraPay execution journey you started has failed and has stopped advancing. No',
+      'payment or settlement state has been changed by this failure.',
+      '',
+      'Journey reference: {{flowReference}}',
+      '',
+      SIGN_OFF,
+    ].join('\n'),
+  },
+  'flow-completed': {
+    id: 'flow-completed',
+    version: 1,
+    requiredVariables: ['recipientName', 'flowReference'],
+    subject: 'Execution journey completed: {{flowReference}}',
+    body: [
+      'Hello {{recipientName}},',
+      '',
+      'An AssuraPay execution journey you started has completed every step.',
+      '',
+      'Journey reference: {{flowReference}}',
+      '',
+      SIGN_OFF,
+    ].join('\n'),
+  },
+});
 
 export class NotificationTemplateError extends Error {
   constructor(detail: string) {
@@ -145,7 +166,8 @@ export function renderTemplate(
   const fill = (text: string) =>
     text.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => {
       const value = variables[name];
-      if (value === undefined) throw new NotificationTemplateError(`${id} references unknown ${name}`);
+      if (value === undefined)
+        throw new NotificationTemplateError(`${id} references unknown ${name}`);
       return value;
     });
 

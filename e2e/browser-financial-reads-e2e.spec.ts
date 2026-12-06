@@ -1,3 +1,4 @@
+import { registerAndConfirm } from './authentication';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -37,7 +38,7 @@ async function foundWorkspace(page: Page, label: string): Promise<{ workspaceId:
   await page.goto('/start');
   await page.getByTestId('email').fill(uniqueEmail(label));
   await page.getByTestId('display-name').fill(`Financial ${label}`);
-  await page.getByTestId('register').click();
+  await registerAndConfirm(page);
   await expect(page.getByTestId('outcome-ok')).toBeVisible();
   await page.getByTestId('sign-in').click();
   await expect(page.getByTestId('session-summary')).toBeVisible();

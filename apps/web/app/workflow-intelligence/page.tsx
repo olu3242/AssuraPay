@@ -1,3 +1,7 @@
+import {
+  requirePageIdentity,
+  withPageIdentity,
+} from '../../lib/protected-page';
 /**
  * Insights — the execution overview, without invented figures.
  *
@@ -38,15 +42,18 @@ const STAGES = [
 const SECTIONS = [
   {
     title: 'Delivery health',
-    detail: 'How your agreements are tracking against their plans, once there are agreements to track.',
+    detail:
+      'How your agreements are tracking against their plans, once there are agreements to track.',
   },
   {
     title: 'Progress',
-    detail: 'Work completed against the agreed baseline, measured per milestone.',
+    detail:
+      'Work completed against the agreed baseline, measured per milestone.',
   },
   {
     title: 'Timeliness',
-    detail: 'Where reviews, approvals and settlements are running against their agreed windows.',
+    detail:
+      'Where reviews, approvals and settlements are running against their agreed windows.',
   },
   {
     title: 'Blockers',
@@ -54,14 +61,15 @@ const SECTIONS = [
   },
 ] as const;
 
-export default function InsightsPage() {
+async function InsightsPage() {
   return (
     <main className="shell">
       <p className="eyebrow">Insights</p>
       <h1>Execution overview</h1>
       <p className="lead">
-        A read-only view for delivery and contract managers. Nothing here changes an agreement, a
-        certification or a payment, and any recommendation waits for a person to decide.
+        A read-only view for delivery and contract managers. Nothing here
+        changes an agreement, a certification or a payment, and any
+        recommendation waits for a person to decide.
       </p>
 
       <section className="grid">
@@ -75,14 +83,15 @@ export default function InsightsPage() {
 
       <section className="card">
         <h2>How a journey runs</h2>
-        <p className="lead">
-          {STAGES.join(' → ')}
-        </p>
+        <p className="lead">{STAGES.join(' → ')}</p>
         <p>
-          Each stage completes only when the step before it has, and only on the strength of a record
-          the platform holds rather than a declaration that it is done.
+          Each stage completes only when the step before it has, and only on the
+          strength of a record the platform holds rather than a declaration that
+          it is done.
         </p>
       </section>
     </main>
   );
 }
+
+export default withPageIdentity(InsightsPage);

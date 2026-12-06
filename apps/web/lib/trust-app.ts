@@ -1,4 +1,10 @@
 import {
+  FinancialProviderError,
+  PaystackAdapter,
+  PerformanceAssuranceGateway,
+} from '@assurapay/settlement-execution';
+import { SupabaseAuthenticationProvider } from '@assurapay/identity';
+import {
   IdentityAssertionService,
   IdentityGateway,
   IdentityService,
@@ -45,7 +51,6 @@ import {
   ContractAuthoringEngine,
   DigitalExecutionEngine,
   NegotiationEngine,
-  deterministicSignatureProvider,
 } from '@assurapay/agreement-creation';
 import {
   AgreementIntelligenceEngine,
@@ -88,7 +93,6 @@ import {
   FinancialEntitlementEngine,
   InvoiceClaimEngine,
   PaymentEligibilityEngine,
-  deterministicCustodyGateway,
 } from '@assurapay/settlement-assurance';
 import {
   DisputeResolutionEngine,
@@ -96,7 +100,6 @@ import {
   FinancialApprovalAuthorityEngine,
   PaymentExecutionEngine,
   ReconciliationLedgerEngine,
-  deterministicPaymentGateway,
 } from '@assurapay/settlement-execution';
 import {
   EnterpriseKpiEngine,
@@ -148,6 +151,7 @@ const globalTrust = globalThis as typeof globalThis & {
 export { trustStore } from './persistence';
 import { getPersistenceRuntime } from './persistence';
 import { ensureFlowRelayWorker } from './flow-app';
+import { serviceErrorResponse } from './service-errors';
 import { DurableAssertionReplayStore } from './assertion-replay';
 
 /**
@@ -193,7 +197,9 @@ let identityGateway: Promise<IdentityGateway> | undefined;
  */
 async function replayStoreForDeployment(): Promise<AssertionReplayStore> {
   const runtime = await getPersistenceRuntime();
-  return runtime.sql ? new DurableAssertionReplayStore(runtime.sql) : assertionReplayStore;
+  return runtime.sql
+    ? new DurableAssertionReplayStore(runtime.sql)
+    : assertionReplayStore;
 }
 
 /**
@@ -224,8 +230,12 @@ export function getIdentityGateway(): Promise<IdentityGateway> {
   });
   return identityGateway;
 }
+export const supabaseAuthentication = new SupabaseAuthenticationProvider(
+  () => process.env,
+);
+
 export const trust = {
-  identity: new IdentityService(trustStore),
+  identity: new IdentityService(trustStore, supabaseAuthentication),
   // Engine 06. The «policy evaluates» link of the governing rule: an advisory recommendation is
   // bounded against a deterministic level computed from governed facts, and can only ever raise
   // scrutiny. Composed here rather than beside the agent runtime deliberately — Progressive Trust
@@ -256,8 +266,13 @@ export const agreements = {
   approvals: new ApprovalWorkflowEngine(trustStore),
   execution: new DigitalExecutionEngine(
     trustStore,
-    deterministicSignatureProvider,
-    process.env.SIGNATURE_WEBHOOK_SECRET ?? 'development-signature-secret',
+    {
+      providerKey: 'unconfigured',
+      async send() {
+        throw new Error('SIGNATURE_PROVIDER_REQUIRED');
+      },
+    },
+    process.env.SIGNATURE_WEBHOOK_SECRET ?? '',
   ),
 };
 export const intelligence = {
@@ -304,15 +319,44 @@ export const settlement = {
   eligibility: new PaymentEligibilityEngine(trustStore),
   entitlement: new FinancialEntitlementEngine(trustStore),
   invoices: new InvoiceClaimEngine(trustStore),
-  funding: new EscrowFundingAssuranceEngine(
-    trustStore,
-    deterministicCustodyGateway,
-  ),
+  funding: new EscrowFundingAssuranceEngine(trustStore, {
+    async confirmFunding() {
+      throw new Error('INSTITUTIONAL_CUSTODY_PROVIDER_REQUIRED');
+    },
+  }),
   release: new ConditionalReleaseOrchestrationEngine(trustStore),
 };
 export const treasury = {
-  approvals: new FinancialApprovalAuthorityEngine(trustStore),
-  payments: new PaymentExecutionEngine(trustStore, deterministicPaymentGateway),
+  approvals: new FinancialApprovalAuthorityEngine(
+    trustStore,
+    async (context, input) => {
+      const { configurations } = await import('./configuration-app');
+      const version = (await configurations.effective(context, 'finance')).find(
+        (row) =>
+          row.payload.currency === input.currency &&
+          input.amountMinor >= Number(row.payload.minAmountMinor) &&
+          input.amountMinor <= Number(row.payload.maxAmountMinor),
+      );
+      return version
+        ? {
+            id: version.id,
+            workspaceId: version.workspaceId,
+            currency: String(version.payload.currency),
+            minAmountMinor: Number(version.payload.minAmountMinor),
+            maxAmountMinor: Number(version.payload.maxAmountMinor),
+            requiredApprovals: Number(version.payload.requiredApprovals),
+            createdAt: version.createdAt,
+          }
+        : undefined;
+    },
+  ),
+  payments: new PaymentExecutionEngine(
+    trustStore,
+    new PerformanceAssuranceGateway(
+      trustStore,
+      new PaystackAdapter(() => process.env),
+    ),
+  ),
   ledger: new ReconciliationLedgerEngine(trustStore),
   disputes: new DisputeResolutionEngine(trustStore),
   closure: new FinalSettlementEngine(trustStore),
@@ -376,9 +420,13 @@ function correlationOf(request: Request): string {
  * empty: authentication cannot prove membership, so workspace-scoped paths must
  * have it resolved by the membership authority.
  */
-export async function requestContext(request: Request): Promise<RequestContext> {
+export async function requestContext(
+  request: Request,
+): Promise<RequestContext> {
   const correlationId = correlationOf(request);
-  const identity = await (await getIdentityGateway()).authenticate(request, correlationId);
+  const identity = await (
+    await getIdentityGateway()
+  ).authenticate(request, correlationId);
   // The gateway proves identity and refuses to resolve membership. Enforcement
   // resolves it from the authoritative record, so workspace-scoped engines see
   // proven membership rather than a claim.
@@ -392,9 +440,13 @@ export async function requestContext(request: Request): Promise<RequestContext> 
  * Kept for a caller outside the route policy table. Every mapped route reaches
  * consumption through `authorizedContextForRoute`, which decides by method.
  */
-export async function actingRequestContext(request: Request): Promise<RequestContext> {
+export async function actingRequestContext(
+  request: Request,
+): Promise<RequestContext> {
   const correlationId = correlationOf(request);
-  const identity = await (await getIdentityGateway()).consumeRequestContext(request, correlationId);
+  const identity = await (
+    await getIdentityGateway()
+  ).consumeRequestContext(request, correlationId);
   return resolveMemberships(identity, membershipReader);
 }
 
@@ -422,7 +474,11 @@ export async function actingRequestContext(request: Request): Promise<RequestCon
  * wasteful and safe; the reverse — an acting route that forgets to consume — is the hole this
  * closes. So the default is to consume, and no exception list exists until a route needs one.
  */
-const READ_ONLY_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'OPTIONS']);
+const READ_ONLY_METHODS: ReadonlySet<string> = new Set([
+  'GET',
+  'HEAD',
+  'OPTIONS',
+]);
 
 export function methodActs(method: string): boolean {
   return !READ_ONLY_METHODS.has(method.toUpperCase());
@@ -438,7 +494,9 @@ export function methodActs(method: string): boolean {
  * A `public` classification is a programming error here — a public route must not
  * ask for an authorized context — so it is refused rather than silently allowed.
  */
-export async function authorizedContextForRoute(request: Request): Promise<RequestContext> {
+export async function authorizedContextForRoute(
+  request: Request,
+): Promise<RequestContext> {
   // Bound here, in the synchronous prologue, before this function's first `await` — and filled in
   // below once authentication has said who the caller is.
   //
@@ -454,7 +512,10 @@ export async function authorizedContextForRoute(request: Request): Promise<Reque
   // `instrumentation.ts` where it belongs. The guard is a boolean flipped synchronously, so this
   // costs one comparison per request and does not touch the scope ordering above.
   ensureFlowRelayWorker();
-  const access = requirementForRoute(new URL(request.url).pathname, request.method);
+  const access = requirementForRoute(
+    new URL(request.url).pathname,
+    request.method,
+  );
   const correlationId = correlationOf(request);
 
   if (access.access === 'public') {
@@ -469,7 +530,9 @@ export async function authorizedContextForRoute(request: Request): Promise<Reque
   // audited must be refused, not served.
   await requireReadyPersistence();
 
-  const identity = await (await getIdentityGateway()).authenticate(request, correlationId);
+  const identity = await (
+    await getIdentityGateway()
+  ).authenticate(request, correlationId);
 
   // The tenancy scope Row Level Security reads, established here because this is the one
   // place every protected route passes through. Without it, forced RLS denies every read —
@@ -506,7 +569,9 @@ export async function authorizedContextForRoute(request: Request): Promise<Reque
   // once a request is known to be allowed, which would let an attacker probe permissions with one
   // assertion indefinitely.
   if (methodActs(request.method)) {
-    await (await getIdentityGateway()).consumeRequestContext(request, correlationId);
+    await (
+      await getIdentityGateway()
+    ).consumeRequestContext(request, correlationId);
   }
 
   // An identity-class route is authenticated and membership-scoped, but carries no
@@ -534,7 +599,9 @@ export async function authorizedContext(
   requirement: PermissionRequirement,
 ): Promise<RequestContext> {
   const correlationId = correlationOf(request);
-  const identity = await (await getIdentityGateway()).authenticate(request, correlationId);
+  const identity = await (
+    await getIdentityGateway()
+  ).authenticate(request, correlationId);
   return await enforcePermission(identity, requirement, {
     memberships: membershipReader,
     permissions: trust.permissions,
@@ -555,7 +622,9 @@ export type WorkspaceScopedContext = RequestContext & {
   tenantId: string;
 };
 
-export function workspaceScoped(context: RequestContext): WorkspaceScopedContext {
+export function workspaceScoped(
+  context: RequestContext,
+): WorkspaceScopedContext {
   requireActiveWorkspace(context);
   return context;
 }
@@ -572,7 +641,9 @@ export function workspaceScoped(context: RequestContext): WorkspaceScopedContext
  * rules that are not defined, whereas this starts from a session the identity
  * engine owns and can revoke, and mints something strictly weaker.
  */
-export async function issueSessionAssertion(input: IssueAssertionInput): Promise<IssuedAssertion> {
+export async function issueSessionAssertion(
+  input: IssueAssertionInput,
+): Promise<IssuedAssertion> {
   // Bound in the prologue, before the first `await`, for the reason `enterMutableTrustScope`
   // documents — and needed here even though this route is `public`.
   //
@@ -605,11 +676,14 @@ export async function issueSessionAssertion(input: IssueAssertionInput): Promise
   // and a workspace it does not return leaves the scope untenanted, after which issuance refuses with
   // `ISSUANCE_WORKSPACE_UNKNOWN` exactly as it did before. Naming someone else's workspace therefore
   // grants nothing: the read comes back empty and no tenant is entered.
-  const requestedWorkspaceId = input.workspaceId?.trim() || session.workspaceId?.trim();
+  const requestedWorkspaceId =
+    input.workspaceId?.trim() || session.workspaceId?.trim();
   if (requestedWorkspaceId) {
-    const workspaces = await trustStore.list<{ id: string; tenantId?: string; status?: string }>(
-      'trustWorkspaces',
-    );
+    const workspaces = await trustStore.list<{
+      id: string;
+      tenantId?: string;
+      status?: string;
+    }>('trustWorkspaces');
     const workspace = workspaces.find(
       (entry) => entry.id === requestedWorkspaceId && entry.status === 'ACTIVE',
     );
@@ -652,7 +726,11 @@ export function getCatalogueConfig(): CatalogueConfig {
 export async function bootstrapFoundingAdministrator(
   input: BootstrapInput,
 ): Promise<WorkspaceBootstrap> {
-  return await bootstrapWorkspaceGrants(trustStore, input, getCatalogueConfig());
+  return await bootstrapWorkspaceGrants(
+    trustStore,
+    input,
+    getCatalogueConfig(),
+  );
 }
 
 /**
@@ -682,6 +760,33 @@ const CONFLICT_CODES = new Set([
 
 export function errorResponse(error: unknown) {
   const message = error instanceof Error ? error.message : 'UNKNOWN_ERROR';
+  if (error instanceof FinancialProviderError)
+    return Response.json(
+      { error: error.code },
+      {
+        status:
+          error.retryable || error.code.endsWith('_KEY_REQUIRED') ? 503 : 400,
+      },
+    );
+  if (
+    message === 'IDEMPOTENCY_KEY_PAYLOAD_MISMATCH' ||
+    message === 'PROVIDER_OUTCOME_REQUIRES_RECONCILIATION'
+  )
+    return Response.json({ error: message }, { status: 409 });
+  const unavailable = serviceErrorResponse(error);
+  if (unavailable) return unavailable;
+  if (
+    message === 'AUTHENTICATION_PROVIDER_UNCONFIGURED' ||
+    message === 'AUTHENTICATION_PROVIDER_UNAVAILABLE'
+  )
+    return Response.json({ error: message }, { status: 503 });
+  if (message === 'AUTHENTICATION_RATE_LIMITED')
+    return Response.json(
+      { error: message },
+      { status: 429, headers: { 'Retry-After': '60' } },
+    );
+  if (message === 'AUTHENTICATION_DENIED')
+    return Response.json({ error: message }, { status: 401 });
   // Assertion and gateway failures are authentication failures, not bad requests.
   const status =
     message.includes('UNAUTHENTICATED') ||
@@ -690,7 +795,8 @@ export function errorResponse(error: unknown) {
       ? 401
       : CONFLICT_CODES.has(message)
         ? 409
-        : message.startsWith('ENFORCEMENT_') || message.startsWith('PERMISSION_DENIED')
+        : message.startsWith('ENFORCEMENT_') ||
+            message.startsWith('PERMISSION_DENIED')
           ? 403
           : message.startsWith('CATALOGUE_BOOTSTRAP_DISABLED') ||
               message.startsWith('CATALOGUE_ROLE_NOT_BOOTSTRAPPABLE')

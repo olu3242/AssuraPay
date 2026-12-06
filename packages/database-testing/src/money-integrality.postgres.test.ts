@@ -294,7 +294,7 @@ describe('integration: the last tables without a boundary', () => {
     ]);
   }, 300_000);
 
-  it('leaves the migration ledger as the only table without row-level security', async () => {
+  it('leaves every public table protected by forced row-level security', async () => {
     const database = await migrated();
     const unprotected = await raw(database, (tx) =>
       tx<{ relname: string }[]>`
@@ -303,9 +303,7 @@ describe('integration: the last tables without a boundary', () => {
         ORDER BY 1
       `,
     );
-    // The one legitimate exception: the schema owner writes it and every host reads it at startup, so it is a
-    // table about the database rather than about a tenant.
-    expect(unprotected.map((row) => row.relname)).toEqual(['trust_migration_ledger']);
+    expect(unprotected.map((row) => row.relname)).toEqual([]);
 
     const unforced = await raw(database, (tx) =>
       tx<{ relname: string }[]>`

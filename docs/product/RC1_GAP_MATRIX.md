@@ -1,5 +1,7 @@
 # RC1 Production E2E Convergence — Phase A gap matrix
 
+> Historical discovery record. The December 4 implementation includes Supabase credential verification, migration-directory resolution, structured lifecycle forms, Paystack sandbox and Resend adapters, and durable provider callbacks. See HARMONIZATION_REPORT.md for current implementation and certification boundaries. These changes supersede the initial zero-UI inventory below. Live Supabase and complete lifecycle browser certification remain open; see IMPLEMENTATION_ROADMAP.md and ../security/SUPABASE_AUTHENTICATION.md.
+
 Canonical entry SHA: `b948b9ef63947af96ffd14ec08e85555c18797fc` (`main`, worktree clean).
 
 Measured against the repository, not inferred from documents. Every number below came from a command whose

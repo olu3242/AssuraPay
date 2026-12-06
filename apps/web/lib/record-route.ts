@@ -1,6 +1,16 @@
 import type { RequestContext } from '@assurapay/shared';
 import { trust, workspaceScoped } from './trust-app';
 import { recordType, readRecord, relatedTo, type RecordTypeId } from './record-reads';
+import { trustStore } from './persistence';
+import { page, pageParameters } from './financial-reads';
+
+export async function recordCollectionResponse(context: RequestContext, typeId: RecordTypeId, url: string): Promise<Response> {
+  const definition = recordType(typeId);
+  if (!definition) return Response.json({ error: 'RECORD_TYPE_UNKNOWN' }, { status: 404 });
+  const scoped = workspaceScoped(context);
+  const rows = (await trustStore.list<{ id: string; workspaceId: string; createdAt?: string }>(definition.collection)).filter((row) => row.workspaceId === scoped.activeWorkspaceId);
+  return Response.json(page(rows, pageParameters(url)));
+}
 
 /**
  * The one handler every record route calls.

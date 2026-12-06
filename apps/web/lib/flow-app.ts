@@ -9,14 +9,25 @@ import {
   FlowNotificationDispatcher,
   NotificationEngine,
   createSmtpTransport,
+  createResendTransport,
   loadSmtpConfig,
   unconfiguredEmailTransport,
   type NotificationTransport,
 } from '@assurapay/notifications';
+import {
+  CounterpartyInvitationService,
+  invitationContext,
+} from '@assurapay/agreement-creation';
+import { counterpartyInvitationCodec } from './invitation-delivery';
+import { resolveCounterpartyInvitationMessage } from './invitation-delivery';
 import type { RequestContext } from '@assurapay/shared';
 import { getPersistenceRuntime, trustStore } from './persistence';
 import { DurableFlowRelayQueue } from './flow-relay-queue';
 import { DEFAULT_INTERVAL_MS, FlowRelayWorker } from './flow-relay-worker';
+import { queueMarketingNotifications } from './marketing-notifications';
+import { monitorConfiguredDeadlines } from './configuration-monitor';
+import { configurations, ensureConfiguredFlows } from './configuration-app';
+import { processProviderEvents } from './provider-events';
 
 /**
  * Production Flow OS composition root.
@@ -29,10 +40,7 @@ flowRegistry.register(COMMERCIAL_COMMITMENT_FLOW_V1);
 
 export const assuranceRouting = new AssuranceRouter();
 
-export const flowOrchestration = new FlowOrchestrator(
-  trustStore,
-  flowRegistry,
-);
+export const flowOrchestration = new FlowOrchestrator(trustStore, flowRegistry);
 
 /**
  * The driver that makes the canonical journey advance from domain events.
@@ -60,16 +68,10 @@ export const flowSignalRelay = new FlowSignalRelay(
  * `NOTIFICATION_TRANSPORT_NOT_CONFIGURED`, so an operator can see exactly how many obligations are
  * waiting on a relay nobody configured.
  *
- * **It does not catch up.** `deliverPending` selects `status === 'PENDING'` only, so a notification
- * that failed is never attempted again — configuring a relay makes *subsequent* notifications
- * deliverable and leaves the earlier ones failed for ever. `transport.ts` and an earlier version of
- * this comment both claimed the backlog became deliverable on the next pass; it does not, and
- * `notifications.test.ts` has always asserted the narrower truth ("does not resend an already
- * delivered notification") without anyone noticing the gap between it and the prose.
- *
- * Closing it means a bounded retry — a delivery-attempt count on the record, so a relay outage is
- * retried and a recipient the relay permanently rejected is not. That is a change to the engine's
- * record shape and is deliberately not smuggled in here.
+ * Failed deliveries now retry with bounded exponential backoff. Permanent Resend rejection is
+ * not retried, a changed recipient is checked again, and stable provider idempotency keys prevent
+ * duplicate Resend sends within the retry horizon. The durable workspace queue keeps the next
+ * attempt deadline after a successful flow pass.
  *
  * A *half*-configured relay throws instead, from `loadSmtpConfig`. That is deliberate and it is the
  * one case that stops the module loading: an operator who set two of the four variables believes
@@ -77,6 +79,13 @@ export const flowSignalRelay = new FlowSignalRelay(
  * until someone noticed nothing had arrived.
  */
 function emailTransport(): NotificationTransport {
+  if (process.env.EMAIL_PROVIDER === 'resend')
+    return createResendTransport(process.env);
+  if (
+    process.env.EMAIL_PROVIDER &&
+    !['smtp', 'unconfigured'].includes(process.env.EMAIL_PROVIDER)
+  )
+    throw new Error('EMAIL_PROVIDER_UNKNOWN');
   const smtp = loadSmtpConfig(process.env);
   return smtp ? createSmtpTransport(smtp) : unconfiguredEmailTransport;
 }
@@ -88,8 +97,31 @@ function emailTransport(): NotificationTransport {
  * verified-address-only delivery, idempotency, suppression and per-subject delivery evidence. What
  * it lacked was anything to send through, which is what `emailTransport` now supplies.
  */
-export const notificationEngine = new NotificationEngine(trustStore, emailTransport());
+export const notificationEngine = new NotificationEngine(
+  trustStore,
+  emailTransport(),
+  { resolve: resolveCounterpartyInvitationMessage },
+);
 
+export function getCounterpartyInvitationService(store = trustStore) {
+  return new CounterpartyInvitationService(store, {
+    codec: counterpartyInvitationCodec(),
+    expirationHours: process.env.INVITATION_EXPIRATION_HOURS
+      ? Number(process.env.INVITATION_EXPIRATION_HOURS)
+      : 168,
+    queue: (tx, scope, notice) =>
+      notificationEngine.using(tx).queueInvitation(scope, notice),
+    notifyInitiator: (tx, invitation, state, actorId) =>
+      notificationEngine
+        .using(tx)
+        .queueInvitationStatus(
+          invitationContext(invitation, actorId),
+          invitation.initiatorId,
+          invitation.id + ':' + invitation.generation,
+          state,
+        ),
+  });
+}
 /**
  * The dispatcher that raises notifications from changes in the flow process.
  *
@@ -103,7 +135,9 @@ export const flowNotifications = new FlowNotificationDispatcher(
     for (const version of [1]) {
       try {
         const definition = flowRegistry.get(flowDefinitionId, version);
-        const step = definition.steps.find((candidate) => candidate.id === stepDefinitionId);
+        const step = definition.steps.find(
+          (candidate) => candidate.id === stepDefinitionId,
+        );
         if (step?.title) return step.title;
       } catch {
         // An unregistered definition is not a reason to fail a notification; the dispatcher falls
@@ -166,12 +200,49 @@ export async function runWorkspacePass(phases: {
   if (drainFailure !== undefined) throw drainFailure;
 }
 
-export async function advanceWorkspace(context: RequestContext): Promise<void> {
+export async function advanceWorkspace(
+  context: RequestContext,
+): Promise<{ nextDueAt?: string }> {
+  let invitationDue: string | undefined;
+  if (process.env.COUNTERPARTY_INVITATION_SECRET && process.env.APP_BASE_URL) {
+    const invitations = getCounterpartyInvitationService();
+    await invitations.recover(context, 'workspace');
+    invitationDue = await invitations.nextDue(context);
+  }
+  const configurationDue = await configurations.applyEffective(context);
+  await ensureConfiguredFlows(context);
+  await queueMarketingNotifications(context, notificationEngine);
+  const configuredDeadline = await monitorConfiguredDeadlines(context);
+  const providerRetry = await processProviderEvents(context);
   await runWorkspacePass({
     drain: () => flowSignalRelay.drain(context),
     dispatch: () => flowNotifications.dispatch(context),
     deliver: () => notificationEngine.deliverPending(context),
   });
+  const due = (
+    await trustStore.list<{
+      workspaceId: string;
+      status: string;
+      nextAttemptAt?: string;
+    }>('notifications')
+  )
+    .filter(
+      (record) =>
+        record.workspaceId === context.activeWorkspaceId &&
+        record.status === 'FAILED' &&
+        record.nextAttemptAt,
+    )
+    .map((record) => record.nextAttemptAt!)
+    .sort();
+  return {
+    nextDueAt: [
+      ...due,
+      ...(invitationDue ? [invitationDue] : []),
+      ...(configurationDue ? [configurationDue] : []),
+      ...(configuredDeadline ? [configuredDeadline] : []),
+      ...(providerRetry.nextDueAt ? [providerRetry.nextDueAt] : []),
+    ].sort()[0],
+  };
 }
 
 /**
@@ -192,16 +263,25 @@ const globalFlow = globalThis as typeof globalThis & {
   assurapayFlowRelayStarting?: boolean;
 };
 
-export async function getFlowRelayQueue(): Promise<DurableFlowRelayQueue | undefined> {
+export async function getFlowRelayQueue(): Promise<
+  DurableFlowRelayQueue | undefined
+> {
   const runtime = await getPersistenceRuntime();
   if (!runtime.sql) return undefined;
-  return (globalFlow.assurapayFlowRelayQueue ??= new DurableFlowRelayQueue(runtime.sql));
+  return (globalFlow.assurapayFlowRelayQueue ??= new DurableFlowRelayQueue(
+    runtime.sql,
+  ));
 }
 
-export async function getFlowRelayWorker(): Promise<FlowRelayWorker | undefined> {
+export async function getFlowRelayWorker(): Promise<
+  FlowRelayWorker | undefined
+> {
   const queue = await getFlowRelayQueue();
   if (!queue) return undefined;
-  return (globalFlow.assurapayFlowRelayWorker ??= new FlowRelayWorker(queue, advanceWorkspace));
+  return (globalFlow.assurapayFlowRelayWorker ??= new FlowRelayWorker(
+    queue,
+    advanceWorkspace,
+  ));
 }
 
 /**
@@ -213,13 +293,18 @@ export async function getFlowRelayWorker(): Promise<FlowRelayWorker | undefined>
  * means flows do not advance, which is the condition this work exists to remove, so the state is
  * reported on startup either way.
  */
-export async function startFlowRelayWorker(): Promise<FlowRelayWorker | undefined> {
+export async function startFlowRelayWorker(): Promise<
+  FlowRelayWorker | undefined
+> {
   if (process.env.ASSURAPAY_FLOW_RELAY_DISABLED === 'true') {
     console.info(
       JSON.stringify({
         component: 'flow-relay',
         event: 'worker.disabled',
-        detail: { reason: 'ASSURAPAY_FLOW_RELAY_DISABLED', consequence: 'flows advance only by request' },
+        detail: {
+          reason: 'ASSURAPAY_FLOW_RELAY_DISABLED',
+          consequence: 'flows advance only by request',
+        },
       }),
     );
     return undefined;
@@ -230,7 +315,10 @@ export async function startFlowRelayWorker(): Promise<FlowRelayWorker | undefine
       JSON.stringify({
         component: 'flow-relay',
         event: 'worker.unavailable',
-        detail: { reason: 'no durable persistence', consequence: 'flows advance only by request' },
+        detail: {
+          reason: 'no durable persistence',
+          consequence: 'flows advance only by request',
+        },
       }),
     );
     return undefined;

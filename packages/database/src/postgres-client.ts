@@ -1,4 +1,5 @@
 import postgres from 'postgres';
+import { X509Certificate } from 'node:crypto';
 
 /**
  * The only module that names the PostgreSQL driver.
@@ -84,6 +85,8 @@ export type PostgresPoolConfig = {
   statementTimeoutSeconds?: number;
   /** TLS mode. Explicit — never inferred from the environment. */
   ssl?: 'disable' | 'require' | 'verify-full';
+  /** Trusted CA PEM for verified hosted database connections. */
+  sslCaCertificate?: string;
   /** Application name reported to PostgreSQL, for attributing sessions. */
   applicationName?: string;
 };
@@ -104,7 +107,9 @@ const DEFAULTS = {
 export type PostgresConfigErrorCode =
   | 'POSTGRES_URL_REQUIRED'
   | 'POSTGRES_URL_INVALID'
-  | 'POSTGRES_BOUND_INVALID';
+  | 'POSTGRES_BOUND_INVALID'
+  | 'POSTGRES_CA_REQUIRES_VERIFICATION'
+  | 'POSTGRES_CA_INVALID';
 
 export class PostgresConfigError extends Error {
   readonly code: PostgresConfigErrorCode;
@@ -161,6 +166,11 @@ export function assertUsableDatabaseUrl(databaseUrl: string | undefined): string
  */
 export function createPostgresPool(config: PostgresPoolConfig): PostgresPool {
   const databaseUrl = assertUsableDatabaseUrl(config.databaseUrl);
+  if (config.sslCaCertificate) {
+    if (config.ssl !== 'verify-full') throw new PostgresConfigError('POSTGRES_CA_REQUIRES_VERIFICATION', 'a configured CA requires verify-full TLS');
+    try { if (!new X509Certificate(config.sslCaCertificate).ca) throw new Error('CA_REQUIRED'); }
+    catch { throw new PostgresConfigError('POSTGRES_CA_INVALID', 'a valid certificate authority PEM is required'); }
+  }
   const statementTimeout = requirePositiveInteger(
     'statementTimeoutSeconds',
     config.statementTimeoutSeconds,
@@ -168,6 +178,8 @@ export function createPostgresPool(config: PostgresPoolConfig): PostgresPool {
   );
 
   const client = postgres(databaseUrl, {
+    // Supabase transaction pooling cannot retain prepared statements across transactions.
+    prepare: false,
     max: requirePositiveInteger('max', config.max, DEFAULTS.max),
     idle_timeout: requirePositiveInteger(
       'idleTimeoutSeconds',
@@ -179,7 +191,7 @@ export function createPostgresPool(config: PostgresPoolConfig): PostgresPool {
       config.connectTimeoutSeconds,
       DEFAULTS.connectTimeoutSeconds,
     ),
-    ssl: config.ssl === undefined || config.ssl === 'disable' ? false : config.ssl,
+    ssl: config.sslCaCertificate ? { ca: config.sslCaCertificate, rejectUnauthorized: true } : config.ssl === undefined || config.ssl === 'disable' ? false : config.ssl,
     connection: {
       application_name: config.applicationName ?? 'assurapay',
       // Milliseconds, set as a session parameter so PostgreSQL cancels the statement

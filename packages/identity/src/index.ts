@@ -4,6 +4,8 @@ export * from './assertions';
 export * from './gateway';
 export * from './issuance';
 export * from './verification';
+export * from './supabase-auth';
+import type { AuthenticationProvider } from './supabase-auth';
 
 import type { AssuranceLevel, RequestContext, TrustPersistence } from '@assurapay/shared';
 import { mintVerificationToken, verificationTokenDigest, verificationTokenMatches } from './verification';
@@ -30,7 +32,7 @@ export type StepUpChallenge = { id: string; userId: string; sessionId: string; r
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 export class IdentityService {
-  constructor(private readonly store: TrustPersistence) {}
+  constructor(private readonly store: TrustPersistence, private readonly authentication?: AuthenticationProvider) {}
   async register(input: { email: string; displayName: string; correlationId: string; verificationTokenTtlMs?: number }): Promise<RegisteredIdentity> {
     const email = input.email.trim().toLowerCase(); if (!email.includes('@')) throw new Error('VALID_EMAIL_REQUIRED');
     if ((await this.store.list<UserIdentity>('identities')).some((entry) => entry.email === email && entry.status !== 'DELETED')) throw new Error('IDENTITY_EXISTS');
@@ -68,11 +70,42 @@ export class IdentityService {
 // identity that some other route already moved to ACTIVE.
 const updated = { ...user, status: 'ACTIVE' as const, identityAssuranceLevel: 'IAL1_BASIC' as const, emailVerificationTokenHash: undefined, emailVerificationExpiresAt: undefined, emailVerifiedAt: now, updatedAt: now, version: user.version + 1 }; await this.store.replace('identities', updated); await this.store.audit({ actorId: userId, eventType: 'IdentityActivated', aggregateType: 'UserIdentity', aggregateId: userId, correlationId, metadata: {} }); return updated; }
   async registerAuthenticationMethod(userId: string, input: { methodType: string; provider: string; providerSubjectReference: string }) { await this.requireIdentity(userId); const now = new Date().toISOString(); const method: AuthenticationMethod = { id: randomUUID(), userId, ...input, providerSubjectReference: hash(input.providerSubjectReference), status: 'VERIFIED', verifiedAt: now, createdAt: now, updatedAt: now }; await this.store.append('authenticationMethods', method); return method; }
-  async login(input: { email: string; rawSessionToken: string; authenticationMethodId?: string; deviceFingerprint?: string; ipContext?: string; userAgentContext?: string; correlationId: string }) {
-    const user = (await this.store.list<UserIdentity>('identities')).find((entry) => entry.email === input.email.trim().toLowerCase()); if (!user || user.status !== 'ACTIVE') { await this.store.audit({ actorId: user?.id ?? 'anonymous', eventType: 'AuthenticationFailed', aggregateType: 'UserIdentity', aggregateId: user?.id ?? 'unknown', correlationId: input.correlationId, metadata: { reason: 'ACCOUNT_UNAVAILABLE' } }); throw new Error('AUTHENTICATION_DENIED'); }
-    const method = input.authenticationMethodId ? (await this.store.list<AuthenticationMethod>('authenticationMethods')).find((entry) => entry.id === input.authenticationMethodId && entry.userId === user.id && entry.status === 'VERIFIED') : undefined; const methodId = method?.id ?? (await this.registerAuthenticationMethod(user.id, { methodType: 'PASSWORDLESS_EMAIL', provider: 'deterministic', providerSubjectReference: user.email })).id;
-    let deviceId: string | undefined; if (input.deviceFingerprint) deviceId = (await this.registerDevice(user.id, input.deviceFingerprint, 'Current device', 'BROWSER')).id;
-    const now = new Date(); const session: UserSession = { id: randomUUID(), userId: user.id, sessionTokenHash: hash(input.rawSessionToken), authenticationMethodId: methodId, identityAssuranceLevel: user.identityAssuranceLevel, deviceId, ipContext: input.ipContext, userAgentContext: input.userAgentContext, issuedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString(), lastSeenAt: now.toISOString(), status: 'ACTIVE', createdAt: now.toISOString() }; await this.store.append('sessions', session); await this.store.audit({ actorId: user.id, eventType: 'AuthenticationSucceeded', aggregateType: 'UserSession', aggregateId: session.id, correlationId: input.correlationId, metadata: { assurance: session.identityAssuranceLevel } }); await this.store.emit({ aggregateType: 'UserSession', aggregateId: session.id, eventType: 'SessionCreated', eventVersion: 1, payload: { userId: user.id }, correlationId: input.correlationId }); return { session, token: input.rawSessionToken };
+  async login(input: { email: string; password?: string; rawSessionToken: string; deviceFingerprint?: string; ipContext?: string; userAgentContext?: string; correlationId: string }) {
+    try {
+    if (!this.authentication || typeof input.password !== 'string' || !input.password) throw new Error('AUTHENTICATION_DENIED');
+    const proof = await this.authentication.authenticate({ email: input.email, password: input.password });
+    if (!proof.emailVerified || proof.email !== input.email.trim().toLowerCase() || !proof.subject || proof.provider !== 'supabase' || !Number.isFinite(Date.parse(proof.expiresAt)) || Date.parse(proof.expiresAt) <= Date.now()) throw new Error('AUTHENTICATION_DENIED');
+    return await this.store.transaction(async (tx) => {
+      const service = new IdentityService(tx, this.authentication);
+      const identities = await tx.list<UserIdentity>('identities');
+      const boundMethod = (await tx.list<AuthenticationMethod>('authenticationMethods')).find(entry => entry.provider === proof.provider && entry.providerSubjectReference === hash(proof.subject));
+      let user = boundMethod ? identities.find(entry => entry.id === boundMethod.userId) : identities.find(entry => entry.email === proof.email);
+      if (boundMethod && !user) throw new Error('AUTHENTICATION_DENIED');
+      if (!user) user = (await service.register({ email: proof.email, displayName: proof.email, correlationId: input.correlationId })).identity;
+      if (user.status === 'PENDING_VERIFICATION') user = await service.activate(user.id, input.correlationId);
+      if (user.status !== 'ACTIVE') throw new Error('AUTHENTICATION_DENIED');
+      if (user.email !== proof.email) {
+        if (!boundMethod || identities.some(entry=>entry.id!==user!.id&&entry.email===proof.email&&entry.status!=='DELETED')) throw new Error('AUTHENTICATION_DENIED');
+        const changedAt = new Date().toISOString();
+        user = { ...user, email: proof.email, emailVerifiedAt: changedAt, updatedAt: changedAt, version: user.version + 1 };
+        await tx.replace('identities', user);
+        await tx.audit({ actorId: user.id, eventType: 'VerifiedIdentityContactChanged', aggregateType: 'UserIdentity', aggregateId: user.id, correlationId: input.correlationId, metadata: { provider: proof.provider } });
+      }
+      const methods = (await tx.list<AuthenticationMethod>('authenticationMethods')).filter((entry) => entry.userId === user.id && entry.provider === proof.provider);
+      let method = methods.find((entry) => entry.providerSubjectReference === hash(proof.subject));
+      if ((methods.length > 0 && !method) || (method && method.status !== 'VERIFIED')) throw new Error('AUTHENTICATION_DENIED');
+      method ??= await service.registerAuthenticationMethod(user.id, { methodType: 'PASSWORD', provider: proof.provider, providerSubjectReference: proof.subject });
+      const now = new Date();
+      const session: UserSession = { id: randomUUID(), userId: user.id, sessionTokenHash: hash(input.rawSessionToken), authenticationMethodId: method.id, identityAssuranceLevel: 'IAL1_BASIC', ipContext: input.ipContext, userAgentContext: input.userAgentContext, issuedAt: now.toISOString(), expiresAt: new Date(Math.min(Date.parse(proof.expiresAt), now.getTime() + 8 * 60 * 60 * 1000)).toISOString(), lastSeenAt: now.toISOString(), status: 'ACTIVE', createdAt: now.toISOString() };
+      await tx.append('sessions', session);
+      await tx.audit({ actorId: user.id, eventType: 'AuthenticationSucceeded', aggregateType: 'UserSession', aggregateId: session.id, correlationId: input.correlationId, metadata: { assurance: session.identityAssuranceLevel, provider: proof.provider } });
+      await tx.emit({ aggregateType: 'UserSession', aggregateId: session.id, eventType: 'SessionCreated', eventVersion: 1, payload: { userId: user.id }, correlationId: input.correlationId });
+      return { session, token: input.rawSessionToken };
+    });
+    } catch (error) {
+      await this.store.audit({ actorId: 'anonymous', eventType: 'AuthenticationFailed', aggregateType: 'UserIdentity', aggregateId: 'unknown', correlationId: input.correlationId, metadata: { reason: 'CREDENTIAL_VERIFICATION_FAILED' } });
+      throw error;
+    }
   }
   /**
    * Records which workspace a session is working in.
@@ -99,7 +132,7 @@ const updated = { ...user, status: 'ACTIVE' as const, identityAssuranceLevel: 'I
     return updated;
   }
 
-  async resolveSession(rawToken: string): Promise<UserSession> { const tokenHash = hash(rawToken); const session = (await this.store.list<UserSession>('sessions')).find((entry) => entry.sessionTokenHash === tokenHash); if (!session || session.status !== 'ACTIVE' || Date.parse(session.expiresAt) <= Date.now()) throw new Error('SESSION_INVALID'); const user = await this.requireIdentity(session.userId); if (user.status !== 'ACTIVE') throw new Error('IDENTITY_INACTIVE'); return session; }
+  async resolveSession(rawToken: string): Promise<UserSession> { const tokenHash = hash(rawToken); const session = (await this.store.list<UserSession>('sessions')).find((entry) => entry.sessionTokenHash === tokenHash); if (!session || session.status !== 'ACTIVE' || Date.parse(session.expiresAt) <= Date.now()) throw new Error('SESSION_INVALID'); const method = (await this.store.list<AuthenticationMethod>('authenticationMethods')).find((entry) => entry.id === session.authenticationMethodId && entry.userId === session.userId); if (!method || method.provider !== 'supabase' || method.status !== 'VERIFIED') throw new Error('SESSION_INVALID'); const user = await this.requireIdentity(session.userId); if (user.status !== 'ACTIVE') throw new Error('IDENTITY_INACTIVE'); return session; }
   async revokeSession(id: string, context: RequestContext, reason: string) { const session = (await this.store.list<UserSession>('sessions')).find((entry) => entry.id === id && entry.userId === context.actorUserId); if (!session) throw new Error('SESSION_NOT_FOUND'); const updated = { ...session, status: 'REVOKED' as const, revokedAt: new Date().toISOString(), revokedBy: context.actorUserId, revocationReason: reason }; await this.store.replace('sessions', updated); await this.store.audit({ actorId: context.actorUserId, eventType: 'SessionRevoked', aggregateType: 'UserSession', aggregateId: id, correlationId: context.correlationId, metadata: { reason } }); return updated; }
   /** Revoked sequentially: each revocation writes an audit record, and the ledger's hash chain is only verifiable if links are appended one at a time. */
   async revokeAll(userId: string, context: RequestContext) { const active = (await this.store.list<UserSession>('sessions')).filter((entry) => entry.userId === userId && entry.status === 'ACTIVE'); const revoked: UserSession[] = []; for (const entry of active) revoked.push(await this.revokeSession(entry.id, context, 'LOGOUT_ALL')); return revoked; }

@@ -1,4 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
+export * from './refund-policy';
+export * from './paystack';
+export * from './paystack-webhook';
+export * from './performance-assurance-gateway';
 import type { RequestContext, TrustPersistence } from '@assurapay/shared';
 import { requireActiveWorkspace } from '@assurapay/shared';
 
@@ -15,9 +19,9 @@ async function get<T extends { id: string; workspaceId: string }>(
   context: RequestContext,
   id: string,
 ) {
-  const found = (await store
-    .list<T>(collection))
-    .find((x) => x.id === id && x.workspaceId === ws(context));
+  const found = (await store.list<T>(collection)).find(
+    (x) => x.id === id && x.workspaceId === ws(context),
+  );
   if (!found) throw new Error('NOT_FOUND');
   return found;
 }
@@ -51,7 +55,8 @@ async function emit(
   });
 }
 function requireIntegerMinorUnits(value: number, field: string) {
-  if (!Number.isInteger(value) || value <= 0) throw new Error(`${field}_MUST_BE_POSITIVE_INTEGER_MINOR_UNITS`);
+  if (!Number.isInteger(value) || value <= 0)
+    throw new Error(`${field}_MUST_BE_POSITIVE_INTEGER_MINOR_UNITS`);
 }
 
 // Engine 46 — Financial Approval & Authority
@@ -90,23 +95,56 @@ export type AuthorizationDecision = {
 };
 
 export class FinancialApprovalAuthorityEngine {
-  constructor(private readonly store: TrustPersistence) {}
+  constructor(
+    private readonly store: TrustPersistence,
+    private readonly configuredThreshold?: (
+      context: RequestContext,
+      input: { amountMinor: number; currency: string },
+    ) => Promise<ApprovalThreshold | undefined>,
+  ) {}
 
   async defineThreshold(
     context: RequestContext,
-    input: { minAmountMinor: number; maxAmountMinor: number; currency: string; requiredApprovals: number },
+    input: {
+      minAmountMinor: number;
+      maxAmountMinor: number;
+      currency: string;
+      requiredApprovals: number;
+    },
   ) {
-    if (!Number.isInteger(input.minAmountMinor) || !Number.isInteger(input.maxAmountMinor))
+    if (
+      !Number.isInteger(input.minAmountMinor) ||
+      !Number.isInteger(input.maxAmountMinor)
+    )
       throw new Error('THRESHOLD_AMOUNTS_MUST_BE_INTEGER_MINOR_UNITS');
-    if (input.minAmountMinor < 0 || input.maxAmountMinor <= input.minAmountMinor) throw new Error('INVALID_THRESHOLD_RANGE');
-    if (!Number.isInteger(input.requiredApprovals) || input.requiredApprovals < 1)
+    if (
+      input.minAmountMinor < 0 ||
+      input.maxAmountMinor <= input.minAmountMinor
+    )
+      throw new Error('INVALID_THRESHOLD_RANGE');
+    if (
+      !Number.isInteger(input.requiredApprovals) ||
+      input.requiredApprovals < 1
+    )
       throw new Error('INVALID_REQUIRED_APPROVALS');
-    const threshold: ApprovalThreshold = { id: randomUUID(), workspaceId: ws(context), ...input, createdAt: now() };
+    const threshold: ApprovalThreshold = {
+      id: randomUUID(),
+      workspaceId: ws(context),
+      ...input,
+      createdAt: now(),
+    };
     await this.store.append('approvalThresholds', threshold);
-    await emit(this.store, context, 'ApprovalThresholdDefined', 'ApprovalThreshold', threshold.id, {
-      currency: threshold.currency,
-      requiredApprovals: threshold.requiredApprovals,
-    });
+    await emit(
+      this.store,
+      context,
+      'ApprovalThresholdDefined',
+      'ApprovalThreshold',
+      threshold.id,
+      {
+        currency: threshold.currency,
+        requiredApprovals: threshold.requiredApprovals,
+      },
+    );
     return threshold;
   }
 
@@ -116,9 +154,9 @@ export class FinancialApprovalAuthorityEngine {
   ) {
     requireIntegerMinorUnits(input.amountMinor, 'AMOUNT');
     const workspaceId = ws(context);
-    const threshold = (await this.store
-      .list<ApprovalThreshold>('approvalThresholds'))
-      .find(
+    const threshold =
+      (await this.configuredThreshold?.(context, input)) ??
+      (await this.store.list<ApprovalThreshold>('approvalThresholds')).find(
         (x) =>
           x.workspaceId === workspaceId &&
           x.currency === input.currency &&
@@ -138,24 +176,47 @@ export class FinancialApprovalAuthorityEngine {
       createdAt: now(),
     };
     await this.store.append('authorizationDecisions', authorization);
-    await emit(this.store, context, 'AuthorizationRequested', 'AuthorizationDecision', authorization.id, {
-      releaseRequestId: authorization.releaseRequestId,
-      amountMinor: authorization.amountMinor,
-      requiredApprovals: authorization.requiredApprovals,
-    });
+    await emit(
+      this.store,
+      context,
+      'AuthorizationRequested',
+      'AuthorizationDecision',
+      authorization.id,
+      {
+        releaseRequestId: authorization.releaseRequestId,
+        amountMinor: authorization.amountMinor,
+        requiredApprovals: authorization.requiredApprovals,
+      },
+    );
     return authorization;
   }
 
-  async approve(context: RequestContext, input: { id: string; rationale: string }) {
-    const authorization = await get<AuthorizationDecision>(this.store, 'authorizationDecisions', context, input.id);
-    if (authorization.status !== 'PENDING') throw new Error('AUTHORIZATION_NOT_PENDING');
-    if (context.actorUserId === authorization.requestedBy) throw new Error('SEGREGATION_OF_DUTIES_VIOLATION');
+  async approve(
+    context: RequestContext,
+    input: { id: string; rationale: string },
+  ) {
+    const authorization = await get<AuthorizationDecision>(
+      this.store,
+      'authorizationDecisions',
+      context,
+      input.id,
+    );
+    if (authorization.status !== 'PENDING')
+      throw new Error('AUTHORIZATION_NOT_PENDING');
+    if (context.actorUserId === authorization.requestedBy)
+      throw new Error('SEGREGATION_OF_DUTIES_VIOLATION');
     if (!input.rationale.trim()) throw new Error('RATIONALE_REQUIRED');
     const workspaceId = ws(context);
-    const existingApprovers = (await this.store
-      .list<FinancialApprovalDecision>('financialApprovalDecisions'))
-      .filter((x) => x.workspaceId === workspaceId && x.authorizationId === authorization.id);
-    if (existingApprovers.some((x) => x.approverId === context.actorUserId)) throw new Error('DUPLICATE_APPROVER');
+    const existingApprovers = (
+      await this.store.list<FinancialApprovalDecision>(
+        'financialApprovalDecisions',
+      )
+    ).filter(
+      (x) =>
+        x.workspaceId === workspaceId && x.authorizationId === authorization.id,
+    );
+    if (existingApprovers.some((x) => x.approverId === context.actorUserId))
+      throw new Error('DUPLICATE_APPROVER');
     const decision: FinancialApprovalDecision = {
       id: randomUUID(),
       workspaceId,
@@ -166,32 +227,69 @@ export class FinancialApprovalAuthorityEngine {
       decidedAt: now(),
     };
     await this.store.append('financialApprovalDecisions', decision);
-    await emit(this.store, context, 'ApprovalVoteCast', 'AuthorizationDecision', authorization.id, {
-      approverId: decision.approverId,
-    });
+    await emit(
+      this.store,
+      context,
+      'ApprovalVoteCast',
+      'AuthorizationDecision',
+      authorization.id,
+      {
+        approverId: decision.approverId,
+      },
+    );
     const approverCount = existingApprovers.length + 1;
     if (approverCount >= authorization.requiredApprovals) {
-      const authorized: AuthorizationDecision = { ...authorization, status: 'AUTHORIZED', authorizedAt: now() };
+      const authorized: AuthorizationDecision = {
+        ...authorization,
+        status: 'AUTHORIZED',
+        authorizedAt: now(),
+      };
       await this.store.replace('authorizationDecisions', authorized);
-      await emit(this.store, context, 'AuthorizationGranted', 'AuthorizationDecision', authorization.id, {
-        releaseRequestId: authorization.releaseRequestId,
-        approverCount,
-      });
+      await emit(
+        this.store,
+        context,
+        'AuthorizationGranted',
+        'AuthorizationDecision',
+        authorization.id,
+        {
+          releaseRequestId: authorization.releaseRequestId,
+          approverCount,
+        },
+      );
       return authorized;
     }
     return authorization;
   }
 
-  async reject(context: RequestContext, input: { id: string; rationale: string }) {
-    const authorization = await get<AuthorizationDecision>(this.store, 'authorizationDecisions', context, input.id);
-    if (authorization.status !== 'PENDING') throw new Error('AUTHORIZATION_NOT_PENDING');
+  async reject(
+    context: RequestContext,
+    input: { id: string; rationale: string },
+  ) {
+    const authorization = await get<AuthorizationDecision>(
+      this.store,
+      'authorizationDecisions',
+      context,
+      input.id,
+    );
+    if (authorization.status !== 'PENDING')
+      throw new Error('AUTHORIZATION_NOT_PENDING');
     if (!input.rationale.trim()) throw new Error('RATIONALE_REQUIRED');
-    const rejected: AuthorizationDecision = { ...authorization, status: 'REJECTED' };
+    const rejected: AuthorizationDecision = {
+      ...authorization,
+      status: 'REJECTED',
+    };
     await this.store.replace('authorizationDecisions', rejected);
-    await emit(this.store, context, 'AuthorizationRejected', 'AuthorizationDecision', authorization.id, {
-      releaseRequestId: authorization.releaseRequestId,
-      rationale: input.rationale,
-    });
+    await emit(
+      this.store,
+      context,
+      'AuthorizationRejected',
+      'AuthorizationDecision',
+      authorization.id,
+      {
+        releaseRequestId: authorization.releaseRequestId,
+        rationale: input.rationale,
+      },
+    );
     return rejected;
   }
 }
@@ -207,13 +305,19 @@ export class FinancialApprovalAuthorityEngine {
 
 export interface PaymentProviderGateway {
   submitPayment(input: {
+    workspaceId?: string;
     providerKey: string;
     idempotencyKey: string;
     beneficiaryReference: string;
     amountMinor: number;
     currency: string;
   }): Promise<{ providerReference: string; status: 'ACCEPTED' | 'REJECTED' }>;
-  getStatus(input: { providerKey: string; providerReference: string }): Promise<{
+  getStatus(input: {
+    providerKey: string;
+    providerReference: string;
+    amountMinor?: number;
+    currency?: string;
+  }): Promise<{
     status: 'PENDING' | 'SETTLED' | 'FAILED' | 'REVERSED';
   }>;
 }
@@ -276,9 +380,13 @@ export class PaymentExecutionEngine {
       amountMinor: input.amountMinor,
       currency: input.currency,
     });
-    const existing = (await this.store
-      .list<PaymentInstruction>('paymentInstructions'))
-      .find((x) => x.workspaceId === workspaceId && x.idempotencyKey === input.idempotencyKey);
+    const existing = (
+      await this.store.list<PaymentInstruction>('paymentInstructions')
+    ).find(
+      (x) =>
+        x.workspaceId === workspaceId &&
+        x.idempotencyKey === input.idempotencyKey,
+    );
     if (existing) {
       // A repeat of the key with a different payload is not a retry, it is a different instruction
       // wearing a retry's clothes. Returning the original would silently discard the new intent;
@@ -298,19 +406,32 @@ export class PaymentExecutionEngine {
       createdAt: now(),
     };
     await this.store.append('paymentInstructions', instruction);
-    await emit(this.store, context, 'PaymentInstructionIssued', 'PaymentInstruction', instruction.id, {
-      releaseRequestId: instruction.releaseRequestId,
-      idempotencyKey: instruction.idempotencyKey,
-    });
+    await emit(
+      this.store,
+      context,
+      'PaymentInstructionIssued',
+      'PaymentInstruction',
+      instruction.id,
+      {
+        releaseRequestId: instruction.releaseRequestId,
+        idempotencyKey: instruction.idempotencyKey,
+      },
+    );
     return instruction;
   }
 
   async submit(context: RequestContext, id: string) {
-    const instruction = await get<PaymentInstruction>(this.store, 'paymentInstructions', context, id);
+    const instruction = await get<PaymentInstruction>(
+      this.store,
+      'paymentInstructions',
+      context,
+      id,
+    );
     if (instruction.status !== 'DRAFT' && instruction.status !== 'FAILED')
       throw new Error('PAYMENT_INSTRUCTION_NOT_SUBMITTABLE');
     if (!this.gateway) throw new Error('PAYMENT_PROVIDER_GATEWAY_REQUIRED');
     const result = await this.gateway.submitPayment({
+      workspaceId: instruction.workspaceId,
       providerKey: instruction.providerKey,
       idempotencyKey: instruction.idempotencyKey,
       beneficiaryReference: instruction.beneficiaryReference,
@@ -318,9 +439,20 @@ export class PaymentExecutionEngine {
       currency: instruction.currency,
     });
     if (result.status === 'REJECTED') {
-      const failed: PaymentInstruction = { ...instruction, status: 'FAILED', attempts: instruction.attempts + 1 };
+      const failed: PaymentInstruction = {
+        ...instruction,
+        status: 'FAILED',
+        attempts: instruction.attempts + 1,
+      };
       await this.store.replace('paymentInstructions', failed);
-      await emit(this.store, context, 'PaymentInstructionFailed', 'PaymentInstruction', id, { attempts: failed.attempts });
+      await emit(
+        this.store,
+        context,
+        'PaymentInstructionFailed',
+        'PaymentInstruction',
+        id,
+        { attempts: failed.attempts },
+      );
       throw new Error('PROVIDER_REJECTED_PAYMENT');
     }
     const submitted: PaymentInstruction = {
@@ -331,19 +463,34 @@ export class PaymentExecutionEngine {
       submittedAt: now(),
     };
     await this.store.replace('paymentInstructions', submitted);
-    await emit(this.store, context, 'PaymentInstructionSubmitted', 'PaymentInstruction', id, {
-      providerReference: result.providerReference,
-    });
+    await emit(
+      this.store,
+      context,
+      'PaymentInstructionSubmitted',
+      'PaymentInstruction',
+      id,
+      {
+        providerReference: result.providerReference,
+      },
+    );
     return submitted;
   }
 
   async refreshStatus(context: RequestContext, id: string) {
-    const instruction = await get<PaymentInstruction>(this.store, 'paymentInstructions', context, id);
-    if (instruction.status !== 'SUBMITTED') throw new Error('PAYMENT_INSTRUCTION_NOT_SUBMITTED');
+    const instruction = await get<PaymentInstruction>(
+      this.store,
+      'paymentInstructions',
+      context,
+      id,
+    );
+    if (instruction.status !== 'SUBMITTED')
+      throw new Error('PAYMENT_INSTRUCTION_NOT_SUBMITTED');
     if (!this.gateway) throw new Error('PAYMENT_PROVIDER_GATEWAY_REQUIRED');
     const result = await this.gateway.getStatus({
       providerKey: instruction.providerKey,
       providerReference: instruction.providerReference!,
+      amountMinor: instruction.amountMinor,
+      currency: instruction.currency,
     });
     if (result.status === 'PENDING') return instruction;
     const updated: PaymentInstruction = {
@@ -352,17 +499,50 @@ export class PaymentExecutionEngine {
       settledAt: result.status === 'SETTLED' ? now() : instruction.settledAt,
     };
     await this.store.replace('paymentInstructions', updated);
-    await emit(this.store, context, 'PaymentInstructionStatusChanged', 'PaymentInstruction', id, { status: result.status });
+    await emit(
+      this.store,
+      context,
+      'PaymentInstructionStatusChanged',
+      'PaymentInstruction',
+      id,
+      { status: result.status },
+    );
     return updated;
   }
 
-  async reverse(context: RequestContext, input: { id: string; reason: string }) {
-    const instruction = await get<PaymentInstruction>(this.store, 'paymentInstructions', context, input.id);
-    if (instruction.status !== 'SETTLED') throw new Error('PAYMENT_INSTRUCTION_NOT_SETTLED');
+  async reverse(
+    context: RequestContext,
+    input: { id: string; reason: string },
+  ) {
+    const instruction = await get<PaymentInstruction>(
+      this.store,
+      'paymentInstructions',
+      context,
+      input.id,
+    );
+    if (instruction.status !== 'SETTLED')
+      throw new Error('PAYMENT_INSTRUCTION_NOT_SETTLED');
     if (!input.reason.trim()) throw new Error('REVERSAL_REASON_REQUIRED');
+    if (!this.gateway || !instruction.providerReference)
+      throw new Error('PAYMENT_PROVIDER_GATEWAY_REQUIRED');
+    const provider = await this.gateway.getStatus({
+      providerKey: instruction.providerKey,
+      providerReference: instruction.providerReference,
+      amountMinor: instruction.amountMinor,
+      currency: instruction.currency,
+    });
+    if (provider.status !== 'REVERSED')
+      throw new Error('PROVIDER_REVERSAL_NOT_CONFIRMED');
     const reversed: PaymentInstruction = { ...instruction, status: 'REVERSED' };
     await this.store.replace('paymentInstructions', reversed);
-    await emit(this.store, context, 'PaymentInstructionReversed', 'PaymentInstruction', input.id, { reason: input.reason });
+    await emit(
+      this.store,
+      context,
+      'PaymentInstructionReversed',
+      'PaymentInstruction',
+      input.id,
+      { reason: input.reason },
+    );
     return reversed;
   }
 }
@@ -436,7 +616,10 @@ export class ReconciliationLedgerEngine {
       throw new Error('LEDGER_ENTRY_DESCRIPTION_REQUIRED');
     const workspaceId = ws(context);
     const recordedAt = now();
-    const leg = (entryType: LedgerEntry['entryType'], description: string): LedgerEntry => ({
+    const leg = (
+      entryType: LedgerEntry['entryType'],
+      description: string,
+    ): LedgerEntry => ({
       id: randomUUID(),
       workspaceId,
       paymentInstructionId: input.paymentInstructionId,
@@ -456,12 +639,19 @@ export class ReconciliationLedgerEngine {
 
     // Emitted after the commit that proved the journal balances. An event announcing a posting the
     // database went on to refuse would be an event for something that never happened.
-    await emit(this.store, context, 'LedgerJournalPosted', 'LedgerEntry', debit.id, {
-      paymentInstructionId: debit.paymentInstructionId,
-      creditEntryId: credit.id,
-      amountMinor: debit.amountMinor,
-      currency: debit.currency,
-    });
+    await emit(
+      this.store,
+      context,
+      'LedgerJournalPosted',
+      'LedgerEntry',
+      debit.id,
+      {
+        paymentInstructionId: debit.paymentInstructionId,
+        creditEntryId: credit.id,
+        amountMinor: debit.amountMinor,
+        currency: debit.currency,
+      },
+    );
     return { debit, credit };
   }
 
@@ -474,10 +664,20 @@ export class ReconciliationLedgerEngine {
       recordedAmountMinor: number;
     },
   ) {
-    if (!Number.isInteger(input.providerReportedAmountMinor) || input.providerReportedAmountMinor < 0)
-      throw new Error('PROVIDER_REPORTED_AMOUNT_MUST_BE_NON_NEGATIVE_INTEGER_MINOR_UNITS');
-    if (!Number.isInteger(input.recordedAmountMinor) || input.recordedAmountMinor < 0)
-      throw new Error('RECORDED_AMOUNT_MUST_BE_NON_NEGATIVE_INTEGER_MINOR_UNITS');
+    if (
+      !Number.isInteger(input.providerReportedAmountMinor) ||
+      input.providerReportedAmountMinor < 0
+    )
+      throw new Error(
+        'PROVIDER_REPORTED_AMOUNT_MUST_BE_NON_NEGATIVE_INTEGER_MINOR_UNITS',
+      );
+    if (
+      !Number.isInteger(input.recordedAmountMinor) ||
+      input.recordedAmountMinor < 0
+    )
+      throw new Error(
+        'RECORDED_AMOUNT_MUST_BE_NON_NEGATIVE_INTEGER_MINOR_UNITS',
+      );
     // Loaded rather than trusted from the caller. It supplies the currency, and it also means a
     // reconciliation against an instruction that does not exist fails here instead of at the foreign
     // key — which for a reconciliation report is the difference between "no such payment" and
@@ -488,7 +688,8 @@ export class ReconciliationLedgerEngine {
       context,
       input.paymentInstructionId,
     );
-    const matched = input.providerReportedAmountMinor === input.recordedAmountMinor;
+    const matched =
+      input.providerReportedAmountMinor === input.recordedAmountMinor;
     const record: ReconciliationRecord = {
       id: randomUUID(),
       workspaceId: ws(context),
@@ -499,18 +700,25 @@ export class ReconciliationLedgerEngine {
       reconciledAt: now(),
     };
     await this.store.append('reconciliationRecords', record);
-    await emit(this.store, context, 'ReconciliationRecorded', 'ReconciliationRecord', record.id, {
-      paymentInstructionId: record.paymentInstructionId,
-      matched,
-    });
+    await emit(
+      this.store,
+      context,
+      'ReconciliationRecorded',
+      'ReconciliationRecord',
+      record.id,
+      {
+        paymentInstructionId: record.paymentInstructionId,
+        matched,
+      },
+    );
     return record;
   }
 
   async exceptions(context: RequestContext) {
     const workspaceId = ws(context);
-    return (await this.store
-      .list<ReconciliationRecord>('reconciliationRecords'))
-      .filter((x) => x.workspaceId === workspaceId && !x.matched);
+    return (
+      await this.store.list<ReconciliationRecord>('reconciliationRecords')
+    ).filter((x) => x.workspaceId === workspaceId && !x.matched);
   }
 }
 
@@ -569,7 +777,14 @@ export type DisputeHold = {
 export class DisputeResolutionEngine {
   constructor(private readonly store: TrustPersistence) {}
 
-  async raise(context: RequestContext, input: { releaseRequestId: string; kind: Dispute['kind']; description: string }) {
+  async raise(
+    context: RequestContext,
+    input: {
+      releaseRequestId: string;
+      kind: Dispute['kind'];
+      description: string;
+    },
+  ) {
     if (!input.description.trim()) throw new Error('DESCRIPTION_REQUIRED');
     const workspaceId = ws(context);
     const dispute: Dispute = {
@@ -594,15 +809,30 @@ export class DisputeResolutionEngine {
       releaseRequestId: dispute.releaseRequestId,
       kind: dispute.kind,
     });
-    await emit(this.store, context, 'DisputeHoldPlaced', 'DisputeHold', hold.id, {
-      disputeId: hold.disputeId,
-      releaseRequestId: hold.releaseRequestId,
-    });
+    await emit(
+      this.store,
+      context,
+      'DisputeHoldPlaced',
+      'DisputeHold',
+      hold.id,
+      {
+        disputeId: hold.disputeId,
+        releaseRequestId: hold.releaseRequestId,
+      },
+    );
     return dispute;
   }
 
-  async submitEvidence(context: RequestContext, input: { disputeId: string; reference: string; description: string }) {
-    const dispute = await get<Dispute>(this.store, 'disputes', context, input.disputeId);
+  async submitEvidence(
+    context: RequestContext,
+    input: { disputeId: string; reference: string; description: string },
+  ) {
+    const dispute = await get<Dispute>(
+      this.store,
+      'disputes',
+      context,
+      input.disputeId,
+    );
     if (dispute.status === 'CLOSED') throw new Error('DISPUTE_CLOSED');
     const evidence: DisputeEvidence = {
       id: randomUUID(),
@@ -612,22 +842,62 @@ export class DisputeResolutionEngine {
       submittedAt: now(),
     };
     await this.store.append('disputeEvidence', evidence);
-    await emit(this.store, context, 'DisputeEvidenceSubmitted', 'Dispute', dispute.id, { evidenceId: evidence.id });
+    await emit(
+      this.store,
+      context,
+      'DisputeEvidenceSubmitted',
+      'Dispute',
+      dispute.id,
+      { evidenceId: evidence.id },
+    );
     return evidence;
   }
 
-  async submitPosition(context: RequestContext, input: { disputeId: string; partyId: string; position: string }) {
-    const dispute = await get<Dispute>(this.store, 'disputes', context, input.disputeId);
+  async submitPosition(
+    context: RequestContext,
+    input: { disputeId: string; partyId: string; position: string },
+  ) {
+    const dispute = await get<Dispute>(
+      this.store,
+      'disputes',
+      context,
+      input.disputeId,
+    );
     if (dispute.status === 'CLOSED') throw new Error('DISPUTE_CLOSED');
-    const position: DisputePosition = { id: randomUUID(), workspaceId: ws(context), ...input, submittedAt: now() };
+    const position: DisputePosition = {
+      id: randomUUID(),
+      workspaceId: ws(context),
+      ...input,
+      submittedAt: now(),
+    };
     await this.store.append('disputePositions', position);
-    await emit(this.store, context, 'DisputePositionSubmitted', 'Dispute', dispute.id, { partyId: input.partyId });
+    await emit(
+      this.store,
+      context,
+      'DisputePositionSubmitted',
+      'Dispute',
+      dispute.id,
+      { partyId: input.partyId },
+    );
     return position;
   }
 
-  async decide(context: RequestContext, input: { disputeId: string; decision: DisputeDecision['decision']; rationale: string }) {
-    const dispute = await get<Dispute>(this.store, 'disputes', context, input.disputeId);
-    if (dispute.status !== 'OPEN' && dispute.status !== 'MEDIATION') throw new Error('DISPUTE_NOT_DECIDABLE');
+  async decide(
+    context: RequestContext,
+    input: {
+      disputeId: string;
+      decision: DisputeDecision['decision'];
+      rationale: string;
+    },
+  ) {
+    const dispute = await get<Dispute>(
+      this.store,
+      'disputes',
+      context,
+      input.disputeId,
+    );
+    if (dispute.status !== 'OPEN' && dispute.status !== 'MEDIATION')
+      throw new Error('DISPUTE_NOT_DECIDABLE');
     if (!input.rationale.trim()) throw new Error('RATIONALE_REQUIRED');
     const decision: DisputeDecision = {
       id: randomUUID(),
@@ -640,34 +910,66 @@ export class DisputeResolutionEngine {
     };
     await this.store.append('disputeDecisions', decision);
     await this.store.replace('disputes', { ...dispute, status: 'DECIDED' });
-    await emit(this.store, context, 'DisputeDecided', 'Dispute', dispute.id, { decision: input.decision });
+    await emit(this.store, context, 'DisputeDecided', 'Dispute', dispute.id, {
+      decision: input.decision,
+    });
     return decision;
   }
 
-  async appeal(context: RequestContext, input: { disputeId: string; reason: string }) {
-    const dispute = await get<Dispute>(this.store, 'disputes', context, input.disputeId);
+  async appeal(
+    context: RequestContext,
+    input: { disputeId: string; reason: string },
+  ) {
+    const dispute = await get<Dispute>(
+      this.store,
+      'disputes',
+      context,
+      input.disputeId,
+    );
     if (dispute.status !== 'DECIDED') throw new Error('DISPUTE_NOT_DECIDED');
     if (!input.reason.trim()) throw new Error('APPEAL_REASON_REQUIRED');
     const appealed: Dispute = { ...dispute, status: 'APPEALED' };
     await this.store.replace('disputes', appealed);
-    await emit(this.store, context, 'DisputeAppealed', 'Dispute', dispute.id, { reason: input.reason });
+    await emit(this.store, context, 'DisputeAppealed', 'Dispute', dispute.id, {
+      reason: input.reason,
+    });
     return appealed;
   }
 
   async close(context: RequestContext, disputeId: string) {
-    const dispute = await get<Dispute>(this.store, 'disputes', context, disputeId);
-    if (dispute.status !== 'DECIDED' && dispute.status !== 'APPEALED') throw new Error('DISPUTE_NOT_RESOLVED');
+    const dispute = await get<Dispute>(
+      this.store,
+      'disputes',
+      context,
+      disputeId,
+    );
+    if (dispute.status !== 'DECIDED' && dispute.status !== 'APPEALED')
+      throw new Error('DISPUTE_NOT_RESOLVED');
     const workspaceId = ws(context);
     const closed: Dispute = { ...dispute, status: 'CLOSED' };
     await this.store.replace('disputes', closed);
-    for (const hold of (await this.store
-      .list<DisputeHold>('disputeHolds'))
-      .filter((x) => x.workspaceId === workspaceId && x.disputeId === disputeId && x.active)) {
-      await this.store.replace('disputeHolds', { ...hold, active: false, releasedAt: now() });
-      await emit(this.store, context, 'DisputeHoldReleased', 'DisputeHold', hold.id, {
-        disputeId: hold.disputeId,
-        releaseRequestId: hold.releaseRequestId,
+    for (const hold of (
+      await this.store.list<DisputeHold>('disputeHolds')
+    ).filter(
+      (x) =>
+        x.workspaceId === workspaceId && x.disputeId === disputeId && x.active,
+    )) {
+      await this.store.replace('disputeHolds', {
+        ...hold,
+        active: false,
+        releasedAt: now(),
       });
+      await emit(
+        this.store,
+        context,
+        'DisputeHoldReleased',
+        'DisputeHold',
+        hold.id,
+        {
+          disputeId: hold.disputeId,
+          releaseRequestId: hold.releaseRequestId,
+        },
+      );
     }
     await emit(this.store, context, 'DisputeClosed', 'Dispute', dispute.id, {});
     return closed;
@@ -675,9 +977,12 @@ export class DisputeResolutionEngine {
 
   async isHeld(context: RequestContext, releaseRequestId: string) {
     const workspaceId = ws(context);
-    return (await this.store
-      .list<DisputeHold>('disputeHolds'))
-      .some((x) => x.workspaceId === workspaceId && x.releaseRequestId === releaseRequestId && x.active);
+    return (await this.store.list<DisputeHold>('disputeHolds')).some(
+      (x) =>
+        x.workspaceId === workspaceId &&
+        x.releaseRequestId === releaseRequestId &&
+        x.active,
+    );
   }
 }
 
@@ -719,11 +1024,18 @@ export class FinalSettlementEngine {
       currency: string;
     },
   ) {
-    if (!Number.isInteger(input.totalEntitlementAmountMinor) || input.totalEntitlementAmountMinor <= 0)
+    if (
+      !Number.isInteger(input.totalEntitlementAmountMinor) ||
+      input.totalEntitlementAmountMinor <= 0
+    )
       throw new Error('TOTAL_ENTITLEMENT_MUST_BE_POSITIVE_INTEGER_MINOR_UNITS');
-    if (!Number.isInteger(input.totalSettledAmountMinor) || input.totalSettledAmountMinor < 0)
+    if (
+      !Number.isInteger(input.totalSettledAmountMinor) ||
+      input.totalSettledAmountMinor < 0
+    )
       throw new Error('TOTAL_SETTLED_MUST_BE_NON_NEGATIVE_INTEGER_MINOR_UNITS');
-    const outstandingAmountMinor = input.totalEntitlementAmountMinor - input.totalSettledAmountMinor;
+    const outstandingAmountMinor =
+      input.totalEntitlementAmountMinor - input.totalSettledAmountMinor;
     if (outstandingAmountMinor < 0) throw new Error('OVER_SETTLEMENT');
     const account: FinalSettlementAccount = {
       id: randomUUID(),
@@ -734,34 +1046,76 @@ export class FinalSettlementEngine {
       createdAt: now(),
     };
     await this.store.append('finalSettlementAccounts', account);
-    await emit(this.store, context, 'FinalSettlementAccountOpened', 'FinalSettlementAccount', account.id, {
-      milestoneId: account.milestoneId,
-      outstandingAmountMinor: account.outstandingAmountMinor,
-    });
+    await emit(
+      this.store,
+      context,
+      'FinalSettlementAccountOpened',
+      'FinalSettlementAccount',
+      account.id,
+      {
+        milestoneId: account.milestoneId,
+        outstandingAmountMinor: account.outstandingAmountMinor,
+      },
+    );
     return account;
   }
 
-  async close(context: RequestContext, input: { id: string; noOpenDisputes: boolean }) {
-    const account = await get<FinalSettlementAccount>(this.store, 'finalSettlementAccounts', context, input.id);
+  async close(
+    context: RequestContext,
+    input: { id: string; noOpenDisputes: boolean },
+  ) {
+    const account = await get<FinalSettlementAccount>(
+      this.store,
+      'finalSettlementAccounts',
+      context,
+      input.id,
+    );
     if (account.status !== 'DRAFT') throw new Error('ACCOUNT_NOT_DRAFT');
-    if (account.outstandingAmountMinor > 0) throw new Error('OUTSTANDING_BALANCE_UNRESOLVED');
+    if (account.outstandingAmountMinor > 0)
+      throw new Error('OUTSTANDING_BALANCE_UNRESOLVED');
     if (!input.noOpenDisputes) throw new Error('OPEN_DISPUTES_UNRESOLVED');
-    const closed: FinalSettlementAccount = { ...account, status: 'CLOSED', closedAt: now() };
+    const closed: FinalSettlementAccount = {
+      ...account,
+      status: 'CLOSED',
+      closedAt: now(),
+    };
     await this.store.replace('finalSettlementAccounts', closed);
-    await emit(this.store, context, 'FinalSettlementAccountClosed', 'FinalSettlementAccount', account.id, {
-      milestoneId: account.milestoneId,
-    });
+    await emit(
+      this.store,
+      context,
+      'FinalSettlementAccountClosed',
+      'FinalSettlementAccount',
+      account.id,
+      {
+        milestoneId: account.milestoneId,
+      },
+    );
     return closed;
   }
 
-  async issueCertificate(context: RequestContext, finalSettlementAccountId: string) {
-    const account = await get<FinalSettlementAccount>(this.store, 'finalSettlementAccounts', context, finalSettlementAccountId);
+  async issueCertificate(
+    context: RequestContext,
+    finalSettlementAccountId: string,
+  ) {
+    const account = await get<FinalSettlementAccount>(
+      this.store,
+      'finalSettlementAccounts',
+      context,
+      finalSettlementAccountId,
+    );
     if (account.status !== 'CLOSED') throw new Error('ACCOUNT_NOT_CLOSED');
     const workspaceId = ws(context);
     if (
-      (await this.store
-        .list<FinancialClosureCertificate>('financialClosureCertificates'))
-        .some((x) => x.workspaceId === workspaceId && x.finalSettlementAccountId === account.id && x.status === 'ISSUED')
+      (
+        await this.store.list<FinancialClosureCertificate>(
+          'financialClosureCertificates',
+        )
+      ).some(
+        (x) =>
+          x.workspaceId === workspaceId &&
+          x.finalSettlementAccountId === account.id &&
+          x.status === 'ISSUED',
+      )
     )
       throw new Error('CLOSURE_CERTIFICATE_ALREADY_ISSUED');
     const certificate: FinancialClosureCertificate = {
@@ -779,9 +1133,16 @@ export class FinalSettlementEngine {
       issuedAt: now(),
     };
     await this.store.append('financialClosureCertificates', certificate);
-    await emit(this.store, context, 'FinancialClosureCertificateIssued', 'FinancialClosureCertificate', certificate.id, {
-      milestoneId: certificate.milestoneId,
-    });
+    await emit(
+      this.store,
+      context,
+      'FinancialClosureCertificateIssued',
+      'FinancialClosureCertificate',
+      certificate.id,
+      {
+        milestoneId: certificate.milestoneId,
+      },
+    );
     return certificate;
   }
 }
@@ -791,7 +1152,13 @@ export class FinalSettlementEngine {
 // Provider's own treasury/disbursement API — see the non-custody note on Engine 47.
 export const deterministicPaymentGateway: PaymentProviderGateway = {
   async submitPayment(input) {
-    return { providerReference: digest({ providerKey: input.providerKey, idempotencyKey: input.idempotencyKey }), status: 'ACCEPTED' };
+    return {
+      providerReference: digest({
+        providerKey: input.providerKey,
+        idempotencyKey: input.idempotencyKey,
+      }),
+      status: 'ACCEPTED',
+    };
   },
   async getStatus() {
     return { status: 'SETTLED' };

@@ -1,0 +1,54 @@
+import { describe, expect, it, vi } from 'vitest';
+import { SupabaseAuthenticationProvider } from './supabase-auth';
+
+const environment = () => ({ SUPABASE_URL: 'https://identity.example.test', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_contract_test' });
+const payload = () => ({ access_token: 'provider-token', refresh_token: 'refresh-value', expires_in: 3600, user: { id: 'subject-1', email: 'owner@example.test', email_confirmed_at: '2026-01-01T00:00:00Z' } });
+
+describe('Supabase authentication HTTP contract', () => {
+  it('verifies a password through the configured provider and returns no provider tokens', async () => {
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(Response.json(payload()));
+    const provider = new SupabaseAuthenticationProvider(environment, transport);
+    const proof = await provider.authenticate({ email: ' OWNER@example.test ', password: 'a-real-test-password' });
+    expect(proof).toMatchObject({ provider: 'supabase', subject: 'subject-1', emailVerified: true });
+    expect(JSON.stringify(proof)).not.toMatch(/provider-token|refresh-value|a-real-test-password/);
+    expect(transport).toHaveBeenCalledWith('https://identity.example.test/auth/v1/token?grant_type=password', expect.objectContaining({ method: 'POST', cache: 'no-store', redirect: 'error', body: JSON.stringify({ email: 'owner@example.test', password: 'a-real-test-password' }) }));
+  });
+
+  it('fails closed for invalid credentials, rate limits, outages and malformed responses', async () => {
+    for (const [status, code] of [[400, 'AUTHENTICATION_DENIED'], [429, 'AUTHENTICATION_RATE_LIMITED'], [503, 'AUTHENTICATION_PROVIDER_UNAVAILABLE']] as const) {
+      const provider = new SupabaseAuthenticationProvider(environment, vi.fn<typeof fetch>().mockResolvedValue(new Response('private-provider-detail', { status })));
+      await expect(provider.authenticate({ email: 'owner@example.test', password: 'test-password' })).rejects.toThrow(code);
+    }
+    const provider = new SupabaseAuthenticationProvider(environment, vi.fn<typeof fetch>().mockRejectedValue(new Error('private-network-detail')));
+    await expect(provider.authenticate({ email: 'owner@example.test', password: 'test-password' })).rejects.toThrow(/^AUTHENTICATION_PROVIDER_UNAVAILABLE$/);
+    const malformed = new SupabaseAuthenticationProvider(environment, vi.fn<typeof fetch>().mockResolvedValue(Response.json(null)));
+    await expect(malformed.authenticate({ email: 'owner@example.test', password: 'test-password' })).rejects.toThrow('AUTHENTICATION_PROVIDER_UNAVAILABLE');
+  });
+
+  it('rejects unconfirmed email, substituted identities and invalid expiry', async () => {
+    for (const change of [{ user: { ...payload().user, email_confirmed_at: null } }, { user: { ...payload().user, email: 'other@example.test' } }, { expires_in: 0 }, { access_token: '' }]) {
+      const provider = new SupabaseAuthenticationProvider(environment, vi.fn<typeof fetch>().mockResolvedValue(Response.json({ ...payload(), ...change })));
+      await expect(provider.authenticate({ email: 'owner@example.test', password: 'test-password' })).rejects.toThrow('AUTHENTICATION_DENIED');
+    }
+  });
+
+  it('rejects missing configuration and insecure or privileged configuration before making a request', async () => {
+    for (const env of [{}, { ...environment(), SUPABASE_URL: 'http://identity.example.test' }, { ...environment(), SUPABASE_PUBLISHABLE_KEY: 'sb_secret_wrong-key' }]) {
+      const transport = vi.fn<typeof fetch>();
+      await expect(new SupabaseAuthenticationProvider(() => env, transport).authenticate({ email: 'owner@example.test', password: 'test-password' })).rejects.toThrow('AUTHENTICATION_PROVIDER_UNCONFIGURED');
+      expect(transport).not.toHaveBeenCalled();
+    }
+  });
+
+  it('delegates signup to Supabase without returning confirmation or session tokens', async () => {
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(Response.json(payload()));
+    expect(await new SupabaseAuthenticationProvider(environment, transport).signUp({ email: 'owner@example.test', password: 'test-password', displayName: 'Owner' })).toBeUndefined();
+    expect(transport.mock.calls[0][0]).toBe('https://identity.example.test/auth/v1/signup');
+  });
+  it('rejects mixed project aliases before transmitting credentials', async () => {
+    const transport=vi.fn<typeof fetch>();
+    const env={...environment(),SUPABASE_PROJECT_REF:'gpqetmxkwrgntbfoyabr',SUPABASE_URL:'https://gpqetmxkwrgntbfoyabr.supabase.co',VITE_SUPABASE_URL:'https://otherproject.supabase.co'};
+    await expect(new SupabaseAuthenticationProvider(()=>env,transport).authenticate({email:'owner@example.test',password:'test-password'})).rejects.toThrow('AUTHENTICATION_PROVIDER_UNCONFIGURED');
+    expect(transport).not.toHaveBeenCalled();
+  });
+});

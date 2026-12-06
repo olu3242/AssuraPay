@@ -1,3 +1,4 @@
+const verifiedCredentials = { authenticate: async ({ email }: { email: string; password: string }) => ({ provider: 'supabase', subject: email, email, emailVerified: true, expiresAt: new Date(Date.now() + 3600_000).toISOString() }) };
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AuditRecord } from '@assurapay/shared';
 import { IdentityService } from '@assurapay/identity';
@@ -393,7 +394,7 @@ describe('integration: the full trust application, composed through the runtime'
 
     const first = await startRuntime(url);
     const registered = await withTrustScope(SCOPE, async () => {
-      const identities = new IdentityService(first.store);
+      const identities = new IdentityService(first.store, verifiedCredentials);
       const { identity } = await identities.register({
         email: 'owner@example.test',
         displayName: 'Owner',
@@ -406,8 +407,8 @@ describe('integration: the full trust application, composed through the runtime'
 
     const second = await startRuntime(url);
     await withTrustScope(SCOPE, async () => {
-      const recovered = new IdentityService(second.store);
-      const login = await recovered.login({
+      const recovered = new IdentityService(second.store, verifiedCredentials);
+      const login = await recovered.login({ password: 'credential-test-password',
         email: 'owner@example.test',
         rawSessionToken: 'raw-token',
         correlationId: 'corr-3',

@@ -436,6 +436,16 @@ describe('the queue holds no business data', () => {
 });
 
 describe('a claim is not a promise about the work', () => {
+  it('keeps a notification retry due after a successful drain', async () => {
+    const database = await migratedDatabase();
+    await emit(database, 'ws-notification-retry');
+    const queue = new DurableFlowRelayQueue(database.sql);
+    const [claim] = await queue.claim('worker-retry');
+    const due = new Date(Date.now() + 60_000).toISOString();
+    await queue.complete(claim, due);
+    expect((await row(database, 'ws-notification-retry')).due_at?.toISOString()).toBe(due);
+    expect(await queue.claim('worker-before-deadline')).toEqual([]);
+  }, 120_000);
   it('reports the sequence it observed, so the caller can complete honestly', async () => {
     const database = await migratedDatabase();
     await emit(database, 'ws-seq');

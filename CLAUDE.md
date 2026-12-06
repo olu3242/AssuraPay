@@ -56,7 +56,7 @@ The system is not centered on one mutable god object. The canonical chain is `Co
 
 See `docs/ENGINE_CATALOG.md` for the authoritative 60-engine catalog and `docs/ARCHITECTURE.md` for the six-wave dependency model.
 
-Present the product through four platform pillars — Execution Assurance, Settlement Assurance, Intelligence, and Trust — while retaining the engine catalog as the authoritative domain decomposition. Use `docs/product/EXECUTION_ASSURANCE_MATURITY_MODEL.md` to distinguish the validated prototype, enterprise MVP, and target platform.
+Present the application through six product groups — Trust & Identity, Intelligent Agreements, Execution & Performance, Financial Assurance, Governance & Accountability, and Agentic Intelligence — while retaining the four architectural pillars and engine catalog as the authoritative domain decomposition. Public marketing presents customer outcomes and keeps operational architecture inside the authenticated application. Use `docs/product/EXECUTION_ASSURANCE_MATURITY_MODEL.md` to distinguish the validated prototype, enterprise MVP, and target platform.
 
 ## Build conventions
 

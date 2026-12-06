@@ -476,6 +476,12 @@ export const REQUIRED_TRUST_MIGRATIONS: readonly string[] = Object.freeze([
   // exactly as long as calling it was somebody's responsibility to remember. New table and new
   // trigger only: it reads and rewrites no existing row.
   '202611250002_the_flow_relay_has_a_durable_queue',
+  // Current product writes depend on immutable configuration history, unique identity
+  // bindings and governed counterparty participation. Hosted browser roles must also
+  // have no direct access to the server's application tables.
+  '20261204214521_governed_product_configuration',
+  '20261205164033_counterparty_invitation_onboarding',
+  '20261205212703_server_only_data_api_boundary',
 ]);
 
 export type SchemaCompatibility = {

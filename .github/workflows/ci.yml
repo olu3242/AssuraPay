@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 11.3.0
@@ -24,6 +27,21 @@ jobs:
       # architecture, dependency, security and contract validation, and the
       # production build. It is the single certification gate.
       - run: pnpm repo:certify
+      - name: Bind certification to the exact source revision
+        if: always()
+        run: pnpm certify:release-evidence
+        env:
+          RELEASE_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Publish exact revision certification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reos-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            docs/governance/reos/generated/certification.json
+            docs/governance/reos/generated/CERTIFICATION_REPORT.md
+            artifacts/release-certification/provenance.json
+          retention-days: 14
 
   # Durability is a separate job because it needs a database, and because it must
   # be impossible to satisfy without one. `certify:postgres` fails when
@@ -35,7 +53,7 @@ jobs:
       postgres:
         # Pinned to the version the store is developed against. A durability claim
         # is about a specific engine's transaction and locking behaviour.
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_USER: assurapay
           POSTGRES_PASSWORD: assurapay
@@ -52,6 +70,9 @@ jobs:
           --health-retries 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 11.3.0
@@ -94,7 +115,7 @@ jobs:
       #
       # This was found the hard way: the browser step failed on `main` with a ten-minute readiness
       # timeout and nothing else, because `playwright.config.ts` defaults `ASSURAPAY_DATABASE_SSL` to
-      # `require`, the `postgres:16` service container serves no TLS, and the app therefore never
+      # `require`, the `postgres:17` service container serves no TLS, and the app therefore never
       # became ready. Locally it passed, because the local instance had been given a certificate by
       # hand — so the harness was verified in exactly the one place that did not matter.
       #
@@ -111,7 +132,7 @@ jobs:
           set -euo pipefail
           # Matched on the image the service definition pins, so this cannot pick up some other
           # container that happens to expose the same port.
-          container="$(docker ps --filter ancestor=postgres:16 --format '{{.ID}}' | head -1)"
+          container="$(docker ps --filter ancestor=postgres:17 --format '{{.ID}}' | head -1)"
           if [ -z "$container" ]; then echo "no PostgreSQL service container found"; exit 1; fi
 
           openssl req -new -x509 -days 365 -nodes \
@@ -184,11 +205,14 @@ jobs:
       - name: Certify the product through a real browser
         run: pnpm certify:browser
         env:
+          ASSURAPAY_E2E_SUPABASE_URL: ${{ secrets.ASSURAPAY_E2E_SUPABASE_URL }}
+          ASSURAPAY_E2E_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.ASSURAPAY_E2E_SUPABASE_PUBLISHABLE_KEY }}
+          ASSURAPAY_E2E_MAILPIT_URL: ${{ secrets.ASSURAPAY_E2E_MAILPIT_URL }}
           ASSURAPAY_TEST_DATABASE_URL: postgres://assurapay_ci:assurapay_ci@127.0.0.1:5432/assurapay_test
           # Deliberately *no* deployment, adapter or TLS overrides.
           #
           # There used to be three: `ASSURAPAY_DEPLOYMENT: test`, an explicit postgres adapter and
-          # `ASSURAPAY_E2E_DATABASE_SSL: disable`. They were added because the stock `postgres:16`
+          # `ASSURAPAY_E2E_DATABASE_SSL: disable`. They were added because the stock `postgres:17`
           # service serves no TLS, and together they made the browser gate certify something the
           # product never runs: a non-durable *test* deployment over a plaintext connection. The
           # suite's own premise is the opposite — `playwright.config.ts` exists to certify "the
@@ -205,12 +229,12 @@ jobs:
           # local run certifies. The two environments now certify the same thing.
           CI: 'true'
 
-      - name: Publish browser traces on failure
+      - name: Publish browser screenshots on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: browser-failure-screenshots
+          path: test-results/**/*.png
           retention-days: 7
 
       - name: Prove the gate fails with no database configured

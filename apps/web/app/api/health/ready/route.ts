@@ -1,4 +1,8 @@
 import { getPersistenceRuntime } from '../../../../lib/persistence';
+import { integrationReadiness } from '../../../../lib/integration-readiness';
+import { isDurableDeployment } from '@assurapay/runtime';
+
+export const dynamic = 'force-dynamic';
 
 /**
  * Readiness: can this host execute protected work safely.
@@ -19,18 +23,20 @@ export async function GET(): Promise<Response> {
   try {
     const runtime = await getPersistenceRuntime();
     const readiness = await runtime.checkReadiness();
+    const integrations = integrationReadiness(process.env, isDurableDeployment(runtime.config.deployment));
+    const ready = readiness.ready && integrations.ready;
 
     return Response.json(
       {
-        ready: readiness.ready,
-        code: readiness.code,
+        ready,
+        code: readiness.ready ? integrations.ready ? 'READY' : integrations.code : readiness.code,
         detail: readiness.detail,
         adapter: runtime.adapter,
         deployment: runtime.config.deployment,
         runtimeId: runtime.runtimeId,
         checkedAt: readiness.checkedAt,
       },
-      { status: readiness.ready ? 200 : 503 },
+      { status: ready ? 200 : 503, headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
     // A runtime that failed to initialize is not ready, and the reason is a

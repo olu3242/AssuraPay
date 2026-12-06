@@ -1,3 +1,7 @@
+import {
+  requirePageIdentity,
+  withPageIdentity,
+} from '../../../lib/protected-page';
 /**
  * Milestone readiness — a section of the application, described in the user's language.
  *
@@ -11,19 +15,38 @@
  */
 
 const SECTIONS = [
-        { title: 'Acceptance criteria', detail: 'The specific conditions the work has to meet to be accepted.' },
-        { title: 'Measures', detail: 'How success is measured, agreed before the work starts.' },
-        { title: 'Dependencies', detail: 'What has to finish first, and what is still outstanding.' },
-        { title: 'Payment trigger', detail: 'The milestone that releases payment once it is certified.' },
-        { title: 'Baseline', detail: 'The agreed starting point, locked so later progress can be measured against it.' },
+  {
+    title: 'Acceptance criteria',
+    detail: 'The specific conditions the work has to meet to be accepted.',
+  },
+  {
+    title: 'Measures',
+    detail: 'How success is measured, agreed before the work starts.',
+  },
+  {
+    title: 'Dependencies',
+    detail: 'What has to finish first, and what is still outstanding.',
+  },
+  {
+    title: 'Payment trigger',
+    detail: 'The milestone that releases payment once it is certified.',
+  },
+  {
+    title: 'Baseline',
+    detail:
+      'The agreed starting point, locked so later progress can be measured against it.',
+  },
 ] as const;
 
-export default function MilestoneReadinessPage() {
+async function MilestoneReadinessPage() {
   return (
     <main className="shell">
       <p className="eyebrow">Milestone readiness</p>
       <h1>Is this milestone ready to be paid against?</h1>
-      <p className="lead">Confirmed acceptance criteria, agreed measures, cleared dependencies and a locked baseline decide whether a milestone can trigger payment.</p>
+      <p className="lead">
+        Confirmed acceptance criteria, agreed measures, cleared dependencies and
+        a locked baseline decide whether a milestone can trigger payment.
+      </p>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>
@@ -35,3 +58,5 @@ export default function MilestoneReadinessPage() {
     </main>
   );
 }
+
+export default withPageIdentity(MilestoneReadinessPage);

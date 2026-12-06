@@ -1,3 +1,4 @@
+import { registerAndConfirm } from './authentication';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -16,31 +17,53 @@ function uniqueEmail(label: string): string {
   return `persona-${label}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@assurapay.test`;
 }
 
-async function foundWorkspace(page: Page, label: string): Promise<{ workspaceId: string; userId: string }> {
+async function foundWorkspace(
+  page: Page,
+  label: string,
+): Promise<{ workspaceId: string; userId: string }> {
   await page.goto('/start');
   await page.getByTestId('email').fill(uniqueEmail(label));
   await page.getByTestId('display-name').fill(`Persona ${label}`);
-  await page.getByTestId('register').click();
+  await registerAndConfirm(page);
   await expect(page.getByTestId('outcome-ok')).toBeVisible();
   await page.getByTestId('sign-in').click();
   await expect(page.getByTestId('session-summary')).toBeVisible();
-  await page.getByTestId('organization-name').fill(`Persona ${label} Organization`);
+  await page
+    .getByTestId('organization-name')
+    .fill(`Persona ${label} Organization`);
   await page.getByTestId('found-tenant').click();
-  await expect(page.getByTestId('outcome-ok')).toContainText('Tenant founding succeeded');
-  const workspaceId = (await page.getByTestId('membership-workspace').innerText()).trim();
+  await expect(page.getByTestId('outcome-ok')).toContainText(
+    'Tenant founding succeeded',
+  );
+  const workspaceId = (
+    await page.getByTestId('membership-workspace').innerText()
+  ).trim();
   await page.getByTestId(`activate-${workspaceId}`).click();
   await expect(page.getByTestId('session-workspace')).toHaveText(workspaceId);
-  return { workspaceId, userId: (await page.getByTestId('session-user').innerText()).trim() };
+  return {
+    workspaceId,
+    userId: (await page.getByTestId('session-user').innerText()).trim(),
+  };
 }
 
-async function assertion(page: Page, workspaceId: string): Promise<Record<string, string>> {
-  const response = await page.request.post('/api/v1/auth/assertion', { data: { workspaceId } });
+async function assertion(
+  page: Page,
+  workspaceId: string,
+): Promise<Record<string, string>> {
+  const response = await page.request.post('/api/v1/auth/assertion', {
+    data: { workspaceId },
+  });
   expect(response.ok()).toBe(true);
   const { assertion: token } = (await response.json()) as { assertion: string };
   return { 'x-assurapay-identity-assertion': token };
 }
 
-async function grantRole(page: Page, workspaceId: string, userId: string, role: string): Promise<void> {
+async function grantRole(
+  page: Page,
+  workspaceId: string,
+  userId: string,
+  role: string,
+): Promise<void> {
   const response = await page.request.post('/api/v1/roles/assignments', {
     headers: await assertion(page, workspaceId),
     data: { userId, role },
@@ -49,9 +72,12 @@ async function grantRole(page: Page, workspaceId: string, userId: string, role: 
 }
 
 test.describe('browser-persona-workspace-e2e: the workspace reflects real authority', () => {
-  test('tells a signed-out visitor to sign in rather than showing an empty workspace', async ({ page }) => {
+  test('tells a signed-out visitor to sign in rather than showing an empty workspace', async ({
+    page,
+  }) => {
     await page.goto('/workspace/finance');
-    await expect(page.getByTestId('workspace-signed-out')).toBeVisible();
+    await expect(page).toHaveURL(/auth\/sign-in/);
+    await expect(page.getByTestId('bootstrap-console')).toBeVisible();
     await expect(page.getByTestId('workspace-modules')).toHaveCount(0);
   });
 
@@ -68,16 +94,22 @@ test.describe('browser-persona-workspace-e2e: the workspace reflects real author
 
     // The gated areas are withheld and counted, not rendered.
     await expect(page.getByTestId('workspace-withheld')).toBeVisible();
-    await expect(page.locator('[data-testid="workspace-modules"] a[href="/settlement-execution"]')).toHaveCount(
-      0,
-    );
+    await expect(
+      page.locator(
+        '[data-testid="workspace-modules"] a[href="/settlement-execution"]',
+      ),
+    ).toHaveCount(0);
 
     // The ungated ones still appear, and should: Settings and the account screen are reachable by anyone
     // signed in, and hiding them from someone who lacks finance authority would be punishing the wrong thing.
-    await expect(page.locator('[data-testid="workspace-modules"] a[href="/settings"]')).toBeVisible();
+    await expect(
+      page.locator('[data-testid="workspace-modules"] a[href="/settings"]'),
+    ).toBeVisible();
   });
 
-  test('fills the workspace a granted role opens, and only with what that role reaches', async ({ page }) => {
+  test('fills the workspace a granted role opens, and only with what that role reaches', async ({
+    page,
+  }) => {
     const { workspaceId, userId } = await foundWorkspace(page, 'finance');
     await grantRole(page, workspaceId, userId, 'PAYMENT_OPERATOR');
 
@@ -89,7 +121,9 @@ test.describe('browser-persona-workspace-e2e: the workspace reflects real author
     // Every module offered must actually open. A menu entry that 403s is worse than one that is absent.
     const links = await page
       .locator('[data-testid="workspace-modules"] a')
-      .evaluateAll((all) => all.map((link) => (link as HTMLAnchorElement).getAttribute('href')));
+      .evaluateAll((all) =>
+        all.map((link) => (link as HTMLAnchorElement).getAttribute('href')),
+      );
     expect(links.length).toBeGreaterThan(0);
     for (const href of links) {
       const response = await page.request.get(href!);
@@ -97,21 +131,28 @@ test.describe('browser-persona-workspace-e2e: the workspace reflects real author
     }
   });
 
-  test('the admin workspace opens for the founder, because founding grants roles:read', async ({ page }) => {
+  test('the admin workspace opens for the founder, because founding grants roles:read', async ({
+    page,
+  }) => {
     await foundWorkspace(page, 'admin');
     await page.goto('/workspace/admin');
     await expect(page.getByTestId('workspace-modules')).toBeVisible();
     await expect(page.getByTestId('workspace-not-yours')).toHaveCount(0);
   });
 
-  test('404s an unknown workspace name instead of rendering an empty shell', async ({ page }) => {
+  test('404s an unknown workspace name instead of rendering an empty shell', async ({
+    page,
+  }) => {
+    await foundWorkspace(page, 'unknown-name');
     const response = await page.goto('/workspace/not-a-workspace');
     expect(response?.status()).toBe(404);
   });
 });
 
 test.describe('browser-persona-workspace-e2e: the dashboard shows only what it read', () => {
-  test('omits a tile the caller may not read, rather than showing it as zero', async ({ page }) => {
+  test('omits a tile the caller may not read, rather than showing it as zero', async ({
+    page,
+  }) => {
     // The rule the dashboard turns on. "Settled: 0" to someone who lacks `financial-position:read` states
     // something false — that the platform looked and found nothing, when it was not allowed to look. The
     // founding administrator holds no financial key, so the tile must be absent.
@@ -122,7 +163,9 @@ test.describe('browser-persona-workspace-e2e: the dashboard shows only what it r
     await expect(page.getByTestId('tile-position')).toHaveCount(0);
   });
 
-  test('shows an honest empty position once the caller may read it', async ({ page }) => {
+  test('shows an honest empty position once the caller may read it', async ({
+    page,
+  }) => {
     const { workspaceId, userId } = await foundWorkspace(page, 'tiles');
     await grantRole(page, workspaceId, userId, 'ASSURANCE_ANALYST');
 
@@ -134,10 +177,14 @@ test.describe('browser-persona-workspace-e2e: the dashboard shows only what it r
     await expect(page.getByTestId('tile-position-rows')).toHaveCount(0);
 
     // And the non-custody statement travels with the figures rather than living in documentation.
-    await expect(page.getByTestId('tile-position')).toContainText('holds no funds');
+    await expect(page.getByTestId('tile-position')).toContainText(
+      'holds no funds',
+    );
   });
 
-  test('counts the caller’s own approvals rather than the workspace’s', async ({ page }) => {
+  test('counts the caller’s own approvals rather than the workspace’s', async ({
+    page,
+  }) => {
     const { workspaceId, userId } = await foundWorkspace(page, 'queue');
     await grantRole(page, workspaceId, userId, 'EXECUTION_MANAGER');
 
@@ -150,7 +197,9 @@ test.describe('browser-persona-workspace-e2e: the dashboard shows only what it r
 });
 
 test.describe('browser-persona-workspace-e2e: the dispute workspace', () => {
-  test('opens the register for a dispute manager, and refuses it to everyone else', async ({ page }) => {
+  test('opens the register for a dispute manager, and refuses it to everyone else', async ({
+    page,
+  }) => {
     const { workspaceId, userId } = await foundWorkspace(page, 'disputes');
 
     // Before the role: the register refuses, in words. Six dispute routes used to be gated on keys no
@@ -166,13 +215,19 @@ test.describe('browser-persona-workspace-e2e: the dispute workspace', () => {
     await expect(page.getByTestId('disputes-forbidden')).toHaveCount(0);
   });
 
-  test('does not hand the dispute manager the money its decisions move', async ({ page }) => {
+  test('does not hand the dispute manager the money its decisions move', async ({
+    page,
+  }) => {
     const { workspaceId, userId } = await foundWorkspace(page, 'disputemoney');
     await grantRole(page, workspaceId, userId, 'DISPUTE_MANAGER');
 
     const headers = await assertion(page, workspaceId);
-    const permissions = await page.request.get('/api/v1/me/permissions', { headers });
-    const { permissionKeys } = (await permissions.json()) as { permissionKeys: string[] };
+    const permissions = await page.request.get('/api/v1/me/permissions', {
+      headers,
+    });
+    const { permissionKeys } = (await permissions.json()) as {
+      permissionKeys: string[];
+    };
 
     // A dispute decides whether a release is held. Deciding that and then executing it would put both sides
     // of the question in one pair of hands.
@@ -183,7 +238,9 @@ test.describe('browser-persona-workspace-e2e: the dispute workspace', () => {
 });
 
 test.describe('browser-persona-workspace-e2e: presentation is not policy', () => {
-  test('reaching a workspace by URL grants nothing the caller did not already hold', async ({ page }) => {
+  test('reaching a workspace by URL grants nothing the caller did not already hold', async ({
+    page,
+  }) => {
     const { workspaceId } = await foundWorkspace(page, 'url');
 
     // Visiting the finance workspace directly.
@@ -198,7 +255,9 @@ test.describe('browser-persona-workspace-e2e: presentation is not policy', () =>
     expect(response.status()).toBe(403);
   });
 
-  test('reports the caller’s own permissions and nobody else’s', async ({ page }) => {
+  test('reports the caller’s own permissions and nobody else’s', async ({
+    page,
+  }) => {
     const { workspaceId, userId } = await foundWorkspace(page, 'mine');
     await grantRole(page, workspaceId, userId, 'ASSURANCE_ANALYST');
 
@@ -206,7 +265,10 @@ test.describe('browser-persona-workspace-e2e: presentation is not policy', () =>
       headers: await assertion(page, workspaceId),
     });
     expect(response.ok(), await response.text()).toBe(true);
-    const body = (await response.json()) as { permissionKeys: string[]; workspaces: string[] };
+    const body = (await response.json()) as {
+      permissionKeys: string[];
+      workspaces: string[];
+    };
 
     // The analyst reads; it holds no key that changes settlement state. Asserted both ways, because a
     // self-report that over-claims is worse than none.
@@ -215,7 +277,9 @@ test.describe('browser-persona-workspace-e2e: presentation is not policy', () =>
     expect(body.workspaces.length).toBeGreaterThan(0);
   });
 
-  test('refuses the self-permission read with no session', async ({ request }) => {
+  test('refuses the self-permission read with no session', async ({
+    request,
+  }) => {
     const response = await request.get('/api/v1/me/permissions');
     expect(response.ok()).toBe(false);
   });

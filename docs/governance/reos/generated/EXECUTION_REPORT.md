@@ -6,44 +6,241 @@
 
 | Field | Value |
 | --- | --- |
-| Branch | feat/n1-close-the-durability-capability |
-| HEAD | 57053fa298cc68a5834d5a16439d4d8dfe34b80a |
+| Branch | feat/gap-harmonization |
+| HEAD | 319a74ed4321107fb26d18e465f7c72550665ff8 |
 | Worktree clean | no |
-| Uncommitted files | 21 |
-| Generated at | 2026-08-18T23:24:12.855Z |
+| Uncommitted files | 16 |
+| Generated at | 2026-12-06T00:30:45.352Z |
 
 ## Capability implemented
 
-`persistence.domain-store-durability` — lifecycle **certified**
+`delivery.auth-runtime-remediation` — lifecycle **certified**
 
-## Files modified (130)
+## Files modified (350)
 
-- `apps/web/app/api/v1/completion-certificates/[id]/verify/route.ts`
-- `apps/web/app/api/v1/contracts/[id]/approve/route.ts`
+- `.env.example`
+- `.gitattributes`
+- `.github/workflows/ci.yml`
+- `.gitignore`
+- `CLAUDE.md`
+- `README.md`
+- `apps/web/app/agreement-intelligence/[[...path]]/page.tsx`
+- `apps/web/app/api/health/ready/route.ts`
+- `apps/web/app/api/providers/paystack/webhook/route.ts`
+- `apps/web/app/api/providers/resend/webhook/route.ts`
+- `apps/web/app/api/public/conversions/route.ts`
+- `apps/web/app/api/public/invitations/session/route.ts`
+- `apps/web/app/api/public/lead-form/route.ts`
+- `apps/web/app/api/public/leads/route.ts`
+- `apps/web/app/api/v1/approval-policies/route.ts`
+- `apps/web/app/api/v1/approval-requests/[id]/decisions/route.ts`
+- `apps/web/app/api/v1/auth/login/route.ts`
+- `apps/web/app/api/v1/auth/register/route.ts`
+- `apps/web/app/api/v1/completion-certificates/route.ts`
+- `apps/web/app/api/v1/configuration-catalog/route.ts`
+- `apps/web/app/api/v1/configurations/[id]/approve/route.ts`
+- `apps/web/app/api/v1/configurations/[id]/monitor/route.ts`
+- `apps/web/app/api/v1/configurations/[id]/publish/route.ts`
+- `apps/web/app/api/v1/configurations/[id]/review/route.ts`
+- `apps/web/app/api/v1/configurations/[id]/simulate/route.ts`
+- `apps/web/app/api/v1/configurations/[id]/supersede/route.ts`
+- `apps/web/app/api/v1/configurations/[id]/validate/route.ts`
+- `apps/web/app/api/v1/configurations/route.ts`
+- `apps/web/app/api/v1/contextual-assistance/route.ts`
+- `apps/web/app/api/v1/contract-drafts/route.ts`
+- `apps/web/app/api/v1/contract-templates/versions/[id]/publish/route.ts`
 - `apps/web/app/api/v1/contracts/route.ts`
-- `apps/web/app/api/v1/me/workspaces/route.ts`
-- `apps/web/app/api/v1/milestones/[id]/assurance/route.ts`
-- `apps/web/app/api/v1/organizations/route.ts`
-- `apps/web/app/api/v1/payment-eligibility/[id]/blockers/route.ts`
-- `apps/web/app/api/v1/tenants/route.ts`
-- `apps/web/app/api/v1/workspaces/route.ts`
-- `apps/web/app/execution/milestones/[id]/page.tsx`
+- `apps/web/app/api/v1/conversions/route.ts`
+- `apps/web/app/api/v1/counterparty-invitations/[id]/[action]/route.ts`
+- `apps/web/app/api/v1/counterparty-invitations/bulk/route.ts`
+- `apps/web/app/api/v1/counterparty-invitations/options/route.ts`
+- `apps/web/app/api/v1/counterparty-invitations/received/route.ts`
+- `apps/web/app/api/v1/counterparty-invitations/recover/route.ts`
+- `apps/web/app/api/v1/counterparty-invitations/route.ts`
+- `apps/web/app/api/v1/definition-of-done-packages/route.ts`
+- `apps/web/app/api/v1/execution-workspaces/route.ts`
+- `apps/web/app/api/v1/final-settlement-accounts/[id]/close/route.ts`
+- `apps/web/app/api/v1/final-settlement-accounts/route.ts`
+- `apps/web/app/api/v1/flows/route.ts`
+- `apps/web/app/api/v1/invitation-participation/[action]/route.ts`
+- `apps/web/app/api/v1/invitation-participation/route.ts`
+- `apps/web/app/api/v1/milestones/route.ts`
+- `apps/web/app/api/v1/notifications/route.ts`
+- `apps/web/app/api/v1/parties/route.ts`
+- `apps/web/app/api/v1/payment-eligibilities/route.ts`
+- `apps/web/app/api/v1/payment-eligibility/route.ts`
+- `apps/web/app/api/v1/payment-instructions/route.ts`
+- `apps/web/app/api/v1/performance-blueprints/route.ts`
+- `apps/web/app/api/v1/product-context/route.ts`
+- `apps/web/app/api/v1/providers/paystack/collections/route.ts`
+- `apps/web/app/api/v1/providers/paystack/customers/route.ts`
+- `apps/web/app/api/v1/providers/paystack/recipients/route.ts`
+- `apps/web/app/api/v1/providers/paystack/refunds/route.ts`
+- `apps/web/app/api/v1/providers/paystack/resolve-beneficiary/route.ts`
+- `apps/web/app/api/v1/providers/paystack/verify-collection/route.ts`
+- `apps/web/app/api/v1/providers/paystack/verify-transfer/route.ts`
+- `apps/web/app/api/v1/providers/paystack/virtual-accounts/route.ts`
+- `apps/web/app/api/v1/providers/status/route.ts`
+- `apps/web/app/api/v1/record-documents/route.ts`
+- `apps/web/app/api/v1/refund-requests/[id]/approve/route.ts`
+- `apps/web/app/api/v1/refund-requests/route.ts`
+- `apps/web/app/api/v1/release-requests/[id]/evaluate/route.ts`
+- `apps/web/app/api/v1/search/route.ts`
+- `apps/web/app/api/v1/workspaces/[id]/activate-context/route.ts`
+- `apps/web/app/approvals/page.tsx`
+- `apps/web/app/auth/[mode]/page.tsx`
+- `apps/web/app/clauses/[[...path]]/page.tsx`
+- `apps/web/app/completion-assurance/[[...path]]/page.tsx`
+- `apps/web/app/components/access-administration.tsx`
+- `apps/web/app/components/agreement-intake-preview.tsx`
+- `apps/web/app/components/app-navigation.tsx`
+- `apps/web/app/components/bootstrap-console.tsx`
+- `apps/web/app/components/brand-navigation.tsx`
+- `apps/web/app/components/business-icon.tsx`
+- `apps/web/app/components/configuration-console.tsx`
+- `apps/web/app/components/conversion-consent.tsx`
+- `apps/web/app/components/conversion-landing.tsx`
+- `apps/web/app/components/conversion-report.tsx`
+- `apps/web/app/components/conversion.css`
+- `apps/web/app/components/counterparty-invitations.tsx`
+- `apps/web/app/components/icon-reveal.tsx`
+- `apps/web/app/components/iconography.css`
+- `apps/web/app/components/invitation-recipient.tsx`
+- `apps/web/app/components/lead-form.tsx`
+- `apps/web/app/components/lifecycle-console.tsx`
+- `apps/web/app/components/lifecycle-records.tsx`
+- `apps/web/app/components/lookup-input.tsx`
+- `apps/web/app/components/persona-theme-provider.tsx`
+- `apps/web/app/components/persona-workspace-console.tsx`
+- `apps/web/app/components/product-carousel.tsx`
+- `apps/web/app/components/product-scenarios.tsx`
+- `apps/web/app/components/product-workspace-tools.tsx`
+- `apps/web/app/components/protected-shell.tsx`
+- `apps/web/app/components/record-view.tsx`
+- `apps/web/app/components/scoped-fetch.ts`
+- `apps/web/app/components/status-badge.tsx`
+- `apps/web/app/components/theme.tsx`
+- `apps/web/app/configuration/page.tsx`
+- `apps/web/app/contact/page.tsx`
+- `apps/web/app/contracts/[[...path]]/page.tsx`
+- `apps/web/app/conversions/page.tsx`
+- `apps/web/app/disputes/page.tsx`
+- `apps/web/app/enterprise-analytics/[[...path]]/page.tsx`
+- `apps/web/app/enterprise-intelligence/[[...path]]/page.tsx`
+- `apps/web/app/execution-orchestration/[[...path]]/page.tsx`
 - `apps/web/app/execution/page.tsx`
+- `apps/web/app/globals.css`
+- `apps/web/app/intelligence/page.tsx`
+- `apps/web/app/invitations/claim/page.tsx`
+- `apps/web/app/invitations/page.tsx`
+- `apps/web/app/layout.tsx`
+- `apps/web/app/legal/[[...section]]/page.tsx`
+- `apps/web/app/organization/[[...section]]/page.tsx`
 - `apps/web/app/page.tsx`
+- `apps/web/app/parties/[[...path]]/page.tsx`
+- `apps/web/app/performance-blueprint/[[...path]]/page.tsx`
+- `apps/web/app/performance-readiness/[[...path]]/page.tsx`
+- `apps/web/app/providers/page.tsx`
+- `apps/web/app/records/[type]/[id]/page.tsx`
+- `apps/web/app/robots.ts`
+- `apps/web/app/scenarios/page.tsx`
+- `apps/web/app/settings/[[...section]]/page.tsx`
+- `apps/web/app/settlement-assurance/[[...path]]/page.tsx`
+- `apps/web/app/settlement-execution/[[...path]]/page.tsx`
 - `apps/web/app/settlements/page.tsx`
-- `apps/web/lib/assurance-read-model.ts`
-- `apps/web/lib/assurapay-app.ts`
+- `apps/web/app/signature-packages/page.tsx`
+- `apps/web/app/workflow-intelligence/page.tsx`
+- `apps/web/app/workspace/[persona]/page.tsx`
+- `apps/web/lib/agent-configuration.ts`
+- `apps/web/lib/agent-runtime-app.ts`
+- `apps/web/lib/app-chrome.test.ts`
+- `apps/web/lib/approval-authority.test.ts`
+- `apps/web/lib/approval-authority.ts`
+- `apps/web/lib/authentication-routes.test.ts`
+- `apps/web/lib/configuration-app.ts`
+- `apps/web/lib/configuration-monitor.ts`
+- `apps/web/lib/contextual-assistance.ts`
+- `apps/web/lib/counterparty-invitations.test.ts`
+- `apps/web/lib/counterparty-invitations.ts`
+- `apps/web/lib/flow-app.ts`
+- `apps/web/lib/flow-relay-queue.postgres.test.ts`
+- `apps/web/lib/flow-relay-queue.ts`
+- `apps/web/lib/flow-relay-worker.test.ts`
+- `apps/web/lib/flow-relay-worker.ts`
+- `apps/web/lib/iconography.test.ts`
+- `apps/web/lib/iconography.ts`
+- `apps/web/lib/integration-readiness.test.ts`
+- `apps/web/lib/integration-readiness.ts`
+- `apps/web/lib/invitation-assistance.test.ts`
+- `apps/web/lib/invitation-client.test.ts`
+- `apps/web/lib/invitation-delivery.ts`
+- `apps/web/lib/lifecycle-actions.test.ts`
+- `apps/web/lib/lifecycle-actions.ts`
+- `apps/web/lib/marketing-app.ts`
+- `apps/web/lib/marketing-notifications.ts`
+- `apps/web/lib/marketing.test.ts`
+- `apps/web/lib/marketing.ts`
+- `apps/web/lib/performance-facts.test.ts`
+- `apps/web/lib/performance-facts.ts`
+- `apps/web/lib/persona-authentication.test.ts`
+- `apps/web/lib/persona-workspaces.test.ts`
+- `apps/web/lib/persona-workspaces.ts`
+- `apps/web/lib/personas.ts`
+- `apps/web/lib/product-configuration.ts`
+- `apps/web/lib/product-model.ts`
+- `apps/web/lib/protected-page.ts`
+- `apps/web/lib/provider-events.postgres.test.ts`
+- `apps/web/lib/provider-events.test.ts`
+- `apps/web/lib/provider-events.ts`
+- `apps/web/lib/provider-operations.test.ts`
+- `apps/web/lib/provider-operations.ts`
+- `apps/web/lib/provider-webhook.ts`
+- `apps/web/lib/public-boundaries.test.ts`
+- `apps/web/lib/record-documents.ts`
+- `apps/web/lib/record-route.ts`
+- `apps/web/lib/route-coverage.test.ts`
 - `apps/web/lib/route-permissions.test.ts`
 - `apps/web/lib/route-permissions.ts`
-- `docs/governance/execution-ledger/34fb3610d9d1-persistence.domain-store-durability.json`
-- `docs/governance/execution-ledger/57053fa298cc-persistence.domain-store-durability.json`
-- `docs/governance/execution-ledger/60602ed2dee4-persistence.domain-store-durability.json`
-- `docs/governance/execution-ledger/812ccd443fc4-persistence.domain-store-durability.json`
+- `apps/web/lib/server-conversion.ts`
+- `apps/web/lib/service-errors.test.ts`
+- `apps/web/lib/service-errors.ts`
+- `apps/web/lib/settlement-facts.test.ts`
+- `apps/web/lib/settlement-facts.ts`
+- `apps/web/lib/trust-app.ts`
+- `apps/web/lib/unified-product.postgres.test.ts`
+- `apps/web/package.json`
+- `apps/web/src/components/assurapay/AssuraPayLanding.tsx`
+- `apps/web/src/components/assurapay/AssuraPayTemplateCarousel.tsx`
+- `apps/web/src/components/assurapay/IntakeParser.tsx`
+- `apps/web/src/components/assurapay/templates.ts`
+- `config/supabase-project.json`
+- `docs/DATA_SCHEMA.md`
+- `docs/ENGINE_CATALOG.md`
+- `docs/evidence/release-iconography/local-audit.json`
+- `docs/evidence/release-iconography/local-desktop.png`
+- `docs/evidence/release-iconography/local-mobile.png`
+- `docs/evidence/release-iconography/preview-audit.json`
+- `docs/evidence/release-iconography/preview-desktop.png`
+- `docs/evidence/release-iconography/preview-mobile.png`
+- `docs/evidence/release-iconography/source-provenance.json`
+- `docs/evidence/unified-product/after-landing-desktop.png`
+- `docs/evidence/unified-product/after-landing-mobile.png`
+- `docs/evidence/unified-product/before-landing.png`
+- `docs/evidence/unified-product/public-build-audit.json`
+- `docs/governance/execution-ledger/1ef37f36afd2-runtime.migration-directory.json`
+- `docs/governance/execution-ledger/1ef37f36afd2-trust.supabase-authentication.json`
+- `docs/governance/execution-ledger/319a74ed4321-delivery.auth-runtime-remediation.json`
+- `docs/governance/execution-ledger/5bd647999b93-delivery.release-iconography.json`
+- `docs/governance/execution-ledger/6be35a49f408-delivery.unified-product-experience.json`
+- `docs/governance/execution-ledger/975b57353213-delivery.auth-runtime-remediation.json`
 - `docs/governance/execution-ledger/INDEX.md`
-- `docs/governance/execution-ledger/a0d6e74c5c05-persistence.domain-store-durability.json`
-- `docs/governance/execution-ledger/ae0fa3da4470-persistence.domain-store-durability.json`
-- `docs/governance/execution-ledger/ba4c0e4f6936-persistence.domain-store-durability.json`
-- `docs/governance/execution-ledger/c0c9ef653189-persistence.domain-store-durability.json`
+- `docs/governance/execution-ledger/SUPABASE_PROVISIONING_2026-12-05.md`
+- `docs/governance/execution-ledger/adfbfa9d1bb2-delivery.repository-harmonization.json`
+- `docs/governance/execution-ledger/b8b7c4757388-delivery.counterparty-onboarding.json`
+- `docs/governance/execution-ledger/c640ad5c9467-delivery.unified-product-experience.json`
+- `docs/governance/execution-ledger/f0d2f612e8db-delivery.counterparty-onboarding.json`
+- `docs/governance/execution-ledger/f3641cb94ffc-delivery.repository-harmonization.json`
+- `docs/governance/execution-ledger/fd54a129acf5-delivery.release-iconography.json`
 - `docs/governance/reos/capability-registry.json`
 - `docs/governance/reos/generated/CERTIFICATION_REPORT.md`
 - `docs/governance/reos/generated/DEPENDENCY_RESOLUTION.md`
@@ -55,115 +252,137 @@
 - `docs/governance/reos/generated/execution-manifest.json`
 - `docs/governance/reos/generated/execution-report.json`
 - `docs/governance/reos/generated/forensics.json`
-- `docs/persistence/DOMAIN_STORE_RETIREMENT.md`
-- `docs/persistence/DURABILITY_GAP_ANALYSIS.md`
-- `packages/agent-runtime/package.json`
-- `packages/agent-runtime/src/agent-runtime.test.ts`
+- `docs/operations/SUPABASE_REMEDIATION.md`
+- `docs/operations/supabase-migration-plan.json`
+- `docs/product/COUNTERPARTY_ONBOARDING.md`
+- `docs/product/HARMONIZATION_REPORT.md`
+- `docs/product/IMPLEMENTATION_ROADMAP.md`
+- `docs/product/RC1_GAP_MATRIX.md`
+- `docs/product/RELEASE_ICONOGRAPHY_CERTIFICATION.md`
+- `docs/product/UNIFIED_PRODUCT_IMPLEMENTATION.md`
+- `docs/security/SUPABASE_AUTHENTICATION.md`
+- `e2e/authentication.ts`
+- `e2e/browser-app-chrome-e2e.spec.ts`
+- `e2e/browser-approvals-e2e.spec.ts`
+- `e2e/browser-auth-e2e.spec.ts`
+- `e2e/browser-financial-reads-e2e.spec.ts`
+- `e2e/browser-flow-relay-e2e.spec.ts`
+- `e2e/browser-invitation-public.spec.ts`
+- `e2e/browser-landing-e2e.spec.ts`
+- `e2e/browser-landing-interactions.spec.ts`
+- `e2e/browser-lifecycle-preview.spec.ts`
+- `e2e/browser-persona-workspace-e2e.spec.ts`
+- `e2e/browser-product-workspace-e2e.spec.ts`
+- `e2e/browser-record-page-e2e.spec.ts`
+- `landing-page.html`
+- `next.config.js`
+- `package.json`
 - `packages/agent-runtime/src/index.ts`
-- `packages/agent-runtime/src/persisted-contracts.test.ts`
+- `packages/agent-runtime/src/registration.ts`
+- `packages/agent-runtime/src/workspace-policy.test.ts`
+- `packages/agreement-creation/package.json`
+- `packages/agreement-creation/src/agreement-creation.test.ts`
+- `packages/agreement-creation/src/counterparty-invitations.test.ts`
+- `packages/agreement-creation/src/counterparty-invitations.ts`
 - `packages/agreement-creation/src/index.ts`
-- `packages/agreement-intelligence/package.json`
-- `packages/agreement-intelligence/src/index.ts`
-- `packages/agreement-intelligence/src/persisted-contracts.test.ts`
+- `packages/agreement-creation/src/invitation-token.ts`
+- `packages/configuration/README.md`
+- `packages/configuration/package.json`
+- `packages/configuration/src/configuration.test.ts`
+- `packages/configuration/src/index.ts`
 - `packages/database-testing/package.json`
-- `packages/database-testing/src/durability-coverage.test.ts`
-- `packages/database-testing/src/migrations.postgres.test.ts`
+- `packages/database-testing/src/audit-role.postgres.test.ts`
+- `packages/database-testing/src/counterparty-invitations.postgres.test.ts`
+- `packages/database-testing/src/hosted-compatibility.postgres.test.ts`
 - `packages/database-testing/src/money-integrality.postgres.test.ts`
-- `packages/database-testing/src/schema-ownership.postgres.test.ts`
+- `packages/database-testing/src/postgres-store.postgres.test.ts`
 - `packages/database-testing/src/store-boundary.postgres.test.ts`
-- `packages/database-testing/src/wave5-batch-b-repository.postgres.test.ts`
-- `packages/database-testing/src/wave5-batch-c-repository.postgres.test.ts`
-- `packages/database-testing/src/wave5-batch-d-repository.postgres.test.ts`
-- `packages/database-testing/src/wave6-batch-f-repository.postgres.test.ts`
-- `packages/database-testing/src/wave6-batch-g-repository.postgres.test.ts`
-- `packages/database-testing/src/wave6-batch-h-repository.postgres.test.ts`
-- `packages/database-testing/src/wave6-batch-i-repository.postgres.test.ts`
-- `packages/database-testing/src/wave6-batch-k-repository.postgres.test.ts`
 - `packages/database-testing/src/wave6-batch-l-repository.postgres.test.ts`
-- `packages/database-testing/src/wave6-batch-m-repository.postgres.test.ts`
-- `packages/database-testing/src/wave6-workspace-bootstrap.postgres.test.ts`
-- `packages/database/src/batch-f-repository.ts`
-- `packages/database/src/batch-g-repository.ts`
-- `packages/database/src/batch-h-repository.ts`
-- `packages/database/src/batch-i-repository.ts`
-- `packages/database/src/batch-k-repository.ts`
 - `packages/database/src/batch-l-repository.ts`
-- `packages/database/src/batch-m-repository.ts`
-- `packages/database/src/domain-repository.test.ts`
-- `packages/database/src/domain-store-environment.test.ts`
-- `packages/database/src/domain-store-environment.ts`
-- `packages/database/src/index.ts`
 - `packages/database/src/migrations.ts`
+- `packages/database/src/postgres-client.test.ts`
+- `packages/database/src/postgres-client.ts`
 - `packages/database/src/postgres-store.ts`
-- `packages/database/src/schema-ownership.test.ts`
-- `packages/database/src/schema-ownership.ts`
-- `packages/domain-contracts/src/batch-c.ts`
-- `packages/domain-contracts/src/batch-g.ts`
-- `packages/domain-contracts/src/batch-h.ts`
-- `packages/domain-contracts/src/batch-i.ts`
-- `packages/domain-contracts/src/batch-k.ts`
-- `packages/domain-contracts/src/batch-l.ts`
-- `packages/domain-contracts/src/batch-m.ts`
-- `packages/domain-contracts/src/index.ts`
-- `packages/domain/src/index.ts`
-- `packages/domain/src/seed-data.ts`
-- `packages/domain/src/services/assurapay-service.test.ts`
-- `packages/domain/src/services/assurapay-service.ts`
-- `packages/domain/src/services/batch2-remediation.test.ts`
-- `packages/domain/src/services/batch4-extensions.test.ts`
-- `packages/domain/src/services/batch4-intelligence.test.ts`
-- `packages/domain/src/services/intelligence-foundation.test.ts`
-- `packages/domain/src/services/kpi-formula-validator.ts`
-- `packages/domain/src/services/settlement-assurance.test.ts`
+- `packages/database/src/rls-certification.ts`
+- `packages/database/src/transaction-concurrency.test.ts`
+- `packages/database/src/trust-store.ts`
 - `packages/domain/src/trust-foundation.e2e.test.ts`
-- `packages/enterprise-analytics/package.json`
-- `packages/enterprise-analytics/src/persisted-contracts.test.ts`
-- `packages/enterprise-intelligence/package.json`
-- `packages/enterprise-intelligence/src/persisted-contracts.test.ts`
-- `packages/governance-core/package.json`
-- `packages/governance-core/src/persisted-contracts.test.ts`
+- `packages/identity/src/credential-login.test.ts`
+- `packages/identity/src/identity.test.ts`
+- `packages/identity/src/index.ts`
+- `packages/identity/src/supabase-auth.test.ts`
+- `packages/identity/src/supabase-auth.ts`
+- `packages/identity/src/verification.test.ts`
+- `packages/notifications/package.json`
+- `packages/notifications/src/index.ts`
+- `packages/notifications/src/invitation-delivery.test.ts`
+- `packages/notifications/src/marketing-template.test.ts`
+- `packages/notifications/src/notification-retry.test.ts`
+- `packages/notifications/src/resend-transport.ts`
+- `packages/notifications/src/resend-webhook.test.ts`
+- `packages/notifications/src/resend-webhook.ts`
+- `packages/notifications/src/sms-transport.ts`
+- `packages/notifications/src/templates.ts`
+- `packages/notifications/src/transport.ts`
+- `packages/organizations/src/counterparty-boundary.test.ts`
 - `packages/organizations/src/index.ts`
-- `packages/organizations/src/organizations.test.ts`
-- `packages/performance-readiness/package.json`
-- `packages/performance-readiness/src/persisted-contracts.test.ts`
-- `packages/reos/src/index.ts`
-- `packages/reos/src/ledger.ts`
-- `packages/reos/src/reos.governance.test.ts`
-- `packages/reos/src/reos.persistence.test.ts`
-- `packages/reos/src/stages/forensics.ts`
-- `packages/reos/src/types.ts`
-- `packages/reos/src/validators/persistence.ts`
+- `packages/parties/src/index.ts`
+- `packages/permissions/src/catalogue.ts`
+- `packages/permissions/src/invitation-permissions.test.ts`
+- `packages/reos/src/reos.integration.test.ts`
+- `packages/runtime/src/config.test.ts`
+- `packages/runtime/src/config.ts`
+- `packages/runtime/src/migrations-directory.test.ts`
+- `packages/runtime/src/migrations-directory.ts`
+- `packages/runtime/src/persistence-runtime.postgres.test.ts`
+- `packages/runtime/src/persistence-runtime.ts`
+- `packages/settlement-execution/src/index.ts`
+- `packages/settlement-execution/src/paystack-webhook.test.ts`
+- `packages/settlement-execution/src/paystack-webhook.ts`
+- `packages/settlement-execution/src/paystack.test.ts`
+- `packages/settlement-execution/src/paystack.ts`
+- `packages/settlement-execution/src/performance-assurance-gateway.test.ts`
+- `packages/settlement-execution/src/performance-assurance-gateway.ts`
+- `packages/settlement-execution/src/refund-policy.test.ts`
+- `packages/settlement-execution/src/refund-policy.ts`
+- `packages/settlement-execution/src/settlement-execution.non-custody.test.ts`
+- `packages/settlement-execution/src/settlement-execution.test.ts`
+- `packages/shared/src/index.ts`
+- `packages/shared/src/supabase-project.test.ts`
+- `packages/shared/src/supabase-project.ts`
+- `playwright.config.ts`
+- `playwright.workflow.config.ts`
 - `pnpm-lock.yaml`
-- `supabase/migrations/202608110003_wave5_close_batch_c_gaps.sql`
-- `supabase/migrations/202608110007_close_settlement_closure_gaps.sql`
-- `supabase/migrations/202608110008_workspace_scoped_references.sql`
-- `supabase/migrations/202608110009_wave6_batch_g_performance_readiness.sql`
-- `supabase/migrations/202608110010_tenant_scoped_unique_keys.sql`
-- `supabase/migrations/202608110011_wave6_batch_h_governance_core.sql`
-- `supabase/migrations/202608110012_wave6_batch_i_agreement_intelligence.sql`
-- `supabase/migrations/202608110013_workspace_slug_is_tenant_scoped.sql`
-- `supabase/migrations/202608110014_wave6_batch_k_enterprise_intelligence.sql`
-- `supabase/migrations/202608110015_wave6_batch_l_enterprise_analytics.sql`
-- `supabase/migrations/202608110016_retire_trust_compatibility_tables.sql`
-- `supabase/migrations/202608110017_wave6_batch_m_agent_runtime.sql`
-- `supabase/migrations/202608110018_money_columns_refuse_fractional_amounts.sql`
-- `supabase/migrations/202608110019_retire_dead_legacy_tables.sql`
+- `scripts/persona-authentication.mjs`
+- `scripts/provision-persona-tester.mjs`
+- `scripts/release-certification.test.ts`
+- `scripts/release-certification.ts`
+- `scripts/run-migrations.js`
+- `scripts/run-migrations.test.ts`
+- `scripts/run-migrations.ts`
+- `scripts/verify-runtime-package.mjs`
+- `scripts/verify-runtime-package.test.ts`
+- `supabase/migrations/20261204214521_governed_product_configuration.sql`
+- `supabase/migrations/20261205164033_counterparty_invitation_onboarding.sql`
+- `supabase/migrations/20261205212703_server_only_data_api_boundary.sql`
+- `tsconfig.json`
+- `vitest.config.ts`
+- `vitest.postgres.config.ts`
 
 ## Validation
 
 | Validator | Result | Checked | Errors | Warnings |
 | --- | --- | --- | --- | --- |
-| architecture | pass | 250 | 0 | 0 |
-| dependencies | pass | 27 | 0 | 2 |
-| security | pass | 298 | 0 | 0 |
-| execution-contract | pass | 119 | 0 | 2 |
+| architecture | pass | 327 | 0 | 0 |
+| dependencies | pass | 32 | 0 | 2 |
+| security | pass | 494 | 0 | 0 |
+| execution-contract | pass | 326 | 0 | 1 |
 
 ### Findings
 
 - **warning** `dependency/unused-declaration` (apps/web/package.json) — apps/web declares @assurapay/domain but never imports it.
 - **warning** `dependency/unused-declaration` (packages/domain/package.json) — packages/domain declares @assurapay/shared but never imports it.
-- **warning** `contract/tests-not-updated` (packages/agreement-creation/src) — packages/agreement-creation has modified source but no modified tests in this change.
-- **warning** `contract/tests-not-updated` (packages/domain-contracts/src) — packages/domain-contracts has modified source but no modified tests in this change.
+- **warning** `contract/tests-not-updated` (packages/parties/src) — packages/parties has modified source but no modified tests in this change.
 
 ## Governance
 
@@ -175,18 +394,22 @@ No newly introduced violations.
 
 **PASSED** — every certification gate is green.
 
-## Remaining backlog (0)
+## Remaining backlog (3)
 
-Backlog empty.
+| Capability | Status | Executable | Blocked by |
+| --- | --- | --- | --- |
+| engine:06 | partial | yes |  |
+| engine:09 | partial | yes |  |
+| engine:10 | partial | no | engine:09 |
 
 ## Recommended next capability
 
-None available.
+`engine:06` — Engine 06 — Counterparty & Transaction Risk
 
 ## Ledger
 
-Recorded as `57053fa298cc-persistence.domain-store-durability` in `docs/governance/execution-ledger/`.
+Recorded as `319a74ed4321-delivery.auth-runtime-remediation` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`57053fa298cc68a5834d5a16439d4d8dfe34b80a`
+`319a74ed4321107fb26d18e465f7c72550665ff8`

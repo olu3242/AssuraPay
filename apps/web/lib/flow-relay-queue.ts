@@ -93,6 +93,7 @@ export class DurableFlowRelayQueue {
                SELECT candidate.tenant_id, candidate.workspace_id
                  FROM flow_relay_queue AS candidate
                 WHERE candidate.due_at IS NOT NULL
+                  AND candidate.due_at <= now()
                   AND candidate.state <> 'DEAD_LETTERED'
                   AND (candidate.leased_until IS NULL OR candidate.leased_until < now())
                   AND (candidate.next_attempt_at IS NULL OR candidate.next_attempt_at <= now())
@@ -119,10 +120,10 @@ export class DurableFlowRelayQueue {
    * `due_at` survives, so the worker returns to it. Clearing unconditionally is the bug this
    * condition exists to prevent, and it is the kind that only shows up under load.
    */
-  async complete(claim: ClaimedWorkspace): Promise<void> {
+  async complete(claim: ClaimedWorkspace, nextDueAt?: string): Promise<void> {
     await this.sql`
       UPDATE flow_relay_queue
-         SET due_at = CASE WHEN enqueued_seq = ${claim.claimedSeq}::bigint THEN NULL ELSE due_at END,
+         SET due_at = CASE WHEN enqueued_seq = ${claim.claimedSeq}::bigint THEN ${nextDueAt ?? null}::timestamptz ELSE due_at END,
              attempts = 0,
              next_attempt_at = NULL,
              last_error = NULL,

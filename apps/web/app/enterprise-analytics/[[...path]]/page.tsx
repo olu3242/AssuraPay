@@ -1,3 +1,7 @@
+import {
+  requirePageIdentity,
+  withPageIdentity,
+} from '../../../lib/protected-page';
 /**
  * Portfolio — a section of the application, described in the user's language.
  *
@@ -11,19 +15,38 @@
  */
 
 const SECTIONS = [
-        { title: 'Payment patterns', detail: 'How money has moved across the portfolio over time.' },
-        { title: 'Counterparty performance', detail: 'How reliably each party has delivered and been paid.' },
-        { title: 'Portfolio view', detail: 'Exposure and concentration across everything in flight.' },
-        { title: 'Renewals', detail: 'Agreements coming to an end, and the relationship behind each.' },
-        { title: 'Recommendations', detail: 'Suggested actions, each pending a human decision.' },
+  {
+    title: 'Payment patterns',
+    detail: 'How money has moved across the portfolio over time.',
+  },
+  {
+    title: 'Counterparty performance',
+    detail: 'How reliably each party has delivered and been paid.',
+  },
+  {
+    title: 'Portfolio view',
+    detail: 'Exposure and concentration across everything in flight.',
+  },
+  {
+    title: 'Renewals',
+    detail: 'Agreements coming to an end, and the relationship behind each.',
+  },
+  {
+    title: 'Recommendations',
+    detail: 'Suggested actions, each pending a human decision.',
+  },
 ] as const;
 
-export default function PortfolioPage() {
+async function PortfolioPage() {
   return (
     <main className="shell">
       <p className="eyebrow">Portfolio</p>
       <h1>Patterns across agreements and counterparties</h1>
-      <p className="lead">Every model behind these figures is registered and monitored. A recommendation is never acted on by itself — it waits for a person to decide.</p>
+      <p className="lead">
+        Every model behind these figures is registered and monitored. A
+        recommendation is never acted on by itself — it waits for a person to
+        decide.
+      </p>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>
@@ -35,3 +58,5 @@ export default function PortfolioPage() {
     </main>
   );
 }
+
+export default withPageIdentity(PortfolioPage);

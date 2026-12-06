@@ -2,6 +2,28 @@
 
 The roadmap advances AssuraPay through the maturity gates defined in `EXECUTION_ASSURANCE_MATURITY_MODEL.md`.
 
+## Gap implementation — December 4, 2026
+
+The historical stage labels below are planning milestones. Current source includes durable PostgreSQL repositories, Supabase credential authentication, protected lifecycle forms, Paystack sandbox adapters, Resend delivery and durable callback processing.
+
+See [HARMONIZATION_REPORT.md](HARMONIZATION_REPORT.md) for the FP01–FP08 implementation, validation boundaries, required credentials and remaining release conditions. Source implementation is distinct from live provider and production certification.
+
+The approved Supabase target is `https://gpqetmxkwrgntbfoyabr.supabase.co`; connected accounts currently lack access. Paystack and Resend remain unconfigured without their secrets and verified accounts. The collection-bound refund policy is now implemented with independent approval and durable single-use consumption. Institutional custody, sovereign settlement, full authenticated buyer/seller browser certification and production recovery drills remain open. Live payments are disabled.
+
+The main browser gate uses a dedicated Supabase test project with SMTP routed to Mailpit. It reads the actual confirmation email and follows the provider verification link. Local UI preview and disposable PostgreSQL testing do not substitute for that gate.
+
+## Unified product and conversion phase
+
+See [UNIFIED_PRODUCT_IMPLEMENTATION.md](UNIFIED_PRODUCT_IMPLEMENTATION.md) for B01–B10, CF01–CF10 and CV01–CV10, the six product groups, eight persona themes, versioned configuration, private scenario illustrations and conversion funnel. The public landing is for acquisition; internal architecture and operating workspaces require sign-in. Reviewed configuration remains bounded by canonical domain controls.
+
+## Release and iconography — December 5, 2026
+
+See [RELEASE_ICONOGRAPHY_CERTIFICATION.md](RELEASE_ICONOGRAPHY_CERTIFICATION.md) for RC01–RC08, IC01–IC10, the exact CI failure and Vercel naming mismatch. Public Preview readiness does not establish hosted identity or provider certification.
+
+## Counterparty invitation — December 5, 2026
+
+Counterparty Invitation & Onboarding is implemented in source using canonical identity, agreement, Party, notification and governed-record services. See [COUNTERPARTY_ONBOARDING.md](COUNTERPARTY_ONBOARDING.md) for INV01–INV10 and the fourteen-criterion evidence tracker. The SMS provider interface is implemented; adapter selection is deferred by user decision. Hosted Supabase/Mailpit journeys, actual Resend/SMS delivery and hosted migration remain release gates.
+
 ## Stage 1 — Execution Assurance Prototype
 
 **Status: Functionally proven; hardening continues.**

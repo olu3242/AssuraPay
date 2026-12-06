@@ -6,6 +6,7 @@
   "dependencies": {
     "@assurapay/database": "workspace:*",
     "@assurapay/shared": "workspace:*",
-    "nodemailer": "^10.6.1"
+    "nodemailer": "^10.6.1",
+    "svix": "2.11.2"
   }
 }

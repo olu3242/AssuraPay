@@ -1,9 +1,27 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { paystackConfiguration } from './paystack';
+
+describe('provider activation preserves non-custody', () => {
+  it('cannot activate live merchant-balance payments without institutional certification', () => {
+    expect(() =>
+      paystackConfiguration({
+        PAYMENT_MODE: 'live',
+        PAYSTACK_SECRET_KEY: 'sk_live_forbidden',
+        LIVE_PAYMENTS_ENABLED: 'true',
+      }),
+    ).toThrow('LIVE_PAYMENTS_NOT_AUTHORIZED');
+  });
+});
 import { InMemoryTrustStore } from '@assurapay/database';
 import type { TrustPersistence } from '@assurapay/shared';
-import { PaymentExecutionEngine, ReconciliationLedgerEngine } from './index';
+import {
+  PaymentExecutionEngine,
+  ReconciliationLedgerEngine,
+  RefundPolicyService,
+  FinancialApprovalAuthorityEngine,
+} from './index';
 
 // CLAUDE.md hard constraint 1: "No custody, ever." Every PR touching money-movement
 // logic must assert no code path calls a hold-funds primitive that isn't the
@@ -22,8 +40,79 @@ const c = {
 };
 
 describe('non-custody constraint', () => {
+  it('returns funds only through the original collection provider and records no internal balance', async () => {
+    const store = new InMemoryTrustStore();
+    await store.append('providerOperations', {
+      id: 'collection',
+      workspaceId: 'w',
+      operation: 'collections',
+      reference: 'original',
+    });
+    const instructions: unknown[] = [];
+    const refunds = new RefundPolicyService(store, {
+      verifyCollection: async () => ({
+        status: 'success',
+        currency: 'NGN',
+        amount: 10000,
+      }),
+      refund: async (input) => {
+        instructions.push(input);
+        return { id: 81, status: 'pending' };
+      },
+    });
+    const request = await refunds.create(c, {
+      collectionReference: 'original',
+      amountMinor: 1000,
+      currency: 'NGN',
+      reason: 'Return to payer',
+      ...{
+        workspaceId: 'attacker',
+        status: 'APPROVED',
+        approvedBy: 'attacker',
+      },
+    });
+    expect(request.workspaceId).toBe('w');
+    expect(request.status).toBe('REQUESTED');
+    await refunds.approve({ ...c, actorUserId: 'independent' }, request.id);
+    expect(await refunds.submit(c, request.id)).toMatchObject({
+      status: 'SUBMITTED',
+    });
+    expect(instructions).toEqual([
+      {
+        transactionReference: 'original',
+        amountMinor: 1000,
+        currency: 'NGN',
+        reason: 'Return to payer',
+      },
+    ]);
+    expect(await store.list('ledgerEntries')).toEqual([]);
+  });
+  it('snapshots the effective approval policy without weakening independent approval', async () => {
+    const store = new InMemoryTrustStore();
+    const engine = new FinancialApprovalAuthorityEngine(store, async () => ({
+      id: 'reviewed-config',
+      workspaceId: 'w',
+      currency: 'NGN',
+      minAmountMinor: 0,
+      maxAmountMinor: 100000,
+      requiredApprovals: 2,
+      createdAt: new Date().toISOString(),
+    }));
+    const authorization = await engine.requestAuthorization(c, {
+      releaseRequestId: 'release',
+      amountMinor: 10000,
+      currency: 'NGN',
+    });
+    expect(authorization.requiredApprovals).toBe(2);
+    await expect(
+      engine.approve(c, { id: authorization.id, rationale: 'Self approval' }),
+    ).rejects.toThrow('SEGREGATION_OF_DUTIES_VIOLATION');
+  });
   it('defines no local hold/custody/debit/credit/transfer/withdraw primitive of its own', () => {
-    const source = readFileSync(resolve('packages/settlement-execution/src/index.ts'), 'utf8');
+    const source = readFileSync(
+      resolve('packages/settlement-execution/src/index.ts'),
+      'utf8',
+    );
     for (const forbidden of [
       /\bholdFunds\s*\(/i,
       /\btakeCustody\s*\(/i,
@@ -48,9 +137,13 @@ describe('non-custody constraint', () => {
       currency: 'NGN',
       authorized: true,
     });
-    await expect(noGateway.submit(c, draft.id)).rejects.toThrow('PAYMENT_PROVIDER_GATEWAY_REQUIRED');
+    await expect(noGateway.submit(c, draft.id)).rejects.toThrow(
+      'PAYMENT_PROVIDER_GATEWAY_REQUIRED',
+    );
     expect(
-      (await s.list<{ id: string; status: string }>('paymentInstructions')).find((x) => x.id === draft.id)?.status,
+      (
+        await s.list<{ id: string; status: string }>('paymentInstructions')
+      ).find((x) => x.id === draft.id)?.status,
     ).toBe('DRAFT');
 
     const rejectingGateway = new PaymentExecutionEngine(s, {
@@ -61,9 +154,13 @@ describe('non-custody constraint', () => {
         return { status: 'PENDING' as const };
       },
     });
-    await expect(rejectingGateway.submit(c, draft.id)).rejects.toThrow('PROVIDER_REJECTED_PAYMENT');
+    await expect(rejectingGateway.submit(c, draft.id)).rejects.toThrow(
+      'PROVIDER_REJECTED_PAYMENT',
+    );
     expect(
-      (await s.list<{ id: string; status: string }>('paymentInstructions')).find((x) => x.id === draft.id)?.status,
+      (
+        await s.list<{ id: string; status: string }>('paymentInstructions')
+      ).find((x) => x.id === draft.id)?.status,
     ).toBe('FAILED');
   });
 

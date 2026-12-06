@@ -1,0 +1,423 @@
+.business-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  max-width: 100%;
+  color: inherit;
+  pointer-events: none;
+}
+.icon-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.icon-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.icon-persona {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.8rem;
+  background: var(--ap-persona-soft, var(--ap-soft));
+  color: var(--ap-accent-text, var(--ap-primary));
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+.icon-feature {
+  display: inline-grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  background: var(--ap-light-blue);
+  color: var(--ap-primary);
+}
+.icon-chevron {
+  margin-inline-start: auto;
+  transition: transform 180ms ease;
+}
+details[open] > summary > .icon-chevron {
+  transform: rotate(180deg);
+}
+.icon-reveal-root {
+  display: contents;
+}
+.icon-visible {
+  animation: icon-entrance 380ms ease both;
+  animation-delay: var(--icon-delay, 0ms);
+}
+.product-carousel .icon-feature {
+  animation: icon-entrance 220ms ease both;
+}
+.icon-processing {
+  animation: icon-rotation 1.1s linear infinite;
+}
+.icon-confirmation {
+  animation: icon-confirmation 220ms ease both;
+}
+.icon-attention {
+  animation: icon-attention 500ms ease 1;
+}
+.icon-assistance:hover > .business-icon {
+  animation: icon-confirmation 250ms ease 1;
+}
+.icon-financial-approval,
+.icon-financial-approval .business-icon {
+  animation: none !important;
+  transition: none !important;
+}
+.icon-input {
+  position: relative;
+  min-width: 0;
+}
+.icon-input > .business-icon {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ap-muted);
+}
+.icon-input input {
+  padding-inline-start: 2.5rem !important;
+  width: 100%;
+  min-width: 0;
+}
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  background: #e2e8f0;
+  color: #334155;
+  white-space: normal;
+}
+.status-badge[data-status-kind='draft'] {
+  background: #e2e8f0;
+  color: #334155;
+}
+.status-badge[data-status-kind='pending'] {
+  background: #fef3c7;
+  color: #92400e;
+}
+.status-badge[data-status-kind='processing'] {
+  background: #dbeafe;
+  color: #1e40af;
+}
+.status-badge[data-status-kind='verified'],
+.status-badge[data-status-kind='approved'],
+.status-badge[data-status-kind='settled'] {
+  background: #d1fae5;
+  color: #065f46;
+}
+.status-badge[data-status-kind='restricted'] {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+.status-badge[data-status-kind='exception'] {
+  background: #ffedd5;
+  color: #9a3412;
+}
+.status-badge[data-status-kind='blocked'],
+.status-badge[data-status-kind='rejected'] {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.conversion-nav summary,
+.conversion-industries summary,
+.conversion-faq summary {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  list-style: none;
+}
+.conversion-nav summary::-webkit-details-marker,
+.conversion-industries summary::-webkit-details-marker,
+.conversion-faq summary::-webkit-details-marker {
+  display: none;
+}
+.conversion-nav .button,
+.conversion-actions .button,
+.outcome-card .button,
+.conversion-final .button,
+.conversion-pricing .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.conversion-nav .button > .business-icon {
+  width: 1rem;
+  height: 1rem;
+}
+.conversion-benefits article > .icon-feature {
+  margin-bottom: 1rem;
+}
+.conversion-preview li > span > .business-icon {
+  width: 1rem;
+  height: 1rem;
+}
+.conversion-journey article > .icon-feature {
+  margin-bottom: 1rem;
+}
+.conversion-industries summary > .business-icon:first-child {
+  color: var(--ap-primary);
+}
+.conversion-mobile-menu summary > .business-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.product-sidebar summary,
+.config-menu button,
+.product-toolbar a,
+.product-toolbar button,
+.tabs button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.product-sidebar details > a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.app-navigation nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+@keyframes icon-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes icon-entrance {
+  from {
+    opacity: 0.2;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes icon-confirmation {
+  from {
+    transform: scale(0.88);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes icon-attention {
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+@media (max-width: 700px) {
+  .icon-heading {
+    gap: 0.5rem;
+  }
+  .icon-persona {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .conversion-nav .button > .business-icon {
+    display: none;
+  }
+  .conversion-nav summary {
+    gap: 0.3rem;
+  }
+  .app-navigation nav a > .business-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .business-icon,
+  .icon-visible,
+  .icon-processing,
+  .icon-confirmation,
+  .icon-attention,
+  .icon-persona,
+  .icon-chevron,
+  .icon-feature {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+.carousel-dot {
+  display: block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.product-carousel__controls button {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: center;
+}
+.workspace-switcher a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.conversion-mobile-menu > summary {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  justify-content: center;
+}
+@media (max-width: 400px) {
+  .conversion-mobile-menu .menu-label {
+    display: none;
+  }
+}
+
+.conversion-nav > div > a:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+@media (max-width: 700px) {
+  .conversion-nav > div > a:not(.button) > .business-icon {
+    display: none;
+  }
+  .conversion-nav .button--primary,
+  .conversion-nav > div > a:not(.button) {
+    font-size: 14px;
+  }
+}
+@media (max-width: 400px) {
+  .conversion-nav > div {
+    gap: 2px;
+  }
+}
+
+@media (max-width: 400px) {
+  .conversion-nav > div > a:not(.button) {
+    display: none;
+  }
+}
+
+.invitation-console {
+  margin-block: 2rem;
+}
+.invitation-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 50rem;
+  padding-block: 1rem;
+}
+.invitation-form fieldset {
+  display: grid;
+  gap: 0.65rem;
+  border: 1px solid var(--ap-line);
+  padding: 1rem;
+  border-radius: 0.8rem;
+  min-width: 0;
+}
+.invitation-form label {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.invitation-form input,
+.invitation-form select,
+.invitation-form textarea {
+  width: 100%;
+  min-width: 0;
+  font-size: 1rem;
+}
+.invitation-metrics {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  padding-block: 1rem;
+}
+.invitation-metrics dd {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.invitation-list {
+  display: grid;
+  gap: 1rem;
+}
+.invitation-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-block: 1rem;
+}
+.invitation-actions .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.invitation-landing {
+  max-width: 76rem;
+  padding: 4rem 5vw;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2rem;
+}
+.invitation-intro h1 {
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  line-height: 1.06;
+  color: var(--ap-accent-text);
+}
+.invitation-summary {
+  align-self: start;
+}
+.invitation-review {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.invitation-review textarea {
+  display: block;
+  width: 100%;
+  margin-block: 0.75rem;
+}
+.invitation-terms {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  line-height: 1.7;
+  padding: 1.25rem;
+  background: var(--ap-soft);
+  border-radius: 0.75rem;
+}
+.invitation-fingerprint {
+  overflow-wrap: anywhere;
+  font-family: monospace;
+  font-size: 0.875rem;
+}
+@media (max-width: 700px) {
+  .invitation-landing {
+    display: block;
+    padding: 2rem 1rem;
+  }
+  .invitation-landing > * {
+    margin-bottom: 1.5rem;
+  }
+  .invitation-actions .button {
+    width: 100%;
+  }
+}

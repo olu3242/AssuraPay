@@ -23,7 +23,9 @@ describe('route permission policy — coverage', () => {
   it('covers the whole HTTP surface', () => {
     // The table is the authorization policy for the API; a route missing from it
     // is a hole, so the count is asserted rather than left to inspection.
-    expect(Object.keys(ROUTE_PERMISSION_REQUIREMENTS).length).toBeGreaterThanOrEqual(158);
+    expect(
+      Object.keys(ROUTE_PERMISSION_REQUIREMENTS).length,
+    ).toBeGreaterThanOrEqual(158);
     expect(permissionEntries().length).toBeGreaterThanOrEqual(150);
   });
 
@@ -51,9 +53,10 @@ describe('route permission policy — coverage', () => {
     for (const [key, entry] of permissionEntries()) {
       if (entry.access !== 'permission') continue;
       const action = entry.permissionKey.split(':')[1];
-      expect(['decisions', 'positions', 'proposals', 'versions', 'variances'], key).not.toContain(
-        action,
-      );
+      expect(
+        ['decisions', 'positions', 'proposals', 'versions', 'variances'],
+        key,
+      ).not.toContain(action);
     }
   });
 
@@ -80,6 +83,13 @@ describe('route permission policy — public and identity classes', () => {
       // hostname.
       '/api/health/live|GET',
       '/api/health/ready|GET',
+      '/api/providers/paystack/webhook|POST',
+      '/api/providers/resend/webhook|POST',
+      '/api/public/conversions|POST',
+      '/api/public/invitations/session|GET',
+      '/api/public/invitations/session|POST',
+      '/api/public/lead-form|GET',
+      '/api/public/leads|POST',
       // Assertion issuance is public for the same reason as sign-in: it authenticates the
       // session cookie, and requiring an assertion to mint one is circular.
       '/api/v1/auth/assertion|POST',
@@ -103,7 +113,16 @@ describe('route permission policy — public and identity classes', () => {
 
     for (const route of publicRoutes)
       expect(
-        route.startsWith('/api/health/') || route.startsWith('/api/v1/auth/'),
+        route.startsWith('/api/health/') ||
+          route.startsWith('/api/v1/auth/') ||
+          [
+            '/api/providers/paystack/webhook',
+            '/api/providers/resend/webhook',
+            '/api/public/lead-form',
+            '/api/public/leads',
+            '/api/public/conversions',
+            '/api/public/invitations/session',
+          ].includes(route),
         `${route} is public but is neither a health probe nor credential acquisition`,
       ).toBe(true);
   });
@@ -121,7 +140,9 @@ describe('route permission policy — public and identity classes', () => {
   });
 
   it('gates permission evaluation itself, which is policy rather than identity', () => {
-    expect(requirementForRoute('/api/v1/permissions/evaluate', 'POST')).toMatchObject({
+    expect(
+      requirementForRoute('/api/v1/permissions/evaluate', 'POST'),
+    ).toMatchObject({
       access: 'permission',
       permissionKey: 'permissions:evaluate',
     });
@@ -148,17 +169,27 @@ describe('route permission policy — resolution', () => {
     // Was `/api/v1/contracts/[id]/approve` until Batch J retired that route — it approved a contract with no
     // policy and no decision record, and the durable path is `/api/v1/approval-requests`. Any single-segment
     // template proves the same rule; this one is a real entry, so the fixture cannot outlive the route again.
-    expect(requirementForRoute('/api/v1/completion-certificates/abc-123/verify', 'GET')).toMatchObject({
+    expect(
+      requirementForRoute(
+        '/api/v1/completion-certificates/abc-123/verify',
+        'GET',
+      ),
+    ).toMatchObject({
       permissionKey: 'completion-certificates:verify',
     });
     // Two segments where the template has one must not match.
     expect(() =>
-      requirementForRoute('/api/v1/completion-certificates/abc/123/verify', 'GET'),
+      requirementForRoute(
+        '/api/v1/completion-certificates/abc/123/verify',
+        'GET',
+      ),
     ).toThrow('ROUTE_NOT_MAPPED');
   });
 
   it('accepts a lowercase method and a query string', () => {
-    expect(requirementForRoute('/api/v1/contracts?page=2', 'post')).toMatchObject({
+    expect(
+      requirementForRoute('/api/v1/contracts?page=2', 'post'),
+    ).toMatchObject({
       permissionKey: 'contracts:create',
     });
   });
@@ -170,9 +201,9 @@ describe('route permission policy — resolution', () => {
   });
 
   it('rejects an empty dynamic segment rather than matching it', () => {
-    expect(() => requirementForRoute('/api/v1/contracts//approve', 'POST')).toThrow(
-      RouteAccessError,
-    );
+    expect(() =>
+      requirementForRoute('/api/v1/contracts//approve', 'POST'),
+    ).toThrow(RouteAccessError);
   });
 });
 
@@ -189,7 +220,9 @@ describe('route permission policy — fails closed', () => {
     expect(() => requirementForRoute('/api/v1/contracts', 'DELETE')).toThrow(
       'ROUTE_METHOD_NOT_MAPPED',
     );
-    expect(() => requirementForRoute('/api/v1/nope', 'DELETE')).toThrow('ROUTE_NOT_MAPPED');
+    expect(() => requirementForRoute('/api/v1/nope', 'DELETE')).toThrow(
+      'ROUTE_NOT_MAPPED',
+    );
   });
 
   it('reports the method and path without inventing a permission', () => {
@@ -212,11 +245,21 @@ describe('route permission policy — fails closed', () => {
 
 describe('route permission policy — segregation of duties', () => {
   it('separates approving a release from executing the payment', () => {
-    const approve = requirementForRoute('/api/v1/release-requests/r-1/evaluate', 'POST');
-    const execute = requirementForRoute('/api/v1/payment-instructions/p-1/submit', 'POST');
+    const approve = requirementForRoute(
+      '/api/v1/release-requests/r-1/evaluate',
+      'POST',
+    );
+    const execute = requirementForRoute(
+      '/api/v1/payment-instructions/p-1/submit',
+      'POST',
+    );
 
-    expect(approve).toMatchObject({ permissionKey: 'release-requests:evaluate' });
-    expect(execute).toMatchObject({ permissionKey: 'payment-instructions:submit' });
+    expect(approve).toMatchObject({
+      permissionKey: 'release-requests:evaluate',
+    });
+    expect(execute).toMatchObject({
+      permissionKey: 'payment-instructions:submit',
+    });
 
     // The conflict is declared in both directions, so whichever the caller holds
     // first, the other is refused.
@@ -231,12 +274,16 @@ describe('route permission policy — segregation of duties', () => {
   it('separates drafting an artefact from deciding it', () => {
     for (const [path, conflicting] of [
       ['/api/v1/invoices/i-1/approve', 'invoices:create'],
-      ['/api/v1/certification-requests/c-1/decisions', 'certification-requests:create'],
+      [
+        '/api/v1/certification-requests/c-1/decisions',
+        'certification-requests:create',
+      ],
     ] as const) {
       const entry = requirementForRoute(path, 'POST');
-      expect(entry.access === 'permission' && entry.segregatedFrom, path).toContain(
-        conflicting,
-      );
+      expect(
+        entry.access === 'permission' && entry.segregatedFrom,
+        path,
+      ).toContain(conflicting);
     }
   });
 
@@ -245,7 +292,9 @@ describe('route permission policy — segregation of duties', () => {
     for (const [key, entry] of permissionEntries()) {
       if (entry.access !== 'permission') continue;
       for (const conflicting of entry.segregatedFrom ?? []) {
-        expect(known, `${key} conflicts with unknown ${conflicting}`).toContain(conflicting);
+        expect(known, `${key} conflicts with unknown ${conflicting}`).toContain(
+          conflicting,
+        );
       }
     }
   });
@@ -253,17 +302,20 @@ describe('route permission policy — segregation of duties', () => {
   it('never declares a permission in conflict with itself', () => {
     for (const [key, entry] of permissionEntries()) {
       if (entry.access !== 'permission') continue;
-      expect(entry.segregatedFrom ?? [], key).not.toContain(entry.permissionKey);
+      expect(entry.segregatedFrom ?? [], key).not.toContain(
+        entry.permissionKey,
+      );
     }
   });
 
   it('covers every money-movement route with an explicit permission', () => {
     // CLAUDE.md constraint 2: no unconditional release path. Every one of these
     // must be gated, never identity-only and never public.
-    const moneyRoutes = Object.keys(ROUTE_PERMISSION_REQUIREMENTS).filter((key) =>
-      /release-requests|payment-instructions|fund-reservations|funding-commitments|financial-entitlements|invoices|ledger-entries|final-settlement|reconciliation-records|payment-eligibilit/.test(
-        key,
-      ),
+    const moneyRoutes = Object.keys(ROUTE_PERMISSION_REQUIREMENTS).filter(
+      (key) =>
+        /release-requests|payment-instructions|fund-reservations|funding-commitments|financial-entitlements|invoices|ledger-entries|final-settlement|reconciliation-records|payment-eligibilit/.test(
+          key,
+        ),
     );
 
     expect(moneyRoutes.length).toBeGreaterThan(15);
@@ -298,7 +350,9 @@ describe('route permission policy — agrees with the grant catalogue', () => {
     // A route demanding a key outside the catalogue is unreachable: deny-by-default
     // plus no grantable key means nobody can ever satisfy it.
     const grantable = new Set(catalogueKeys());
-    const ungrantable = routePermissionKeys().filter((key) => !grantable.has(key));
+    const ungrantable = routePermissionKeys().filter(
+      (key) => !grantable.has(key),
+    );
     expect(ungrantable).toEqual([]);
   });
 

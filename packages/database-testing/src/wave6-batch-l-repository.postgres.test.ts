@@ -742,6 +742,6 @@ describe('integration: Batch L tenancy and the retirement it unlocks', () => {
         ORDER BY 1
       `,
     );
-    expect(none.map((row) => row.relname)).toEqual(['trust_migration_ledger']);
+    expect(none.map((row) => row.relname)).toEqual([]);
   }, 300_000);
 });

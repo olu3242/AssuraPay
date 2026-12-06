@@ -1,0 +1,100 @@
+{
+  "sourceMapFiles": null,
+  "checkedAt": "2026-12-05T16:15:41.561Z",
+  "base": "https://assura-pay-6h2mfz36l-eduradiusllc.vercel.app",
+  "scope": "preview",
+  "head": "fd54a129acf520bb520f504b9d5d958fe4c16c9d",
+  "sourceChanges": [],
+  "responseStatus": 200,
+  "assets": [
+    {
+      "path": "/_next/static/chunks/webpack-2393a3a10ab2477a.js",
+      "decodedBytes": 3844,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/f9db42dc-69673c281a7aba35.js",
+      "decodedBytes": 172834,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/189-cc372380ea9dee73.js",
+      "decodedBytes": 124369,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/main-app-eeabbdf4c5b53b8b.js",
+      "decodedBytes": 463,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/105-bf64075ccb265bea.js",
+      "decodedBytes": 26066,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/710-449787f0ee255961.js",
+      "decodedBytes": 26839,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/app/page-030afae170832653.js",
+      "decodedBytes": 24179,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/polyfills-42372ed130431b0a.js",
+      "decodedBytes": 112594,
+      "status": 200
+    }
+  ],
+  "forbiddenMarkers": [
+    "COMMERCIAL_COMMITMENT_FLOW",
+    "PerformanceAssuranceGateway",
+    "Agent Control Center",
+    "contextualAssistance",
+    "CONFIGURED_",
+    "UC002"
+  ],
+  "decodedJavaScriptBytes": 491188,
+  "widths": [
+    {
+      "width": 320,
+      "fits": true,
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "fits": true,
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "fits": true,
+      "overflow": []
+    },
+    {
+      "width": 1024,
+      "fits": true,
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "fits": true,
+      "overflow": []
+    },
+    {
+      "width": 1920,
+      "fits": true,
+      "overflow": []
+    }
+  ],
+  "glyphs": 54,
+  "reducedMotion": true,
+  "keyboard": true,
+  "mobileMenu": true,
+  "pageErrors": [],
+  "limitations": [
+    "Public rendering and interaction only; no hosted identity, email or payment-provider certification"
+  ]
+}

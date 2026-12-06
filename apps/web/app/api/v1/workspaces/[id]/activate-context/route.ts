@@ -1,4 +1,9 @@
-import { trust, authorizedContextForRoute, errorResponse } from '../../../../../../lib/trust-app';
+import { recordServerConversion } from '../../../../../../lib/server-conversion';
+import {
+  trust,
+  authorizedContextForRoute,
+  errorResponse,
+} from '../../../../../../lib/trust-app';
 
 /**
  * Activates a workspace as the caller's working context, and records it on the session.
@@ -14,7 +19,10 @@ import { trust, authorizedContextForRoute, errorResponse } from '../../../../../
  * minted from did not know it. Authorization is decided first and persistence follows, so a refused
  * activation writes nothing.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(
+  request: Request,
+  { params }: { params: { id: string } },
+) {
   try {
     const current = await authorizedContextForRoute(request);
     const context = await trust.organizations.activateContext(
@@ -28,6 +36,12 @@ export async function POST(request: Request, { params }: { params: { id: string 
       userId: current.actorUserId,
       workspaceId: params.id,
     });
+    const body = await request.json().catch(() => ({}));
+    await recordServerConversion(
+      'onboarding_complete',
+      body.analyticsConsent === true,
+      current.actorUserId,
+    );
     return Response.json(context);
   } catch (error) {
     return errorResponse(error);

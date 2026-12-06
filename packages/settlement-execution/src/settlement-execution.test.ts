@@ -93,7 +93,12 @@ describe('Engine 47 Payment Execution & Treasury Integration', () => {
     const settled = await e.refreshStatus(requester, first.id);
     expect(settled.status).toBe('SETTLED');
     await expect(e.reverse(requester, { id: first.id, reason: '' })).rejects.toThrow('REVERSAL_REASON_REQUIRED');
-    expect((await e.reverse(requester, { id: first.id, reason: 'chargeback reported by provider' })).status).toBe('REVERSED');
+    await expect(e.reverse(requester, { id: first.id, reason: 'chargeback requested' })).rejects.toThrow('PROVIDER_REVERSAL_NOT_CONFIRMED');
+    const confirmedReversal = new PaymentExecutionEngine(s, {
+      async submitPayment() { return { providerReference: 'unused', status: 'REJECTED' }; },
+      async getStatus() { return { status: 'REVERSED' }; },
+    });
+    expect((await confirmedReversal.reverse(requester, { id: first.id, reason: 'chargeback reported by provider' })).status).toBe('REVERSED');
 
     const rejecting = new PaymentExecutionEngine(s, {
       async submitPayment() {

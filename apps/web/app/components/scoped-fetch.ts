@@ -19,36 +19,43 @@ export type ScopedResult<T> =
   | { kind: 'not-found' }
   | { kind: 'error'; detail: string };
 
-export async function scopedGet<T>(path: string): Promise<ScopedResult<T>> {
+export async function scopedRequest<T>(path: string, mutation?: { body: unknown; idempotencyKey: string }, scope: 'workspace' | 'identity' = 'workspace'): Promise<ScopedResult<T>> {
+  try {
   const session = await fetch('/api/v1/auth/session', { cache: 'no-store' });
-  if (!session.ok) return { kind: 'signed-out' };
+  if (!session.ok) return session.status === 401 || session.status === 403 ? { kind: 'signed-out' } : { kind: 'error', detail: `Session service HTTP ${session.status}` };
 
   const { activeWorkspaceId } = (await session.json()) as { activeWorkspaceId?: string };
   // Signed in with no workspace active is not a permission problem and must not be reported as one:
   // there is no scope in which to evaluate any key yet.
-  if (!activeWorkspaceId) return { kind: 'forbidden' };
+  if (!activeWorkspaceId && scope === 'workspace') return { kind: 'forbidden' };
 
-  try {
     const minted = await fetch('/api/v1/auth/assertion', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ workspaceId: activeWorkspaceId }),
+      body: JSON.stringify(scope === 'identity' ? {} : { workspaceId: activeWorkspaceId }),
     });
     if (!minted.ok) return { kind: 'error', detail: `assertion HTTP ${minted.status}` };
     const { assertion } = (await minted.json()) as { assertion: string };
 
     const response = await fetch(path, {
+      method: mutation ? 'POST' : 'GET',
       cache: 'no-store',
-      headers: { 'x-assurapay-identity-assertion': assertion },
+      headers: { 'x-assurapay-identity-assertion': assertion, ...(mutation ? { 'content-type': 'application/json', 'idempotency-key': mutation.idempotencyKey } : {}) },
+      ...(mutation ? { body: JSON.stringify(mutation.body) } : {}),
     });
     if (response.status === 403) return { kind: 'forbidden' };
     if (response.status === 404) return { kind: 'not-found' };
-    if (!response.ok) return { kind: 'error', detail: `HTTP ${response.status}` };
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({})) as { error?: unknown };
+      return { kind: 'error', detail: typeof body.error === 'string' ? body.error : `HTTP ${response.status}` };
+    }
     return { kind: 'ok', value: (await response.json()) as T };
   } catch (error) {
     return { kind: 'error', detail: error instanceof Error ? error.message : 'Request failed' };
   }
 }
+
+export function scopedGet<T>(path: string): Promise<ScopedResult<T>> { return scopedRequest<T>(path); }
 
 /**
  * An amount in integer minor units, rendered without assuming how many minor units a currency has.
@@ -71,3 +78,6 @@ export function formatMinor(amountMinor: number, currency?: string): string {
     return `${currency} ${amountMinor} (minor units)`;
   }
 }
+
+/** Identity-only actions do not require joining an inviter's workspace. */
+export function identityRequest<T>(path: string, mutation?: { body: unknown; idempotencyKey: string }): Promise<ScopedResult<T>> { return scopedRequest<T>(path, mutation, 'identity'); }

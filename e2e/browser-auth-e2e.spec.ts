@@ -1,3 +1,4 @@
+import { registerAndConfirm } from './authentication';
 import { expect, test } from '@playwright/test';
 
 /**
@@ -36,7 +37,7 @@ test.describe('browser-auth-e2e: the bootstrap journey', () => {
 
     await page.getByTestId('email').fill(email);
     await page.getByTestId('display-name').fill('RC1 Bootstrap Owner');
-    await page.getByTestId('register').click();
+    await registerAndConfirm(page);
     await expect(page.getByTestId('outcome-ok')).toContainText('Registration succeeded');
 
     await page.getByTestId('sign-in').click();
@@ -82,7 +83,7 @@ test.describe('browser-auth-e2e: the bootstrap journey', () => {
     await page.goto('/start');
     await page.getByTestId('email').fill(email);
     await page.getByTestId('display-name').fill('RC1 Reload Owner');
-    await page.getByTestId('register').click();
+    await registerAndConfirm(page);
     await expect(page.getByTestId('outcome-ok')).toBeVisible();
     await page.getByTestId('sign-in').click();
     await expect(page.getByTestId('session-summary')).toBeVisible();
@@ -102,7 +103,7 @@ test.describe('browser-auth-e2e: the bootstrap journey', () => {
     await page.goto('/start');
     await page.getByTestId('email').fill(email);
     await page.getByTestId('display-name').fill('RC1 Sign-out Owner');
-    await page.getByTestId('register').click();
+    await registerAndConfirm(page);
     await expect(page.getByTestId('outcome-ok')).toBeVisible();
     await page.getByTestId('sign-in').click();
     await expect(page.getByTestId('session-summary')).toBeVisible();

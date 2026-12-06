@@ -30,9 +30,9 @@ async function records<T extends { workspaceId: string }>(
   name: string,
   context: RequestContext,
 ) {
-  return (await store
-    .list<T>(name))
-    .filter((entry) => entry.workspaceId === workspace(context));
+  return (await store.list<T>(name)).filter(
+    (entry) => entry.workspaceId === workspace(context),
+  );
 }
 async function record<T extends { id: string; workspaceId: string }>(
   store: TrustPersistence,
@@ -126,7 +126,12 @@ export class CapabilityRegistryEngine {
     return capability;
   }
   async get(context: RequestContext, id: string) {
-    return await record<Capability>(this.store, 'agentCapabilities', context, id);
+    return await record<Capability>(
+      this.store,
+      'agentCapabilities',
+      context,
+      id,
+    );
   }
   async list(context: RequestContext) {
     return await records<Capability>(this.store, 'agentCapabilities', context);
@@ -184,11 +189,9 @@ export class AgentRegistryEngine {
   ) {
     assertText(input.name, 'AGENT_NAME_REQUIRED');
     assertText(input.owner, 'AGENT_OWNER_REQUIRED');
-    const prior = (await records<RegisteredAgent>(
-      this.store,
-      'registeredAgents',
-      context,
-    )).filter((agent) => agent.name === input.name);
+    const prior = (
+      await records<RegisteredAgent>(this.store, 'registeredAgents', context)
+    ).filter((agent) => agent.name === input.name);
     const agent: RegisteredAgent = {
       id: randomUUID(),
       workspaceId: workspace(context),
@@ -198,10 +201,17 @@ export class AgentRegistryEngine {
       createdAt: timestamp(),
     };
     await this.store.append('registeredAgents', agent);
-    await publish(this.store, context, 'AgentVersionRegistered', 'Agent', agent.id, {
-      name: agent.name,
-      version: agent.version,
-    });
+    await publish(
+      this.store,
+      context,
+      'AgentVersionRegistered',
+      'Agent',
+      agent.id,
+      {
+        name: agent.name,
+        version: agent.version,
+      },
+    );
     return agent;
   }
   async activate(context: RequestContext, id: string) {
@@ -211,11 +221,9 @@ export class AgentRegistryEngine {
       context,
       id,
     );
-    for (const prior of (await records<RegisteredAgent>(
-      this.store,
-      'registeredAgents',
-      context,
-    )).filter((x) => x.name === target.name && x.active))
+    for (const prior of (
+      await records<RegisteredAgent>(this.store, 'registeredAgents', context)
+    ).filter((x) => x.name === target.name && x.active))
       await this.store.replace('registeredAgents', { ...prior, active: false });
     const active = { ...target, active: true };
     await this.store.replace('registeredAgents', active);
@@ -226,14 +234,17 @@ export class AgentRegistryEngine {
     return active;
   }
   async get(context: RequestContext, id: string) {
-    return await record<RegisteredAgent>(this.store, 'registeredAgents', context, id);
-  }
-  async active(context: RequestContext, name: string) {
-    return (await records<RegisteredAgent>(
+    return await record<RegisteredAgent>(
       this.store,
       'registeredAgents',
       context,
-    )).find((x) => x.name === name && x.active);
+      id,
+    );
+  }
+  async active(context: RequestContext, name: string) {
+    return (
+      await records<RegisteredAgent>(this.store, 'registeredAgents', context)
+    ).find((x) => x.name === name && x.active);
   }
 }
 
@@ -268,11 +279,9 @@ export class PromptRegistryEngine {
     for (const variable of input.requiredVariables)
       if (!input.template.includes(`{{${variable}}}`))
         throw new Error(`PROMPT_VARIABLE_MISSING:${variable}`);
-    const prior = (await records<PromptVersion>(
-      this.store,
-      'promptVersions',
-      context,
-    )).filter((x) => x.promptId === input.promptId);
+    const prior = (
+      await records<PromptVersion>(this.store, 'promptVersions', context)
+    ).filter((x) => x.promptId === input.promptId);
     const version: PromptVersion = {
       id: randomUUID(),
       workspaceId: workspace(context),
@@ -293,11 +302,9 @@ export class PromptRegistryEngine {
       context,
       id,
     );
-    for (const current of (await records<PromptVersion>(
-      this.store,
-      'promptVersions',
-      context,
-    )).filter((x) => x.promptId === target.promptId && x.status === 'PUBLISHED'))
+    for (const current of (
+      await records<PromptVersion>(this.store, 'promptVersions', context)
+    ).filter((x) => x.promptId === target.promptId && x.status === 'PUBLISHED'))
       await this.store.replace('promptVersions', {
         ...current,
         status: 'RETIRED' as const,
@@ -312,11 +319,9 @@ export class PromptRegistryEngine {
     return next;
   }
   async rollback(context: RequestContext, promptId: string, version: number) {
-    const target = (await records<PromptVersion>(
-      this.store,
-      'promptVersions',
-      context,
-    )).find((x) => x.promptId === promptId && x.version === version);
+    const target = (
+      await records<PromptVersion>(this.store, 'promptVersions', context)
+    ).find((x) => x.promptId === promptId && x.version === version);
     if (!target) throw new Error('PROMPT_VERSION_NOT_FOUND');
     return await this.publish(context, target.id);
   }
@@ -325,11 +330,9 @@ export class PromptRegistryEngine {
     promptId: string,
     variables: Record<string, string>,
   ) {
-    const active = (await records<PromptVersion>(
-      this.store,
-      'promptVersions',
-      context,
-    )).find((x) => x.promptId === promptId && x.status === 'PUBLISHED');
+    const active = (
+      await records<PromptVersion>(this.store, 'promptVersions', context)
+    ).find((x) => x.promptId === promptId && x.status === 'PUBLISHED');
     if (!active) throw new Error('PUBLISHED_PROMPT_NOT_FOUND');
     let rendered = active.template;
     for (const variable of active.requiredVariables) {
@@ -379,6 +382,10 @@ export interface GatewayPolicy {
   maxCostMinorPerInvocation: number;
   retries: number;
 }
+export type AgentContextPolicy = (
+  context: RequestContext,
+  agentId?: string,
+) => Promise<Partial<GatewayPolicy> & { enabled?: boolean }>;
 export interface GatewayResult {
   output: unknown;
   provider: string;
@@ -396,6 +403,7 @@ export class AiGatewayEngine {
   constructor(
     private readonly providers: ModelProvider[],
     private readonly policy: GatewayPolicy,
+    private readonly contextPolicy?: AgentContextPolicy,
   ) {
     if (!providers.length) throw new Error('MODEL_PROVIDER_REQUIRED');
   }
@@ -406,15 +414,36 @@ export class AiGatewayEngine {
       prompt: string;
       outputContract: string;
       timeoutMs?: number;
+      agentId?: string;
     },
   ): Promise<GatewayResult> {
-    if (!this.policy.allowedModels.includes(input.model))
+    const scoped = (await this.contextPolicy?.(context, input.agentId)) ?? {};
+    if (scoped.enabled === false)
+      throw new Error('AGENT_DISABLED_BY_CONFIGURATION');
+    const rateLimit = Math.min(
+      this.policy.maxRequestsPerMinute,
+      scoped.maxRequestsPerMinute ?? this.policy.maxRequestsPerMinute,
+    );
+    const costLimit = Math.min(
+      this.policy.maxCostMinorPerInvocation,
+      scoped.maxCostMinorPerInvocation ?? this.policy.maxCostMinorPerInvocation,
+    );
+    if (
+      !Number.isSafeInteger(rateLimit) ||
+      rateLimit < 1 ||
+      !Number.isSafeInteger(costLimit) ||
+      costLimit < 0
+    )
+      throw new Error('AGENT_CONTEXT_POLICY_INVALID');
+    if (
+      !this.policy.allowedModels.includes(input.model) ||
+      (scoped.allowedModels && !scoped.allowedModels.includes(input.model))
+    )
       throw new Error('MODEL_NOT_ALLOWED');
     const key = `${context.tenantId}:${workspace(context)}`;
     const cutoff = Date.now() - 60_000;
     const used = (this.usage.get(key) ?? []).filter((x) => x >= cutoff);
-    if (used.length >= this.policy.maxRequestsPerMinute)
-      throw new Error('AI_RATE_LIMIT_EXCEEDED');
+    if (used.length >= rateLimit) throw new Error('AI_RATE_LIMIT_EXCEEDED');
     used.push(Date.now());
     this.usage.set(key, used);
     const started = Date.now();
@@ -438,7 +467,7 @@ export class AiGatewayEngine {
               );
             }),
           ]).finally(() => timer && clearTimeout(timer));
-          if (response.costMinor > this.policy.maxCostMinorPerInvocation)
+          if (response.costMinor > costLimit)
             throw new Error('AI_COST_LIMIT_EXCEEDED');
           return {
             ...response,
@@ -532,11 +561,9 @@ export class ExecutionMemoryEngine {
       'id' | 'workspaceId' | 'sequence' | 'contentHash' | 'createdAt'
     >,
   ) {
-    const prior = (await records<MemoryEntry>(
-      this.store,
-      'agentMemory',
-      context,
-    )).filter((x) => x.executionId === input.executionId);
+    const prior = (
+      await records<MemoryEntry>(this.store, 'agentMemory', context)
+    ).filter((x) => x.executionId === input.executionId);
     const entry: MemoryEntry = {
       id: randomUUID(),
       workspaceId: workspace(context),
@@ -627,9 +654,16 @@ export class HumanApprovalEngine {
       decidedAt: timestamp(),
     };
     await this.store.replace('agentApprovalRequests', next);
-    await publish(this.store, context, 'AgentApprovalDecided', 'AgentApproval', id, {
-      decision,
-    });
+    await publish(
+      this.store,
+      context,
+      'AgentApprovalDecided',
+      'AgentApproval',
+      id,
+      {
+        decision,
+      },
+    );
     return next;
   }
   async consume(context: RequestContext, id: string, proposalHash: string) {
@@ -697,11 +731,9 @@ export class AgentTelemetryEngine {
     return value;
   }
   async summarize(context: RequestContext, agentId?: string) {
-    const values = (await records<TelemetryRecord>(
-      this.store,
-      'agentTelemetry',
-      context,
-    )).filter((x) => !agentId || x.agentId === agentId);
+    const values = (
+      await records<TelemetryRecord>(this.store, 'agentTelemetry', context)
+    ).filter((x) => !agentId || x.agentId === agentId);
     const count = values.length;
     return {
       count,
@@ -783,11 +815,13 @@ export class AgentGovernanceEngine {
       action?: ProtectedAction;
     },
   ) {
-    const policy = (await records<GovernancePolicy>(
-      this.store,
-      'agentGovernancePolicies',
-      context,
-    )).find((x) => x.active);
+    const policy = (
+      await records<GovernancePolicy>(
+        this.store,
+        'agentGovernancePolicies',
+        context,
+      )
+    ).find((x) => x.active);
     if (!policy) throw new Error('ACTIVE_AGENT_GOVERNANCE_POLICY_REQUIRED');
     if (!input.roles.some((role) => policy.allowedRoles.includes(role)))
       throw new Error('AGENT_ROLE_DENIED');
@@ -900,7 +934,10 @@ export class AgentRuntimeEngine {
       throw new Error('AGENT_CAPABILITY_DENIED');
     if (!agent.promptIds.includes(input.promptId))
       throw new Error('AGENT_PROMPT_DENIED');
-    const capability = await this.deps.capabilities.get(context, input.capabilityId);
+    const capability = await this.deps.capabilities.get(
+      context,
+      input.capabilityId,
+    );
     if (!capability.active || !capability.aiAllowed)
       throw new Error('CAPABILITY_NOT_AVAILABLE_TO_AI');
     const authorization = await this.deps.governance.authorize(context, {
@@ -948,6 +985,7 @@ export class AgentRuntimeEngine {
     for (let attempt = 1; attempt <= maxAttempts; attempt++)
       try {
         const ai = await this.deps.ai.invoke(context, {
+          agentId: agent.name,
           model: input.model,
           prompt: prompt.rendered,
           outputContract: prompt.version.outputContract,

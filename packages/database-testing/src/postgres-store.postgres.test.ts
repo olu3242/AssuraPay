@@ -1,9 +1,16 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AuditRecord, TrustPersistence } from '@assurapay/shared';
 import { auditIntegrityHash } from '@assurapay/shared';
-import { PostgresTrustStore, PostgresStoreError, POSTGRES_TRUST_COLLECTIONS } from '@assurapay/database';
-import { TRUST_PERSISTENCE_CONFORMANCE, runTrustPersistenceConformance } from '@assurapay/database';
+import {
+  PostgresTrustStore,
+  PostgresStoreError,
+  POSTGRES_TRUST_COLLECTIONS,
+} from '@assurapay/database';
+import {
+  TRUST_PERSISTENCE_CONFORMANCE,
+  runTrustPersistenceConformance,
+} from '@assurapay/database';
 import type { ConformanceCollections } from '@assurapay/database';
 import { createTestDatabase, requireTestDatabaseUrl } from './index';
 import type { TestDatabase } from './index';
@@ -55,7 +62,10 @@ const POSTGRES_CONFORMANCE_COLLECTIONS: ConformanceCollections = {
   absent: 'consents',
 };
 
-async function seedWorkspace(store: TrustPersistence, overrides: Partial<Record<string, string>> = {}) {
+async function seedWorkspace(
+  store: TrustPersistence,
+  overrides: Partial<Record<string, string>> = {},
+) {
   const workspaceId = overrides.workspaceId ?? workspaceContext.workspaceId;
   const tenantId = overrides.tenantId ?? workspaceContext.tenantId;
   await store.append('trustWorkspaces', {
@@ -132,7 +142,10 @@ describe('integration: TrustPersistence conformance — PostgresTrustStore', () 
     it(check.name, async () => {
       const database = await createTestDatabase({ applyRls: false });
       try {
-        await check.run(new PostgresTrustStore(database.sql), POSTGRES_CONFORMANCE_COLLECTIONS);
+        await check.run(
+          new PostgresTrustStore(database.sql),
+          POSTGRES_CONFORMANCE_COLLECTIONS,
+        );
       } finally {
         await database.dispose();
       }
@@ -195,15 +208,26 @@ describe('integration: durability survives losing the process', () => {
     const { createPostgresPool } = await import('@assurapay/database');
     const url = new URL(databaseUrl);
     url.searchParams.set('options', `-c search_path=${database.schema}`);
-    const secondPool = createPostgresPool({ databaseUrl: url.toString(), max: 2 });
+    const secondPool = createPostgresPool({
+      databaseUrl: url.toString(),
+      max: 2,
+    });
     try {
       const second = new PostgresTrustStore(secondPool.sql);
 
       expect(await second.list('trustWorkspaces')).toHaveLength(1);
-      const memberships = await second.list<{ userId: string; status: string }>('memberships');
-      expect(memberships).toEqual([expect.objectContaining({ userId: 'user-1', status: 'ACTIVE' })]);
-      const grants = await second.list<{ permissionKey: string }>('permissionGrants');
-      expect(grants.map((grant) => grant.permissionKey)).toEqual(['settlement:approve']);
+      const memberships = await second.list<{ userId: string; status: string }>(
+        'memberships',
+      );
+      expect(memberships).toEqual([
+        expect.objectContaining({ userId: 'user-1', status: 'ACTIVE' }),
+      ]);
+      const grants = await second.list<{ permissionKey: string }>(
+        'permissionGrants',
+      );
+      expect(grants.map((grant) => grant.permissionKey)).toEqual([
+        'settlement:approve',
+      ]);
 
       const audits = await second.list<AuditRecord>('auditRecords');
       expect(audits).toHaveLength(1);
@@ -214,20 +238,33 @@ describe('integration: durability survives losing the process', () => {
   });
 
   it('leaves no open handle once the pool is disposed', async () => {
-    // Measured as a delta rather than an absolute count: other suites in this file
-    // hold their own pools until `afterAll`, and asserting zero process-wide would
-    // pass or fail on test ordering rather than on whether this pool was released.
-    const sockets = () =>
-      process.getActiveResourcesInfo().filter((kind) => kind.startsWith('TCP')).length;
-
-    const before = sockets();
     const database = await createTestDatabase({ applyRls: false });
-    const store = new PostgresTrustStore(database.sql);
-    await seedWorkspace(store);
-    expect(sockets(), 'a live pool holds at least one socket').toBeGreaterThan(before);
-
-    await database.dispose();
-    expect(sockets()).toBe(before);
+    const { createPostgresPool } = await import('@assurapay/database');
+    const applicationName = 'assurapay-disposal-' + randomUUID();
+    const pool = createPostgresPool({
+      databaseUrl: database.url,
+      max: 1,
+      applicationName,
+    });
+    // Observe this pool's actual server connection. Other pools may become idle or
+    // close while migrations run, making a process-wide TCP delta unreliable.
+    const connections = async () =>
+      Number(
+        (
+          await database.sql<
+            { count: string }[]
+          >`SELECT count(*)::text AS count FROM pg_stat_activity WHERE application_name = ${applicationName}`
+        )[0].count,
+      );
+    try {
+      await pool.sql`SELECT 1`;
+      expect(await connections()).toBe(1);
+      await pool.dispose();
+      expect(await connections()).toBe(0);
+    } finally {
+      await pool.dispose();
+      await database.dispose();
+    }
   });
 });
 
@@ -337,7 +374,9 @@ describe('integration: the audit chain holds under concurrency and tampering', (
     expect(records).toHaveLength(12);
 
     // One predecessor claimed once: a fork shows up as a duplicate previousHash.
-    const predecessors = records.map((record) => record.previousHash).filter(Boolean);
+    const predecessors = records
+      .map((record) => record.previousHash)
+      .filter(Boolean);
     expect(new Set(predecessors).size).toBe(predecessors.length);
     expect(chainIsValid(records)).toBe(true);
   });
@@ -361,7 +400,9 @@ describe('integration: the audit chain holds under concurrency and tampering', (
     await store.audit(auditInput({ eventType: 'First' }));
     await store.audit(auditInput({ eventType: 'Second' }));
 
-    expect(chainIsValid(await store.list<AuditRecord>('auditRecords'))).toBe(true);
+    expect(chainIsValid(await store.list<AuditRecord>('auditRecords'))).toBe(
+      true,
+    );
 
     // The append-only trigger blocks UPDATE, so tampering has to go around it — which
     // is exactly what an attacker with database access would do. Disabling the trigger
@@ -377,7 +418,9 @@ describe('integration: the audit chain holds under concurrency and tampering', (
       'ALTER TABLE trust_audit_records ENABLE TRIGGER trust_audit_records_append_only',
     );
 
-    expect(chainIsValid(await store.list<AuditRecord>('auditRecords'))).toBe(false);
+    expect(chainIsValid(await store.list<AuditRecord>('auditRecords'))).toBe(
+      false,
+    );
   });
 });
 
@@ -412,18 +455,26 @@ describe('integration: tenancy and scope cannot be crossed', () => {
   it('refuses a grant in a workspace that does not exist', async () => {
     const database = await freshDatabase();
     const store = new PostgresTrustStore(database.sql);
-    await expect(store.append('permissionGrants', grantFixture('grant-orphan'))).rejects.toThrow(
-      'PERSISTENCE_SCOPE_INVALID',
-    );
+    await expect(
+      store.append('permissionGrants', grantFixture('grant-orphan')),
+    ).rejects.toThrow('PERSISTENCE_SCOPE_INVALID');
   });
 
   it('keeps two tenants’ workspaces distinguishable by their tenant column', async () => {
     const database = await freshDatabase();
     const store = new PostgresTrustStore(database.sql);
-    await seedWorkspace(store, { workspaceId: 'workspace-a', tenantId: 'tenant-a' });
-    await seedWorkspace(store, { workspaceId: 'workspace-b', tenantId: 'tenant-b' });
+    await seedWorkspace(store, {
+      workspaceId: 'workspace-a',
+      tenantId: 'tenant-a',
+    });
+    await seedWorkspace(store, {
+      workspaceId: 'workspace-b',
+      tenantId: 'tenant-b',
+    });
 
-    const rows = await database.sql<{ workspace_id: string; tenant_id: string }[]>`
+    const rows = await database.sql<
+      { workspace_id: string; tenant_id: string }[]
+    >`
       SELECT workspace_id, tenant_id FROM trust_workspaces ORDER BY workspace_id
     `;
     expect(rows).toEqual([
@@ -451,7 +502,9 @@ describe('integration: concurrency produces one winner', () => {
       ),
     );
 
-    expect(attempts.filter((attempt) => attempt.status === 'fulfilled')).toHaveLength(1);
+    expect(
+      attempts.filter((attempt) => attempt.status === 'fulfilled'),
+    ).toHaveLength(1);
     expect(await store.list('memberships')).toHaveLength(1);
   });
 
@@ -463,15 +516,19 @@ describe('integration: concurrency produces one winner', () => {
     await seedWorkspace(store);
 
     const attempts = await Promise.allSettled(
-      Array.from({ length: 5 }, () =>
-        database.sql`
+      Array.from(
+        { length: 5 },
+        () =>
+          database.sql`
           INSERT INTO trust_bootstrap_state (workspace_id, founder_user_id, role, grant_count, correlation_id)
           VALUES ('workspace-1', 'user-1', 'OWNER', 3, 'corr-1')
         `,
       ),
     );
 
-    expect(attempts.filter((attempt) => attempt.status === 'fulfilled')).toHaveLength(1);
+    expect(
+      attempts.filter((attempt) => attempt.status === 'fulfilled'),
+    ).toHaveLength(1);
   });
 
   it('rejects the identical grant twice while allowing the same key at another scope', async () => {
@@ -480,9 +537,9 @@ describe('integration: concurrency produces one winner', () => {
     await seedWorkspace(store);
 
     await store.append('permissionGrants', grantFixture('grant-1'));
-    await expect(store.append('permissionGrants', grantFixture('grant-2'))).rejects.toThrow(
-      'PERSISTENCE_DUPLICATE_RECORD',
-    );
+    await expect(
+      store.append('permissionGrants', grantFixture('grant-2')),
+    ).rejects.toThrow('PERSISTENCE_DUPLICATE_RECORD');
 
     // Same permission, different scope: legitimate, and must still be storable.
     await store.append('permissionGrants', {
@@ -495,14 +552,18 @@ describe('integration: concurrency produces one winner', () => {
   it('makes an idempotency key durably unique', async () => {
     const database = await freshDatabase();
     const attempts = await Promise.allSettled(
-      Array.from({ length: 4 }, () =>
-        database.sql`
+      Array.from(
+        { length: 4 },
+        () =>
+          database.sql`
           INSERT INTO trust_idempotency_keys (scope, idempotency_key, result_digest)
           VALUES ('release', 'key-1', 'digest')
         `,
       ),
     );
-    expect(attempts.filter((attempt) => attempt.status === 'fulfilled')).toHaveLength(1);
+    expect(
+      attempts.filter((attempt) => attempt.status === 'fulfilled'),
+    ).toHaveLength(1);
   });
 });
 
@@ -521,13 +582,18 @@ describe('integration: failures are reported, never swallowed', () => {
     // `WAVE_4_5_DOMAIN_STORE_DURABILITY_DECISION.md` defers explicitly — "Engines 51-60 stay
     // untouched until the persistence boundary is resolved". Every one of the thirty-five wave 4-5
     // aggregates is mapped as of Batch D, so a candidate has to come from outside that plan.
-    const unmapped = ['assuranceScores', 'kpiResults', 'executionForecasts'].find(
-      (candidate) => !POSTGRES_TRUST_COLLECTIONS.includes(candidate),
-    );
-    expect(unmapped, 'every candidate collection is now mapped; pick one a later batch has not activated').toBeDefined();
-    await expect(store.append(unmapped as string, { id: 'unmapped-1' })).rejects.toThrow(
-      'PERSISTENCE_COLLECTION_NOT_MAPPED',
-    );
+    const unmapped = [
+      'assuranceScores',
+      'kpiResults',
+      'executionForecasts',
+    ].find((candidate) => !POSTGRES_TRUST_COLLECTIONS.includes(candidate));
+    expect(
+      unmapped,
+      'every candidate collection is now mapped; pick one a later batch has not activated',
+    ).toBeDefined();
+    await expect(
+      store.append(unmapped as string, { id: 'unmapped-1' }),
+    ).rejects.toThrow('PERSISTENCE_COLLECTION_NOT_MAPPED');
   });
 
   it('refuses a record with no id rather than generating one', async () => {
@@ -541,9 +607,9 @@ describe('integration: failures are reported, never swallowed', () => {
   it('refuses to create through replace, because a state transition needs a prior state', async () => {
     const database = await freshDatabase();
     const store = new PostgresTrustStore(database.sql);
-    await expect(store.replace('parties', { id: 'party-missing' })).rejects.toThrow(
-      'PERSISTENCE_RECORD_NOT_FOUND',
-    );
+    await expect(
+      store.replace('parties', { id: 'party-missing' }),
+    ).rejects.toThrow('PERSISTENCE_RECORD_NOT_FOUND');
   });
 
   it('reports an unavailable database instead of returning an empty result', async () => {
@@ -554,14 +620,21 @@ describe('integration: failures are reported, never swallowed', () => {
     const store = new PostgresTrustStore(database.sql);
     await database.dispose();
 
-    await expect(store.list('parties')).rejects.toBeInstanceOf(PostgresStoreError);
+    await expect(store.list('parties')).rejects.toBeInstanceOf(
+      PostgresStoreError,
+    );
   });
 
   it('never puts a connection string in an error message', async () => {
     const database = await freshDatabase();
     const store = new PostgresTrustStore(database.sql);
     const error = await store
-      .append('memberships', { id: 'm', workspaceId: 'missing', userId: 'u', status: 'ACTIVE' })
+      .append('memberships', {
+        id: 'm',
+        workspaceId: 'missing',
+        userId: 'u',
+        status: 'ACTIVE',
+      })
       .catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(PostgresStoreError);
@@ -574,13 +647,21 @@ describe('integration: stored records are returned as written', () => {
   it('round-trips a record without handing back a live reference', async () => {
     const database = await freshDatabase();
     const store = new PostgresTrustStore(database.sql);
-    await store.append('parties', { id: 'party-1', name: 'Acme', tags: ['a', 'b'] });
+    await store.append('parties', {
+      id: 'party-1',
+      name: 'Acme',
+      tags: ['a', 'b'],
+    });
 
-    const [first] = await store.list<{ name: string; tags: string[] }>('parties');
+    const [first] = await store.list<{ name: string; tags: string[] }>(
+      'parties',
+    );
     first.name = 'Edited';
     first.tags.push('c');
 
-    const [second] = await store.list<{ name: string; tags: string[] }>('parties');
+    const [second] = await store.list<{ name: string; tags: string[] }>(
+      'parties',
+    );
     expect(second.name).toBe('Acme');
     expect(second.tags).toEqual(['a', 'b']);
   });
@@ -595,7 +676,9 @@ describe('integration: stored records are returned as written', () => {
       WHERE collection = 'parties' AND record_id = 'party-1'
     `;
 
-    await expect(store.list('parties')).rejects.toThrow('PERSISTENCE_CORRUPT_RECORD');
+    await expect(store.list('parties')).rejects.toThrow(
+      'PERSISTENCE_CORRUPT_RECORD',
+    );
   });
 
   it('preserves insertion order, which every "latest record" read depends on', async () => {
@@ -619,10 +702,13 @@ describe('integration: stored records are returned as written', () => {
  * real verifier over a Postgres-written chain, where the dependency direction allows it.
  */
 function chainIsValid(records: readonly AuditRecord[]): boolean {
-  const digest = (value: string) => createHash('sha256').update(value).digest('hex');
+  const digest = (value: string) =>
+    createHash('sha256').update(value).digest('hex');
   return records.every((record, index) => {
-    if (auditIntegrityHash(record, digest) !== record.integrityHash) return false;
-    const expectedPredecessor = index === 0 ? undefined : records[index - 1].integrityHash;
+    if (auditIntegrityHash(record, digest) !== record.integrityHash)
+      return false;
+    const expectedPredecessor =
+      index === 0 ? undefined : records[index - 1].integrityHash;
     return record.previousHash === expectedPredecessor;
   });
 }

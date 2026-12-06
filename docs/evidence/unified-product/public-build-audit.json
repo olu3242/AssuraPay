@@ -1,0 +1,105 @@
+{
+  "checkedAt": "2026-12-04",
+  "composition": "local production build; public rendering only",
+  "forbiddenMarkers": [
+    "COMMERCIAL_COMMITMENT_FLOW",
+    "PerformanceAssuranceGateway",
+    "Agent Control Center",
+    "contextualAssistance",
+    "CONFIGURED_",
+    "UC002"
+  ],
+  "assets": [
+    {
+      "path": "/_next/static/chunks/webpack-b4e2829e52977dc9.js",
+      "decodedBytes": 3557,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/72a3460d-39411a22c8d59ff2.js",
+      "decodedBytes": 172834,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/947-375af8d66700a4da.js",
+      "decodedBytes": 124349,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/main-app-002d69ef5fe866c9.js",
+      "decodedBytes": 462,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/813-1662a654b1596688.js",
+      "decodedBytes": 26055,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/app/page-78fd10f056d4b1ea.js",
+      "decodedBytes": 18289,
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/polyfills-42372ed130431b0a.js",
+      "decodedBytes": 112594,
+      "status": 200
+    }
+  ],
+  "decodedJavaScriptBytes": 458140,
+  "sourceMapFiles": 0,
+  "widths": [
+    {
+      "width": 320,
+      "fits": true,
+      "controlsFit": true
+    },
+    {
+      "width": 390,
+      "fits": true,
+      "controlsFit": true
+    },
+    {
+      "width": 768,
+      "fits": true,
+      "controlsFit": true
+    },
+    {
+      "width": 1024,
+      "fits": true,
+      "controlsFit": true
+    },
+    {
+      "width": 1440,
+      "fits": true,
+      "controlsFit": true
+    },
+    {
+      "width": 1920,
+      "fits": true,
+      "controlsFit": true
+    }
+  ],
+  "performance": {
+    "paints": [
+      {
+        "name": "first-paint",
+        "startTime": 844
+      },
+      {
+        "name": "first-contentful-paint",
+        "startTime": 844
+      }
+    ],
+    "navigation": [
+      {
+        "duration": 111.90000003576279
+      }
+    ],
+    "resourceCount": 14
+  },
+  "limitations": [
+    "No provider certification or authenticated workflow claim",
+    "Local timings are observations, not a production service-level guarantee"
+  ]
+}

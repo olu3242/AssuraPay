@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { userFacingServiceError } from '../../lib/service-errors';
 
 /**
  * The first surface in AssuraPay that actually calls the platform.
@@ -50,17 +52,23 @@ type Session = {
  * `workspaceId` is still accepted because the route's shape is not pinned by a contract test, and a
  * client that broke when the field was renamed would be a worse failure than one that reads either.
  */
-type Workspace = { id?: string; workspaceId?: string; name?: string; tenantId?: string } & Record<
-  string,
-  unknown
->;
+type Workspace = {
+  id?: string;
+  workspaceId?: string;
+  name?: string;
+  tenantId?: string;
+} & Record<string, unknown>;
 
 /** The identifier, from whichever field the route used. */
 function workspaceIdOf(workspace: Workspace): string {
   return workspace.id ?? workspace.workspaceId ?? '';
 }
 
-type Outcome = { kind: 'idle' } | { kind: 'busy' } | { kind: 'ok'; message: string } | { kind: 'error'; message: string };
+type Outcome =
+  | { kind: 'idle' }
+  | { kind: 'busy' }
+  | { kind: 'ok'; message: string }
+  | { kind: 'error'; message: string };
 
 /**
  * A URL-safe slug from a display name.
@@ -78,14 +86,29 @@ function slugify(value: string): string {
     .slice(0, 60);
 }
 
-/** The route's own error text, so a refusal is legible rather than generic. */
+/** Public wording keeps configuration and filesystem diagnostics on the server. */
 async function failureOf(response: Response): Promise<string> {
-  const body = (await response.json().catch(() => null)) as { error?: string; message?: string } | null;
-  return body?.error ?? body?.message ?? `${response.status} ${response.statusText}`;
+  const body = (await response.json().catch(() => null)) as {
+    error?: string;
+    message?: string;
+  } | null;
+  return (
+    body?.message ?? userFacingServiceError(body?.error)
+  );
 }
 
-export function BootstrapConsole() {
+function analyticsConsent() {
+  try {
+    return localStorage.getItem('assurapay-conversion-consent') === 'true';
+  } catch {
+    return false;
+  }
+}
+export function BootstrapConsole({
+  invitationRole,
+}: { invitationRole?: 'buyer' | 'seller' } = {}) {
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [organizationName, setOrganizationName] = useState('');
   const [session, setSession] = useState<Session | null>(null);
@@ -109,16 +132,25 @@ export function BootstrapConsole() {
    * request, minted fresh: acting routes *consume* it, so it cannot authorise a second action, and
    * a client that cached one would find its second call refused.
    */
-  const assertionHeaders = useCallback(async (workspaceId?: string): Promise<HeadersInit> => {
-    const response = await fetch('/api/v1/auth/assertion', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(workspaceId ? { workspaceId } : {}),
-    });
-    if (!response.ok) throw new Error(`assertion could not be minted: ${await failureOf(response)}`);
-    const { assertion } = (await response.json()) as { assertion: string };
-    return { 'content-type': 'application/json', 'x-assurapay-identity-assertion': assertion };
-  }, []);
+  const assertionHeaders = useCallback(
+    async (workspaceId?: string): Promise<HeadersInit> => {
+      const response = await fetch('/api/v1/auth/assertion', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(workspaceId ? { workspaceId } : {}),
+      });
+      if (!response.ok)
+        throw new Error(
+          `assertion could not be minted: ${await failureOf(response)}`,
+        );
+      const { assertion } = (await response.json()) as { assertion: string };
+      return {
+        'content-type': 'application/json',
+        'x-assurapay-identity-assertion': assertion,
+      };
+    },
+    [],
+  );
 
   /**
    * Resolves the session from the cookie the login route set.
@@ -146,7 +178,9 @@ export function BootstrapConsole() {
    * Reporting the refusal is the difference between a component that works and one that looks like
    * the platform lost the membership it had just created.
    */
-  const refreshMemberships = useCallback(async (): Promise<string | undefined> => {
+  const refreshMemberships = useCallback(async (): Promise<
+    string | undefined
+  > => {
     try {
       const response = await fetch('/api/v1/me/workspaces', {
         cache: 'no-store',
@@ -156,7 +190,8 @@ export function BootstrapConsole() {
         setMemberships([]);
         return `Workspace list refused: ${await failureOf(response)}`;
       }
-      const body = (await response.json()) as Workspace[] | { workspaces?: Workspace[] };
+      const body = (await response.json()) as
+        Workspace[] | { workspaces?: Workspace[] };
       setMemberships(Array.isArray(body) ? body : (body.workspaces ?? []));
       return undefined;
     } catch (error) {
@@ -198,7 +233,10 @@ export function BootstrapConsole() {
       try {
         const response = await call();
         if (!response.ok) {
-          setOutcome({ kind: 'error', message: `${label} refused: ${await failureOf(response)}` });
+          setOutcome({
+            kind: 'error',
+            message: `${label} refused: ${await failureOf(response)}`,
+          });
           return;
         }
         // Parsed once and handed to `after`, so a follow-up step can use what the route returned —
@@ -220,43 +258,21 @@ export function BootstrapConsole() {
     [],
   );
 
-  /**
-   * Registers, then verifies with the token registration returned.
-   *
-   * Two calls behind one button, and the reason is a real property of the platform rather than a
-   * convenience. A registered identity is `PENDING_VERIFICATION` and sign-in refuses anything that
-   * is not `ACTIVE`, so registration alone leaves a user in a state they can do nothing with. In a
-   * deployment with Engine 09 the token would arrive by email and this second call would happen
-   * when the user clicked the link in it; with `ASSURAPAY_IDENTITY_VERIFICATION_CHANNEL=DIRECT_RETURN`
-   * the deployment has declared it has no such channel and returns the token here instead.
-   *
-   * The button is honest about which of the two failed, because they fail for different reasons and
-   * a user who is already registered needs to see that rather than a generic refusal.
-   */
+  /** Supabase emails the confirmation link; possession is checked again at sign-in. */
   const register = () =>
-    run('Registration', async () => {
-      const response = await fetch('/api/v1/auth/register', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, displayName }),
-      });
-      if (!response.ok) return response;
-
-      const registered = (await response.json()) as { id: string; emailVerificationToken?: string };
-      if (!registered.emailVerificationToken) {
-        // The deployment has a delivery channel, so the token went to the address and the journey
-        // continues in the user's inbox. Reported rather than treated as a failure.
+    run(
+      'Registration',
+      () =>
+        fetch('/api/v1/auth/register', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email, password, displayName }),
+        }),
+      async () => {
         setVerificationPending(true);
-        return response;
-      }
-
-      setVerificationPending(false);
-      return await fetch('/api/v1/auth/verify-email', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ userId: registered.id, token: registered.emailVerificationToken }),
-      });
-    });
+        setPassword('');
+      },
+    );
 
   const signIn = () =>
     run(
@@ -265,9 +281,20 @@ export function BootstrapConsole() {
         fetch('/api/v1/auth/login', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({
+            email,
+            password,
+            analyticsConsent: analyticsConsent(),
+          }),
         }),
-      refreshSession,
+      async () => {
+        await refreshSession();
+        if (
+          new URLSearchParams(location.search).get('next') ===
+          '/invitations/claim'
+        )
+          location.assign('/invitations/claim');
+      },
     );
 
   // The tenant is minted by the route and never named here. See the note above.
@@ -278,12 +305,16 @@ export function BootstrapConsole() {
   const foundAdministration = useCallback(
     async (workspaceId: string): Promise<string | undefined> => {
       try {
-        const response = await fetch(`/api/v1/workspaces/${encodeURIComponent(workspaceId)}/found`, {
-          method: 'POST',
-          headers: await assertionHeaders(workspaceId),
-          body: JSON.stringify({}),
-        });
-        if (!response.ok) return `administration could not be founded: ${await failureOf(response)}`;
+        const response = await fetch(
+          `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/found`,
+          {
+            method: 'POST',
+            headers: await assertionHeaders(workspaceId),
+            body: JSON.stringify({ analyticsConsent: analyticsConsent() }),
+          },
+        );
+        if (!response.ok)
+          return `administration could not be founded: ${await failureOf(response)}`;
         return undefined;
       } catch (error) {
         return `administration could not be founded: ${
@@ -329,8 +360,10 @@ export function BootstrapConsole() {
           }),
         }),
       async (body) => {
-        const workspaceId = (body as { workspace?: { id?: string } } | null)?.workspace?.id;
-        if (!workspaceId) return 'the founding response named no workspace, so administration was not founded';
+        const workspaceId = (body as { workspace?: { id?: string } } | null)
+          ?.workspace?.id;
+        if (!workspaceId)
+          return 'the founding response named no workspace, so administration was not founded';
 
         const administration = await foundAdministration(workspaceId);
         // Refreshed after the grant exists, not before: `GET /v1/me/workspaces` is itself gated, and
@@ -348,27 +381,58 @@ export function BootstrapConsole() {
       // the caller is not an active member of, so scoping it here means the refusal comes from
       // proven membership rather than from the activation route trusting a body field.
       async () =>
-        fetch(`/api/v1/workspaces/${encodeURIComponent(workspaceId)}/activate-context`, {
-          method: 'POST',
-          headers: await assertionHeaders(workspaceId),
-          body: JSON.stringify({}),
-        }),
-      refreshSession,
+        fetch(
+          `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/activate-context`,
+          {
+            method: 'POST',
+            headers: await assertionHeaders(workspaceId),
+            body: JSON.stringify({}),
+          },
+        ),
+      async () => {
+        await refreshSession();
+        if (
+          new URLSearchParams(location.search).get('next') ===
+          '/invitations/claim'
+        )
+          location.assign('/invitations/claim');
+      },
     );
 
   const signOut = () =>
-    run('Sign-out', async () => fetch('/api/v1/auth/logout', { method: 'POST', headers: await assertionHeaders() }), async () => {
-      setSession(null);
-      setMemberships([]);
-    });
+    run(
+      'Sign-out',
+      async () =>
+        fetch('/api/v1/auth/logout', {
+          method: 'POST',
+          headers: await assertionHeaders(),
+        }),
+      async () => {
+        setSession(null);
+        setMemberships([]);
+      },
+    );
 
   return (
-    <main className="shell" data-testid="bootstrap-console">
+    <main
+      className="shell"
+      data-testid="bootstrap-console"
+      data-persona={invitationRole}
+    >
       <p className="eyebrow">Account & workspace</p>
       <h1>Get started</h1>
       <p className="lead">
-        Register an identity, sign in, found your organization and choose the workspace you are working in.
+        {invitationRole
+          ? 'Verify your account and return to your commercial invitation. Your invitation remains available while you sign in.'
+          : 'Register an identity, sign in, found your organization and choose the workspace you are working in.'}
       </p>
+      {invitationRole ? (
+        <p>
+          <Link className="button button--secondary" href="/invitations/claim">
+            Return to invitation
+          </Link>
+        </p>
+      ) : null}
 
       <section className="panel">
         <h2>Session</h2>
@@ -377,9 +441,13 @@ export function BootstrapConsole() {
             <dt>Signed in as</dt>
             <dd data-testid="session-user">{session.userId}</dd>
             <dt>Tenant</dt>
-            <dd data-testid="session-tenant">{session.tenantId ?? '— none yet —'}</dd>
+            <dd data-testid="session-tenant">
+              {session.tenantId ?? '— none yet —'}
+            </dd>
             <dt>Active workspace</dt>
-            <dd data-testid="session-workspace">{session.activeWorkspaceId ?? '— none yet —'}</dd>
+            <dd data-testid="session-workspace">
+              {session.activeWorkspaceId ?? '— none yet —'}
+            </dd>
           </dl>
         ) : (
           <p data-testid="session-absent">Not signed in.</p>
@@ -397,6 +465,18 @@ export function BootstrapConsole() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
+        <label htmlFor="password">
+          Password (at least 12 characters for registration)
+        </label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          data-testid="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
         <label htmlFor="displayName">Display name</label>
         <input
           id="displayName"
@@ -405,19 +485,35 @@ export function BootstrapConsole() {
           value={displayName}
           onChange={(event) => setDisplayName(event.target.value)}
         />
-        <button type="button" className="button button--secondary" data-testid="register" onClick={register}>
+        <button
+          type="button"
+          className="button button--secondary"
+          data-testid="register"
+          onClick={register}
+        >
           Register
         </button>
         {verificationPending ? (
           <p data-testid="verification-pending">
-            Check your email — registration is not complete until the address is verified.
+            Check your email — registration is not complete until the address is
+            verified.
           </p>
         ) : null}
-        <button type="button" className="button button--primary" data-testid="sign-in" onClick={signIn}>
+        <button
+          type="button"
+          className="button button--primary"
+          data-testid="sign-in"
+          onClick={signIn}
+        >
           Sign in
         </button>
         {session ? (
-          <button type="button" className="button button--secondary" data-testid="sign-out" onClick={signOut}>
+          <button
+            type="button"
+            className="button button--secondary"
+            data-testid="sign-out"
+            onClick={signOut}
+          >
             Sign out
           </button>
         ) : null}
@@ -454,7 +550,10 @@ export function BootstrapConsole() {
             <ul data-testid="memberships">
               {memberships.map((workspace) => {
                 const id = workspaceIdOf(workspace);
-                const name = typeof workspace.name === 'string' ? workspace.name.trim() : '';
+                const name =
+                  typeof workspace.name === 'string'
+                    ? workspace.name.trim()
+                    : '';
                 return (
                   <li key={id} data-testid="membership">
                     {/* The name first, because this list is how a person chooses where to work and a
@@ -465,10 +564,16 @@ export function BootstrapConsole() {
                         The id stays, in its own element and still exactly the id: seven browser suites
                         read `membership-workspace` as the identifier to drive the rest of their journey,
                         so putting a name in it would have been a rename disguised as a label. */}
-                    <span className="membership__name" data-testid="membership-name">
+                    <span
+                      className="membership__name"
+                      data-testid="membership-name"
+                    >
                       {name || 'Unnamed workspace'}
                     </span>
-                    <span className="membership__id" data-testid="membership-workspace">
+                    <span
+                      className="membership__id"
+                      data-testid="membership-workspace"
+                    >
                       {id}
                     </span>
                     <button
@@ -489,10 +594,18 @@ export function BootstrapConsole() {
 
       <section className="panel" aria-live="polite">
         <h2>Result</h2>
-        {outcome.kind === 'idle' ? <p data-testid="outcome-idle">No action taken yet.</p> : null}
-        {outcome.kind === 'busy' ? <p data-testid="outcome-busy">Working…</p> : null}
-        {outcome.kind === 'ok' ? <p data-testid="outcome-ok">{outcome.message}</p> : null}
-        {outcome.kind === 'error' ? <p data-testid="outcome-error">{outcome.message}</p> : null}
+        {outcome.kind === 'idle' ? (
+          <p data-testid="outcome-idle">No action taken yet.</p>
+        ) : null}
+        {outcome.kind === 'busy' ? (
+          <p data-testid="outcome-busy">Working…</p>
+        ) : null}
+        {outcome.kind === 'ok' ? (
+          <p data-testid="outcome-ok">{outcome.message}</p>
+        ) : null}
+        {outcome.kind === 'error' ? (
+          <p data-testid="outcome-error">{outcome.message}</p>
+        ) : null}
       </section>
     </main>
   );

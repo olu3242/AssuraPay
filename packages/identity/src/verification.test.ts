@@ -1,3 +1,4 @@
+const verifiedCredentials = { authenticate: async ({ email }: { email: string; password: string }) => ({ provider: 'supabase', subject: email, email, emailVerified: true, expiresAt: new Date(Date.now() + 3600_000).toISOString() }) };
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { InMemoryTrustStore } from '@assurapay/database';
@@ -16,7 +17,7 @@ import { loadIdentityVerificationConfig, mintVerificationToken, verificationToke
 
 describe('a registration is not usable until it is verified', () => {
   it('refuses sign-in for a registered but unverified identity', async () => {
-    const service = new IdentityService(new InMemoryTrustStore());
+    const service = new IdentityService(new InMemoryTrustStore(), { authenticate: async (input) => ({ ...await verifiedCredentials.authenticate(input), emailVerified: false }) });
     const { identity } = await service.register({
       email: 'pending@example.test',
       displayName: 'Pending',
@@ -25,12 +26,12 @@ describe('a registration is not usable until it is verified', () => {
 
     expect(identity.status).toBe('PENDING_VERIFICATION');
     await expect(
-      service.login({ email: identity.email, rawSessionToken: 'raw', correlationId: 'c2' }),
+      service.login({ password: 'credential-test-password', email: identity.email, rawSessionToken: 'raw', correlationId: 'c2' }),
     ).rejects.toThrow('AUTHENTICATION_DENIED');
   });
 
   it('activates on a correct token, and then sign-in works', async () => {
-    const service = new IdentityService(new InMemoryTrustStore());
+    const service = new IdentityService(new InMemoryTrustStore(), verifiedCredentials);
     const { identity, emailVerificationToken } = await service.register({
       email: 'verified@example.test',
       displayName: 'Verified',
@@ -49,7 +50,7 @@ describe('a registration is not usable until it is verified', () => {
     // content of the claim: it does not rise further, because nothing else has been proven.
     expect(verified.identityAssuranceLevel).toBe('IAL1_BASIC');
 
-    const login = await service.login({
+    const login = await service.login({ password: 'credential-test-password',
       email: identity.email,
       rawSessionToken: 'raw',
       correlationId: 'c3',
@@ -59,7 +60,7 @@ describe('a registration is not usable until it is verified', () => {
 
   it('never persists the raw token, only its digest', async () => {
     const store = new InMemoryTrustStore();
-    const service = new IdentityService(store);
+    const service = new IdentityService(store, verifiedCredentials);
     const { emailVerificationToken } = await service.register({
       email: 'digest@example.test',
       displayName: 'Digest',
@@ -72,7 +73,7 @@ describe('a registration is not usable until it is verified', () => {
   });
 
   it('spends the token: the same one cannot verify twice', async () => {
-    const service = new IdentityService(new InMemoryTrustStore());
+    const service = new IdentityService(new InMemoryTrustStore(), verifiedCredentials);
     const { identity, emailVerificationToken } = await service.register({
       email: 'once@example.test',
       displayName: 'Once',
@@ -86,7 +87,7 @@ describe('a registration is not usable until it is verified', () => {
   });
 
   it('refuses a wrong token, an unknown user and an expired token with the same error', async () => {
-    const service = new IdentityService(new InMemoryTrustStore());
+    const service = new IdentityService(new InMemoryTrustStore(), verifiedCredentials);
     const { identity } = await service.register({
       email: 'wrong@example.test',
       displayName: 'Wrong',
@@ -105,7 +106,7 @@ describe('a registration is not usable until it is verified', () => {
   });
 
   it('refuses a token that has expired', async () => {
-    const service = new IdentityService(new InMemoryTrustStore());
+    const service = new IdentityService(new InMemoryTrustStore(), verifiedCredentials);
     const { identity, emailVerificationToken } = await service.register({
       email: 'expired@example.test',
       displayName: 'Expired',
@@ -122,7 +123,7 @@ describe('a registration is not usable until it is verified', () => {
 
   it('records a failed attempt without activating anything', async () => {
     const store = new InMemoryTrustStore();
-    const service = new IdentityService(store);
+    const service = new IdentityService(store, verifiedCredentials);
     const { identity } = await service.register({
       email: 'audited@example.test',
       displayName: 'Audited',

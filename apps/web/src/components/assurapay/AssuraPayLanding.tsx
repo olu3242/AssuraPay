@@ -21,7 +21,7 @@ import {
   UploadCloud,
   Building2,
   CircleCheck,
-} from 'lucide-react';
+} from '../../../app/components/business-icon';
 import IntakeParser from './IntakeParser';
 import AssuraPayTemplateCarousel from './AssuraPayTemplateCarousel';
 import { templates, templateText, type Template } from './templates';

@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
  * Three of these exist because the audit was *right* about a symptom and wrong about the cause:
  *
  * - **One header.** The audit asked for a new `components/layout/AppHeader.tsx`. One already renders
- *   on every route from `layout.tsx`, so a second would have been two headers in one application —
+ *   in the protected shell; its brand primitive also serves public invitation recipients —
  *   and the one that lost would have been the one nobody updated.
  * - **No Tailwind.** It specified the header surface as `backdrop-blur-md bg-white/80
  *   dark:bg-slate-900/80`. This application has no Tailwind: no config, no dependency. Those class
@@ -54,6 +54,7 @@ const files = sources();
 /** Pages that are sign-in or sign-up flows, plus the landing page, which carry their own chrome. */
 const EXEMPT_PAGES = new Set([
   'page.tsx',
+  path.join('invitations', 'claim', 'page.tsx'),
   path.join('start', 'page.tsx'),
   path.join('auth', '[mode]', 'page.tsx'),
   path.join('onboarding', '[mode]', 'page.tsx'),
@@ -62,18 +63,35 @@ const EXEMPT_PAGES = new Set([
 describe('there is one header, and it is the one that renders', () => {
   it('reads the application at all, so nothing here passes vacuously', () => {
     expect(files.length).toBeGreaterThan(20);
-    expect(files.map((entry) => entry.file)).toContain(path.join('components', 'app-navigation.tsx'));
+    expect(files.map((entry) => entry.file)).toContain(
+      path.join('components', 'brand-navigation.tsx'),
+    );
   });
 
   it('renders exactly one navigation header component', () => {
     // A second header is the duplicate-framework outcome the working agreement forbids. Counted by
     // the `<header>` element rather than by filename, so naming one `AppHeader` would not evade it.
     const headers = files.filter(
-      (entry) => entry.file.endsWith('.tsx') && /<header[\s>]/.test(entry.source),
+      (entry) =>
+        entry.file.endsWith('.tsx') && /<header[\s>]/.test(entry.source),
     );
     expect(headers.map((entry) => entry.file)).toEqual([
-      path.join('components', 'app-navigation.tsx'),
+      path.join('components', 'brand-navigation.tsx'),
+      path.join('components', 'conversion-landing.tsx'),
     ]);
+  });
+
+  it('shares the brand header with public invitation recipients without importing private navigation', () => {
+    const page = readFileSync(
+      path.join(APP, 'invitations', 'claim', 'page.tsx'),
+      'utf8',
+    );
+    expect(page).toContain('BrandNavigation');
+    expect(page).not.toContain('AppNavigation');
+    expect(page).not.toContain('product-model');
+    expect(
+      readFileSync(path.join(APP, 'components', 'app-navigation.tsx'), 'utf8'),
+    ).toContain('<BrandNavigation>');
   });
 
   it('keeps page-level navigation out of pages the header already covers', () => {
@@ -81,7 +99,9 @@ describe('there is one header, and it is the one that renders', () => {
     // destinations. Two navigations on one screen disagree the moment either changes.
     const offenders = files.filter(
       (entry) =>
-        entry.file.endsWith('page.tsx') && !EXEMPT_PAGES.has(entry.file) && /<nav[\s>]/.test(entry.source),
+        entry.file.endsWith('page.tsx') &&
+        !EXEMPT_PAGES.has(entry.file) &&
+        /<nav[\s>]/.test(entry.source),
     );
     expect(offenders.map((entry) => entry.file)).toEqual([]);
   });
@@ -99,7 +119,10 @@ describe('the chrome is styled in tokens, because there is no Tailwind', () => {
     // covers only `src/components/assurapay`, `important` is the landing's own id, and preflight is
     // off. So a utility class written under `app/` is not merely discouraged — Tailwind never
     // generates it, and the class does nothing. That is what the next assertion enforces.
-    const config = readFileSync(path.join(__dirname, '..', 'tailwind.config.js'), 'utf8');
+    const config = readFileSync(
+      path.join(__dirname, '..', 'tailwind.config.js'),
+      'utf8',
+    );
     expect(config).toContain('src/components/assurapay');
     expect(config).toContain("important: '#assurapay-landing'");
     expect(config).toContain('preflight: false');
@@ -120,7 +143,9 @@ describe('the chrome is styled in tokens, because there is no Tailwind', () => {
   it('gives the header a sticky, translucent surface built on the brand tokens', () => {
     const globals = files.find((entry) => entry.file === 'globals.css');
     expect(globals).toBeDefined();
-    const header = globals!.source.slice(globals!.source.indexOf('.app-navigation {'));
+    const header = globals!.source.slice(
+      globals!.source.indexOf('.app-navigation {'),
+    );
     expect(header).toContain('position: sticky');
     expect(header).toContain('backdrop-filter');
     // The surface follows the token rather than a literal, so the palette stays one source. Two
@@ -134,7 +159,8 @@ describe('the chrome is styled in tokens, because there is no Tailwind', () => {
 });
 
 describe('the stylesheet styles things that render', () => {
-  const globals = () => files.find((entry) => entry.file === 'globals.css')!.source;
+  const globals = () =>
+    files.find((entry) => entry.file === 'globals.css')!.source;
 
   /** Every class token written in a `className` under `app/`. */
   function classesUsed(): Set<string> {
@@ -161,7 +187,9 @@ describe('the stylesheet styles things that render', () => {
    * change deleted.
    */
   function classesDefined(css: string): Set<string> {
-    return new Set([...css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((match) => match[1]));
+    return new Set(
+      [...css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((match) => match[1]),
+    );
   }
 
   it('defines every class the application actually writes', () => {
@@ -170,7 +198,11 @@ describe('the stylesheet styles things that render', () => {
     // class was defined nowhere — so those routes silently fell back to the bare `main` rule and were
     // visibly narrower than the rest of the application. A class used and not defined is the same
     // defect as a class defined and not used, seen from the other side.
-    const defined = classesDefined(globals());
+    const defined = classesDefined(
+      globals() +
+        readFileSync(path.join(APP, 'components', 'conversion.css'), 'utf8') +
+        readFileSync(path.join(APP, 'components', 'iconography.css'), 'utf8'),
+    );
     const missing = [...classesUsed()].filter((name) => !defined.has(name));
     expect(missing).toEqual([]);
   });
@@ -197,7 +229,14 @@ describe('the stylesheet styles things that render', () => {
 
 describe('the landing page and the application share one palette', () => {
   /** The one live landing stylesheet. The orphaned `preferred-landing` set was deleted with this change. */
-  const LANDING = path.join(__dirname, '..', 'src', 'components', 'assurapay', 'landing.css');
+  const LANDING = path.join(
+    __dirname,
+    '..',
+    'src',
+    'components',
+    'assurapay',
+    'landing.css',
+  );
 
   it('declares the palette once, at the root, and lets the landing inherit it', () => {
     // This is the assertion the previous version of this test said it was standing in for.
@@ -230,12 +269,17 @@ describe('the landing page and the application share one palette', () => {
         new RegExp(`^\\s*${token}:`, 'm'),
       );
       // Declared in the dark block too, or the theme would only half apply.
-      const dark = globals.match(/:root\[data-theme='dark'\] \{[\s\S]*?\n\}/g) ?? [];
-      expect(dark.some((block) => block.includes(`${token}:`)), `${token} has no dark value`).toBe(true);
+      const dark: string[] =
+        globals.match(/:root\[data-theme='dark'\] \{[\s\S]*?\n\}/g) ?? [];
+      expect(
+        dark.some((block) => block.includes(`${token}:`)),
+        `${token} has no dark value`,
+      ).toBe(true);
       // And *not* re-declared on the landing's own id, which is what made two palettes possible.
-      expect(landing, `${token} is still declared on #assurapay-landing`).not.toMatch(
-        new RegExp(`#assurapay-landing[^{]*\\{[^}]*${token}:`),
-      );
+      expect(
+        landing,
+        `${token} is still declared on #assurapay-landing`,
+      ).not.toMatch(new RegExp(`#assurapay-landing[^{]*\\{[^}]*${token}:`));
     }
   });
 
@@ -251,7 +295,10 @@ describe('the landing page and the application share one palette', () => {
       .split('\n')
       .filter((line) => /^[.#a-zA-Z*\[]/.test(line) && line.includes('{'))
       .filter((line) => !line.startsWith('#assurapay-landing'));
-    expect(unscoped, 'landing.css must be scoped under #assurapay-landing').toEqual([]);
+    expect(
+      unscoped,
+      'landing.css must be scoped under #assurapay-landing',
+    ).toEqual([]);
   });
 
   it('applies the theme to the document rather than to one page', () => {
@@ -260,7 +307,9 @@ describe('the landing page and the application share one palette', () => {
     // globally means applying the theme, so `data-theme` is written on `<html>` — where
     // `:root[data-theme='dark']` reads it — and mirrored onto the landing's id for the handful of
     // its rules that are gradients rather than tokens.
-    const theme = files.find((entry) => entry.file === path.join('components', 'theme.tsx'));
+    const theme = files.find(
+      (entry) => entry.file === path.join('components', 'theme.tsx'),
+    );
     expect(theme, 'there is no theme controller').toBeDefined();
     expect(theme!.source).toContain('document.documentElement.setAttribute');
     expect(theme!.source).toContain("getElementById('assurapay-landing')");
@@ -286,7 +335,9 @@ describe('the landing page and the application share one palette', () => {
 
   it('keeps the per-persona accents, which one flat palette would have erased', () => {
     const globals = files.find((entry) => entry.file === 'globals.css')!.source;
-    const accents = [...globals.matchAll(/--ap-accent:\s*([^;]+);/g)].map((match) => match[1].trim());
+    const accents = [...globals.matchAll(/--ap-accent:\s*([^;]+);/g)].map(
+      (match) => match[1].trim(),
+    );
     // One default plus the workspace accents that make the personas visually distinct.
     expect(new Set(accents).size).toBeGreaterThan(4);
   });
@@ -303,7 +354,8 @@ describe('the interface claims no certification and no custody', () => {
     //
     // ACH and Stripe Connect are also the wrong rails to advertise: this platform is naira-first
     // and settles through a certified Nigerian Financial Provider's own APIs.
-    const forbidden = /\b(?:SOC\s?2|SOC-2|ACH\b|Stripe Connect|PCI[- ]DSS|ISO\s?27001|bank-grade)\b/i;
+    const forbidden =
+      /\b(?:SOC\s?2|SOC-2|ACH\b|Stripe Connect|PCI[- ]DSS|ISO\s?27001|bank-grade)\b/i;
     const offenders = files.filter((entry) => forbidden.test(entry.source));
     expect(offenders.map((entry) => entry.file)).toEqual([]);
   });
