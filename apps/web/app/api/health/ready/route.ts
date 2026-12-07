@@ -1,5 +1,5 @@
 import { getPersistenceRuntime } from '../../../../lib/persistence';
-import { integrationReadiness } from '../../../../lib/integration-readiness';
+import { authenticationReadiness, coreReadiness, integrationReadiness } from '../../../../lib/integration-readiness';
 import { isDurableDeployment } from '@assurapay/runtime';
 
 export const dynamic = 'force-dynamic';
@@ -20,16 +20,20 @@ export const dynamic = 'force-dynamic';
  * an internal host name is a fact about the deployment a probe has no reason to publish.
  */
 export async function GET(): Promise<Response> {
+  const authentication = authenticationReadiness(process.env, Boolean(process.env.VERCEL_ENV || process.env.SUPABASE_PROJECT_REF));
   try {
     const runtime = await getPersistenceRuntime();
     const readiness = await runtime.checkReadiness();
     const integrations = integrationReadiness(process.env, isDurableDeployment(runtime.config.deployment));
-    const ready = readiness.ready && integrations.ready;
+    const core = coreReadiness(process.env, isDurableDeployment(runtime.config.deployment));
+    const ready = readiness.ready && core.ready;
 
     return Response.json(
       {
         ready,
-        code: readiness.ready ? integrations.ready ? 'READY' : integrations.code : readiness.code,
+        code: readiness.ready ? core.ready ? 'READY' : core.code : readiness.code,
+        authentication,
+        optionalIntegrations: integrations,
         detail: readiness.detail,
         adapter: runtime.adapter,
         deployment: runtime.config.deployment,
@@ -47,8 +51,8 @@ export async function GET(): Promise<Response> {
         ? error.message.split(':')[0]
         : 'RUNTIME_UNAVAILABLE';
     return Response.json(
-      { ready: false, code, checkedAt: new Date().toISOString() },
-      { status: 503 },
+      { ready: false, code, authentication, checkedAt: new Date().toISOString() },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } },
     );
   }
 }

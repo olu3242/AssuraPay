@@ -76,6 +76,7 @@
   ],
   "completed": [
     "delivery.auth-runtime-remediation",
+    "delivery.authentication-environment-convergence",
     "delivery.counterparty-onboarding",
     "delivery.financial-performance-certification",
     "delivery.operational-resilience",
@@ -164,7 +165,9 @@
   "executable": [
     {
       "blockedBy": [],
-      "blocks": [],
+      "blocks": [
+        "delivery.authentication-environment-convergence"
+      ],
       "dependsOn": [
         "delivery.operational-resilience"
       ],
@@ -327,7 +330,7 @@
       "title": "Engine 09 — Notification & Communication"
     }
   ],
-  "head": "9a4a8e94ecbd20dcd1a26835cd884ac86f83d671",
+  "head": "13f64af84382ccfd307e360c257295fabb696e90",
   "rejected": [
     {
       "id": "engine:06",
@@ -345,7 +348,9 @@
   "reosVersion": "1.0.0",
   "selected": {
     "blockedBy": [],
-    "blocks": [],
+    "blocks": [
+      "delivery.authentication-environment-convergence"
+    ],
     "dependsOn": [
       "delivery.operational-resilience"
     ],
@@ -362,6 +367,6 @@
     "status": "partial",
     "title": "Patched web runtime and verified production dependency audit"
   },
-  "selectionReason": "Highest-priority executable capability (priority -4, lifecycle implementing)",
+  "selectionReason": "Highest-priority executable capability (priority -4, lifecycle implementing) — unblocks 1 downstream capability/-ies",
   "stage": "dependencies"
 }

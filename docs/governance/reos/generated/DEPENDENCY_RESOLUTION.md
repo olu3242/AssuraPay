@@ -11,10 +11,10 @@
 | Current status | partial |
 | Lifecycle | implementing |
 | Priority | -4 |
-| Reason | Highest-priority executable capability (priority -4, lifecycle implementing) |
+| Reason | Highest-priority executable capability (priority -4, lifecycle implementing) — unblocks 1 downstream capability/-ies |
 | Depends on | delivery.operational-resilience |
 | Unmet dependencies | none |
-| Blocks (transitive) | — |
+| Blocks (transitive) | delivery.authentication-environment-convergence |
 | Declared scope | 3 file(s), 2 test suite(s) |
 | Requires live infrastructure | no |
 
@@ -22,7 +22,7 @@
 
 | Capability | Title | Lifecycle | Priority | Blocks | Live infra |
 | --- | --- | --- | --- | --- | --- |
-| security.runtime-dependencies | Patched web runtime and verified production dependency audit | implementing | -4 | — | no |
+| security.runtime-dependencies | Patched web runtime and verified production dependency audit | implementing | -4 | 1 | no |
 | engine:06 | Engine 06 — Counterparty & Transaction Risk | implementing | 106 | 54 | no |
 | engine:09 | Engine 09 — Notification & Communication | implementing | 109 | 51 | no |
 
@@ -36,9 +36,10 @@
 
 None.
 
-## Completed (85)
+## Completed (86)
 
 - delivery.auth-runtime-remediation
+- delivery.authentication-environment-convergence
 - delivery.counterparty-onboarding
 - delivery.financial-performance-certification
 - delivery.operational-resilience

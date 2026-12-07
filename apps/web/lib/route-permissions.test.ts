@@ -81,6 +81,7 @@ describe('route permission policy — public and identity classes', () => {
       // reason during exactly the outage it exists to detect. Neither reads or writes
       // tenant state, and neither publishes a connection string, credential or internal
       // hostname.
+      '/api/health/authentication|GET',
       '/api/health/live|GET',
       '/api/health/ready|GET',
       '/api/providers/paystack/webhook|POST',

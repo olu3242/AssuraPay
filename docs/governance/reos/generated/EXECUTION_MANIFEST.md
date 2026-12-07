@@ -10,9 +10,9 @@
 | Repository | assurapay |
 | Version | 0.1.0 |
 | Branch | feat/financial-performance-certification |
-| HEAD | 9a4a8e94ecbd20dcd1a26835cd884ac86f83d671 |
+| HEAD | 13f64af84382ccfd307e360c257295fabb696e90 |
 | Worktree clean | no |
-| Manifest digest | 7a30a46eb17c |
+| Manifest digest | 1f5ca6d0547e |
 | REOS version | 1.0.0 |
 
 ## Architecture
@@ -27,7 +27,7 @@
 | Lifecycle | Count |
 | --- | --- |
 | implementing | 4 |
-| certified | 9 |
+| certified | 10 |
 | released | 76 |
 | deferred | 1 |
 
@@ -104,6 +104,7 @@ from repository evidence: package presence, test files, and certification wiring
 | Capability | Title | Status | Lifecycle | Probes | Rationale |
 | --- | --- | --- | --- | --- | --- |
 | delivery.auth-runtime-remediation | Approved Supabase project and packaged authentication runtime | implemented | certified | 18/18 | All 18 evidence probes satisfied at HEAD. |
+| delivery.authentication-environment-convergence | P0 authentication snapshot recovery and hosted environment contract | implemented | certified | 11/11 | All 11 evidence probes satisfied at HEAD. |
 | delivery.counterparty-onboarding | Agreement-scoped counterparty invitation and onboarding | implemented | certified | 8/8 | All 8 evidence probes satisfied at HEAD. |
 | delivery.financial-performance-certification | Isolated identity tests and canonical financial control closure | implemented | certified | 6/6 | All 6 evidence probes satisfied at HEAD. |
 | delivery.operational-resilience | Workspace operational evidence and isolated encrypted recovery | implemented | certified | 10/10 | All 10 evidence probes satisfied at HEAD. |
@@ -160,7 +161,7 @@ from repository evidence: package presence, test files, and certification wiring
 
 | Capability | Title | Lifecycle | Priority | Executable | Blocked by | Blocks |
 | --- | --- | --- | --- | --- | --- | --- |
-| security.runtime-dependencies | Patched web runtime and verified production dependency audit | implementing | -4 | yes | — | — |
+| security.runtime-dependencies | Patched web runtime and verified production dependency audit | implementing | -4 | yes | — | 1 |
 | engine:06 | Engine 06 — Counterparty & Transaction Risk | implementing | 106 | yes | — | 54 |
 | engine:09 | Engine 09 — Notification & Communication | implementing | 109 | yes | — | 51 |
 | engine:10 | Engine 10 — Enterprise Configuration | implementing | 110 | no | engine:09 | 50 |

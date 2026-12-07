@@ -10,4 +10,4 @@ React references retain explicit undefined initial state. Zod record key types a
 
 The audit-chain test now separates fixture provisioning and teardown from its timed eight-transaction assertion. The assertion keeps its original timeout and verifies the complete hash chain without mutation privileges. The relay suite closes independent fixture databases in bounded batches and reports every cleanup failure. No assertion is removed and no test is skipped.
 
-Only separately recorded results at the final source SHA establish upgrade certification. Hosted migration 59 is authorized but still blocked by missing operator access. Hosted positive Auth/MFA, provider-backed scenarios, institutional arrangements and the production release decision remain independently gated.
+Only separately recorded results at the final source SHA establish upgrade certification. The later AH phase restored owning-project access and applied the unchanged authorized migration59 plan with preservation verification. Hosted positive Auth/MFA, provider-backed scenarios, institutional arrangements and the production release decision remain independently gated by exact-revision evidence.

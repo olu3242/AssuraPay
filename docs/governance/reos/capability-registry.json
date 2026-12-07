@@ -745,6 +745,21 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "FC02/FC10 production dependency findings require patched Next 15, React 19 and Zod 4 compatibility. Preserve canonical authorization, financial controls, stored schema versions and the reviewed migration plan. Production advisory evidence fails closed. Hosted Auth, provider, pilot and production decisions still require their own evidence."
+    },
+    {
+      "id": "delivery.authentication-environment-convergence",
+      "title": "P0 authentication snapshot recovery and hosted environment contract",
+      "kind": "platform",
+      "priority": -5,
+      "dependsOn": ["security.runtime-dependencies"],
+      "evidence": {
+        "paths": ["scripts/validate-hosted-environment.ts", "packages/shared/src/authentication-config.ts", "apps/web/app/api/health/authentication/route.ts", "docs/operations/AUTHENTICATION_ENVIRONMENT.md", "config/uat-environment.json"],
+        "symbols": ["loadSupabaseAuthenticationConfig", "authenticationReadiness", "coreReadiness"],
+        "tests": ["scripts/validate-hosted-environment.test.ts", "packages/shared/src/authentication-config.test.ts", "apps/web/lib/authentication-readiness.test.ts"]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "AH01-AH10 source scope. Validate effective inherited canonical Auth/project/database aliases and schema before Vercel deployment; preserve immutable deployment provenance and schema gates. Optional Paystack/Resend readiness cannot disable core authentication. Public failures carry friendly wording and safe correlation IDs. Hosted registration, confirmation, login, recovery and persona acceptance require separate exact-SHA manual/browser evidence, never inferred from source checks. Existing migration59 approval stays exact-plan gated. No branch merge, production deployment, live payments or authentication bypass."
     }
   ]
 }

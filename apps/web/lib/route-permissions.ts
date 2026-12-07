@@ -264,6 +264,7 @@ export const ROUTE_PERMISSION_REQUIREMENTS: Readonly<
     permissionKey: 'approval-thresholds:create',
   },
   '/api/health/live|GET': { access: 'public' },
+  '/api/health/authentication|GET': { access: 'public' },
   '/api/health/ready|GET': { access: 'public' },
   '/api/v1/auth/login|POST': { access: 'public' },
   '/api/v1/auth/assertion|POST': { access: 'public' },

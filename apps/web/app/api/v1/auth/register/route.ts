@@ -11,5 +11,5 @@ export async function POST(request: Request) {
       return Response.json({ error: 'REGISTRATION_INPUT_INVALID' }, { status: 400 });
     await supabaseAuthentication.signUp({ email: body.email, password: body.password, displayName: body.displayName.trim() });
     return Response.json({ verificationRequired: true, message: 'Check your email to confirm your address, then sign in.' }, { status: 202, headers: { 'Cache-Control': 'no-store' } });
-  } catch (error) { return errorResponse(error); }
+  } catch (error) { return errorResponse(error, request.headers.get('x-correlation-id') ?? crypto.randomUUID()); }
 }

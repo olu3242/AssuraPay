@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { userFacingServiceError } from '../../lib/service-errors';
+import { userFacingServiceFailure } from '../../lib/service-errors';
 
 /**
  * The first surface in AssuraPay that actually calls the platform.
@@ -91,10 +91,9 @@ async function failureOf(response: Response): Promise<string> {
   const body = (await response.json().catch(() => null)) as {
     error?: string;
     message?: string;
+    correlationId?: string;
   } | null;
-  return (
-    body?.message ?? userFacingServiceError(body?.error)
-  );
+  return userFacingServiceFailure(body);
 }
 
 function analyticsConsent() {

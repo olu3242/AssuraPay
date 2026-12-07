@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --hostname localhost",
-    "build": "next build && node ../../scripts/verify-runtime-package.mjs",
+    "build": "tsx ../../scripts/validate-hosted-environment.ts && next build && node ../../scripts/verify-runtime-package.mjs",
     "start": "next start --hostname localhost"
   },
   "dependencies": {

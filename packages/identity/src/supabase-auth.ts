@@ -1,4 +1,4 @@
-import { validateSupabaseProject } from '@assurapay/shared';
+import { loadSupabaseAuthenticationConfig } from '@assurapay/shared';
 
 /** Engine 01 credential boundary. Provider tokens and passwords never enter persistence. */
 export type AuthenticationProof = {
@@ -15,7 +15,7 @@ export interface AuthenticationProvider {
 }
 
 export class AuthenticationProviderError extends Error {
-  constructor(readonly code: 'AUTHENTICATION_PROVIDER_UNCONFIGURED' | 'AUTHENTICATION_PROVIDER_UNAVAILABLE' | 'AUTHENTICATION_DENIED' | 'AUTHENTICATION_RATE_LIMITED') {
+  constructor(readonly code: 'AUTHENTICATION_PROVIDER_UNCONFIGURED' | 'AUTHENTICATION_PROVIDER_UNAVAILABLE' | 'AUTHENTICATION_DENIED' | 'AUTHENTICATION_RATE_LIMITED', readonly diagnosticCode?: string) {
     super(code);
     this.name = 'AuthenticationProviderError';
   }
@@ -28,18 +28,8 @@ export class SupabaseAuthenticationProvider implements AuthenticationProvider {
   ) {}
 
   private configuration() {
-    const env = this.environment();
-    const key = env.SUPABASE_PUBLISHABLE_KEY?.trim();
-    let url: URL;
-    try { url = new URL(env.SUPABASE_URL ?? ''); }
-    catch { throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED'); }
-    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/' || !key?.startsWith('sb_publishable_'))
-      throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED');
-    if (env.SUPABASE_PROJECT_REF || env.VERCEL_ENV) {
-      try { validateSupabaseProject(env); }
-      catch { throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED'); }
-    }
-    return { url: url.origin, key };
+    try { return loadSupabaseAuthenticationConfig(this.environment()); }
+    catch (error) { throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED', error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : undefined); }
   }
 
   private async request(endpoint: string, input: Record<string, unknown>, options: { method?: 'GET' | 'POST' | 'PUT'; accessToken?: string } = {}): Promise<Record<string, unknown>> {

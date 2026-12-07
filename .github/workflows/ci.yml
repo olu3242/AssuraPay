@@ -26,6 +26,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Restore an encrypted canonical application snapshot in isolation
         run: pnpm certify:recovery
+      - name: Rehearse the reviewed management migration transaction in isolation
+        run: pnpm exec tsx scripts/reviewed-management-migration-rehearsal.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: management-migration-evidence-${{ github.event.pull_request.head.sha || github.sha }}
+          path: artifacts/local-verification/ah-management-migration-rehearsal.json
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: recovery-evidence-${{ github.event.pull_request.head.sha || github.sha }}
@@ -70,6 +78,7 @@ jobs:
             docs/governance/reos/generated/CERTIFICATION_REPORT.md
             artifacts/release-certification/provenance.json
             artifacts/release-certification/dependency-audit.json
+            artifacts/release-certification/environment-contract.json
           retention-days: 14
 
   # Durability is a separate job because it needs a database, and because it must

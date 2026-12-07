@@ -55,6 +55,8 @@ export const ROUTE_COVERAGE_PUBLIC_ALLOWLIST: Readonly<Record<string, string>> =
       'Public. The verification token in the body is the credential, and the caller has no session by definition — it is proving possession of an email address in order to become able to sign in. Until this route existed no identity could leave PENDING_VERIFICATION, so nobody could authenticate at all. Every failure returns one indistinguishable VERIFICATION_DENIED so the route cannot be used to enumerate registered addresses.',
     'health/live/route.ts':
       'Public. Liveness does no I/O and publishes only that the process is running. Requiring a credential would make an orchestrator unable to tell a dead process from an unauthenticated probe.',
+    'health/authentication/route.ts':
+      'Public read-only provider configuration and connectivity probe. Requires no account or session and returns only stable readiness codes, confirmation policy and a server correlation identifier. It does not certify an account, SMTP delivery or MFA.',
     'health/ready/route.ts':
       'Public. An orchestrator polling readiness has no session and cannot obtain one, and a readiness endpoint that required authorization would report unready for the wrong reason during exactly the outage it exists to detect. It publishes a status code and a sanitized detail — never a connection string, credential or internal hostname.',
     'v1/auth/session/route.ts':
@@ -160,7 +162,8 @@ describe('route authorization coverage — every handler authorizes', () => {
     // Two additional endpoints authenticate provider signatures instead of user sessions.
     // Recovery adds a generic email request and a recovery-proof reset endpoint:
     // neither can require the session the caller is recovering, and neither grants authority.
-    expect(Object.keys(ROUTE_COVERAGE_PUBLIC_ALLOWLIST)).toHaveLength(15);
+    // The additional Auth probe reads only provider settings and no tenant state.
+    expect(Object.keys(ROUTE_COVERAGE_PUBLIC_ALLOWLIST)).toHaveLength(16);
   });
 
   it('allowlists only routes the policy table classes as public or identity', () => {

@@ -24,5 +24,5 @@ export async function credentialRecovery(request: Request, mode: 'request' | 're
     await supabaseAuthentication.updatePassword({ accessToken: proof.accessToken, password: body.password });
     await trust.identity.completeCredentialRecovery({ ...recovery, correlationId });
     return Response.json({ passwordChanged: true, signInRequired: true }, { headers: { 'Cache-Control': 'no-store', 'Set-Cookie': 'assurapay_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0' } });
-  } catch (error) { return errorResponse(error); }
+  } catch (error) { return errorResponse(error, request.headers.get('x-correlation-id') ?? crypto.randomUUID()); }
 }

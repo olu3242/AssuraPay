@@ -264,6 +264,7 @@
   "dependencyGraph": [
     {
       "blocks": [
+        "delivery.authentication-environment-convergence",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
         "security.runtime-dependencies"
@@ -276,8 +277,18 @@
       "status": "implemented"
     },
     {
+      "blocks": [],
+      "dependsOn": [
+        "security.runtime-dependencies"
+      ],
+      "id": "delivery.authentication-environment-convergence",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
         "security.runtime-dependencies"
@@ -291,6 +302,7 @@
     },
     {
       "blocks": [
+        "delivery.authentication-environment-convergence",
         "delivery.operational-resilience",
         "security.runtime-dependencies"
       ],
@@ -303,6 +315,7 @@
     },
     {
       "blocks": [
+        "delivery.authentication-environment-convergence",
         "security.runtime-dependencies"
       ],
       "dependsOn": [
@@ -315,6 +328,7 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
@@ -330,6 +344,7 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
@@ -348,6 +363,7 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
@@ -2689,6 +2705,7 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
@@ -2736,6 +2753,7 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
@@ -2762,6 +2780,7 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
@@ -2787,6 +2806,7 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
@@ -2843,6 +2863,7 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
@@ -2889,6 +2910,7 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
@@ -2906,7 +2928,9 @@
       "status": "implemented"
     },
     {
-      "blocks": [],
+      "blocks": [
+        "delivery.authentication-environment-convergence"
+      ],
       "dependsOn": [
         "delivery.operational-resilience"
       ],
@@ -2935,6 +2959,7 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
@@ -2972,6 +2997,7 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
@@ -3008,6 +3034,7 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
@@ -3093,6 +3120,7 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.operational-resilience",
@@ -3774,7 +3802,9 @@
   "executionBacklog": [
     {
       "blockedBy": [],
-      "blocks": [],
+      "blocks": [
+        "delivery.authentication-environment-convergence"
+      ],
       "dependsOn": [
         "delivery.operational-resilience"
       ],
@@ -4012,12 +4042,13 @@
   "identity": {
     "branch": "feat/financial-performance-certification",
     "clean": false,
-    "head": "9a4a8e94ecbd20dcd1a26835cd884ac86f83d671",
+    "head": "13f64af84382ccfd307e360c257295fabb696e90",
     "repository": "assurapay",
     "version": "0.1.0"
   },
   "implementedCapabilities": [
     "delivery.auth-runtime-remediation",
+    "delivery.authentication-environment-convergence",
     "delivery.counterparty-onboarding",
     "delivery.financial-performance-certification",
     "delivery.operational-resilience",
@@ -4104,7 +4135,7 @@
     "trust.supabase-authentication"
   ],
   "lifecycleSummary": {
-    "certified": 9,
+    "certified": 10,
     "deferred": 1,
     "implemented": 0,
     "implementing": 4,
@@ -4113,7 +4144,7 @@
     "released": 76,
     "validated": 0
   },
-  "manifestDigest": "7a30a46eb17c",
+  "manifestDigest": "1f5ca6d0547e",
   "missingCapabilities": [],
   "packages": [
     {
@@ -4711,7 +4742,7 @@
       "moduleType": null,
       "name": "@assurapay/identity",
       "sourceFiles": 6,
-      "sourceLines": 1570,
+      "sourceLines": 1560,
       "testFiles": [
         "packages/identity/src/assertions.test.ts",
         "packages/identity/src/credential-login.test.ts",
@@ -5130,15 +5161,17 @@
     {
       "directory": "packages/shared",
       "exportedClasses": [
+        "AuthenticationConfigurationError",
         "SupabaseProjectError"
       ],
       "externalDependencies": [],
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/shared",
-      "sourceFiles": 3,
-      "sourceLines": 634,
+      "sourceFiles": 4,
+      "sourceLines": 658,
       "testFiles": [
+        "packages/shared/src/authentication-config.test.ts",
         "packages/shared/src/supabase-project.test.ts",
         "packages/shared/src/trust.test.ts"
       ],
@@ -5147,7 +5180,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 2
+        "unit": 3
       },
       "workspaceDependencies": []
     },
@@ -5270,12 +5303,12 @@
         {
           "kind": "symbol",
           "matches": [
-            "apps/web/lib/integration-readiness.ts",
-            "packages/identity/src/supabase-auth.ts",
             "packages/runtime/src/config.ts",
+            "packages/shared/src/authentication-config.ts",
             "packages/shared/src/supabase-project.test.ts",
             "packages/shared/src/supabase-project.ts",
-            "scripts/run-migrations.ts"
+            "scripts/run-migrations.ts",
+            "scripts/validate-hosted-environment.ts"
           ],
           "query": "validateSupabaseProject",
           "satisfied": true
@@ -5360,6 +5393,120 @@
       "status": "implemented",
       "title": "Approved Supabase project and packaged authentication runtime",
       "totalProbes": 18
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "delivery.authentication-environment-convergence",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/validate-hosted-environment.ts"
+          ],
+          "query": "scripts/validate-hosted-environment.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/shared/src/authentication-config.ts"
+          ],
+          "query": "packages/shared/src/authentication-config.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/api/health/authentication/route.ts"
+          ],
+          "query": "apps/web/app/api/health/authentication/route.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/AUTHENTICATION_ENVIRONMENT.md"
+          ],
+          "query": "docs/operations/AUTHENTICATION_ENVIRONMENT.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "config/uat-environment.json"
+          ],
+          "query": "config/uat-environment.json",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/health/authentication/route.ts",
+            "packages/identity/src/supabase-auth.ts",
+            "packages/shared/src/authentication-config.test.ts",
+            "packages/shared/src/authentication-config.ts",
+            "scripts/validate-hosted-environment.ts"
+          ],
+          "query": "loadSupabaseAuthenticationConfig",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/health/authentication/route.ts",
+            "apps/web/app/api/health/ready/route.ts",
+            "apps/web/lib/integration-readiness.ts"
+          ],
+          "query": "authenticationReadiness",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/health/ready/route.ts",
+            "apps/web/lib/integration-readiness.test.ts",
+            "apps/web/lib/integration-readiness.ts"
+          ],
+          "query": "coreReadiness",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/validate-hosted-environment.test.ts"
+          ],
+          "query": "scripts/validate-hosted-environment.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/shared/src/authentication-config.test.ts"
+          ],
+          "query": "packages/shared/src/authentication-config.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/authentication-readiness.test.ts"
+          ],
+          "query": "apps/web/lib/authentication-readiness.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 11 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 11,
+      "status": "implemented",
+      "title": "P0 authentication snapshot recovery and hosted environment contract",
+      "totalProbes": 11
     },
     {
       "git": {
@@ -6562,6 +6709,8 @@
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/rls-runtime.postgres.test.ts",
             "scripts/rehearse-recovery.ts",
+            "scripts/reviewed-management-migration-rehearsal.ts",
+            "scripts/reviewed-management-migration.ts",
             "scripts/run-migrations.ts"
           ],
           "query": "applyMigrations",
@@ -6582,7 +6731,9 @@
             "packages/database/src/migrations.ts",
             "packages/runtime/src/persistence-runtime.ts",
             "scripts/rehearse-recovery.ts",
-            "scripts/run-migrations.ts"
+            "scripts/reviewed-management-migration-rehearsal.ts",
+            "scripts/run-migrations.ts",
+            "scripts/validate-hosted-environment.ts"
           ],
           "query": "verifySchemaCompatibility",
           "satisfied": true
@@ -6682,7 +6833,8 @@
             "packages/runtime/src/config.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/persistence-runtime.ts",
-            "packages/runtime/src/rls-runtime.postgres.test.ts"
+            "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/validate-hosted-environment.ts"
           ],
           "query": "loadPersistenceConfig",
           "satisfied": true
@@ -7175,10 +7327,15 @@
     },
     {
       "git": {
-        "historicalCommits": [],
-        "reachableFromHead": false,
-        "refsContaining": [],
-        "removedFromHead": false
+        "historicalCommits": [
+          "13f64af fix: patch runtime dependencies and certify framework compatibility"
+        ],
+        "reachableFromHead": true,
+        "refsContaining": [
+          "feat/financial-performance-certification",
+          "origin/feat/financial-performance-certification"
+        ],
+        "removedFromHead": true
       },
       "id": "security.runtime-dependencies",
       "kind": "platform",
