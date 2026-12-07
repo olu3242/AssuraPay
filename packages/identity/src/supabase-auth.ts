@@ -57,20 +57,26 @@ export class SupabaseAuthenticationProvider implements AuthenticationProvider {
     }
   }
 
+  /** Only server configuration selects a fixed authentication return path. */
+  private applicationCallback(pathname: '/auth/sign-in' | '/auth/recovery'): string {
+    try {
+      const configured = this.environment().APP_BASE_URL?.trim() ?? '';
+      const callback = new URL(configured);
+      if (callback.username || callback.password || configured.includes('?') || configured.includes('#') || callback.pathname !== '/' || (callback.protocol !== 'https:' && !(callback.protocol === 'http:' && callback.hostname === 'localhost')))
+        throw new Error('INVALID_AUTHENTICATION_ORIGIN');
+      callback.pathname = pathname;
+      return callback.href;
+    } catch { throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED'); }
+  }
+
   async signUp(input: { email: string; password: string; displayName: string }): Promise<void> {
-    await this.request('signup', { email: input.email.trim().toLowerCase(), password: input.password, data: { display_name: input.displayName } });
+    const callback = this.applicationCallback('/auth/sign-in');
+    await this.request('signup?redirect_to=' + encodeURIComponent(callback), { email: input.email.trim().toLowerCase(), password: input.password, data: { display_name: input.displayName } });
   }
 
   async requestPasswordRecovery(email: string): Promise<void> {
-    const env = this.environment();
-    let callback: URL;
-    try {
-      callback = new URL(env.APP_BASE_URL ?? env.ASSURAPAY_APP_URL ?? '');
-      if (callback.username || callback.password || callback.search || callback.hash || callback.pathname !== '/' || (callback.protocol !== 'https:' && !(callback.protocol === 'http:' && callback.hostname === 'localhost')))
-        throw new Error('INVALID_RECOVERY_ORIGIN');
-    } catch { throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED'); }
-    callback.pathname = '/auth/recovery';
-    try { await this.request('recover?redirect_to=' + encodeURIComponent(callback.href), { email: email.trim().toLowerCase() }); }
+    const callback = this.applicationCallback('/auth/recovery');
+    try { await this.request('recover?redirect_to=' + encodeURIComponent(callback), { email: email.trim().toLowerCase() }); }
     catch (error) { if (!(error instanceof AuthenticationProviderError) || error.code !== 'AUTHENTICATION_DENIED') throw error; }
   }
 

@@ -215,6 +215,7 @@
       "certify:invoice-claim",
       "certify:issue-risk-capa",
       "certify:legal",
+      "certify:migrations",
       "certify:milestone-planning",
       "certify:milestones",
       "certify:negotiation",
@@ -248,7 +249,7 @@
       "certify:vendor-customer-performance",
       "certify:workflow-intelligence"
     ],
-    "targets": 92,
+    "targets": 93,
     "unscripted": [
       "packages/agreement-atlas",
       "packages/configuration",
@@ -266,6 +267,7 @@
       "blocks": [
         "delivery.authentication-environment-convergence",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "security.runtime-dependencies"
       ],
@@ -277,7 +279,9 @@
       "status": "implemented"
     },
     {
-      "blocks": [],
+      "blocks": [
+        "delivery.migration-integrity-convergence"
+      ],
       "dependsOn": [
         "security.runtime-dependencies"
       ],
@@ -290,6 +294,7 @@
         "delivery.auth-runtime-remediation",
         "delivery.authentication-environment-convergence",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "security.runtime-dependencies"
       ],
@@ -303,6 +308,7 @@
     {
       "blocks": [
         "delivery.authentication-environment-convergence",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "security.runtime-dependencies"
       ],
@@ -314,8 +320,18 @@
       "status": "implemented"
     },
     {
+      "blocks": [],
+      "dependsOn": [
+        "delivery.authentication-environment-convergence"
+      ],
+      "id": "delivery.migration-integrity-convergence",
+      "lifecycle": "implemented",
+      "status": "implemented"
+    },
+    {
       "blocks": [
         "delivery.authentication-environment-convergence",
+        "delivery.migration-integrity-convergence",
         "security.runtime-dependencies"
       ],
       "dependsOn": [
@@ -331,6 +347,7 @@
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "security.runtime-dependencies"
       ],
@@ -347,6 +364,7 @@
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.unified-product-experience",
@@ -366,6 +384,7 @@
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "delivery.release-iconography",
         "security.runtime-dependencies"
@@ -2708,6 +2727,7 @@
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2756,6 +2776,7 @@
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2783,6 +2804,7 @@
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2809,6 +2831,7 @@
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2866,6 +2889,7 @@
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2913,6 +2937,7 @@
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -2929,7 +2954,8 @@
     },
     {
       "blocks": [
-        "delivery.authentication-environment-convergence"
+        "delivery.authentication-environment-convergence",
+        "delivery.migration-integrity-convergence"
       ],
       "dependsOn": [
         "delivery.operational-resilience"
@@ -2962,6 +2988,7 @@
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -3000,6 +3027,7 @@
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -3037,6 +3065,7 @@
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -3123,6 +3152,7 @@
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
@@ -3803,7 +3833,8 @@
     {
       "blockedBy": [],
       "blocks": [
-        "delivery.authentication-environment-convergence"
+        "delivery.authentication-environment-convergence",
+        "delivery.migration-integrity-convergence"
       ],
       "dependsOn": [
         "delivery.operational-resilience"
@@ -4042,7 +4073,7 @@
   "identity": {
     "branch": "feat/financial-performance-certification",
     "clean": false,
-    "head": "1ac864a84a1fe70a40684358c4a837dee101a4b5",
+    "head": "54502675af102cb38ed1c9ea917c8e17cf722ae1",
     "repository": "assurapay",
     "version": "0.1.0"
   },
@@ -4051,6 +4082,7 @@
     "delivery.authentication-environment-convergence",
     "delivery.counterparty-onboarding",
     "delivery.financial-performance-certification",
+    "delivery.migration-integrity-convergence",
     "delivery.operational-resilience",
     "delivery.release-iconography",
     "delivery.repository-harmonization",
@@ -4137,14 +4169,14 @@
   "lifecycleSummary": {
     "certified": 0,
     "deferred": 1,
-    "implemented": 84,
+    "implemented": 85,
     "implementing": 4,
     "missing": 0,
     "planned": 0,
     "released": 2,
     "validated": 0
   },
-  "manifestDigest": "50490582c50c",
+  "manifestDigest": "95d10c144bfd",
   "missingCapabilities": [],
   "packages": [
     {
@@ -4742,7 +4774,7 @@
       "moduleType": null,
       "name": "@assurapay/identity",
       "sourceFiles": 6,
-      "sourceLines": 1560,
+      "sourceLines": 1565,
       "testFiles": [
         "packages/identity/src/assertions.test.ts",
         "packages/identity/src/credential-login.test.ts",
@@ -5688,6 +5720,91 @@
       "status": "implemented",
       "title": "Isolated identity tests and canonical financial control closure",
       "totalProbes": 6
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "delivery.migration-integrity-convergence",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "scripts/verify-migration-history.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/MIGRATION_INTEGRITY.md"
+          ],
+          "query": "docs/operations/MIGRATION_INTEGRITY.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "config/uat-environment.json"
+          ],
+          "query": "config/uat-environment.json",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/verify-migration-history.test.ts",
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "assessMigrationHistory",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/verify-migration-history.test.ts",
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "verifyMigrationHistory",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/verify-migration-history.test.ts",
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "REVIEWED_APPLIED_MIGRATION_PLAN",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/verify-migration-history.test.ts"
+          ],
+          "query": "scripts/verify-migration-history.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/identity/src/supabase-auth.test.ts"
+          ],
+          "query": "packages/identity/src/supabase-auth.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 8 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 8,
+      "status": "implemented",
+      "title": "Immutable applied migration history and canonical authentication return",
+      "totalProbes": 8
     },
     {
       "git": {

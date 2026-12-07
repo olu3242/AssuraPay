@@ -760,6 +760,21 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "AH01-AH10 source scope. Validate effective inherited canonical Auth/project/database aliases and schema before Vercel deployment; preserve immutable deployment provenance and schema gates. Optional Paystack/Resend readiness cannot disable core authentication. Public failures carry friendly wording and safe correlation IDs. Hosted registration, confirmation, login, recovery and persona acceptance require separate exact-SHA manual/browser evidence, never inferred from source checks. Existing migration59 approval stays exact-plan gated. No branch merge, production deployment, live payments or authentication bypass."
+    },
+    {
+      "id": "delivery.migration-integrity-convergence",
+      "title": "Immutable applied migration history and canonical authentication return",
+      "kind": "platform",
+      "priority": -6,
+      "dependsOn": ["delivery.authentication-environment-convergence"],
+      "evidence": {
+        "paths": ["scripts/verify-migration-history.ts", "docs/operations/MIGRATION_INTEGRITY.md", "config/uat-environment.json"],
+        "symbols": ["assessMigrationHistory", "verifyMigrationHistory", "REVIEWED_APPLIED_MIGRATION_PLAN"],
+        "tests": ["scripts/verify-migration-history.test.ts", "packages/identity/src/supabase-auth.test.ts"]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "MI01-MI08 source scope under AP-EG5. Reproduce missing applied migration59 separately from changed bytes. Preserve approved SQL/ledger; protect reviewed applied prefix and trusted Git history in CI/build. Signup returns to validated canonical sign-in. Independent hosted identity/session/membership evidence is required before acceptance; source, readiness and public pages cannot substitute. Branch merges, hosted recovery, live payments and production require their separately recorded authorization/evidence."
     }
   ]
 }

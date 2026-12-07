@@ -3,7 +3,7 @@
 > Append-only history of REOS executions. Generated index — the `*.json`
 > entries beside it are the records and are never rewritten.
 
-52 execution(s) recorded.
+53 execution(s) recorded.
 
 | Recorded at | Capability | Lifecycle | Branch | Commit | Validation | Certification | Manifest |
 |---|---|---|---|---|---|---|---|
@@ -59,3 +59,4 @@
 | 2026-12-06T15:15:36.716Z | `security.runtime-dependencies` | implementing | `feat/financial-performance-certification` | `9a4a8e9` | pass | pass | `7a30a46eb17c` |
 | 2026-12-07T01:47:46.976Z | `delivery.authentication-environment-convergence` | certified | `feat/financial-performance-certification` | `13f64af` | pass | pass | `1f5ca6d0547e` |
 | 2026-12-07T02:06:24.019Z | `delivery.authentication-environment-convergence` | implemented | `feat/financial-performance-certification` | `1ac864a` | pass | pass | `50490582c50c` |
+| 2026-12-07T03:09:01.518Z | `delivery.migration-integrity-convergence` | implemented | `feat/financial-performance-certification` | `5450267` | pass | pass | `95d10c144bfd` |

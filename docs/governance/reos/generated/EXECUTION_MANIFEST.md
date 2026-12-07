@@ -10,9 +10,9 @@
 | Repository | assurapay |
 | Version | 0.1.0 |
 | Branch | feat/financial-performance-certification |
-| HEAD | 1ac864a84a1fe70a40684358c4a837dee101a4b5 |
+| HEAD | 54502675af102cb38ed1c9ea917c8e17cf722ae1 |
 | Worktree clean | no |
-| Manifest digest | 50490582c50c |
+| Manifest digest | 95d10c144bfd |
 | REOS version | 1.0.0 |
 
 ## Architecture
@@ -27,7 +27,7 @@
 | Lifecycle | Count |
 | --- | --- |
 | implementing | 4 |
-| implemented | 84 |
+| implemented | 85 |
 | released | 2 |
 | deferred | 1 |
 
@@ -107,6 +107,7 @@ from repository evidence: package presence, test files, and certification wiring
 | delivery.authentication-environment-convergence | P0 authentication snapshot recovery and hosted environment contract | implemented | implemented | 13/13 | All 13 evidence probes satisfied at HEAD. |
 | delivery.counterparty-onboarding | Agreement-scoped counterparty invitation and onboarding | implemented | implemented | 8/8 | All 8 evidence probes satisfied at HEAD. |
 | delivery.financial-performance-certification | Isolated identity tests and canonical financial control closure | implemented | implemented | 6/6 | All 6 evidence probes satisfied at HEAD. |
+| delivery.migration-integrity-convergence | Immutable applied migration history and canonical authentication return | implemented | implemented | 8/8 | All 8 evidence probes satisfied at HEAD. |
 | delivery.operational-resilience | Workspace operational evidence and isolated encrypted recovery | implemented | implemented | 10/10 | All 10 evidence probes satisfied at HEAD. |
 | delivery.release-iconography | Release evidence and semantic iconography harmonization | implemented | implemented | 9/9 | All 9 evidence probes satisfied at HEAD. |
 | delivery.repository-harmonization | Harmonized credential tooling, delivery retries and lifecycle workspaces | implemented | implemented | 19/19 | All 19 evidence probes satisfied at HEAD. |
@@ -161,12 +162,12 @@ from repository evidence: package presence, test files, and certification wiring
 
 | Capability | Title | Lifecycle | Priority | Executable | Blocked by | Blocks |
 | --- | --- | --- | --- | --- | --- | --- |
-| security.runtime-dependencies | Patched web runtime and verified production dependency audit | implementing | -4 | yes | — | 1 |
+| security.runtime-dependencies | Patched web runtime and verified production dependency audit | implementing | -4 | yes | — | 2 |
 | engine:06 | Engine 06 — Counterparty & Transaction Risk | implementing | 106 | yes | — | 54 |
 | engine:09 | Engine 09 — Notification & Communication | implementing | 109 | yes | — | 51 |
 | engine:10 | Engine 10 — Enterprise Configuration | implementing | 110 | no | engine:09 | 50 |
 
 ## Certification coverage
 
-- Certification scripts: 92
+- Certification scripts: 93
 - Packages without a certification script: packages/agreement-atlas, packages/configuration, packages/database, packages/database-testing, packages/domain, packages/domain-contracts, packages/flow-orchestration, packages/notifications, packages/progressive-trust

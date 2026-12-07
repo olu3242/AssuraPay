@@ -1,12 +1,12 @@
 {
-  "capability": "delivery.authentication-environment-convergence",
+  "capability": "delivery.migration-integrity-convergence",
   "capabilityLifecycle": "implemented",
   "certification": {
     "available": true,
     "failedSteps": [],
     "passed": true
   },
-  "commit": "1ac864a84a1fe70a40684358c4a837dee101a4b5",
+  "commit": "54502675af102cb38ed1c9ea917c8e17cf722ae1",
   "filesModified": [
     ".env.example",
     ".gitattributes",
@@ -343,6 +343,7 @@
     "docs/governance/execution-ledger/1ef37f36afd2-runtime.migration-directory.json",
     "docs/governance/execution-ledger/1ef37f36afd2-trust.supabase-authentication.json",
     "docs/governance/execution-ledger/319a74ed4321-delivery.auth-runtime-remediation.json",
+    "docs/governance/execution-ledger/54502675af10-delivery.migration-integrity-convergence.json",
     "docs/governance/execution-ledger/5bd647999b93-delivery.release-iconography.json",
     "docs/governance/execution-ledger/6be35a49f408-delivery.unified-product-experience.json",
     "docs/governance/execution-ledger/975b57353213-delivery.auth-runtime-remediation.json",
@@ -370,6 +371,7 @@
     "docs/governance/reos/generated/forensics.json",
     "docs/operations/AUTHENTICATION_ENVIRONMENT.md",
     "docs/operations/FINANCIAL_CERTIFICATION.md",
+    "docs/operations/MIGRATION_INTEGRITY.md",
     "docs/operations/OPERATIONAL_RESILIENCE.md",
     "docs/operations/SUPABASE_REMEDIATION.md",
     "docs/operations/financial-migration-plan.json",
@@ -523,6 +525,8 @@
     "scripts/turbo-environment.test.ts",
     "scripts/validate-hosted-environment.test.ts",
     "scripts/validate-hosted-environment.ts",
+    "scripts/verify-migration-history.test.ts",
+    "scripts/verify-migration-history.ts",
     "scripts/verify-runtime-package.mjs",
     "scripts/verify-runtime-package.test.ts",
     "supabase/migrations/20261204214521_governed_product_configuration.sql",
@@ -534,7 +538,7 @@
     "vitest.config.ts",
     "vitest.postgres.config.ts"
   ],
-  "generatedAt": "2026-12-07T02:06:24.130Z",
+  "generatedAt": "2026-12-07T03:09:01.577Z",
   "governance": {
     "baselined": 15,
     "findings": [
@@ -694,11 +698,12 @@
     "phase": 2,
     "resolved": []
   },
-  "ledgerEntryId": "1ac864a84a1f-delivery.authentication-environment-convergence",
+  "ledgerEntryId": "54502675af10-delivery.migration-integrity-convergence",
   "recommendedNextCapability": {
     "blockedBy": [],
     "blocks": [
-      "delivery.authentication-environment-convergence"
+      "delivery.authentication-environment-convergence",
+      "delivery.migration-integrity-convergence"
     ],
     "dependsOn": [
       "delivery.operational-resilience"
@@ -720,7 +725,8 @@
     {
       "blockedBy": [],
       "blocks": [
-        "delivery.authentication-environment-convergence"
+        "delivery.authentication-environment-convergence",
+        "delivery.migration-integrity-convergence"
       ],
       "dependsOn": [
         "delivery.operational-resilience"
@@ -962,22 +968,24 @@
     "clean": false,
     "dirtyFiles": [
       ".github/workflows/ci.yml",
-      ".gitignore",
+      "apps/web/package.json",
       "docs/governance/reos/capability-registry.json",
       "docs/governance/reos/generated/CERTIFICATION_REPORT.md",
+      "docs/governance/reos/generated/DEPENDENCY_RESOLUTION.md",
       "docs/governance/reos/generated/EXECUTION_MANIFEST.md",
       "docs/governance/reos/generated/certification.json",
       "docs/governance/reos/generated/dependency-resolution.json",
       "docs/governance/reos/generated/discovery.json",
       "docs/governance/reos/generated/execution-manifest.json",
       "docs/governance/reos/generated/forensics.json",
-      "docs/operations/AUTHENTICATION_ENVIRONMENT.md",
+      "docs/operations/MIGRATION_INTEGRITY.md",
       "package.json",
-      "pnpm-lock.yaml",
-      "scripts/turbo-environment.test.ts",
-      "turbo.json"
+      "packages/identity/src/supabase-auth.test.ts",
+      "packages/identity/src/supabase-auth.ts",
+      "scripts/verify-migration-history.test.ts",
+      "scripts/verify-migration-history.ts"
     ],
-    "head": "1ac864a84a1fe70a40684358c4a837dee101a4b5"
+    "head": "54502675af102cb38ed1c9ea917c8e17cf722ae1"
   },
   "stage": "report",
   "validation": [
@@ -1007,13 +1015,13 @@
       "validator": "dependencies"
     },
     {
-      "checked": 516,
+      "checked": 517,
       "findings": [],
       "passed": true,
       "validator": "security"
     },
     {
-      "checked": 499,
+      "checked": 503,
       "findings": [
         {
           "location": "packages/parties/src",

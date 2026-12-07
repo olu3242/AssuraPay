@@ -471,6 +471,91 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.migration-integrity-convergence",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "scripts/verify-migration-history.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/MIGRATION_INTEGRITY.md"
+          ],
+          "query": "docs/operations/MIGRATION_INTEGRITY.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "config/uat-environment.json"
+          ],
+          "query": "config/uat-environment.json",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/verify-migration-history.test.ts",
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "assessMigrationHistory",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/verify-migration-history.test.ts",
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "verifyMigrationHistory",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/verify-migration-history.test.ts",
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "REVIEWED_APPLIED_MIGRATION_PLAN",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/verify-migration-history.test.ts"
+          ],
+          "query": "scripts/verify-migration-history.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/identity/src/supabase-auth.test.ts"
+          ],
+          "query": "packages/identity/src/supabase-auth.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 8 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 8,
+      "status": "implemented",
+      "title": "Immutable applied migration history and canonical authentication return",
+      "totalProbes": 8
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.operational-resilience",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -3104,12 +3189,12 @@
       "totalProbes": 6
     }
   ],
-  "head": "1ac864a84a1fe70a40684358c4a837dee101a4b5",
+  "head": "54502675af102cb38ed1c9ea917c8e17cf722ae1",
   "reosVersion": "1.0.0",
   "stage": "forensics",
   "summary": {
     "deferred": 0,
-    "implemented": 30,
+    "implemented": 31,
     "lost": 0,
     "missing": 0,
     "partial": 1,

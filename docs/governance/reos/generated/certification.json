@@ -1,7 +1,7 @@
 {
   "branch": "feat/financial-performance-certification",
-  "generatedAt": "2026-12-07T02:04:44.030Z",
-  "head": "1ac864a84a1fe70a40684358c4a837dee101a4b5",
+  "generatedAt": "2026-12-07T03:07:41.592Z",
+  "head": "54502675af102cb38ed1c9ea917c8e17cf722ae1",
   "passed": true,
   "reosVersion": "1.0.0",
   "stage": "certify",
@@ -9,7 +9,7 @@
     {
       "command": "pnpm run lint",
       "description": "ESLint across the workspace",
-      "durationMs": 35723,
+      "durationMs": 30815,
       "exitCode": 0,
       "findings": [],
       "id": "lint",
@@ -23,7 +23,7 @@
     {
       "command": "pnpm run typecheck",
       "description": "TypeScript project typecheck",
-      "durationMs": 17422,
+      "durationMs": 7757,
       "exitCode": 0,
       "findings": [],
       "id": "typecheck",
@@ -69,7 +69,7 @@
     },
     {
       "description": "Architecture validation",
-      "durationMs": 6971,
+      "durationMs": 5427,
       "exitCode": 0,
       "findings": [],
       "id": "architecture",
@@ -82,7 +82,7 @@
     },
     {
       "description": "Dependency validation",
-      "durationMs": 906,
+      "durationMs": 1100,
       "exitCode": 0,
       "findings": [
         {
@@ -108,20 +108,20 @@
     },
     {
       "description": "Security validation",
-      "durationMs": 949,
+      "durationMs": 618,
       "exitCode": 0,
       "findings": [],
       "id": "security",
       "kind": "validator",
       "outputTail": [
-        "security: 516 unit(s) checked, 0 finding(s)"
+        "security: 517 unit(s) checked, 0 finding(s)"
       ],
       "passed": true,
       "skipped": false
     },
     {
       "description": "Execution contract validation",
-      "durationMs": 1840,
+      "durationMs": 1205,
       "exitCode": 0,
       "findings": [
         {
@@ -134,14 +134,14 @@
       "id": "contract",
       "kind": "validator",
       "outputTail": [
-        "execution-contract: 499 unit(s) checked, 1 finding(s)"
+        "execution-contract: 503 unit(s) checked, 1 finding(s)"
       ],
       "passed": true,
       "skipped": false
     },
     {
       "description": "Reconciliation governance policy",
-      "durationMs": 2,
+      "durationMs": 3,
       "exitCode": 0,
       "findings": [
         {
@@ -306,7 +306,7 @@
     {
       "command": "pnpm run build",
       "description": "Production build",
-      "durationMs": 122403,
+      "durationMs": 127544,
       "exitCode": 0,
       "findings": [],
       "id": "build",
@@ -323,14 +323,14 @@
         "@assurapay/web:build: ●  (SSG)      prerendered as static HTML (uses generateStaticParams)",
         "@assurapay/web:build: ƒ  (Dynamic)  server-rendered on demand",
         "@assurapay/web:build:",
-        "@assurapay/web:build: (node:37552) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Cdev/Assura%20MVP%202/AssuraPayWIPMVP/AssuraPay/packages/runtime/src/migrations-directory.ts is not specified and it doesn't parse as CommonJS.",
+        "@assurapay/web:build: (node:43276) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Cdev/Assura%20MVP%202/AssuraPayWIPMVP/AssuraPay/packages/runtime/src/migrations-directory.ts is not specified and it doesn't parse as CommonJS.",
         "@assurapay/web:build: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.",
         "@assurapay/web:build: To eliminate this warning, add \"type\": \"module\" to \\\\?\\C:\\Cdev\\Assura MVP 2\\AssuraPayWIPMVP\\AssuraPay\\packages\\runtime\\package.json.",
         "@assurapay/web:build: (Use `node --trace-warnings ...` to show where the warning was created)",
         "@assurapay/web:build: RUNTIME_PACKAGE_VERIFIED {\"routesChecked\":4,\"migrationsChecked\":59,\"migrationSetSha256\":\"6672067e0cb95c3d20e4d595f92e01bdd502bb7e5ea41f75de39a62da9ca87b9\",\"isolatedRuntimeResolved\":true}",
         " Tasks:    1 successful, 1 total",
         "Cached:    0 cached, 1 total",
-        "  Time:    2m0.902s",
+        "  Time:    2m2.372s",
         "$ turbo run build --filter={apps/web}..."
       ],
       "passed": true,

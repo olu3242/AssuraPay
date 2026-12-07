@@ -24,6 +24,7 @@
     "certify:postgres:isolated": "node scripts/auth-test-stack.mjs postgres",
     "certify:recovery": "tsx scripts/rehearse-recovery.ts",
     "certify:dependency-audit": "node scripts/audit-production.mjs",
+    "certify:migrations": "tsx scripts/verify-migration-history.ts",
     "worker:relay": "tsx scripts/run-flow-relay.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

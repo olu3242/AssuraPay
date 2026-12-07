@@ -7,16 +7,16 @@
 | Field | Value |
 | --- | --- |
 | Branch | feat/financial-performance-certification |
-| HEAD | 1ac864a84a1fe70a40684358c4a837dee101a4b5 |
+| HEAD | 54502675af102cb38ed1c9ea917c8e17cf722ae1 |
 | Worktree clean | no |
-| Uncommitted files | 15 |
-| Generated at | 2026-12-07T02:06:24.130Z |
+| Uncommitted files | 17 |
+| Generated at | 2026-12-07T03:09:01.577Z |
 
 ## Capability implemented
 
-`delivery.authentication-environment-convergence` — lifecycle **implemented**
+`delivery.migration-integrity-convergence` — lifecycle **implemented**
 
-## Files modified (525)
+## Files modified (529)
 
 - `.env.example`
 - `.gitattributes`
@@ -353,6 +353,7 @@
 - `docs/governance/execution-ledger/1ef37f36afd2-runtime.migration-directory.json`
 - `docs/governance/execution-ledger/1ef37f36afd2-trust.supabase-authentication.json`
 - `docs/governance/execution-ledger/319a74ed4321-delivery.auth-runtime-remediation.json`
+- `docs/governance/execution-ledger/54502675af10-delivery.migration-integrity-convergence.json`
 - `docs/governance/execution-ledger/5bd647999b93-delivery.release-iconography.json`
 - `docs/governance/execution-ledger/6be35a49f408-delivery.unified-product-experience.json`
 - `docs/governance/execution-ledger/975b57353213-delivery.auth-runtime-remediation.json`
@@ -380,6 +381,7 @@
 - `docs/governance/reos/generated/forensics.json`
 - `docs/operations/AUTHENTICATION_ENVIRONMENT.md`
 - `docs/operations/FINANCIAL_CERTIFICATION.md`
+- `docs/operations/MIGRATION_INTEGRITY.md`
 - `docs/operations/OPERATIONAL_RESILIENCE.md`
 - `docs/operations/SUPABASE_REMEDIATION.md`
 - `docs/operations/financial-migration-plan.json`
@@ -533,6 +535,8 @@
 - `scripts/turbo-environment.test.ts`
 - `scripts/validate-hosted-environment.test.ts`
 - `scripts/validate-hosted-environment.ts`
+- `scripts/verify-migration-history.test.ts`
+- `scripts/verify-migration-history.ts`
 - `scripts/verify-runtime-package.mjs`
 - `scripts/verify-runtime-package.test.ts`
 - `supabase/migrations/20261204214521_governed_product_configuration.sql`
@@ -550,8 +554,8 @@
 | --- | --- | --- | --- | --- |
 | architecture | pass | 334 | 0 | 0 |
 | dependencies | pass | 32 | 0 | 2 |
-| security | pass | 516 | 0 | 0 |
-| execution-contract | pass | 499 | 0 | 1 |
+| security | pass | 517 | 0 | 0 |
+| execution-contract | pass | 503 | 0 | 1 |
 
 ### Findings
 
@@ -584,8 +588,8 @@ No newly introduced violations.
 
 ## Ledger
 
-Recorded as `1ac864a84a1f-delivery.authentication-environment-convergence` in `docs/governance/execution-ledger/`.
+Recorded as `54502675af10-delivery.migration-integrity-convergence` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`1ac864a84a1fe70a40684358c4a837dee101a4b5`
+`54502675af102cb38ed1c9ea917c8e17cf722ae1`
