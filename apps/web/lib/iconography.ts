@@ -170,6 +170,7 @@ export function routeIcon(route: string): IconName {
   const exact: Record<string, IconName> = {
     '/': 'home',
     '/configuration': 'configuration',
+    '/setup': 'configuration',
     '/intelligence': 'assistance',
     '/enterprise-intelligence': 'advice',
     '/enterprise-analytics': 'allocation',

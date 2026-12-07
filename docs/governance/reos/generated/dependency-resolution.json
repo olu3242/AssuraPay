@@ -75,6 +75,7 @@
     }
   ],
   "completed": [
+    "administration.organization-setup",
     "delivery.auth-runtime-remediation",
     "delivery.authentication-environment-convergence",
     "delivery.counterparty-onboarding",
@@ -332,7 +333,7 @@
       "title": "Engine 09 — Notification & Communication"
     }
   ],
-  "head": "54502675af102cb38ed1c9ea917c8e17cf722ae1",
+  "head": "2d685825f0cad66b532bf9b070a7877f249a7b09",
   "rejected": [
     {
       "id": "engine:06",

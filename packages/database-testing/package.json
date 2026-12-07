@@ -13,6 +13,7 @@
     "@assurapay/flow-orchestration": "workspace:*",
     "@assurapay/notifications": "workspace:*",
     "@assurapay/organizations": "workspace:*",
+    "@assurapay/permissions": "workspace:*",
     "@assurapay/performance-readiness": "workspace:*",
     "@assurapay/progressive-trust": "workspace:*",
     "@assurapay/shared": "workspace:*",

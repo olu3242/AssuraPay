@@ -7,16 +7,16 @@
 | Field | Value |
 | --- | --- |
 | Branch | feat/financial-performance-certification |
-| HEAD | 54502675af102cb38ed1c9ea917c8e17cf722ae1 |
+| HEAD | 2d685825f0cad66b532bf9b070a7877f249a7b09 |
 | Worktree clean | no |
-| Uncommitted files | 17 |
-| Generated at | 2026-12-07T03:09:01.577Z |
+| Uncommitted files | 53 |
+| Generated at | 2026-12-07T04:20:20.114Z |
 
 ## Capability implemented
 
-`delivery.migration-integrity-convergence` — lifecycle **implemented**
+`administration.organization-setup` — lifecycle **certified**
 
-## Files modified (529)
+## Files modified (556)
 
 - `.env.example`
 - `.gitattributes`
@@ -182,6 +182,10 @@
 - `apps/web/app/api/v1/release-requests/[id]/route.ts`
 - `apps/web/app/api/v1/scope-items/[id]/confirm/route.ts`
 - `apps/web/app/api/v1/search/route.ts`
+- `apps/web/app/api/v1/setup/audit/route.ts`
+- `apps/web/app/api/v1/setup/platform/route.ts`
+- `apps/web/app/api/v1/setup/route.ts`
+- `apps/web/app/api/v1/setup/users/route.ts`
 - `apps/web/app/api/v1/success-metrics/[id]/confirm/route.ts`
 - `apps/web/app/api/v1/work-items/[id]/transition/route.ts`
 - `apps/web/app/api/v1/workspaces/[id]/activate-context/route.ts`
@@ -211,6 +215,8 @@
 - `apps/web/app/components/lifecycle-records.tsx`
 - `apps/web/app/components/lookup-input.tsx`
 - `apps/web/app/components/operational-console.tsx`
+- `apps/web/app/components/organization-setup.module.css`
+- `apps/web/app/components/organization-setup.tsx`
 - `apps/web/app/components/password-recovery-console.tsx`
 - `apps/web/app/components/persona-theme-provider.tsx`
 - `apps/web/app/components/persona-workspace-console.tsx`
@@ -253,6 +259,8 @@
 - `apps/web/app/settlement-assurance/[[...path]]/page.tsx`
 - `apps/web/app/settlement-execution/[[...path]]/page.tsx`
 - `apps/web/app/settlements/page.tsx`
+- `apps/web/app/setup/[section]/page.tsx`
+- `apps/web/app/setup/page.tsx`
 - `apps/web/app/signature-packages/page.tsx`
 - `apps/web/app/workflow-intelligence/page.tsx`
 - `apps/web/app/workspace/[persona]/page.tsx`
@@ -262,6 +270,8 @@
 - `apps/web/lib/approval-authority.test.ts`
 - `apps/web/lib/approval-authority.ts`
 - `apps/web/lib/authentication-readiness.test.ts`
+- `apps/web/lib/authentication-return.test.ts`
+- `apps/web/lib/authentication-return.ts`
 - `apps/web/lib/authentication-routes.test.ts`
 - `apps/web/lib/configuration-app.ts`
 - `apps/web/lib/configuration-monitor.ts`
@@ -269,6 +279,7 @@
 - `apps/web/lib/contextual-assistance.ts`
 - `apps/web/lib/counterparty-invitations.test.ts`
 - `apps/web/lib/counterparty-invitations.ts`
+- `apps/web/lib/credential-inventory.ts`
 - `apps/web/lib/credential-recovery.test.ts`
 - `apps/web/lib/credential-recovery.ts`
 - `apps/web/lib/financial-dashboard.test.ts`
@@ -324,6 +335,9 @@
 - `apps/web/lib/service-errors.ts`
 - `apps/web/lib/settlement-facts.test.ts`
 - `apps/web/lib/settlement-facts.ts`
+- `apps/web/lib/setup-api.test.ts`
+- `apps/web/lib/setup-api.ts`
+- `apps/web/lib/setup-contract.ts`
 - `apps/web/lib/trust-app.ts`
 - `apps/web/lib/unified-product.postgres.test.ts`
 - `apps/web/next-env.d.ts`
@@ -352,6 +366,7 @@
 - `docs/governance/execution-ledger/1ac864a84a1f-delivery.authentication-environment-convergence.json`
 - `docs/governance/execution-ledger/1ef37f36afd2-runtime.migration-directory.json`
 - `docs/governance/execution-ledger/1ef37f36afd2-trust.supabase-authentication.json`
+- `docs/governance/execution-ledger/2d685825f0ca-administration.organization-setup.json`
 - `docs/governance/execution-ledger/319a74ed4321-delivery.auth-runtime-remediation.json`
 - `docs/governance/execution-ledger/54502675af10-delivery.migration-integrity-convergence.json`
 - `docs/governance/execution-ledger/5bd647999b93-delivery.release-iconography.json`
@@ -383,6 +398,7 @@
 - `docs/operations/FINANCIAL_CERTIFICATION.md`
 - `docs/operations/MIGRATION_INTEGRITY.md`
 - `docs/operations/OPERATIONAL_RESILIENCE.md`
+- `docs/operations/ORGANIZATION_SETUP.md`
 - `docs/operations/SUPABASE_REMEDIATION.md`
 - `docs/operations/financial-migration-plan.json`
 - `docs/operations/supabase-migration-plan.json`
@@ -411,6 +427,9 @@
 - `e2e/browser-record-page-e2e.spec.ts`
 - `e2e/credential-recovery.spec.ts`
 - `e2e/financial-dashboard.spec.ts`
+- `e2e/platform-setup.spec.ts`
+- `e2e/setup-return.spec.ts`
+- `e2e/setup.spec.ts`
 - `landing-page.html`
 - `next.config.js`
 - `package.json`
@@ -433,6 +452,7 @@
 - `packages/database-testing/src/financial-caps.postgres.test.ts`
 - `packages/database-testing/src/hosted-compatibility.postgres.test.ts`
 - `packages/database-testing/src/money-integrality.postgres.test.ts`
+- `packages/database-testing/src/platform-administration.postgres.test.ts`
 - `packages/database-testing/src/postgres-store.postgres.test.ts`
 - `packages/database-testing/src/store-boundary.postgres.test.ts`
 - `packages/database-testing/src/wave5-batch-c-repository.postgres.test.ts`
@@ -463,6 +483,7 @@
 - `packages/identity/src/credential-recovery.test.ts`
 - `packages/identity/src/identity.test.ts`
 - `packages/identity/src/index.ts`
+- `packages/identity/src/platform-administration-input.test.ts`
 - `packages/identity/src/supabase-auth.test.ts`
 - `packages/identity/src/supabase-auth.ts`
 - `packages/identity/src/verification.test.ts`
@@ -482,7 +503,10 @@
 - `packages/organizations/src/index.ts`
 - `packages/parties/src/index.ts`
 - `packages/permissions/src/catalogue.ts`
+- `packages/permissions/src/index.ts`
 - `packages/permissions/src/invitation-permissions.test.ts`
+- `packages/permissions/src/platform-administration.test.ts`
+- `packages/permissions/src/platform-administration.ts`
 - `packages/reos/src/reos.integration.test.ts`
 - `packages/runtime/src/config.test.ts`
 - `packages/runtime/src/config.ts`
@@ -506,6 +530,7 @@
 - `packages/settlement-execution/src/settlement-execution.test.ts`
 - `packages/shared/src/authentication-config.test.ts`
 - `packages/shared/src/authentication-config.ts`
+- `packages/shared/src/identity-contracts.ts`
 - `packages/shared/src/index.ts`
 - `packages/shared/src/supabase-project.test.ts`
 - `packages/shared/src/supabase-project.ts`
@@ -519,6 +544,8 @@
 - `scripts/auth-test-stack.test.ts`
 - `scripts/persona-authentication.mjs`
 - `scripts/provision-persona-tester.mjs`
+- `scripts/provision-platform-admin.test.ts`
+- `scripts/provision-platform-admin.ts`
 - `scripts/recovery-archive.mjs`
 - `scripts/recovery-archive.test.ts`
 - `scripts/rehearse-recovery.ts`
@@ -552,10 +579,10 @@
 
 | Validator | Result | Checked | Errors | Warnings |
 | --- | --- | --- | --- | --- |
-| architecture | pass | 334 | 0 | 0 |
+| architecture | pass | 339 | 0 | 0 |
 | dependencies | pass | 32 | 0 | 2 |
-| security | pass | 517 | 0 | 0 |
-| execution-contract | pass | 503 | 0 | 1 |
+| security | pass | 531 | 0 | 0 |
+| execution-contract | pass | 529 | 0 | 1 |
 
 ### Findings
 
@@ -588,8 +615,8 @@ No newly introduced violations.
 
 ## Ledger
 
-Recorded as `54502675af10-delivery.migration-integrity-convergence` in `docs/governance/execution-ledger/`.
+Recorded as `2d685825f0ca-administration.organization-setup` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`54502675af102cb38ed1c9ea917c8e17cf722ae1`
+`2d685825f0cad66b532bf9b070a7877f249a7b09`

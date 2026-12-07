@@ -330,6 +330,9 @@ importers:
       '@assurapay/performance-readiness':
         specifier: workspace:*
         version: link:../performance-readiness
+      '@assurapay/permissions':
+        specifier: workspace:*
+        version: link:../permissions
       '@assurapay/progressive-trust':
         specifier: workspace:*
         version: link:../progressive-trust

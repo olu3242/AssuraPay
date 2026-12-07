@@ -64,6 +64,28 @@
   },
   "capabilities": [
     {
+      "id": "administration.organization-setup",
+      "title": "Audited platform administration and organized organization setup",
+      "kind": "platform",
+      "priority": -10,
+      "dependsOn": ["reos.execution-os", "trust.grant-administration-api"],
+      "evidence": {
+        "paths": [
+          "packages/permissions/src/platform-administration.ts",
+          "apps/web/lib/setup-api.ts",
+          "apps/web/app/components/organization-setup.tsx",
+          "docs/operations/ORGANIZATION_SETUP.md"
+        ],
+        "symbols": ["PlatformAdministrationService", "OrganizationSetup"],
+        "tests": [
+          "packages/permissions/src/platform-administration.test.ts",
+          "apps/web/lib/setup-api.test.ts"
+        ]
+      },
+      "certify": "repo:certify",
+      "notes": "User-requested platform assignment, workspace-scoped organization setup and server-only credential inventory. No financial authority or cross-tenant business access is implied."
+    },
+    {
       "id": "reos.execution-os",
       "title": "Repository Execution Operating System",
       "kind": "platform",

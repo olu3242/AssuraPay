@@ -5,7 +5,7 @@
       "directory": "apps/web",
       "framework": "next",
       "name": "@assurapay/web",
-      "routes": 37,
+      "routes": 39,
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
         "@assurapay/agreement-atlas",
@@ -1229,6 +1229,11 @@
       "category": "operations",
       "path": "docs/operations/OPERATIONAL_RESILIENCE.md",
       "title": "Financial closure and operational resilience"
+    },
+    {
+      "category": "operations",
+      "path": "docs/operations/ORGANIZATION_SETUP.md",
+      "title": "Organization Setup and platform administration"
     },
     {
       "category": "operations",
@@ -2567,7 +2572,7 @@
       "moduleType": null,
       "name": "@assurapay/configuration",
       "sourceFiles": 1,
-      "sourceLines": 469,
+      "sourceLines": 479,
       "testFiles": [
         "packages/configuration/src/configuration.test.ts"
       ],
@@ -2648,6 +2653,7 @@
         "packages/database-testing/src/migrations.postgres.test.ts",
         "packages/database-testing/src/money-integrality.postgres.test.ts",
         "packages/database-testing/src/notifications.postgres.test.ts",
+        "packages/database-testing/src/platform-administration.postgres.test.ts",
         "packages/database-testing/src/postgres-store.postgres.test.ts",
         "packages/database-testing/src/progressive-trust.postgres.test.ts",
         "packages/database-testing/src/rls-certification.postgres.test.ts",
@@ -2674,7 +2680,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 34
+        "unit": 35
       },
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
@@ -2688,6 +2694,7 @@
         "@assurapay/notifications",
         "@assurapay/organizations",
         "@assurapay/performance-readiness",
+        "@assurapay/permissions",
         "@assurapay/progressive-trust",
         "@assurapay/shared"
       ]
@@ -2939,7 +2946,7 @@
       "moduleType": null,
       "name": "@assurapay/identity",
       "sourceFiles": 6,
-      "sourceLines": 1565,
+      "sourceLines": 1559,
       "testFiles": [
         "packages/identity/src/assertions.test.ts",
         "packages/identity/src/credential-login.test.ts",
@@ -2947,6 +2954,7 @@
         "packages/identity/src/gateway.test.ts",
         "packages/identity/src/identity.test.ts",
         "packages/identity/src/issuance.test.ts",
+        "packages/identity/src/platform-administration-input.test.ts",
         "packages/identity/src/supabase-auth.test.ts",
         "packages/identity/src/verification.test.ts"
       ],
@@ -2955,7 +2963,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 8
+        "unit": 9
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -3156,26 +3164,29 @@
         "CatalogueError",
         "PermissionEnforcementError",
         "PermissionService",
+        "PlatformAdministrationError",
+        "PlatformAdministrationService",
         "TrustStoreMembershipReader"
       ],
       "externalDependencies": [],
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/permissions",
-      "sourceFiles": 3,
-      "sourceLines": 1168,
+      "sourceFiles": 4,
+      "sourceLines": 1257,
       "testFiles": [
         "packages/permissions/src/catalogue.test.ts",
         "packages/permissions/src/enforcement.test.ts",
         "packages/permissions/src/invitation-permissions.test.ts",
-        "packages/permissions/src/permissions.test.ts"
+        "packages/permissions/src/permissions.test.ts",
+        "packages/permissions/src/platform-administration.test.ts"
       ],
       "tests": {
         "e2e": 0,
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 4
+        "unit": 5
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -3365,8 +3376,8 @@
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/shared",
-      "sourceFiles": 4,
-      "sourceLines": 658,
+      "sourceFiles": 5,
+      "sourceLines": 679,
       "testFiles": [
         "packages/shared/src/authentication-config.test.ts",
         "packages/shared/src/supabase-project.test.ts",
@@ -3495,8 +3506,32 @@
       ],
       "clean": false,
       "dirtyFiles": [
-        ".github/workflows/ci.yml",
-        "apps/web/package.json",
+        ".env.example",
+        "apps/web/app/api/v1/setup/audit/route.ts",
+        "apps/web/app/api/v1/setup/platform/route.ts",
+        "apps/web/app/api/v1/setup/route.ts",
+        "apps/web/app/api/v1/setup/users/route.ts",
+        "apps/web/app/components/access-administration.tsx",
+        "apps/web/app/components/app-navigation.tsx",
+        "apps/web/app/components/bootstrap-console.tsx",
+        "apps/web/app/components/configuration-console.tsx",
+        "apps/web/app/components/organization-setup.module.css",
+        "apps/web/app/components/organization-setup.tsx",
+        "apps/web/app/configuration/page.tsx",
+        "apps/web/app/setup/[section]/page.tsx",
+        "apps/web/app/setup/page.tsx",
+        "apps/web/lib/authentication-return.test.ts",
+        "apps/web/lib/authentication-return.ts",
+        "apps/web/lib/credential-inventory.ts",
+        "apps/web/lib/iconography.ts",
+        "apps/web/lib/persona-workspaces.ts",
+        "apps/web/lib/product-model.ts",
+        "apps/web/lib/protected-page.ts",
+        "apps/web/lib/route-permissions.ts",
+        "apps/web/lib/setup-api.test.ts",
+        "apps/web/lib/setup-api.ts",
+        "apps/web/lib/setup-contract.ts",
+        "docs/DATA_SCHEMA.md",
         "docs/governance/reos/capability-registry.json",
         "docs/governance/reos/generated/CERTIFICATION_REPORT.md",
         "docs/governance/reos/generated/DEPENDENCY_RESOLUTION.md",
@@ -3506,15 +3541,27 @@
         "docs/governance/reos/generated/discovery.json",
         "docs/governance/reos/generated/execution-manifest.json",
         "docs/governance/reos/generated/forensics.json",
-        "docs/operations/MIGRATION_INTEGRITY.md",
-        "package.json",
-        "packages/identity/src/supabase-auth.test.ts",
-        "packages/identity/src/supabase-auth.ts",
-        "scripts/verify-migration-history.test.ts",
-        "scripts/verify-migration-history.ts"
+        "docs/operations/ORGANIZATION_SETUP.md",
+        "e2e/platform-setup.spec.ts",
+        "e2e/setup-return.spec.ts",
+        "e2e/setup.spec.ts",
+        "packages/configuration/src/configuration.test.ts",
+        "packages/configuration/src/index.ts",
+        "packages/database-testing/package.json",
+        "packages/database-testing/src/platform-administration.postgres.test.ts",
+        "packages/identity/src/index.ts",
+        "packages/identity/src/platform-administration-input.test.ts",
+        "packages/permissions/src/index.ts",
+        "packages/permissions/src/platform-administration.test.ts",
+        "packages/permissions/src/platform-administration.ts",
+        "packages/shared/src/identity-contracts.ts",
+        "packages/shared/src/index.ts",
+        "pnpm-lock.yaml",
+        "scripts/provision-platform-admin.test.ts",
+        "scripts/provision-platform-admin.ts"
       ],
-      "head": "54502675af102cb38ed1c9ea917c8e17cf722ae1",
-      "headShort": "5450267",
+      "head": "2d685825f0cad66b532bf9b070a7877f249a7b09",
+      "headShort": "2d68582",
       "reflogAvailable": true,
       "remotes": [
         "origin"
@@ -3671,6 +3718,18 @@
         ]
       },
       {
+        "compositionRoot": "apps/web/lib/setup-api.test.ts",
+        "registeredEngines": [
+          "PermissionService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/setup-api.ts",
+        "registeredEngines": [
+          "PlatformAdministrationService"
+        ]
+      },
+      {
         "compositionRoot": "apps/web/lib/trust-app.ts",
         "registeredEngines": [
           "AcceptanceCriteriaEngine",
@@ -3768,17 +3827,17 @@
       "integration": 15,
       "performance": 2,
       "security": 3,
-      "unit": 129
+      "unit": 132
     },
-    "files": 164
+    "files": 167
   },
   "totals": {
     "applications": 1,
-    "documents": 169,
+    "documents": 170,
     "engines": 60,
     "migrations": 59,
     "packages": 31,
-    "testFiles": 164
+    "testFiles": 167
   },
   "workflows": [
     {

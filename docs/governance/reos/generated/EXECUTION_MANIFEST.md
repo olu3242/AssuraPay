@@ -10,9 +10,9 @@
 | Repository | assurapay |
 | Version | 0.1.0 |
 | Branch | feat/financial-performance-certification |
-| HEAD | 54502675af102cb38ed1c9ea917c8e17cf722ae1 |
+| HEAD | 2d685825f0cad66b532bf9b070a7877f249a7b09 |
 | Worktree clean | no |
-| Manifest digest | 95d10c144bfd |
+| Manifest digest | 8c3225742f2b |
 | REOS version | 1.0.0 |
 
 ## Architecture
@@ -28,6 +28,7 @@
 | --- | --- |
 | implementing | 4 |
 | implemented | 85 |
+| certified | 1 |
 | released | 2 |
 | deferred | 1 |
 
@@ -103,6 +104,7 @@ from repository evidence: package presence, test files, and certification wiring
 
 | Capability | Title | Status | Lifecycle | Probes | Rationale |
 | --- | --- | --- | --- | --- | --- |
+| administration.organization-setup | Audited platform administration and organized organization setup | implemented | certified | 8/8 | All 8 evidence probes satisfied at HEAD. |
 | delivery.auth-runtime-remediation | Approved Supabase project and packaged authentication runtime | implemented | implemented | 18/18 | All 18 evidence probes satisfied at HEAD. |
 | delivery.authentication-environment-convergence | P0 authentication snapshot recovery and hosted environment contract | implemented | implemented | 13/13 | All 13 evidence probes satisfied at HEAD. |
 | delivery.counterparty-onboarding | Agreement-scoped counterparty invitation and onboarding | implemented | implemented | 8/8 | All 8 evidence probes satisfied at HEAD. |

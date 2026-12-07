@@ -33,6 +33,16 @@ const shapes = {
       industry: z.enum(['equipment', 'construction', 'power', 'trade']),
       departments: z.array(text).max(100),
       defaultCurrency: z.literal('NGN'),
+      legalName: text.optional(),
+      registrationNumber: z.string().trim().min(1).max(100).optional(),
+      email: z.string().trim().email().max(254).optional(),
+      phone: z.string().trim().regex(/^\+?[0-9][0-9 ().-]{6,31}$/).refine(value => { const digits = value.replace(/\D/g, '').length; return digits >= 7 && digits <= 15; }).optional(),
+      website: z.string().trim().url().max(2048).refine(value => { try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password && !value.includes('?') && !value.includes('#'); } catch { return false; } }).optional(),
+      address: z.object({ line1: z.string().trim().min(1).max(300), line2: z.string().trim().min(1).max(300).optional(), city: text.optional(), state: text.optional(), postalCode: z.string().trim().min(1).max(30).optional() }).strict().optional(),
+      country: z.string().regex(/^[A-Z]{2}$/).optional(),
+      timeZone: z.string().trim().min(1).max(100).refine(value => { try { new Intl.DateTimeFormat('en', { timeZone: value }); return true; } catch { return false; } }).optional(),
+      locale: z.string().trim().min(2).max(50).refine(value => { try { return Intl.DateTimeFormat.supportedLocalesOf([value]).length === 1; } catch { return false; } }).optional(),
+      fiscalYearStartMonth: z.number().int().min(1).max(12).optional(),
     })
     .strict(),
   brand: z

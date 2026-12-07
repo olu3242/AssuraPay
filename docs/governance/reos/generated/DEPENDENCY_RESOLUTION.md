@@ -36,8 +36,9 @@
 
 None.
 
-## Completed (87)
+## Completed (88)
 
+- administration.organization-setup
 - delivery.auth-runtime-remediation
 - delivery.authentication-environment-convergence
 - delivery.counterparty-onboarding

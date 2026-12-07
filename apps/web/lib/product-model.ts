@@ -154,7 +154,7 @@ export const INDUSTRY_TEMPLATES = [
 export const PRODUCT_MODULES = {
   trust: [
     { label: 'Counterparties & verification', href: '/parties' },
-    { label: 'Organizations & access', href: '/configuration' },
+    { label: 'Organizations & access', href: '/setup' },
     { label: 'Legal policies & holds', href: '/legal' },
   ],
   agreements: [
@@ -206,7 +206,8 @@ export const PRODUCT_MODULES = {
 } as const;
 
 export function productPillarForPath(path: string) {
-  if (path.startsWith('/configuration')) return 'governance';
+  if (path.startsWith('/configuration') || path.startsWith('/setup'))
+    return 'governance';
   if (path.startsWith('/records/')) {
     const type = path.split('/')[2];
     if (type === 'contracts') return 'agreements';

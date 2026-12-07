@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { userFacingServiceFailure } from '../../lib/service-errors';
+import {
+  authenticationContinuation,
+  authenticationSession,
+  type AuthenticationSession,
+} from '../../lib/authentication-return';
 
 /**
  * The first surface in AssuraPay that actually calls the platform.
@@ -33,13 +38,7 @@ import { userFacingServiceFailure } from '../../lib/service-errors';
  * into "something went wrong" would make the fail-closed behaviour the platform is built on invisible.
  */
 
-type Session = {
-  sessionId: string;
-  userId: string;
-  identityAssuranceLevel?: string;
-  activeWorkspaceId?: string;
-  tenantId?: string;
-} & Record<string, unknown>;
+type Session = AuthenticationSession;
 
 /**
  * What `GET /v1/me/workspaces` actually returns: **workspaces**, not membership rows.
@@ -162,9 +161,12 @@ export function BootstrapConsole({
     if (!response.ok) {
       setSession(null);
       setMemberships([]);
-      return;
+      return null;
     }
-    setSession((await response.json()) as Session);
+    const current = authenticationSession(await response.json());
+    setSession(current);
+    if (!current) setMemberships([]);
+    return current;
   }, []);
 
   /**
@@ -287,12 +289,12 @@ export function BootstrapConsole({
           }),
         }),
       async () => {
-        await refreshSession();
-        if (
-          new URLSearchParams(location.search).get('next') ===
-          '/invitations/claim'
-        )
-          location.assign('/invitations/claim');
+        const current = await refreshSession();
+        const destination = authenticationContinuation(
+          new URLSearchParams(location.search).get('next'),
+          current,
+        );
+        if (destination) location.assign(destination);
       },
     );
 
@@ -389,12 +391,12 @@ export function BootstrapConsole({
           },
         ),
       async () => {
-        await refreshSession();
-        if (
-          new URLSearchParams(location.search).get('next') ===
-          '/invitations/claim'
-        )
-          location.assign('/invitations/claim');
+        const current = await refreshSession();
+        const destination = authenticationContinuation(
+          new URLSearchParams(location.search).get('next'),
+          current,
+        );
+        if (destination) location.assign(destination);
       },
     );
 
@@ -455,7 +457,9 @@ export function BootstrapConsole({
 
       <section className="panel">
         <h2>Identity</h2>
-        <p><Link href="/auth/forgot-password">Forgot your password?</Link></p>
+        <p>
+          <Link href="/auth/forgot-password">Forgot your password?</Link>
+        </p>
         <label htmlFor="email">Email</label>
         <input
           id="email"

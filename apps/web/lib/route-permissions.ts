@@ -28,6 +28,11 @@ export class RouteAccessError extends Error {
 export const ROUTE_PERMISSION_REQUIREMENTS: Readonly<
   Record<string, RouteAccess>
 > = {
+  '/api/v1/setup|GET': { access: 'identity' },
+  // Platform data additionally requires the independently persisted operator assignment.
+  '/api/v1/setup/platform|GET': { access: 'identity' },
+  '/api/v1/setup/users|GET': { access: 'permission', permissionKey: 'roles:read' },
+  '/api/v1/setup/audit|GET': { access: 'permission', permissionKey: 'configurations:read' },
   '/api/v1/operations|GET': {
     access: 'permission',
     permissionKey: 'flow-relay:read',

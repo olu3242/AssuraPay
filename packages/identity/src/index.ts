@@ -7,14 +7,10 @@ export * from './verification';
 export * from './supabase-auth';
 import type { AuthenticationProof, AuthenticationProvider } from './supabase-auth';
 
-import type { AssuranceLevel, RequestContext, TrustPersistence } from '@assurapay/shared';
+import type { AssuranceLevel, RequestContext, TrustPersistence, UserIdentity, AuthenticationMethod, UserSession } from '@assurapay/shared';
+export type { IdentityStatus, UserIdentity, AuthenticationMethod, UserSession } from '@assurapay/shared';
 import { mintVerificationToken, verificationTokenDigest, verificationTokenMatches } from './verification';
 
-export type IdentityStatus = 'PENDING_VERIFICATION' | 'ACTIVE' | 'SUSPENDED' | 'LOCKED' | 'DISABLED' | 'DELETED';
-// `emailVerificationTokenHash` is a digest, never the token: the same treatment
-// `UserSession.sessionTokenHash` gets, for the same reason. Both are cleared when the token is
-// consumed, so a verification token is single-use by the absence of anything left to match.
-export type UserIdentity = { id: string; tenantNeutralSubjectId: string; email: string; phone?: string; displayName: string; legalName?: string; status: IdentityStatus; primaryAuthenticationMethod: string; identityAssuranceLevel: AssuranceLevel; emailVerificationTokenHash?: string; emailVerificationExpiresAt?: string; emailVerifiedAt?: string; phoneVerifiedAt?: string; lastAuthenticatedAt?: string; credentialsChangedAt?: string; credentialEpoch?: number; credentialResetOperationId?: string; credentialRecoveryProofs?: { digest: string; expiresAt: string }[]; createdAt: string; updatedAt: string; version: number };
 
 /**
  * What `register` returns: the identity, plus the one and only copy of the raw verification token.
@@ -25,8 +21,6 @@ export type UserIdentity = { id: string; tenantNeutralSubjectId: string; email: 
  * configured delivery channel; see `verification.ts`.
  */
 export type RegisteredIdentity = { identity: UserIdentity; emailVerificationToken: string };
-export type AuthenticationMethod = { id: string; userId: string; methodType: string; provider: string; providerSubjectReference: string; status: 'PENDING' | 'VERIFIED' | 'REVOKED'; verifiedAt?: string; lastUsedAt?: string; createdAt: string; updatedAt: string };
-export type UserSession = { id: string; userId: string; workspaceId?: string; sessionTokenHash: string; authenticationMethodId: string; identityAssuranceLevel: AssuranceLevel; deviceId?: string; ipContext?: string; userAgentContext?: string; issuedAt: string; expiresAt: string; lastSeenAt: string; revokedAt?: string; revokedBy?: string; revocationReason?: string; status: 'ACTIVE' | 'REVOKED' | 'EXPIRED'; createdAt: string };
 export type TrustedDevice = { id: string; userId: string; deviceFingerprintHash: string; displayName: string; deviceType: string; trustStatus: 'SEEN' | 'TRUSTED' | 'REVOKED'; firstSeenAt: string; lastSeenAt: string; trustedAt?: string; trustExpiresAt?: string; revokedAt?: string; createdAt: string; updatedAt: string };
 export type StepUpChallenge = { id: string; userId: string; sessionId: string; requiredAssuranceLevel: AssuranceLevel; reason: string; challengeType: string; status: 'PENDING' | 'COMPLETED' | 'EXPIRED' | 'FAILED'; issuedAt: string; expiresAt: string; completedAt?: string; createdAt: string };
 
