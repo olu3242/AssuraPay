@@ -9,8 +9,17 @@ import {
   systemContext,
   type DrainWorkspace,
 } from './flow-relay-worker';
-import type { ClaimedWorkspace, DurableFlowRelayQueue } from './flow-relay-queue';
+import type {
+  ClaimedWorkspace,
+  DurableFlowRelayQueue,
+} from './flow-relay-queue';
 import { ROUTE_PERMISSION_REQUIREMENTS } from './route-permissions';
+import {
+  operationalCode,
+  operationalCorrelation,
+  type RelayTelemetry,
+} from './operational-telemetry';
+import { relayObservation } from './relay-observation';
 
 /**
  * The worker loop, and the authority it deliberately does not have.
@@ -59,13 +68,19 @@ describe('one pass drains what it claimed', () => {
   it('preserves a deferred notification deadline after a successful pass', async () => {
     const { queue } = fakeQueue([claim('ws-retry')]);
     let scheduled: string | undefined;
-    queue.complete = async (_claim, nextDueAt) => { scheduled = nextDueAt; };
+    queue.complete = async (_claim, nextDueAt) => {
+      scheduled = nextDueAt;
+    };
     const nextDueAt = new Date(Date.now() + 30_000).toISOString();
     await new FlowRelayWorker(queue, async () => ({ nextDueAt })).runOnce();
     expect(scheduled).toBe(nextDueAt);
   });
   it('drains every claimed workspace and completes each one', async () => {
-    const { queue, completed, failed } = fakeQueue([claim('ws-1'), claim('ws-2'), claim('ws-3')]);
+    const { queue, completed, failed } = fakeQueue([
+      claim('ws-1'),
+      claim('ws-2'),
+      claim('ws-3'),
+    ]);
     const drained: string[] = [];
     const drain: DrainWorkspace = async (context) => {
       drained.push(context.activeWorkspaceId!);
@@ -76,7 +91,12 @@ describe('one pass drains what it claimed', () => {
     expect(drained).toEqual(['ws-1', 'ws-2', 'ws-3']);
     expect(completed).toEqual(['ws-1', 'ws-2', 'ws-3']);
     expect(failed).toEqual([]);
-    expect(pass).toMatchObject({ claimed: 3, drained: 3, failed: 0, deadLettered: 0 });
+    expect(pass).toMatchObject({
+      claimed: 3,
+      drained: 3,
+      failed: 0,
+      deadLettered: 0,
+    });
   });
 
   it('does nothing, cheaply, when nothing is due', async () => {
@@ -102,7 +122,10 @@ describe('one pass drains what it claimed', () => {
 
     await new FlowRelayWorker(queue, drain).runOnce();
 
-    expect(contexts.map((context) => context.activeWorkspaceId)).toEqual(['ws-1', 'ws-2']);
+    expect(contexts.map((context) => context.activeWorkspaceId)).toEqual([
+      'ws-1',
+      'ws-2',
+    ]);
     expect(contexts[0]).not.toBe(contexts[1]);
     // Distinct correlation ids, so two relayed journeys are distinguishable in the audit record.
     expect(contexts[0]!.correlationId).not.toBe(contexts[1]!.correlationId);
@@ -113,9 +136,14 @@ describe('one workspace failing does not stop the others', () => {
   it('records the failure and carries on with the rest of the batch', async () => {
     // The property that matters most about this loop. A batch that aborted on the first error would
     // let one broken tenant hold up every other tenant's settlement.
-    const { queue, completed, failed } = fakeQueue([claim('ws-ok1'), claim('ws-bad'), claim('ws-ok2')]);
+    const { queue, completed, failed } = fakeQueue([
+      claim('ws-ok1'),
+      claim('ws-bad'),
+      claim('ws-ok2'),
+    ]);
     const drain: DrainWorkspace = async (context) => {
-      if (context.activeWorkspaceId === 'ws-bad') throw new Error('FLOW_ADVANCE_DID_NOT_SETTLE');
+      if (context.activeWorkspaceId === 'ws-bad')
+        throw new Error('FLOW_ADVANCE_DID_NOT_SETTLE');
     };
 
     const pass = await new FlowRelayWorker(queue, drain).runOnce();
@@ -158,7 +186,12 @@ describe('one workspace failing does not stop the others', () => {
     };
 
     const pass = await new FlowRelayWorker(queue, drain).runOnce();
-    expect(pass).toMatchObject({ claimed: 2, drained: 0, failed: 2, deadLettered: 0 });
+    expect(pass).toMatchObject({
+      claimed: 2,
+      drained: 0,
+      failed: 2,
+      deadLettered: 0,
+    });
   });
 
   it('reports a drain that succeeded but could not be recorded', async () => {
@@ -177,7 +210,10 @@ describe('one workspace failing does not stop the others', () => {
       },
     } as unknown as DurableFlowRelayQueue;
 
-    const pass = await new FlowRelayWorker(queue, async () => undefined).runOnce();
+    const pass = await new FlowRelayWorker(
+      queue,
+      async () => undefined,
+    ).runOnce();
     expect(pass).toMatchObject({ drained: 0, failed: 1 });
     expect(pass.failures[0]?.error).toBe('PERSISTENCE_UNAVAILABLE');
   });
@@ -194,6 +230,78 @@ describe('one workspace failing does not stop the others', () => {
 });
 
 describe('the loop starts, stops, and does not overlap itself', () => {
+  it('logs claim outages and recovers on the next pass without exposing connection details', async () => {
+    const records: RelayTelemetry[] = [];
+    const { queue } = fakeQueue([]);
+    const failure = new Error(
+      'postgres://private-password@internal-host/private',
+    );
+    const claim = vi.spyOn(queue, 'claim').mockRejectedValueOnce(failure);
+    const worker = new FlowRelayWorker(queue, async () => undefined, {
+      telemetry: (record) => records.push(record),
+    });
+    await expect(worker.runOnce()).rejects.toThrow(failure);
+    expect(await worker.runOnce()).toMatchObject({ claimed: 0, failed: 0 });
+    expect(claim).toHaveBeenCalledTimes(2);
+    expect(records).toEqual([
+      expect.objectContaining({
+        event: 'worker.claim-failed',
+        code: 'FLOW_RELAY_CLAIM_FAILED',
+      }),
+    ]);
+    expect(JSON.stringify(records)).not.toMatch(/password|internal-host/);
+  });
+
+  it('does not allow a failed logging transport to change a durable drain outcome', async () => {
+    const { queue, completed } = fakeQueue([claim('ws-log-outage')]);
+    const worker = new FlowRelayWorker(queue, async () => undefined, {
+      telemetry: () => {
+        throw new Error('log drain offline');
+      },
+    });
+    expect(await worker.runOnce()).toMatchObject({ drained: 1, failed: 0 });
+    expect(completed).toEqual(['ws-log-outage']);
+  });
+
+  it('stores only stable failure codes and correlates the failed workspace attempt', async () => {
+    const { queue, failed } = fakeQueue([claim('ws-sensitive')]);
+    const records: RelayTelemetry[] = [];
+    const worker = new FlowRelayWorker(
+      queue,
+      async () => {
+        throw new Error('PAYSTACK_UNAVAILABLE: secret provider response');
+      },
+      { telemetry: (record) => records.push(record) },
+    );
+    await worker.runOnce();
+    expect(failed[0]?.error).toBe('PAYSTACK_UNAVAILABLE');
+    expect(records[0]).toMatchObject({
+      event: 'worker.workspace-failed',
+      code: 'PAYSTACK_UNAVAILABLE',
+    });
+    expect(records[0]?.correlationId).toBeTruthy();
+    expect(JSON.stringify(records)).not.toContain('secret provider response');
+  });
+
+  it('distinguishes a local timer from continuous serverless scheduling and validates correlation IDs', () => {
+    expect(
+      relayObservation({ started: true }, { VERCEL_ENV: 'preview' }),
+    ).toMatchObject({ continuousScheduling: 'EXTERNAL_WORKER_REQUIRED' });
+    expect(
+      relayObservation(
+        { started: true },
+        { ASSURAPAY_FLOW_RELAY_DISABLED: 'true' },
+      ).worker,
+    ).toBe('DISABLED');
+    expect(relayObservation({ started: false }, {}).worker).toBe(
+      'NOT_SCHEDULED_IN_THIS_PROCESS',
+    );
+    expect(operationalCorrelation('request-123')).toBe('request-123');
+    expect(operationalCorrelation('injected\nlog')).not.toContain('injected');
+    expect(operationalCode(new Error('raw SQL and password'))).toBe(
+      'FLOW_RELAY_DRAIN_FAILED',
+    );
+  });
   it('schedules one timer however many times it is started', () => {
     const { queue } = fakeQueue([]);
     const worker = new FlowRelayWorker(queue, async () => undefined);
@@ -237,7 +345,9 @@ describe('the worker cannot decide anything', () => {
     // IAL2 would let the worker satisfy a gate written for a verified human — the canonical flow's
     // enhanced-approval branch, for one. Nothing on the relay path checks assurance, so the honest
     // level costs nothing and the dishonest one would buy authority.
-    expect(systemContext(TENANT, 'ws-1').identityAssuranceLevel).toBe('IAL0_UNVERIFIED');
+    expect(systemContext(TENANT, 'ws-1').identityAssuranceLevel).toBe(
+      'IAL0_UNVERIFIED',
+    );
   });
 
   it('names the workspace in memberships only to establish scope', () => {
@@ -254,7 +364,10 @@ describe('the worker cannot decide anything', () => {
     // CLAUDE.md requires a non-custody assertion from anything on the money-movement path. This
     // worker advances the flow that tracks settlement, so what it owes is proof that advancing
     // cannot become acting: no decide, no approve, no submit, no release.
-    const source = readFileSync(path.join(process.cwd(), 'apps/web/lib/flow-relay-worker.ts'), 'utf8')
+    const source = readFileSync(
+      path.join(process.cwd(), 'apps/web/lib/flow-relay-worker.ts'),
+      'utf8',
+    )
       // Comments name these words to explain why they are absent; the assertion is about code.
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\/\/.*$/gm, '');
@@ -267,7 +380,9 @@ describe('the worker cannot decide anything', () => {
       'paymentInstructions',
       'releaseRequests',
     ]) {
-      expect(source, `the worker must not call ${forbidden}`).not.toContain(forbidden);
+      expect(source, `the worker must not call ${forbidden}`).not.toContain(
+        forbidden,
+      );
     }
   });
 
@@ -275,10 +390,16 @@ describe('the worker cannot decide anything', () => {
     // Two implementations of "advance everything" would drift, and the manual route would stop being
     // a faithful way to reproduce what the worker does.
     const route = readFileSync(
-      path.join(process.cwd(), 'apps/web/app/api/v1/flows/[id]/advance/route.ts'),
+      path.join(
+        process.cwd(),
+        'apps/web/app/api/v1/flows/[id]/advance/route.ts',
+      ),
       'utf8',
     );
-    const app = readFileSync(path.join(process.cwd(), 'apps/web/lib/flow-app.ts'), 'utf8');
+    const app = readFileSync(
+      path.join(process.cwd(), 'apps/web/lib/flow-app.ts'),
+      'utf8',
+    );
     expect(app).toContain('export async function advanceWorkspace');
     // The route keeps its own per-flow shape because it reports what it did to one flow; what must
     // not diverge is the drain-then-notify order, which both perform.
@@ -289,7 +410,9 @@ describe('the worker cannot decide anything', () => {
 
 describe('the relay status route is governed and scoped', () => {
   it('gates the status read on its own grantable key', () => {
-    expect(ROUTE_PERMISSION_REQUIREMENTS['/api/v1/flow-relay/status|GET']).toEqual({
+    expect(
+      ROUTE_PERMISSION_REQUIREMENTS['/api/v1/flow-relay/status|GET'],
+    ).toEqual({
       access: 'permission',
       permissionKey: 'flow-relay:read',
     });
@@ -303,7 +426,10 @@ describe('the relay status route is governed and scoped', () => {
     // because it is a disclosure boundary, and a later edit that swapped the call would pass every
     // other test in this file.
     const route = readFileSync(
-      path.join(process.cwd(), 'apps/web/app/api/v1/flow-relay/status/route.ts'),
+      path.join(
+        process.cwd(),
+        'apps/web/app/api/v1/flow-relay/status/route.ts',
+      ),
       'utf8',
     );
     expect(route).toContain('queue.forWorkspace(');
@@ -315,7 +441,10 @@ describe('the relay status route is governed and scoped', () => {
     // "This deployment runs no worker" and "nothing is wrong" are different facts, and reporting the
     // first as the second is the false reassurance the whole dead-letter state exists to prevent.
     const route = readFileSync(
-      path.join(process.cwd(), 'apps/web/app/api/v1/flow-relay/status/route.ts'),
+      path.join(
+        process.cwd(),
+        'apps/web/app/api/v1/flow-relay/status/route.ts',
+      ),
       'utf8',
     );
     expect(route).toContain("worker: 'UNAVAILABLE'");

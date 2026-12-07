@@ -64,7 +64,7 @@ export const mandatoryGateResultSchema = z
  * `averageOf` returns 0 for an empty set, so an index with no factors scores zero and shows the worst
  * possible reading as though it had been measured.
  */
-export const factorsSchema = z.record(percentage).refine((value) => Object.keys(value).length > 0, {
+export const factorsSchema = z.record(z.string(), percentage).refine((value) => Object.keys(value).length > 0, {
   message: 'an index scores at least one factor',
 });
 

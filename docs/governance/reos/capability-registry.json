@@ -64,6 +64,28 @@
   },
   "capabilities": [
     {
+      "id": "administration.organization-setup",
+      "title": "Audited platform administration and organized organization setup",
+      "kind": "platform",
+      "priority": -10,
+      "dependsOn": ["reos.execution-os", "trust.grant-administration-api"],
+      "evidence": {
+        "paths": [
+          "packages/permissions/src/platform-administration.ts",
+          "apps/web/lib/setup-api.ts",
+          "apps/web/app/components/organization-setup.tsx",
+          "docs/operations/ORGANIZATION_SETUP.md"
+        ],
+        "symbols": ["PlatformAdministrationService", "OrganizationSetup"],
+        "tests": [
+          "packages/permissions/src/platform-administration.test.ts",
+          "apps/web/lib/setup-api.test.ts"
+        ]
+      },
+      "certify": "repo:certify",
+      "notes": "User-requested platform assignment, workspace-scoped organization setup and server-only credential inventory. No financial authority or cross-tenant business access is implied."
+    },
+    {
       "id": "reos.execution-os",
       "title": "Repository Execution Operating System",
       "kind": "platform",
@@ -655,9 +677,7 @@
       "title": "Approved Supabase project and packaged authentication runtime",
       "kind": "platform",
       "priority": -1,
-      "dependsOn": [
-        "delivery.counterparty-onboarding"
-      ],
+      "dependsOn": ["delivery.counterparty-onboarding"],
       "evidence": {
         "paths": [
           "config/supabase-project.json",
@@ -669,10 +689,7 @@
           "docs/operations/supabase-migration-plan.json",
           "supabase/migrations/20261205212703_server_only_data_api_boundary.sql"
         ],
-        "symbols": [
-          "validateSupabaseProject",
-          "resolveMigrationsDirectory"
-        ],
+        "symbols": ["validateSupabaseProject", "resolveMigrationsDirectory"],
         "tests": [
           "packages/shared/src/supabase-project.test.ts",
           "packages/runtime/src/migrations-directory.test.ts",
@@ -687,6 +704,99 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "AUTH01-AUTH10 source remediation for owner-confirmed gpqetmxkwrgntbfoyabr: explicit project binding, canonical environment aliases, verified migration tracing and sanitized service errors. Controlled hosted initialization and credential-backed journeys require separately recorded evidence; no live payment activation."
+    },
+    {
+      "id": "delivery.financial-performance-certification",
+      "title": "Isolated identity tests and canonical financial control closure",
+      "kind": "platform",
+      "priority": -2,
+      "dependsOn": ["delivery.auth-runtime-remediation"],
+      "evidence": {
+        "paths": [
+          "scripts/auth-test-stack.mjs",
+          "docs/operations/FINANCIAL_CERTIFICATION.md"
+        ],
+        "symbols": [
+          "SupabaseAuthenticationProvider",
+          "PerformanceAssuranceGateway"
+        ],
+        "tests": [
+          "scripts/auth-test-stack.test.ts",
+          "packages/settlement-execution/src/financial-closure.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "AC01-AC08 prerequisites and FE01-FE10 source/control closure. Use isolated Supabase Auth with real test-only email confirmation; reuse canonical financial and agent engines. Hosted positive identity, Paystack sandbox, Resend sender, SMS and institutional settlement certification require separately verified configuration and evidence. No live payment activation."
+    },
+    {
+      "id": "delivery.operational-resilience",
+      "title": "Workspace operational evidence and isolated encrypted recovery",
+      "kind": "platform",
+      "priority": -3,
+      "dependsOn": ["delivery.financial-performance-certification"],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/operational-reads.ts",
+          "apps/web/app/operations/page.tsx",
+          "scripts/rehearse-recovery.ts",
+          "docs/operations/OPERATIONAL_RESILIENCE.md"
+        ],
+        "symbols": ["readOperations", "rehearseRecovery", "relayObservation"],
+        "tests": [
+          "apps/web/lib/operational-reads.test.ts",
+          "apps/web/lib/flow-relay-worker.test.ts",
+          "scripts/recovery-archive.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "User-requested FC01-FC10 independent source scope. Canonical worker telemetry, permission-scoped observations, record drill-down and isolated application backup/restore rehearsal. Explicit migration 59 authorization is recorded separately from missing operator access. Hosted Auth/MFA, provider connectivity, institutional custody, external worker supervision, offsite backup/RPO/RTO and full pilot scenarios require external evidence. No hosted, pilot or production certification is inferred from local checks."
+    },
+    {
+      "id": "security.runtime-dependencies",
+      "title": "Patched web runtime and verified production dependency audit",
+      "kind": "platform",
+      "priority": -4,
+      "dependsOn": ["delivery.operational-resilience"],
+      "evidence": {
+        "paths": ["scripts/audit-production.mjs", "docs/security/RUNTIME_DEPENDENCIES.md", "pnpm-workspace.yaml"],
+        "symbols": ["assessProductionAudit", "auditProductionDependencies"],
+        "tests": ["scripts/audit-production.test.ts", "packages/domain-contracts/src/resource-bounds.test.ts"]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "FC02/FC10 production dependency findings require patched Next 15, React 19 and Zod 4 compatibility. Preserve canonical authorization, financial controls, stored schema versions and the reviewed migration plan. Production advisory evidence fails closed. Hosted Auth, provider, pilot and production decisions still require their own evidence."
+    },
+    {
+      "id": "delivery.authentication-environment-convergence",
+      "title": "P0 authentication snapshot recovery and hosted environment contract",
+      "kind": "platform",
+      "priority": -5,
+      "dependsOn": ["security.runtime-dependencies"],
+      "evidence": {
+        "paths": ["scripts/validate-hosted-environment.ts", "packages/shared/src/authentication-config.ts", "apps/web/app/api/health/authentication/route.ts", "docs/operations/AUTHENTICATION_ENVIRONMENT.md", "config/uat-environment.json", "turbo.json"],
+        "symbols": ["loadSupabaseAuthenticationConfig", "authenticationReadiness", "coreReadiness"],
+        "tests": ["scripts/validate-hosted-environment.test.ts", "packages/shared/src/authentication-config.test.ts", "apps/web/lib/authentication-readiness.test.ts", "scripts/turbo-environment.test.ts"]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "AH01-AH10 source scope. Validate effective inherited canonical Auth/project/database aliases and schema before Vercel deployment; preserve immutable deployment provenance and schema gates. Optional Paystack/Resend readiness cannot disable core authentication. Public failures carry friendly wording and safe correlation IDs. Hosted registration, confirmation, login, recovery and persona acceptance require separate exact-SHA manual/browser evidence, never inferred from source checks. Existing migration59 approval stays exact-plan gated. No branch merge, production deployment, live payments or authentication bypass."
+    },
+    {
+      "id": "delivery.migration-integrity-convergence",
+      "title": "Immutable applied migration history and canonical authentication return",
+      "kind": "platform",
+      "priority": -6,
+      "dependsOn": ["delivery.authentication-environment-convergence"],
+      "evidence": {
+        "paths": ["scripts/verify-migration-history.ts", "docs/operations/MIGRATION_INTEGRITY.md", "config/uat-environment.json"],
+        "symbols": ["assessMigrationHistory", "verifyMigrationHistory", "REVIEWED_APPLIED_MIGRATION_PLAN"],
+        "tests": ["scripts/verify-migration-history.test.ts", "packages/identity/src/supabase-auth.test.ts"]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "MI01-MI08 source scope under AP-EG5. Reproduce missing applied migration59 separately from changed bytes. Preserve approved SQL/ledger; protect reviewed applied prefix and trusted Git history in CI/build. Signup returns to validated canonical sign-in. Independent hosted identity/session/membership evidence is required before acceptance; source, readiness and public pages cannot substitute. Branch merges, hosted recovery, live payments and production require their separately recorded authorization/evidence."
     }
   ]
 }

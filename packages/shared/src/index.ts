@@ -453,3 +453,5 @@ export type LedgerEntry = {
 };
 export * from './trust';
 export * from './supabase-project';
+export * from './authentication-config';
+export type { IdentityStatus, UserIdentity, AuthenticationMethod, UserSession, PlatformAdministrationAssignment } from './identity-contracts';

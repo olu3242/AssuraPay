@@ -1,6 +1,14 @@
 import { withTrustScope } from '@assurapay/database';
 import type { RequestContext } from '@assurapay/shared';
-import type { ClaimedWorkspace, DurableFlowRelayQueue } from './flow-relay-queue';
+import type {
+  ClaimedWorkspace,
+  DurableFlowRelayQueue,
+} from './flow-relay-queue';
+import {
+  emitRelayTelemetry,
+  operationalCode,
+  type RelayTelemetry,
+} from './operational-telemetry';
 
 /**
  * The worker that makes the canonical chain advance without anyone asking it to.
@@ -74,7 +82,9 @@ function correlation(): string {
 }
 
 /** What one drain of one workspace does, injected so the loop can be tested without a flow engine. */
-export type DrainWorkspace = (context: RequestContext) => Promise<void | { nextDueAt?: string }>;
+export type DrainWorkspace = (
+  context: RequestContext,
+) => Promise<void | { nextDueAt?: string }>;
 
 export type WorkerPass = {
   claimed: number;
@@ -109,13 +119,28 @@ export class FlowRelayWorker {
   constructor(
     private readonly queue: DurableFlowRelayQueue,
     private readonly drain: DrainWorkspace,
-    options: { workerId?: string; batch?: number } = {},
+    options: {
+      workerId?: string;
+      batch?: number;
+      telemetry?: (record: RelayTelemetry) => void;
+    } = {},
   ) {
     this.workerId = options.workerId ?? `flow-relay-${correlation()}`;
     this.batch = options.batch ?? DEFAULT_BATCH;
+    this.telemetry = options.telemetry ?? emitRelayTelemetry;
   }
 
   private readonly batch: number;
+  private readonly telemetry: (record: RelayTelemetry) => void;
+
+  private report(record: RelayTelemetry): void {
+    // A log drain outage cannot change a durable worker outcome.
+    try {
+      this.telemetry(record);
+    } catch {
+      /* The queue remains the recovery authority. */
+    }
+  }
 
   /**
    * One pass: claim what is due, drain each workspace, settle each outcome.
@@ -125,7 +150,20 @@ export class FlowRelayWorker {
    * path the worker uses. Two implementations of "advance everything" would drift.
    */
   async runOnce(): Promise<WorkerPass> {
-    const claims = await this.queue.claim(this.workerId, this.batch);
+    const started = Date.now();
+    const correlationId = correlation();
+    let claims: ClaimedWorkspace[];
+    try {
+      claims = await this.queue.claim(this.workerId, this.batch);
+    } catch (error) {
+      this.report({
+        event: 'worker.claim-failed',
+        correlationId,
+        code: operationalCode(error, 'FLOW_RELAY_CLAIM_FAILED'),
+        durationMs: Math.max(0, Date.now() - started),
+      });
+      throw error;
+    }
     const pass: WorkerPass = {
       claimed: claims.length,
       drained: 0,
@@ -151,6 +189,16 @@ export class FlowRelayWorker {
       }
     }
 
+    if (claims.length)
+      this.report({
+        event: 'worker.pass',
+        correlationId,
+        durationMs: Math.max(0, Date.now() - started),
+        claimed: pass.claimed,
+        drained: pass.drained,
+        failed: pass.failed,
+        deadLettered: pass.deadLettered,
+      });
     return pass;
   }
 
@@ -168,12 +216,22 @@ export class FlowRelayWorker {
     let nextDueAt: string | undefined;
     try {
       const result = await withTrustScope(
-        { tenantId: claim.tenantId, workspaceId: claim.workspaceId, actorId: FLOW_RELAY_SYSTEM_ACTOR },
+        {
+          tenantId: claim.tenantId,
+          workspaceId: claim.workspaceId,
+          actorId: FLOW_RELAY_SYSTEM_ACTOR,
+        },
         () => this.drain(context),
       );
-      nextDueAt = result && typeof result === 'object' ? result.nextDueAt : undefined;
+      nextDueAt =
+        result && typeof result === 'object' ? result.nextDueAt : undefined;
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'FLOW_RELAY_DRAIN_FAILED';
+      const message = operationalCode(error);
+      this.report({
+        event: 'worker.workspace-failed',
+        correlationId: context.correlationId,
+        code: message,
+      });
       // Settling the failure must not itself throw out of the loop, or one unreachable database
       // would strand every claim this pass holds until their leases expire.
       const settled = await this.queue
@@ -188,9 +246,10 @@ export class FlowRelayWorker {
       // The drain succeeded and the bookkeeping did not. Reported as a failure because the queue row
       // is now wrong, and the lease will expire and the workspace be drained again — which is safe,
       // since `signal` dedupes on the event id and `drain` is idempotent by construction.
+      this.report({ event: 'worker.workspace-failed', correlationId: context.correlationId, code: operationalCode(error, 'FLOW_RELAY_COMPLETE_FAILED') });
       return {
         ok: false,
-        error: error instanceof Error ? error.message : 'FLOW_RELAY_COMPLETE_FAILED',
+        error: operationalCode(error, 'FLOW_RELAY_COMPLETE_FAILED'),
         deadLettered: false,
       };
     }
@@ -245,7 +304,10 @@ export class FlowRelayWorker {
  * actor is the system actor, that the assurance level is the lowest one, and that the workspace
  * appears in `memberships` only because `requireActiveWorkspace` reads that field.
  */
-export function systemContext(tenantId: string, workspaceId: string): RequestContext {
+export function systemContext(
+  tenantId: string,
+  workspaceId: string,
+): RequestContext {
   const correlationId = correlation();
   return {
     actorUserId: FLOW_RELAY_SYSTEM_ACTOR,

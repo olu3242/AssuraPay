@@ -129,6 +129,7 @@ export const PERSONAS: readonly Persona[] = Object.freeze([
       'configurations:read',
       'configurations:create',
       'conversions:read',
+      'flow-relay:read',
     ],
     mustNotHold: [CERTIFY, APPROVE_RELEASE, SUBMIT_PAYMENT],
   },

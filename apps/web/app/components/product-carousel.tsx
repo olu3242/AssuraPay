@@ -17,7 +17,7 @@ export function ProductCarousel({
     [reducedMotion, setReducedMotion] = useState(false);
   const paused = userPaused || hovered || focused || reducedMotion;
   const activeIndex = Math.min(index, Math.max(0, children.length - 1));
-  const start = useRef<number>();
+  const start = useRef<number | undefined>(undefined);
   const move = (value: number) =>
     setIndex((value + children.length) % children.length);
   useEffect(() => {

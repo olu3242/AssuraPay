@@ -95,7 +95,7 @@ export const financialForecastSchema = z
 // Engine 57 — Vendor & Customer Performance
 
 /** Named metrics, each a score out of a hundred. `score()` refuses anything outside 0-100 per metric. */
-export const metricsSchema = z.record(percentage).refine((value) => Object.keys(value).length > 0, {
+export const metricsSchema = z.record(z.string(), percentage).refine((value) => Object.keys(value).length > 0, {
   message: 'a scorecard measures at least one metric',
 });
 

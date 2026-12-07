@@ -482,6 +482,7 @@ export const REQUIRED_TRUST_MIGRATIONS: readonly string[] = Object.freeze([
   '20261204214521_governed_product_configuration',
   '20261205164033_counterparty_invitation_onboarding',
   '20261205212703_server_only_data_api_boundary',
+  '20261206013816_financial_release_entitlement_caps',
 ]);
 
 export type SchemaCompatibility = {

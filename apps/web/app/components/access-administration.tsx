@@ -1,19 +1,34 @@
 'use client';
 import { useEffect, useState, type FormEvent } from 'react';
 import { scopedGet, scopedRequest } from './scoped-fetch';
+import type { SetupUsers } from '../../lib/setup-contract';
 type Role = {
   role: string;
   title: string;
   rationale: string;
   permissionKeys: string[];
 };
-export function AccessAdministration() {
+export function AccessAdministration({
+  members,
+  showOrganizationForm = true,
+  onChange,
+}: {
+  members?: SetupUsers['members'];
+  showOrganizationForm?: boolean;
+  onChange?: () => void;
+} = {}) {
   const [roles, setRoles] = useState<Role[]>([]),
     [message, setMessage] = useState(''),
     [busy, setBusy] = useState(false);
   useEffect(() => {
     void scopedGet<Role[]>('/api/v1/roles').then((result) => {
       if (result.kind === 'ok') setRoles(result.value);
+      else
+        setMessage(
+          result.kind === 'forbidden'
+            ? 'Your role does not permit access administration.'
+            : 'The role catalog could not be loaded.',
+        );
     });
   }, []);
   async function submit(event: FormEvent<HTMLFormElement>, path: string) {
@@ -30,50 +45,57 @@ export function AccessAdministration() {
       });
       setMessage(
         result.kind === 'ok'
-          ? 'The canonical service recorded the change.'
+          ? 'Change saved.'
           : result.kind === 'error'
             ? result.detail
             : 'Your active role cannot perform this change.',
       );
+      if (result.kind === 'ok') onChange?.();
     } finally {
       setBusy(false);
     }
   }
   return (
     <section className="card">
-      <h2>Organization profile & access</h2>
+      <h2>
+        {showOrganizationForm
+          ? 'Organization profile & access'
+          : 'Assign workspace access'}
+      </h2>
       <p>
-        These forms call the existing organization and permission services.
-        Assigning a role never adds workspace membership or overrides
-        segregation of duties.
+        Assign roles to active workspace members. Roles control permitted
+        actions; workspace membership and required separation of duties remain
+        enforced.
       </p>
-      <details>
-        <summary>Register an organization profile</summary>
-        <form
-          className="config-editor"
-          onSubmit={(event) => void submit(event, '/api/v1/organizations')}
-        >
-          {[
-            ['legalName', 'Legal name'],
-            ['tradingName', 'Trading name'],
-            ['organizationType', 'Organization type'],
-            ['industry', 'Industry'],
-            ['businessSize', 'Business size'],
-            ['countryCode', 'Country code'],
-            ['registeredAddress', 'Registered address'],
-          ].map(([key, label]) => (
-            <label key={key}>
-              {label}
-              <input
-                name={key}
-                required={key !== 'tradingName'}
-                maxLength={key === 'countryCode' ? 2 : 300}
-              />
-            </label>
-          ))}
-          <button disabled={busy}>Register profile</button>
-        </form>
-      </details>
+      {showOrganizationForm ? (
+        <details>
+          <summary>Register an organization profile</summary>
+          <form
+            className="config-editor"
+            onSubmit={(event) => void submit(event, '/api/v1/organizations')}
+          >
+            {[
+              ['legalName', 'Legal name'],
+              ['tradingName', 'Trading name'],
+              ['organizationType', 'Organization type'],
+              ['industry', 'Industry'],
+              ['businessSize', 'Business size'],
+              ['countryCode', 'Country code'],
+              ['registeredAddress', 'Registered address'],
+            ].map(([key, label]) => (
+              <label key={key}>
+                {label}
+                <input
+                  name={key}
+                  required={key !== 'tradingName'}
+                  maxLength={key === 'countryCode' ? 2 : 300}
+                />
+              </label>
+            ))}
+            <button disabled={busy}>Register profile</button>
+          </form>
+        </details>
+      ) : null}
       <details>
         <summary>Assign a governed role</summary>
         <form
@@ -81,8 +103,25 @@ export function AccessAdministration() {
           onSubmit={(event) => void submit(event, '/api/v1/roles/assignments')}
         >
           <label>
-            Existing member identity reference
-            <input name="userId" required />
+            {members
+              ? 'Active workspace member'
+              : 'Existing member identity reference'}
+            {members ? (
+              <select name="userId" required defaultValue="">
+                <option value="" disabled>
+                  Choose an active member
+                </option>
+                {members
+                  .filter((member) => member.status === 'ACTIVE')
+                  .map((member) => (
+                    <option key={member.userId} value={member.userId}>
+                      {member.displayName}
+                    </option>
+                  ))}
+              </select>
+            ) : (
+              <input name="userId" required />
+            )}
           </label>
           <label>
             Role
@@ -105,7 +144,18 @@ export function AccessAdministration() {
             Effective until
             <input name="effectiveTo" type="date" />
           </label>
-          <button disabled={busy || !roles.length}>Assign role</button>
+          <button
+            disabled={
+              busy ||
+              !roles.length ||
+              Boolean(
+                members &&
+                !members.some((member) => member.status === 'ACTIVE'),
+              )
+            }
+          >
+            Assign role
+          </button>
         </form>
         {roles.map((role) => (
           <details key={role.role}>

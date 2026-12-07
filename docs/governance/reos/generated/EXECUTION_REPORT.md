@@ -6,17 +6,17 @@
 
 | Field | Value |
 | --- | --- |
-| Branch | feat/gap-harmonization |
-| HEAD | 319a74ed4321107fb26d18e465f7c72550665ff8 |
+| Branch | feat/financial-performance-certification |
+| HEAD | 2d685825f0cad66b532bf9b070a7877f249a7b09 |
 | Worktree clean | no |
-| Uncommitted files | 16 |
-| Generated at | 2026-12-06T00:30:45.352Z |
+| Uncommitted files | 53 |
+| Generated at | 2026-12-07T04:20:20.114Z |
 
 ## Capability implemented
 
-`delivery.auth-runtime-remediation` — lifecycle **certified**
+`administration.organization-setup` — lifecycle **certified**
 
-## Files modified (350)
+## Files modified (556)
 
 - `.env.example`
 - `.gitattributes`
@@ -25,6 +25,7 @@
 - `CLAUDE.md`
 - `README.md`
 - `apps/web/app/agreement-intelligence/[[...path]]/page.tsx`
+- `apps/web/app/api/health/authentication/route.ts`
 - `apps/web/app/api/health/ready/route.ts`
 - `apps/web/app/api/providers/paystack/webhook/route.ts`
 - `apps/web/app/api/providers/resend/webhook/route.ts`
@@ -32,10 +33,29 @@
 - `apps/web/app/api/public/invitations/session/route.ts`
 - `apps/web/app/api/public/lead-form/route.ts`
 - `apps/web/app/api/public/leads/route.ts`
+- `apps/web/app/api/v1/acceptance-criteria/[id]/confirm/route.ts`
+- `apps/web/app/api/v1/agreement-intelligence/[id]/publish/route.ts`
 - `apps/web/app/api/v1/approval-policies/route.ts`
 - `apps/web/app/api/v1/approval-requests/[id]/decisions/route.ts`
+- `apps/web/app/api/v1/atlas/proposals/[id]/decision/route.ts`
+- `apps/web/app/api/v1/atlas/proposals/[id]/publish/route.ts`
+- `apps/web/app/api/v1/atlas/proposals/[id]/route.ts`
+- `apps/web/app/api/v1/audit-trail/[type]/[id]/route.ts`
 - `apps/web/app/api/v1/auth/login/route.ts`
+- `apps/web/app/api/v1/auth/recover/route.ts`
 - `apps/web/app/api/v1/auth/register/route.ts`
+- `apps/web/app/api/v1/auth/reset-password/route.ts`
+- `apps/web/app/api/v1/authorization-decisions/[id]/approve/route.ts`
+- `apps/web/app/api/v1/authorization-decisions/[id]/reject/route.ts`
+- `apps/web/app/api/v1/certification-requests/[id]/decisions/route.ts`
+- `apps/web/app/api/v1/certification-requests/[id]/issue/route.ts`
+- `apps/web/app/api/v1/change-requests/[id]/decide/route.ts`
+- `apps/web/app/api/v1/change-requests/[id]/implement/route.ts`
+- `apps/web/app/api/v1/change-requests/[id]/submit/route.ts`
+- `apps/web/app/api/v1/completion-certificates/[id]/revoke/route.ts`
+- `apps/web/app/api/v1/completion-certificates/[id]/route.ts`
+- `apps/web/app/api/v1/completion-certificates/[id]/verification/route.ts`
+- `apps/web/app/api/v1/completion-certificates/[id]/verify/route.ts`
 - `apps/web/app/api/v1/completion-certificates/route.ts`
 - `apps/web/app/api/v1/configuration-catalog/route.ts`
 - `apps/web/app/api/v1/configurations/[id]/approve/route.ts`
@@ -47,29 +67,100 @@
 - `apps/web/app/api/v1/configurations/[id]/validate/route.ts`
 - `apps/web/app/api/v1/configurations/route.ts`
 - `apps/web/app/api/v1/contextual-assistance/route.ts`
+- `apps/web/app/api/v1/contract-drafts/[id]/submit/route.ts`
 - `apps/web/app/api/v1/contract-drafts/route.ts`
 - `apps/web/app/api/v1/contract-templates/versions/[id]/publish/route.ts`
+- `apps/web/app/api/v1/contracts/[id]/route.ts`
 - `apps/web/app/api/v1/contracts/route.ts`
 - `apps/web/app/api/v1/conversions/route.ts`
+- `apps/web/app/api/v1/corrective-action-plans/[id]/complete/route.ts`
+- `apps/web/app/api/v1/corrective-action-plans/[id]/verify/route.ts`
 - `apps/web/app/api/v1/counterparty-invitations/[id]/[action]/route.ts`
 - `apps/web/app/api/v1/counterparty-invitations/bulk/route.ts`
 - `apps/web/app/api/v1/counterparty-invitations/options/route.ts`
 - `apps/web/app/api/v1/counterparty-invitations/received/route.ts`
 - `apps/web/app/api/v1/counterparty-invitations/recover/route.ts`
 - `apps/web/app/api/v1/counterparty-invitations/route.ts`
+- `apps/web/app/api/v1/defects/[id]/close/route.ts`
+- `apps/web/app/api/v1/defects/[id]/resolve/route.ts`
+- `apps/web/app/api/v1/defects/[id]/root-cause/route.ts`
+- `apps/web/app/api/v1/definition-of-done-packages/[id]/publish/route.ts`
+- `apps/web/app/api/v1/definition-of-done-packages/[id]/route.ts`
 - `apps/web/app/api/v1/definition-of-done-packages/route.ts`
+- `apps/web/app/api/v1/definitions-of-done/[id]/evaluate/route.ts`
+- `apps/web/app/api/v1/definitions-of-done/[id]/publish/route.ts`
+- `apps/web/app/api/v1/deliverables/[id]/confirm/route.ts`
+- `apps/web/app/api/v1/dependencies/[id]/resolve/route.ts`
+- `apps/web/app/api/v1/disputes/[id]/appeal/route.ts`
+- `apps/web/app/api/v1/disputes/[id]/close/route.ts`
+- `apps/web/app/api/v1/disputes/[id]/decide/route.ts`
+- `apps/web/app/api/v1/disputes/[id]/evidence/route.ts`
+- `apps/web/app/api/v1/disputes/[id]/positions/route.ts`
+- `apps/web/app/api/v1/disputes/[id]/route.ts`
+- `apps/web/app/api/v1/drift-alerts/[id]/acknowledge/route.ts`
+- `apps/web/app/api/v1/drift-alerts/[id]/resolve/route.ts`
+- `apps/web/app/api/v1/evidence-packages/[id]/verify/route.ts`
+- `apps/web/app/api/v1/execution-forecasts/[id]/review/route.ts`
+- `apps/web/app/api/v1/execution-workspaces/[id]/activate/route.ts`
+- `apps/web/app/api/v1/execution-workspaces/[id]/resume/route.ts`
+- `apps/web/app/api/v1/execution-workspaces/[id]/route.ts`
+- `apps/web/app/api/v1/execution-workspaces/[id]/submit/route.ts`
+- `apps/web/app/api/v1/execution-workspaces/[id]/suspend/route.ts`
 - `apps/web/app/api/v1/execution-workspaces/route.ts`
+- `apps/web/app/api/v1/executions/[id]/transition/route.ts`
 - `apps/web/app/api/v1/final-settlement-accounts/[id]/close/route.ts`
+- `apps/web/app/api/v1/final-settlement-accounts/[id]/route.ts`
 - `apps/web/app/api/v1/final-settlement-accounts/route.ts`
+- `apps/web/app/api/v1/financial-entitlements/[id]/confirm/route.ts`
+- `apps/web/app/api/v1/financial-entitlements/[id]/route.ts`
+- `apps/web/app/api/v1/financial-forecasts/[id]/review/route.ts`
+- `apps/web/app/api/v1/flow-relay/status/route.ts`
+- `apps/web/app/api/v1/flow-tasks/[id]/decisions/route.ts`
+- `apps/web/app/api/v1/flows/[id]/advance/route.ts`
+- `apps/web/app/api/v1/flows/[id]/resume/route.ts`
+- `apps/web/app/api/v1/flows/[id]/route.ts`
+- `apps/web/app/api/v1/flows/[id]/signals/route.ts`
+- `apps/web/app/api/v1/flows/[id]/suspend/route.ts`
 - `apps/web/app/api/v1/flows/route.ts`
+- `apps/web/app/api/v1/fund-reservations/[id]/cancel/route.ts`
+- `apps/web/app/api/v1/fund-reservations/[id]/release/route.ts`
+- `apps/web/app/api/v1/fund-reservations/[id]/route.ts`
+- `apps/web/app/api/v1/funding-commitments/[id]/confirm/route.ts`
+- `apps/web/app/api/v1/funding-commitments/[id]/route.ts`
+- `apps/web/app/api/v1/inspections/[id]/complete/route.ts`
 - `apps/web/app/api/v1/invitation-participation/[action]/route.ts`
 - `apps/web/app/api/v1/invitation-participation/route.ts`
+- `apps/web/app/api/v1/invoices/[id]/approve/route.ts`
+- `apps/web/app/api/v1/invoices/[id]/reject/route.ts`
+- `apps/web/app/api/v1/invoices/[id]/route.ts`
+- `apps/web/app/api/v1/issues/[id]/close/route.ts`
+- `apps/web/app/api/v1/issues/[id]/escalate/route.ts`
+- `apps/web/app/api/v1/kpi-definitions/[id]/retire/route.ts`
+- `apps/web/app/api/v1/ledger-entries/[id]/route.ts`
+- `apps/web/app/api/v1/legal/policy-versions/[id]/accept/route.ts`
+- `apps/web/app/api/v1/milestones/[id]/assurance/route.ts`
+- `apps/web/app/api/v1/milestones/[id]/route.ts`
 - `apps/web/app/api/v1/milestones/route.ts`
+- `apps/web/app/api/v1/model-registrations/[id]/deprecate/route.ts`
 - `apps/web/app/api/v1/notifications/route.ts`
+- `apps/web/app/api/v1/operations/route.ts`
+- `apps/web/app/api/v1/parties/[id]/verification-requests/route.ts`
 - `apps/web/app/api/v1/parties/route.ts`
 - `apps/web/app/api/v1/payment-eligibilities/route.ts`
+- `apps/web/app/api/v1/payment-eligibility/[id]/blockers/route.ts`
+- `apps/web/app/api/v1/payment-eligibility/[id]/route.ts`
 - `apps/web/app/api/v1/payment-eligibility/route.ts`
+- `apps/web/app/api/v1/payment-instructions/[id]/refresh-status/route.ts`
+- `apps/web/app/api/v1/payment-instructions/[id]/reverse/route.ts`
+- `apps/web/app/api/v1/payment-instructions/[id]/route.ts`
+- `apps/web/app/api/v1/payment-instructions/[id]/submit/route.ts`
 - `apps/web/app/api/v1/payment-instructions/route.ts`
+- `apps/web/app/api/v1/payment-trigger-rules/[id]/activate/route.ts`
+- `apps/web/app/api/v1/payment-trigger-rules/[id]/evaluate/route.ts`
+- `apps/web/app/api/v1/payment-triggers/[id]/evaluate/route.ts`
+- `apps/web/app/api/v1/payment-triggers/[id]/proposals/route.ts`
+- `apps/web/app/api/v1/performance-blueprints/[id]/activate/route.ts`
+- `apps/web/app/api/v1/performance-blueprints/[id]/route.ts`
 - `apps/web/app/api/v1/performance-blueprints/route.ts`
 - `apps/web/app/api/v1/product-context/route.ts`
 - `apps/web/app/api/v1/providers/paystack/collections/route.ts`
@@ -81,12 +172,24 @@
 - `apps/web/app/api/v1/providers/paystack/verify-transfer/route.ts`
 - `apps/web/app/api/v1/providers/paystack/virtual-accounts/route.ts`
 - `apps/web/app/api/v1/providers/status/route.ts`
+- `apps/web/app/api/v1/recommendations/[id]/decide/route.ts`
+- `apps/web/app/api/v1/reconciliation-records/[id]/route.ts`
 - `apps/web/app/api/v1/record-documents/route.ts`
 - `apps/web/app/api/v1/refund-requests/[id]/approve/route.ts`
 - `apps/web/app/api/v1/refund-requests/route.ts`
+- `apps/web/app/api/v1/release-requests/[id]/cancel/route.ts`
 - `apps/web/app/api/v1/release-requests/[id]/evaluate/route.ts`
+- `apps/web/app/api/v1/release-requests/[id]/route.ts`
+- `apps/web/app/api/v1/scope-items/[id]/confirm/route.ts`
 - `apps/web/app/api/v1/search/route.ts`
+- `apps/web/app/api/v1/setup/audit/route.ts`
+- `apps/web/app/api/v1/setup/platform/route.ts`
+- `apps/web/app/api/v1/setup/route.ts`
+- `apps/web/app/api/v1/setup/users/route.ts`
+- `apps/web/app/api/v1/success-metrics/[id]/confirm/route.ts`
+- `apps/web/app/api/v1/work-items/[id]/transition/route.ts`
 - `apps/web/app/api/v1/workspaces/[id]/activate-context/route.ts`
+- `apps/web/app/api/v1/workspaces/[id]/found/route.ts`
 - `apps/web/app/approvals/page.tsx`
 - `apps/web/app/auth/[mode]/page.tsx`
 - `apps/web/app/clauses/[[...path]]/page.tsx`
@@ -103,6 +206,7 @@
 - `apps/web/app/components/conversion-report.tsx`
 - `apps/web/app/components/conversion.css`
 - `apps/web/app/components/counterparty-invitations.tsx`
+- `apps/web/app/components/financial-charts.tsx`
 - `apps/web/app/components/icon-reveal.tsx`
 - `apps/web/app/components/iconography.css`
 - `apps/web/app/components/invitation-recipient.tsx`
@@ -110,6 +214,10 @@
 - `apps/web/app/components/lifecycle-console.tsx`
 - `apps/web/app/components/lifecycle-records.tsx`
 - `apps/web/app/components/lookup-input.tsx`
+- `apps/web/app/components/operational-console.tsx`
+- `apps/web/app/components/organization-setup.module.css`
+- `apps/web/app/components/organization-setup.tsx`
+- `apps/web/app/components/password-recovery-console.tsx`
 - `apps/web/app/components/persona-theme-provider.tsx`
 - `apps/web/app/components/persona-workspace-console.tsx`
 - `apps/web/app/components/product-carousel.tsx`
@@ -135,6 +243,8 @@
 - `apps/web/app/invitations/page.tsx`
 - `apps/web/app/layout.tsx`
 - `apps/web/app/legal/[[...section]]/page.tsx`
+- `apps/web/app/onboarding/[mode]/page.tsx`
+- `apps/web/app/operations/page.tsx`
 - `apps/web/app/organization/[[...section]]/page.tsx`
 - `apps/web/app/page.tsx`
 - `apps/web/app/parties/[[...path]]/page.tsx`
@@ -142,12 +252,15 @@
 - `apps/web/app/performance-readiness/[[...path]]/page.tsx`
 - `apps/web/app/providers/page.tsx`
 - `apps/web/app/records/[type]/[id]/page.tsx`
+- `apps/web/app/records/[type]/page.tsx`
 - `apps/web/app/robots.ts`
 - `apps/web/app/scenarios/page.tsx`
 - `apps/web/app/settings/[[...section]]/page.tsx`
 - `apps/web/app/settlement-assurance/[[...path]]/page.tsx`
 - `apps/web/app/settlement-execution/[[...path]]/page.tsx`
 - `apps/web/app/settlements/page.tsx`
+- `apps/web/app/setup/[section]/page.tsx`
+- `apps/web/app/setup/page.tsx`
 - `apps/web/app/signature-packages/page.tsx`
 - `apps/web/app/workflow-intelligence/page.tsx`
 - `apps/web/app/workspace/[persona]/page.tsx`
@@ -156,12 +269,22 @@
 - `apps/web/lib/app-chrome.test.ts`
 - `apps/web/lib/approval-authority.test.ts`
 - `apps/web/lib/approval-authority.ts`
+- `apps/web/lib/authentication-readiness.test.ts`
+- `apps/web/lib/authentication-return.test.ts`
+- `apps/web/lib/authentication-return.ts`
 - `apps/web/lib/authentication-routes.test.ts`
 - `apps/web/lib/configuration-app.ts`
 - `apps/web/lib/configuration-monitor.ts`
+- `apps/web/lib/contextual-agents.test.ts`
 - `apps/web/lib/contextual-assistance.ts`
 - `apps/web/lib/counterparty-invitations.test.ts`
 - `apps/web/lib/counterparty-invitations.ts`
+- `apps/web/lib/credential-inventory.ts`
+- `apps/web/lib/credential-recovery.test.ts`
+- `apps/web/lib/credential-recovery.ts`
+- `apps/web/lib/financial-dashboard.test.ts`
+- `apps/web/lib/financial-reads.test.ts`
+- `apps/web/lib/financial-reads.ts`
 - `apps/web/lib/flow-app.ts`
 - `apps/web/lib/flow-relay-queue.postgres.test.ts`
 - `apps/web/lib/flow-relay-queue.ts`
@@ -180,8 +303,13 @@
 - `apps/web/lib/marketing-notifications.ts`
 - `apps/web/lib/marketing.test.ts`
 - `apps/web/lib/marketing.ts`
+- `apps/web/lib/operational-reads.test.ts`
+- `apps/web/lib/operational-reads.ts`
+- `apps/web/lib/operational-telemetry.ts`
 - `apps/web/lib/performance-facts.test.ts`
 - `apps/web/lib/performance-facts.ts`
+- `apps/web/lib/persistence-recovery.test.ts`
+- `apps/web/lib/persistence.ts`
 - `apps/web/lib/persona-authentication.test.ts`
 - `apps/web/lib/persona-workspaces.test.ts`
 - `apps/web/lib/persona-workspaces.ts`
@@ -198,6 +326,7 @@
 - `apps/web/lib/public-boundaries.test.ts`
 - `apps/web/lib/record-documents.ts`
 - `apps/web/lib/record-route.ts`
+- `apps/web/lib/relay-observation.ts`
 - `apps/web/lib/route-coverage.test.ts`
 - `apps/web/lib/route-permissions.test.ts`
 - `apps/web/lib/route-permissions.ts`
@@ -206,14 +335,19 @@
 - `apps/web/lib/service-errors.ts`
 - `apps/web/lib/settlement-facts.test.ts`
 - `apps/web/lib/settlement-facts.ts`
+- `apps/web/lib/setup-api.test.ts`
+- `apps/web/lib/setup-api.ts`
+- `apps/web/lib/setup-contract.ts`
 - `apps/web/lib/trust-app.ts`
 - `apps/web/lib/unified-product.postgres.test.ts`
+- `apps/web/next-env.d.ts`
 - `apps/web/package.json`
 - `apps/web/src/components/assurapay/AssuraPayLanding.tsx`
 - `apps/web/src/components/assurapay/AssuraPayTemplateCarousel.tsx`
 - `apps/web/src/components/assurapay/IntakeParser.tsx`
 - `apps/web/src/components/assurapay/templates.ts`
 - `config/supabase-project.json`
+- `config/uat-environment.json`
 - `docs/DATA_SCHEMA.md`
 - `docs/ENGINE_CATALOG.md`
 - `docs/evidence/release-iconography/local-audit.json`
@@ -227,17 +361,25 @@
 - `docs/evidence/unified-product/after-landing-mobile.png`
 - `docs/evidence/unified-product/before-landing.png`
 - `docs/evidence/unified-product/public-build-audit.json`
+- `docs/finance/MONETARY_INVARIANTS.md`
+- `docs/governance/execution-ledger/13f64af84382-delivery.authentication-environment-convergence.json`
+- `docs/governance/execution-ledger/1ac864a84a1f-delivery.authentication-environment-convergence.json`
 - `docs/governance/execution-ledger/1ef37f36afd2-runtime.migration-directory.json`
 - `docs/governance/execution-ledger/1ef37f36afd2-trust.supabase-authentication.json`
+- `docs/governance/execution-ledger/2d685825f0ca-administration.organization-setup.json`
 - `docs/governance/execution-ledger/319a74ed4321-delivery.auth-runtime-remediation.json`
+- `docs/governance/execution-ledger/54502675af10-delivery.migration-integrity-convergence.json`
 - `docs/governance/execution-ledger/5bd647999b93-delivery.release-iconography.json`
 - `docs/governance/execution-ledger/6be35a49f408-delivery.unified-product-experience.json`
 - `docs/governance/execution-ledger/975b57353213-delivery.auth-runtime-remediation.json`
+- `docs/governance/execution-ledger/9a4a8e94ecbd-security.runtime-dependencies.json`
 - `docs/governance/execution-ledger/INDEX.md`
 - `docs/governance/execution-ledger/SUPABASE_PROVISIONING_2026-12-05.md`
 - `docs/governance/execution-ledger/adfbfa9d1bb2-delivery.repository-harmonization.json`
+- `docs/governance/execution-ledger/b4210a39b9e9-delivery.financial-performance-certification.json`
 - `docs/governance/execution-ledger/b8b7c4757388-delivery.counterparty-onboarding.json`
 - `docs/governance/execution-ledger/c640ad5c9467-delivery.unified-product-experience.json`
+- `docs/governance/execution-ledger/dc6154afd5f0-delivery.operational-resilience.json`
 - `docs/governance/execution-ledger/f0d2f612e8db-delivery.counterparty-onboarding.json`
 - `docs/governance/execution-ledger/f3641cb94ffc-delivery.repository-harmonization.json`
 - `docs/governance/execution-ledger/fd54a129acf5-delivery.release-iconography.json`
@@ -252,7 +394,13 @@
 - `docs/governance/reos/generated/execution-manifest.json`
 - `docs/governance/reos/generated/execution-report.json`
 - `docs/governance/reos/generated/forensics.json`
+- `docs/operations/AUTHENTICATION_ENVIRONMENT.md`
+- `docs/operations/FINANCIAL_CERTIFICATION.md`
+- `docs/operations/MIGRATION_INTEGRITY.md`
+- `docs/operations/OPERATIONAL_RESILIENCE.md`
+- `docs/operations/ORGANIZATION_SETUP.md`
 - `docs/operations/SUPABASE_REMEDIATION.md`
+- `docs/operations/financial-migration-plan.json`
 - `docs/operations/supabase-migration-plan.json`
 - `docs/product/COUNTERPARTY_ONBOARDING.md`
 - `docs/product/HARMONIZATION_REPORT.md`
@@ -260,7 +408,10 @@
 - `docs/product/RC1_GAP_MATRIX.md`
 - `docs/product/RELEASE_ICONOGRAPHY_CERTIFICATION.md`
 - `docs/product/UNIFIED_PRODUCT_IMPLEMENTATION.md`
+- `docs/security/RUNTIME_DEPENDENCIES.md`
+- `docs/security/SETTLEMENT_EXECUTION_SECURITY.md`
 - `docs/security/SUPABASE_AUTHENTICATION.md`
+- `docs/security/templates/recovery.html`
 - `e2e/authentication.ts`
 - `e2e/browser-app-chrome-e2e.spec.ts`
 - `e2e/browser-approvals-e2e.spec.ts`
@@ -274,6 +425,11 @@
 - `e2e/browser-persona-workspace-e2e.spec.ts`
 - `e2e/browser-product-workspace-e2e.spec.ts`
 - `e2e/browser-record-page-e2e.spec.ts`
+- `e2e/credential-recovery.spec.ts`
+- `e2e/financial-dashboard.spec.ts`
+- `e2e/platform-setup.spec.ts`
+- `e2e/setup-return.spec.ts`
+- `e2e/setup.spec.ts`
 - `landing-page.html`
 - `next.config.js`
 - `package.json`
@@ -293,11 +449,15 @@
 - `packages/database-testing/package.json`
 - `packages/database-testing/src/audit-role.postgres.test.ts`
 - `packages/database-testing/src/counterparty-invitations.postgres.test.ts`
+- `packages/database-testing/src/financial-caps.postgres.test.ts`
 - `packages/database-testing/src/hosted-compatibility.postgres.test.ts`
 - `packages/database-testing/src/money-integrality.postgres.test.ts`
+- `packages/database-testing/src/platform-administration.postgres.test.ts`
 - `packages/database-testing/src/postgres-store.postgres.test.ts`
 - `packages/database-testing/src/store-boundary.postgres.test.ts`
+- `packages/database-testing/src/wave5-batch-c-repository.postgres.test.ts`
 - `packages/database-testing/src/wave6-batch-l-repository.postgres.test.ts`
+- `packages/database/src/batch-c-repository.ts`
 - `packages/database/src/batch-l-repository.ts`
 - `packages/database/src/migrations.ts`
 - `packages/database/src/postgres-client.test.ts`
@@ -306,14 +466,29 @@
 - `packages/database/src/rls-certification.ts`
 - `packages/database/src/transaction-concurrency.test.ts`
 - `packages/database/src/trust-store.ts`
+- `packages/domain-contracts/package.json`
+- `packages/domain-contracts/src/batch-a.test.ts`
+- `packages/domain-contracts/src/batch-a.ts`
+- `packages/domain-contracts/src/batch-b.ts`
+- `packages/domain-contracts/src/batch-c.ts`
+- `packages/domain-contracts/src/batch-d.ts`
+- `packages/domain-contracts/src/batch-e.ts`
+- `packages/domain-contracts/src/batch-f.ts`
+- `packages/domain-contracts/src/batch-i.ts`
+- `packages/domain-contracts/src/batch-k.ts`
+- `packages/domain-contracts/src/batch-l.ts`
+- `packages/domain-contracts/src/resource-bounds.test.ts`
 - `packages/domain/src/trust-foundation.e2e.test.ts`
 - `packages/identity/src/credential-login.test.ts`
+- `packages/identity/src/credential-recovery.test.ts`
 - `packages/identity/src/identity.test.ts`
 - `packages/identity/src/index.ts`
+- `packages/identity/src/platform-administration-input.test.ts`
 - `packages/identity/src/supabase-auth.test.ts`
 - `packages/identity/src/supabase-auth.ts`
 - `packages/identity/src/verification.test.ts`
 - `packages/notifications/package.json`
+- `packages/notifications/src/deferred-resend.test.ts`
 - `packages/notifications/src/index.ts`
 - `packages/notifications/src/invitation-delivery.test.ts`
 - `packages/notifications/src/marketing-template.test.ts`
@@ -328,7 +503,10 @@
 - `packages/organizations/src/index.ts`
 - `packages/parties/src/index.ts`
 - `packages/permissions/src/catalogue.ts`
+- `packages/permissions/src/index.ts`
 - `packages/permissions/src/invitation-permissions.test.ts`
+- `packages/permissions/src/platform-administration.test.ts`
+- `packages/permissions/src/platform-administration.ts`
 - `packages/reos/src/reos.integration.test.ts`
 - `packages/runtime/src/config.test.ts`
 - `packages/runtime/src/config.ts`
@@ -336,6 +514,9 @@
 - `packages/runtime/src/migrations-directory.ts`
 - `packages/runtime/src/persistence-runtime.postgres.test.ts`
 - `packages/runtime/src/persistence-runtime.ts`
+- `packages/settlement-assurance/src/index.ts`
+- `packages/settlement-assurance/src/settlement-assurance.non-custody.test.ts`
+- `packages/settlement-execution/src/financial-closure.test.ts`
 - `packages/settlement-execution/src/index.ts`
 - `packages/settlement-execution/src/paystack-webhook.test.ts`
 - `packages/settlement-execution/src/paystack-webhook.ts`
@@ -347,25 +528,50 @@
 - `packages/settlement-execution/src/refund-policy.ts`
 - `packages/settlement-execution/src/settlement-execution.non-custody.test.ts`
 - `packages/settlement-execution/src/settlement-execution.test.ts`
+- `packages/shared/src/authentication-config.test.ts`
+- `packages/shared/src/authentication-config.ts`
+- `packages/shared/src/identity-contracts.ts`
 - `packages/shared/src/index.ts`
 - `packages/shared/src/supabase-project.test.ts`
 - `packages/shared/src/supabase-project.ts`
 - `playwright.config.ts`
 - `playwright.workflow.config.ts`
 - `pnpm-lock.yaml`
+- `pnpm-workspace.yaml`
+- `scripts/audit-production.mjs`
+- `scripts/audit-production.test.ts`
+- `scripts/auth-test-stack.mjs`
+- `scripts/auth-test-stack.test.ts`
 - `scripts/persona-authentication.mjs`
 - `scripts/provision-persona-tester.mjs`
+- `scripts/provision-platform-admin.test.ts`
+- `scripts/provision-platform-admin.ts`
+- `scripts/recovery-archive.mjs`
+- `scripts/recovery-archive.test.ts`
+- `scripts/rehearse-recovery.ts`
 - `scripts/release-certification.test.ts`
 - `scripts/release-certification.ts`
+- `scripts/reviewed-management-migration-rehearsal.ts`
+- `scripts/reviewed-management-migration.test.ts`
+- `scripts/reviewed-management-migration.ts`
+- `scripts/run-flow-relay.test.ts`
+- `scripts/run-flow-relay.ts`
 - `scripts/run-migrations.js`
 - `scripts/run-migrations.test.ts`
 - `scripts/run-migrations.ts`
+- `scripts/turbo-environment.test.ts`
+- `scripts/validate-hosted-environment.test.ts`
+- `scripts/validate-hosted-environment.ts`
+- `scripts/verify-migration-history.test.ts`
+- `scripts/verify-migration-history.ts`
 - `scripts/verify-runtime-package.mjs`
 - `scripts/verify-runtime-package.test.ts`
 - `supabase/migrations/20261204214521_governed_product_configuration.sql`
 - `supabase/migrations/20261205164033_counterparty_invitation_onboarding.sql`
 - `supabase/migrations/20261205212703_server_only_data_api_boundary.sql`
+- `supabase/migrations/20261206013816_financial_release_entitlement_caps.sql`
 - `tsconfig.json`
+- `turbo.json`
 - `vitest.config.ts`
 - `vitest.postgres.config.ts`
 
@@ -373,10 +579,10 @@
 
 | Validator | Result | Checked | Errors | Warnings |
 | --- | --- | --- | --- | --- |
-| architecture | pass | 327 | 0 | 0 |
+| architecture | pass | 339 | 0 | 0 |
 | dependencies | pass | 32 | 0 | 2 |
-| security | pass | 494 | 0 | 0 |
-| execution-contract | pass | 326 | 0 | 1 |
+| security | pass | 531 | 0 | 0 |
+| execution-contract | pass | 529 | 0 | 1 |
 
 ### Findings
 
@@ -394,22 +600,23 @@ No newly introduced violations.
 
 **PASSED** — every certification gate is green.
 
-## Remaining backlog (3)
+## Remaining backlog (4)
 
 | Capability | Status | Executable | Blocked by |
 | --- | --- | --- | --- |
+| security.runtime-dependencies | partial | yes |  |
 | engine:06 | partial | yes |  |
 | engine:09 | partial | yes |  |
 | engine:10 | partial | no | engine:09 |
 
 ## Recommended next capability
 
-`engine:06` — Engine 06 — Counterparty & Transaction Risk
+`security.runtime-dependencies` — Patched web runtime and verified production dependency audit
 
 ## Ledger
 
-Recorded as `319a74ed4321-delivery.auth-runtime-remediation` in `docs/governance/execution-ledger/`.
+Recorded as `2d685825f0ca-administration.organization-setup` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`319a74ed4321107fb26d18e465f7c72550665ff8`
+`2d685825f0cad66b532bf9b070a7877f249a7b09`

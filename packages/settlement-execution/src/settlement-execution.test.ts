@@ -88,6 +88,7 @@ describe('Engine 47 Payment Execution & Treasury Integration', () => {
       authorized: true,
     });
     expect(duplicate.id).toBe(first.id);
+    expect(first.providerReferenceScheme).toBe('workspace-v1');
     const submitted = await e.submit(requester, first.id);
     expect(submitted).toMatchObject({ status: 'SUBMITTED', providerReference: 'prov-ref-1' });
     const settled = await e.refreshStatus(requester, first.id);

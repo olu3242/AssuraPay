@@ -7,6 +7,94 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "administration.organization-setup",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "packages/permissions/src/platform-administration.ts"
+          ],
+          "query": "packages/permissions/src/platform-administration.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/setup-api.ts"
+          ],
+          "query": "apps/web/lib/setup-api.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/organization-setup.tsx"
+          ],
+          "query": "apps/web/app/components/organization-setup.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/ORGANIZATION_SETUP.md"
+          ],
+          "query": "docs/operations/ORGANIZATION_SETUP.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/setup-api.ts",
+            "packages/database-testing/src/platform-administration.postgres.test.ts",
+            "packages/permissions/src/platform-administration.test.ts",
+            "packages/permissions/src/platform-administration.ts",
+            "scripts/provision-platform-admin.ts"
+          ],
+          "query": "PlatformAdministrationService",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/components/organization-setup.tsx",
+            "apps/web/app/setup/[section]/page.tsx",
+            "apps/web/app/setup/page.tsx"
+          ],
+          "query": "OrganizationSetup",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/permissions/src/platform-administration.test.ts"
+          ],
+          "query": "packages/permissions/src/platform-administration.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/setup-api.test.ts"
+          ],
+          "query": "apps/web/lib/setup-api.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 8 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 8,
+      "status": "implemented",
+      "title": "Audited platform administration and organized organization setup",
+      "totalProbes": 8
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.auth-runtime-remediation",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -78,12 +166,13 @@
         {
           "kind": "symbol",
           "matches": [
-            "apps/web/lib/integration-readiness.ts",
-            "packages/identity/src/supabase-auth.ts",
             "packages/runtime/src/config.ts",
+            "packages/shared/src/authentication-config.ts",
             "packages/shared/src/supabase-project.test.ts",
             "packages/shared/src/supabase-project.ts",
-            "scripts/run-migrations.ts"
+            "scripts/provision-platform-admin.ts",
+            "scripts/run-migrations.ts",
+            "scripts/validate-hosted-environment.ts"
           ],
           "query": "validateSupabaseProject",
           "satisfied": true
@@ -168,6 +257,138 @@
       "status": "implemented",
       "title": "Approved Supabase project and packaged authentication runtime",
       "totalProbes": 18
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "delivery.authentication-environment-convergence",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/validate-hosted-environment.ts"
+          ],
+          "query": "scripts/validate-hosted-environment.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/shared/src/authentication-config.ts"
+          ],
+          "query": "packages/shared/src/authentication-config.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/api/health/authentication/route.ts"
+          ],
+          "query": "apps/web/app/api/health/authentication/route.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/AUTHENTICATION_ENVIRONMENT.md"
+          ],
+          "query": "docs/operations/AUTHENTICATION_ENVIRONMENT.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "config/uat-environment.json"
+          ],
+          "query": "config/uat-environment.json",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "turbo.json"
+          ],
+          "query": "turbo.json",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/health/authentication/route.ts",
+            "packages/identity/src/supabase-auth.ts",
+            "packages/shared/src/authentication-config.test.ts",
+            "packages/shared/src/authentication-config.ts",
+            "scripts/validate-hosted-environment.ts"
+          ],
+          "query": "loadSupabaseAuthenticationConfig",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/health/authentication/route.ts",
+            "apps/web/app/api/health/ready/route.ts",
+            "apps/web/lib/credential-inventory.ts",
+            "apps/web/lib/integration-readiness.ts"
+          ],
+          "query": "authenticationReadiness",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/health/ready/route.ts",
+            "apps/web/lib/credential-inventory.ts",
+            "apps/web/lib/integration-readiness.test.ts",
+            "apps/web/lib/integration-readiness.ts"
+          ],
+          "query": "coreReadiness",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/validate-hosted-environment.test.ts"
+          ],
+          "query": "scripts/validate-hosted-environment.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/shared/src/authentication-config.test.ts"
+          ],
+          "query": "packages/shared/src/authentication-config.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/authentication-readiness.test.ts"
+          ],
+          "query": "apps/web/lib/authentication-readiness.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/turbo-environment.test.ts"
+          ],
+          "query": "scripts/turbo-environment.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 13 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 13,
+      "status": "implemented",
+      "title": "P0 authentication snapshot recovery and hosted environment contract",
+      "totalProbes": 13
     },
     {
       "git": {
@@ -268,6 +489,267 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.financial-performance-certification",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/auth-test-stack.mjs"
+          ],
+          "query": "scripts/auth-test-stack.mjs",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/FINANCIAL_CERTIFICATION.md"
+          ],
+          "query": "docs/operations/FINANCIAL_CERTIFICATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/trust-app.ts",
+            "packages/identity/src/supabase-auth.test.ts",
+            "packages/identity/src/supabase-auth.ts"
+          ],
+          "query": "SupabaseAuthenticationProvider",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/public-boundaries.test.ts",
+            "apps/web/lib/trust-app.ts",
+            "packages/settlement-execution/src/financial-closure.test.ts",
+            "packages/settlement-execution/src/performance-assurance-gateway.test.ts",
+            "packages/settlement-execution/src/performance-assurance-gateway.ts",
+            "packages/settlement-execution/src/settlement-execution.non-custody.test.ts"
+          ],
+          "query": "PerformanceAssuranceGateway",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/auth-test-stack.test.ts"
+          ],
+          "query": "scripts/auth-test-stack.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/settlement-execution/src/financial-closure.test.ts"
+          ],
+          "query": "packages/settlement-execution/src/financial-closure.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 6 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "implemented",
+      "title": "Isolated identity tests and canonical financial control closure",
+      "totalProbes": 6
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "delivery.migration-integrity-convergence",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "scripts/verify-migration-history.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/MIGRATION_INTEGRITY.md"
+          ],
+          "query": "docs/operations/MIGRATION_INTEGRITY.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "config/uat-environment.json"
+          ],
+          "query": "config/uat-environment.json",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/verify-migration-history.test.ts",
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "assessMigrationHistory",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/verify-migration-history.test.ts",
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "verifyMigrationHistory",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/verify-migration-history.test.ts",
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "REVIEWED_APPLIED_MIGRATION_PLAN",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/verify-migration-history.test.ts"
+          ],
+          "query": "scripts/verify-migration-history.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/identity/src/supabase-auth.test.ts"
+          ],
+          "query": "packages/identity/src/supabase-auth.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 8 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 8,
+      "status": "implemented",
+      "title": "Immutable applied migration history and canonical authentication return",
+      "totalProbes": 8
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "delivery.operational-resilience",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/operational-reads.ts"
+          ],
+          "query": "apps/web/lib/operational-reads.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/operations/page.tsx"
+          ],
+          "query": "apps/web/app/operations/page.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/rehearse-recovery.ts"
+          ],
+          "query": "scripts/rehearse-recovery.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/OPERATIONAL_RESILIENCE.md"
+          ],
+          "query": "docs/operations/OPERATIONAL_RESILIENCE.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/operations/route.ts",
+            "apps/web/lib/operational-reads.test.ts",
+            "apps/web/lib/operational-reads.ts"
+          ],
+          "query": "readOperations",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/rehearse-recovery.ts"
+          ],
+          "query": "rehearseRecovery",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/flow-relay/status/route.ts",
+            "apps/web/app/api/v1/operations/route.ts",
+            "apps/web/lib/flow-relay-worker.test.ts",
+            "apps/web/lib/relay-observation.ts"
+          ],
+          "query": "relayObservation",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/operational-reads.test.ts"
+          ],
+          "query": "apps/web/lib/operational-reads.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/flow-relay-worker.test.ts"
+          ],
+          "query": "apps/web/lib/flow-relay-worker.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/recovery-archive.test.ts"
+          ],
+          "query": "scripts/recovery-archive.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 10 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 10,
+      "status": "implemented",
+      "title": "Workspace operational evidence and isolated encrypted recovery",
+      "totalProbes": 10
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.release-iconography",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -316,6 +798,7 @@
             "apps/web/app/components/lifecycle-console.tsx",
             "apps/web/app/components/lifecycle-records.tsx",
             "apps/web/app/components/lookup-input.tsx",
+            "apps/web/app/components/organization-setup.tsx",
             "apps/web/app/components/persona-workspace-console.tsx",
             "apps/web/app/components/product-carousel.tsx",
             "apps/web/app/components/product-workspace-tools.tsx",
@@ -721,11 +1204,13 @@
             "apps/web/lib/flow-app.ts",
             "apps/web/lib/flow-relay-queue.ts",
             "apps/web/lib/marketing.ts",
+            "apps/web/lib/operational-reads.ts",
             "apps/web/lib/performance-facts.ts",
             "apps/web/lib/persistence.ts",
             "apps/web/lib/provider-events.ts",
             "apps/web/lib/record-documents.ts",
             "apps/web/lib/settlement-facts.ts",
+            "apps/web/lib/setup-api.ts",
             "packages/agent-runtime/src/index.ts",
             "packages/agent-runtime/src/registration.ts",
             "packages/agreement-atlas/src/index.ts",
@@ -737,6 +1222,7 @@
             "packages/configuration/src/index.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/durability-coverage.test.ts",
+            "packages/database-testing/src/platform-administration.postgres.test.ts",
             "packages/database-testing/src/postgres-store.postgres.test.ts",
             "packages/database-testing/src/wave4-batch-a-repository.postgres.test.ts",
             "packages/database-testing/src/wave5-batch-b-repository.postgres.test.ts",
@@ -783,6 +1269,7 @@
             "packages/permissions/src/catalogue.ts",
             "packages/permissions/src/enforcement.ts",
             "packages/permissions/src/index.ts",
+            "packages/permissions/src/platform-administration.ts",
             "packages/progressive-trust/src/index.ts",
             "packages/reos/src/reos.persistence.test.ts",
             "packages/reos/src/validators/architecture.ts",
@@ -1094,11 +1581,13 @@
             "packages/database-testing/src/audit-role.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/durability-coverage.test.ts",
+            "packages/database-testing/src/financial-caps.postgres.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/identity-plane-rls.postgres.test.ts",
             "packages/database-testing/src/index.ts",
             "packages/database-testing/src/notifications.postgres.test.ts",
+            "packages/database-testing/src/platform-administration.postgres.test.ts",
             "packages/database-testing/src/postgres-store.postgres.test.ts",
             "packages/database-testing/src/progressive-trust.postgres.test.ts",
             "packages/database-testing/src/rls-certification.postgres.test.ts",
@@ -1143,6 +1632,7 @@
             "packages/runtime/src/config.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/persistence-runtime.ts",
+            "scripts/rehearse-recovery.ts",
             "supabase/migrations/202608080001_trust_schema_ownership_reconciliation.sql",
             "supabase/migrations/202608110004_wave6_batch_e_performance_blueprint.sql",
             "supabase/migrations/202608110005_wave6_batch_f_agreement_creation.sql",
@@ -1164,11 +1654,13 @@
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/audit-role.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
+            "packages/database-testing/src/financial-caps.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
             "packages/database-testing/src/index.ts",
             "packages/database-testing/src/migrations.postgres.test.ts",
             "packages/database-testing/src/money-integrality.postgres.test.ts",
+            "packages/database-testing/src/platform-administration.postgres.test.ts",
             "packages/database-testing/src/schema-ownership.postgres.test.ts",
             "packages/database-testing/src/store-boundary.postgres.test.ts",
             "packages/database-testing/src/wave4-batch-a-repository.postgres.test.ts",
@@ -1189,6 +1681,9 @@
             "packages/database/src/schema-ownership.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/rehearse-recovery.ts",
+            "scripts/reviewed-management-migration-rehearsal.ts",
+            "scripts/reviewed-management-migration.ts",
             "scripts/run-migrations.ts"
           ],
           "query": "applyMigrations",
@@ -1208,7 +1703,10 @@
             "packages/database-testing/src/wave6-batch-f-repository.postgres.test.ts",
             "packages/database/src/migrations.ts",
             "packages/runtime/src/persistence-runtime.ts",
-            "scripts/run-migrations.ts"
+            "scripts/rehearse-recovery.ts",
+            "scripts/reviewed-management-migration-rehearsal.ts",
+            "scripts/run-migrations.ts",
+            "scripts/validate-hosted-environment.ts"
           ],
           "query": "verifySchemaCompatibility",
           "satisfied": true
@@ -1290,11 +1788,13 @@
         {
           "kind": "symbol",
           "matches": [
+            "apps/web/lib/persistence-recovery.test.ts",
             "apps/web/lib/persistence.ts",
             "packages/database-testing/src/index.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/persistence-runtime.ts",
-            "packages/runtime/src/rls-runtime.postgres.test.ts"
+            "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/provision-platform-admin.ts"
           ],
           "query": "createPersistenceRuntime",
           "satisfied": true
@@ -1307,7 +1807,9 @@
             "packages/runtime/src/config.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/persistence-runtime.ts",
-            "packages/runtime/src/rls-runtime.postgres.test.ts"
+            "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/provision-platform-admin.ts",
+            "scripts/validate-hosted-environment.ts"
           ],
           "query": "loadPersistenceConfig",
           "satisfied": true
@@ -1315,6 +1817,7 @@
         {
           "kind": "symbol",
           "matches": [
+            "apps/web/lib/persistence-recovery.test.ts",
             "apps/web/lib/persistence.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/persistence-runtime.ts"
@@ -1476,9 +1979,11 @@
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
+            "packages/database-testing/src/financial-caps.postgres.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/notifications.postgres.test.ts",
+            "packages/database-testing/src/platform-administration.postgres.test.ts",
             "packages/database-testing/src/progressive-trust.postgres.test.ts",
             "packages/database-testing/src/rls-certification.postgres.test.ts",
             "packages/database-testing/src/schema-ownership.postgres.test.ts",
@@ -1499,7 +2004,9 @@
             "packages/database-testing/src/wave6-workspace-bootstrap.postgres.test.ts",
             "packages/database/src/trust-scope.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
-            "packages/runtime/src/rls-runtime.postgres.test.ts"
+            "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/provision-platform-admin.ts",
+            "scripts/rehearse-recovery.ts"
           ],
           "query": "withTrustScope",
           "satisfied": true
@@ -1794,6 +2301,83 @@
       "status": "implemented",
       "title": "Configured migration directory for deployment readiness",
       "totalProbes": 3
+    },
+    {
+      "git": {
+        "historicalCommits": [
+          "13f64af fix: patch runtime dependencies and certify framework compatibility"
+        ],
+        "reachableFromHead": true,
+        "refsContaining": [
+          "feat/financial-performance-certification",
+          "origin/feat/financial-performance-certification"
+        ],
+        "removedFromHead": true
+      },
+      "id": "security.runtime-dependencies",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/audit-production.mjs"
+          ],
+          "query": "scripts/audit-production.mjs",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/security/RUNTIME_DEPENDENCIES.md"
+          ],
+          "query": "docs/security/RUNTIME_DEPENDENCIES.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "pnpm-workspace.yaml"
+          ],
+          "query": "pnpm-workspace.yaml",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/audit-production.test.ts"
+          ],
+          "query": "assessProductionAudit",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [],
+          "query": "auditProductionDependencies",
+          "satisfied": false
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/audit-production.test.ts"
+          ],
+          "query": "scripts/audit-production.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/domain-contracts/src/resource-bounds.test.ts"
+          ],
+          "query": "packages/domain-contracts/src/resource-bounds.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "6 of 7 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "partial",
+      "title": "Patched web runtime and verified production dependency audit",
+      "totalProbes": 7
     },
     {
       "git": {
@@ -2123,7 +2707,8 @@
             "apps/web/lib/persona-provisioning.test.ts",
             "packages/permissions/src/catalogue.test.ts",
             "packages/permissions/src/catalogue.ts",
-            "packages/permissions/src/invitation-permissions.test.ts"
+            "packages/permissions/src/invitation-permissions.test.ts",
+            "packages/permissions/src/platform-administration.test.ts"
           ],
           "query": "PERMISSION_CATALOGUE",
           "satisfied": true
@@ -2245,6 +2830,7 @@
             "apps/web/lib/route-coverage.test.ts",
             "apps/web/lib/route-permissions.test.ts",
             "apps/web/lib/route-permissions.ts",
+            "apps/web/lib/setup-api.test.ts",
             "apps/web/lib/trust-app.ts"
           ],
           "query": "requirementForRoute",
@@ -2414,6 +3000,7 @@
             "apps/web/app/api/v1/model-registrations/route.ts",
             "apps/web/app/api/v1/negotiation-rounds/route.ts",
             "apps/web/app/api/v1/notifications/route.ts",
+            "apps/web/app/api/v1/operations/route.ts",
             "apps/web/app/api/v1/organizations/route.ts",
             "apps/web/app/api/v1/parties/[id]/verification-requests/route.ts",
             "apps/web/app/api/v1/parties/route.ts",
@@ -2471,6 +3058,10 @@
             "apps/web/app/api/v1/scope-items/route.ts",
             "apps/web/app/api/v1/search/route.ts",
             "apps/web/app/api/v1/settlement-assurance-indices/route.ts",
+            "apps/web/app/api/v1/setup/audit/route.ts",
+            "apps/web/app/api/v1/setup/platform/route.ts",
+            "apps/web/app/api/v1/setup/route.ts",
+            "apps/web/app/api/v1/setup/users/route.ts",
             "apps/web/app/api/v1/signature-packages/route.ts",
             "apps/web/app/api/v1/success-metrics/[id]/confirm/route.ts",
             "apps/web/app/api/v1/success-metrics/route.ts",
@@ -2542,6 +3133,7 @@
           "matches": [
             "apps/web/app/api/v1/contracts/route.ts",
             "apps/web/app/api/v1/flow-relay/status/route.ts",
+            "apps/web/app/api/v1/operations/route.ts",
             "apps/web/app/api/v1/providers/status/route.ts",
             "apps/web/app/api/v1/workspaces/route.ts",
             "apps/web/lib/financial-reads.ts",
@@ -2704,15 +3296,15 @@
       "totalProbes": 6
     }
   ],
-  "head": "319a74ed4321107fb26d18e465f7c72550665ff8",
+  "head": "2d685825f0cad66b532bf9b070a7877f249a7b09",
   "reosVersion": "1.0.0",
   "stage": "forensics",
   "summary": {
     "deferred": 0,
-    "implemented": 27,
+    "implemented": 32,
     "lost": 0,
     "missing": 0,
-    "partial": 0,
+    "partial": 1,
     "unreachable": 0
   }
 }

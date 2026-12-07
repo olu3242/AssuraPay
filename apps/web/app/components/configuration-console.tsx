@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { scopedGet, scopedRequest } from './scoped-fetch';
 import { AccessAdministration } from './access-administration';
 import { BusinessIcon } from './business-icon';
@@ -12,6 +12,16 @@ const examples: Record<string, Record<string, unknown>> = {
     industry: 'equipment',
     departments: ['Operations', 'Finance'],
     defaultCurrency: 'NGN',
+    legalName: '',
+    registrationNumber: '',
+    email: '',
+    phone: '',
+    website: '',
+    address: { line1: '', line2: '', city: '', state: '', postalCode: '' },
+    country: 'NG',
+    timeZone: 'Africa/Lagos',
+    locale: 'en-NG',
+    fiscalYearStartMonth: 1,
   },
   brand: {
     persona: 'buyer',
@@ -117,16 +127,22 @@ function Editor({
   value,
   onChange,
   prefix = 'config',
+  organization = false,
 }: {
   value: Record<string, unknown>;
   onChange: (value: Record<string, unknown>) => void;
   prefix?: string;
+  organization?: boolean;
 }) {
   return (
     <>
       {Object.entries(value).map(([key, field]) => {
         const id = `${prefix}-${key}`;
         const update = (next: unknown) => onChange({ ...value, [key]: next });
+        const required =
+          !organization ||
+          (!optionalOrganizationFields.includes(key) &&
+            !prefix.startsWith('config-address'));
         if (
           Array.isArray(field) &&
           field.length > 0 &&
@@ -140,6 +156,7 @@ function Editor({
                   key={index}
                   value={row}
                   prefix={`${id}-${index}`}
+                  organization={organization}
                   onChange={(next) =>
                     update(
                       field.map((old, position) =>
@@ -164,6 +181,7 @@ function Editor({
               <Editor
                 value={field as Record<string, unknown>}
                 prefix={id}
+                organization={organization}
                 onChange={update}
               />
             </fieldset>
@@ -208,7 +226,7 @@ function Editor({
             ) : key === 'content' ? (
               <textarea
                 id={id}
-                required
+                required={required}
                 maxLength={50000}
                 value={String(field)}
                 onChange={(event) => update(event.target.value)}
@@ -223,7 +241,7 @@ function Editor({
                       ? 'color'
                       : 'text'
                 }
-                required
+                required={required}
                 value={String(field)}
                 onChange={(event) =>
                   update(
@@ -268,9 +286,66 @@ const actions = [
   'monitor',
   'supersede',
 ];
-export function ConfigurationConsole() {
-  const [kind, setKind] = useState('organization'),
-    [payload, setPayload] = useState(examples.organization),
+const optionalOrganizationFields = [
+  'legalName',
+  'registrationNumber',
+  'email',
+  'phone',
+  'website',
+  'address',
+  'country',
+  'timeZone',
+  'locale',
+  'fiscalYearStartMonth',
+];
+function editablePayload(kind: string, value: Record<string, unknown>) {
+  return kind === 'organization'
+    ? {
+        ...structuredClone(examples.organization),
+        ...structuredClone(value),
+        address: {
+          ...(examples.organization.address as Record<string, unknown>),
+          ...(value.address as Record<string, unknown> | undefined),
+        },
+      }
+    : structuredClone(value);
+}
+function submissionPayload(kind: string, value: Record<string, unknown>) {
+  if (kind !== 'organization') return value;
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([key, field]) => {
+      if (key === 'address' && field && typeof field === 'object') {
+        const address = Object.fromEntries(
+          Object.entries(field).filter(
+            ([, item]) => typeof item !== 'string' || item.trim() !== '',
+          ),
+        );
+        return Object.keys(address).length ? [[key, address]] : [];
+      }
+      return optionalOrganizationFields.includes(key) &&
+        typeof field === 'string' &&
+        !field.trim()
+        ? []
+        : [[key, field]];
+    }),
+  );
+}
+export type ConfigurationConsoleProps = {
+  kind?: string;
+  permissionKeys?: readonly string[];
+  showAccessAdministration?: boolean;
+};
+export function ConfigurationConsole({
+  kind: filteredKind,
+  permissionKeys,
+  showAccessAdministration = true,
+}: ConfigurationConsoleProps = {}) {
+  const initialKind =
+    filteredKind && examples[filteredKind] ? filteredKind : 'organization';
+  const [kind, setKind] = useState(initialKind),
+    [payload, setPayload] = useState(() =>
+      structuredClone(examples[initialKind]),
+    ),
     [name, setName] = useState(''),
     [baseVersionId, setBase] = useState(''),
     [versions, setVersions] = useState<Version[]>([]),
@@ -284,6 +359,7 @@ export function ConfigurationConsole() {
     }>(),
     [effectiveFrom, setEffectiveFrom] = useState(''),
     [effectiveTo, setEffectiveTo] = useState(''),
+    [catalogFailed, setCatalogFailed] = useState(false),
     [catalog, setCatalog] = useState<{
       alerts: {
         id: string;
@@ -295,7 +371,20 @@ export function ConfigurationConsole() {
       objects: { id: string; title: string }[];
       workflowSteps: { id: string; title: string; dependencies: string[] }[];
     }>();
-  async function load() {
+  const canRead =
+    !permissionKeys || permissionKeys.includes('configurations:read');
+  const canCreate =
+    !permissionKeys || permissionKeys.includes('configurations:create');
+  const actionAllowed = (action: string) =>
+    !permissionKeys ||
+    permissionKeys.includes(
+      `configurations:${action === 'approve' ? 'approve' : action === 'publish' ? 'publish' : 'create'}`,
+    );
+  const load = useCallback(async () => {
+    if (!canRead) {
+      setStatus('Your role does not permit configuration access.');
+      return;
+    }
     const result = await scopedGet<Version[]>('/api/v1/configurations');
     if (result.kind === 'ok') {
       setVersions(result.value);
@@ -310,24 +399,33 @@ export function ConfigurationConsole() {
             ? 'Your role does not permit configuration access.'
             : 'Configuration could not be loaded.',
       );
-  }
+  }, [canRead]);
   useEffect(() => {
     void load();
+    if (!canRead) return;
     void scopedGet<NonNullable<typeof catalog>>(
       '/api/v1/configuration-catalog',
     ).then((result) => {
       if (result.kind === 'ok') setCatalog(result.value);
+      else setCatalogFailed(true);
     });
-  }, []);
+  }, [load, canRead]);
+  useEffect(() => {
+    if (!filteredKind || !examples[filteredKind]) return;
+    setKind(filteredKind);
+    setPayload(structuredClone(examples[filteredKind]));
+    setBase('');
+  }, [filteredKind]);
   async function create(event: FormEvent) {
     event.preventDefault();
+    if (!canCreate) return;
     setBusy(true);
     const result = await scopedRequest('/api/v1/configurations', {
       idempotencyKey: crypto.randomUUID(),
       body: {
         kind,
         name,
-        payload,
+        payload: submissionPayload(kind, payload),
         ...(effectiveFrom
           ? { effectiveFrom: new Date(effectiveFrom).toISOString() }
           : {}),
@@ -350,6 +448,10 @@ export function ConfigurationConsole() {
   async function transition(version: Version) {
     setBusy(true);
     const action = actions[steps.indexOf(version.state)];
+    if (!actionAllowed(action)) {
+      setBusy(false);
+      return;
+    }
     const result = await scopedRequest<{
       simulation?: NonNullable<typeof simulation>;
     }>(`/api/v1/configurations/${version.id}/${action}`, {
@@ -368,6 +470,8 @@ export function ConfigurationConsole() {
     await load();
     setBusy(false);
   }
+  if (!canRead)
+    return <p role="status">Your role does not permit configuration access.</p>;
   return (
     <section>
       <div className="product-status">
@@ -376,35 +480,37 @@ export function ConfigurationConsole() {
         independent actor. Monetary values are integer kobo; these defaults are
         illustrative until reviewed and published.
       </div>
-      <div className="config-grid">
-        <nav className="config-menu" aria-label="Configuration areas">
-          {Object.entries(names).map(([key, label]) => (
-            <button
-              key={key}
-              aria-current={kind === key ? 'true' : undefined}
-              onClick={() => {
-                setKind(key);
-                setPayload(structuredClone(examples[key]));
-                setBase('');
-              }}
-            >
-              <BusinessIcon
-                name={
-                  CONFIGURATION_ICONS[key as keyof typeof CONFIGURATION_ICONS]
-                }
-                size="sm"
-              />
-              {label}
-            </button>
-          ))}
-          <a href="/start">Identity, roles & delegation</a>
-          <a href="/conversions">Conversion reporting</a>
-          <a href="/settlement-assurance">
-            Funding, reservations & financial terms
-          </a>
-          <a href="/approvals">Canonical approvals inbox</a>
-          <a href="/providers">Provider sandbox</a>
-        </nav>
+      <div className={filteredKind ? 'config-single' : 'config-grid'}>
+        {!filteredKind ? (
+          <nav className="config-menu" aria-label="Configuration areas">
+            {Object.entries(names).map(([key, label]) => (
+              <button
+                key={key}
+                aria-current={kind === key ? 'true' : undefined}
+                onClick={() => {
+                  setKind(key);
+                  setPayload(structuredClone(examples[key]));
+                  setBase('');
+                }}
+              >
+                <BusinessIcon
+                  name={
+                    CONFIGURATION_ICONS[key as keyof typeof CONFIGURATION_ICONS]
+                  }
+                  size="sm"
+                />
+                {label}
+              </button>
+            ))}
+            <a href="/setup/users">Users & access</a>
+            <a href="/conversions">Conversion reporting</a>
+            <a href="/settlement-assurance">
+              Funding, reservations & financial terms
+            </a>
+            <a href="/approvals">Canonical approvals inbox</a>
+            <a href="/providers">Provider sandbox</a>
+          </nav>
+        ) : null}
         <div>
           <h2 className="icon-heading">
             <BusinessIcon
@@ -414,8 +520,10 @@ export function ConfigurationConsole() {
             />
             {names[kind]}
           </h2>
-          {kind === 'organization' ? <AccessAdministration /> : null}
-          {kind === 'performance' ? (
+          {kind === 'organization' && showAccessAdministration ? (
+            <AccessAdministration />
+          ) : null}
+          {kind === 'performance' && canCreate ? (
             <div className="product-toolbar">
               {INDUSTRY_TEMPLATES.map((template) => (
                 <button
@@ -453,120 +561,133 @@ export function ConfigurationConsole() {
                 Store credential references here. Actual secret values belong in
                 the server secret store.
               </p>
-              <button
-                type="button"
-                onClick={() =>
-                  void scopedGet('/api/v1/providers/status').then((result) =>
-                    setHealth(
-                      result.kind === 'ok'
-                        ? result.value
-                        : { status: 'Unavailable or unauthorized' },
-                    ),
-                  )
-                }
-              >
-                Check integration configuration
-              </button>
+              {!permissionKeys || permissionKeys.includes('executions:read') ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    void scopedGet('/api/v1/providers/status').then((result) =>
+                      setHealth(
+                        result.kind === 'ok'
+                          ? result.value
+                          : { status: 'Unavailable or unauthorized' },
+                      ),
+                    )
+                  }
+                >
+                  Check integration configuration
+                </button>
+              ) : null}
               {health ? <pre>{JSON.stringify(health, null, 2)}</pre> : null}
             </>
           ) : null}
-          <form className="config-editor" onSubmit={create}>
-            <label>
-              Version name
-              <input
-                required
-                maxLength={200}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </label>
-            <label>
-              Inherit from a published version
-              <select
-                value={baseVersionId}
-                onChange={(event) => {
-                  setBase(event.target.value);
-                  const base = versions.find(
-                    (version) => version.id === event.target.value,
-                  );
-                  if (base) setPayload(structuredClone(base.payload));
-                }}
-              >
-                <option value="">Start a new configuration</option>
-                {versions
-                  .filter(
-                    (version) =>
-                      version.kind === kind &&
-                      ['PUBLISHED', 'MONITORED', 'SUPERSEDED'].includes(
-                        version.state,
-                      ),
-                  )
-                  .map((version) => (
-                    <option key={version.id} value={version.id}>
-                      {version.name}
-                    </option>
+          {canCreate ? (
+            <form className="config-editor" onSubmit={create}>
+              <label>
+                Version name
+                <input
+                  required
+                  maxLength={200}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </label>
+              <label>
+                Inherit from a published version
+                <select
+                  value={baseVersionId}
+                  onChange={(event) => {
+                    setBase(event.target.value);
+                    const base = versions.find(
+                      (version) => version.id === event.target.value,
+                    );
+                    if (base) setPayload(editablePayload(kind, base.payload));
+                  }}
+                >
+                  <option value="">Start a new configuration</option>
+                  {versions
+                    .filter(
+                      (version) =>
+                        version.kind === kind &&
+                        ['PUBLISHED', 'MONITORED', 'SUPERSEDED'].includes(
+                          version.state,
+                        ),
+                    )
+                    .map((version) => (
+                      <option key={version.id} value={version.id}>
+                        {version.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <label>
+                Effective from
+                <input
+                  type="datetime-local"
+                  value={effectiveFrom}
+                  onChange={(event) => setEffectiveFrom(event.target.value)}
+                />
+              </label>
+              <label>
+                Effective until
+                <input
+                  type="datetime-local"
+                  value={effectiveTo}
+                  onChange={(event) => setEffectiveTo(event.target.value)}
+                />
+              </label>
+              {kind === 'workflow' && catalog ? (
+                <ol className="workflow-studio">
+                  {catalog.workflowSteps.map((step, index) => (
+                    <li key={step.id}>
+                      <span>{index + 1}</span>
+                      <label>
+                        {step.title}
+                        <input
+                          value={String(
+                            (payload.stepTitles as Record<string, string>)[
+                              step.id
+                            ] ?? step.title,
+                          )}
+                          onChange={(event) =>
+                            setPayload({
+                              ...payload,
+                              stepTitles: {
+                                ...(payload.stepTitles as object),
+                                [step.id]: event.target.value,
+                              },
+                            })
+                          }
+                        />
+                      </label>
+                      <small>
+                        {step.dependencies.length
+                          ? `After ${step.dependencies.join(', ')}`
+                          : 'Start of governed journey'}
+                      </small>
+                    </li>
                   ))}
-              </select>
-            </label>
-            <label>
-              Effective from
-              <input
-                type="datetime-local"
-                value={effectiveFrom}
-                onChange={(event) => setEffectiveFrom(event.target.value)}
+                </ol>
+              ) : null}
+              <Editor
+                value={payload}
+                onChange={setPayload}
+                organization={kind === 'organization'}
               />
-            </label>
-            <label>
-              Effective until
-              <input
-                type="datetime-local"
-                value={effectiveTo}
-                onChange={(event) => setEffectiveTo(event.target.value)}
-              />
-            </label>
-            {kind === 'workflow' && catalog ? (
-              <ol className="workflow-studio">
-                {catalog.workflowSteps.map((step, index) => (
-                  <li key={step.id}>
-                    <span>{index + 1}</span>
-                    <label>
-                      {step.title}
-                      <input
-                        value={String(
-                          (payload.stepTitles as Record<string, string>)[
-                            step.id
-                          ] ?? step.title,
-                        )}
-                        onChange={(event) =>
-                          setPayload({
-                            ...payload,
-                            stepTitles: {
-                              ...(payload.stepTitles as object),
-                              [step.id]: event.target.value,
-                            },
-                          })
-                        }
-                      />
-                    </label>
-                    <small>
-                      {step.dependencies.length
-                        ? `After ${step.dependencies.join(', ')}`
-                        : 'Start of governed journey'}
-                    </small>
-                  </li>
-                ))}
-              </ol>
-            ) : null}
-            <Editor value={payload} onChange={setPayload} />
-            <button className="button button--primary" disabled={busy}>
-              <BusinessIcon
-                name={busy ? 'processing' : 'draft'}
-                size="sm"
-                className={busy ? 'icon-processing' : undefined}
-              />{' '}
-              Save draft version
-            </button>
-          </form>
+              <button className="button button--primary" disabled={busy}>
+                <BusinessIcon
+                  name={busy ? 'processing' : 'draft'}
+                  size="sm"
+                  className={busy ? 'icon-processing' : undefined}
+                />{' '}
+                Save draft version
+              </button>
+            </form>
+          ) : (
+            <p>
+              You can review configuration versions. Creating or changing a
+              draft requires configuration author access.
+            </p>
+          )}
           <p role="status">{status}</p>
           {simulation ? (
             <section className="card">
@@ -596,7 +717,13 @@ export function ConfigurationConsole() {
               ))}
             </ul>
           ) : (
-            <p>No configured deadline alert is currently recorded.</p>
+            <p>
+              {catalogFailed
+                ? 'Deadline monitoring could not be loaded.'
+                : catalog
+                  ? 'No configured deadline alert is currently recorded.'
+                  : 'Loading deadline monitoring…'}
+            </p>
           )}
           <h2>Version history & change governance</h2>
           {versions
@@ -610,7 +737,8 @@ export function ConfigurationConsole() {
                 </p>
                 <small>Content hash: {version.contentHash.slice(0, 16)}…</small>
                 <nav>
-                  {version.state !== 'SUPERSEDED' ? (
+                  {version.state !== 'SUPERSEDED' &&
+                  actionAllowed(actions[steps.indexOf(version.state)]) ? (
                     <button
                       disabled={busy}
                       onClick={() => void transition(version)}
@@ -618,21 +746,23 @@ export function ConfigurationConsole() {
                       {actions[steps.indexOf(version.state)]}
                     </button>
                   ) : null}
-                  <button
-                    onClick={() => {
-                      setBase(
-                        ['PUBLISHED', 'MONITORED', 'SUPERSEDED'].includes(
-                          version.state,
-                        )
-                          ? version.id
-                          : '',
-                      );
-                      setPayload(structuredClone(version.payload));
-                      setName(`${version.name} revision`);
-                    }}
-                  >
-                    Prepare governed revision
-                  </button>
+                  {canCreate ? (
+                    <button
+                      onClick={() => {
+                        setBase(
+                          ['PUBLISHED', 'MONITORED', 'SUPERSEDED'].includes(
+                            version.state,
+                          )
+                            ? version.id
+                            : '',
+                        );
+                        setPayload(editablePayload(kind, version.payload));
+                        setName(`${version.name} revision`);
+                      }}
+                    >
+                      Prepare governed revision
+                    </button>
+                  ) : null}
                 </nav>
               </article>
             ))}

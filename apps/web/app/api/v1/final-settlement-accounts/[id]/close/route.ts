@@ -2,7 +2,8 @@ import { errorResponse, authorizedContextForRoute, treasury, trustStore } from '
 import { settlementFacts } from '../../../../../../lib/settlement-facts';
 import type { FinalSettlementAccount } from '@assurapay/settlement-execution';
 
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const context = await authorizedContextForRoute(request);
     const account = (await trustStore.list<FinalSettlementAccount>('finalSettlementAccounts')).find((row) => row.workspaceId === context.activeWorkspaceId && row.id === params.id);

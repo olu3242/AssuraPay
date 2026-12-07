@@ -166,6 +166,15 @@ export function AppNavigation() {
       </nav>
 
       <div className="app-navigation__actions">
+        {session ? (
+          <Link
+            href="/setup"
+            aria-current={pathname.startsWith('/setup') ? 'page' : undefined}
+            data-testid="setup-link"
+          >
+            <BusinessIcon name="configuration" size="sm" /> Setup
+          </Link>
+        ) : null}
         {activeWorkspaceId && workspaces.length > 0 && (
           <label className="app-workspace" data-testid="workspace-switcher">
             <span className="app-workspace__label">Workspace</span>

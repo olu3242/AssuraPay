@@ -270,7 +270,7 @@ function ActionForm({
   const [reviewed, setReviewed] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string }>();
   const [checkoutUrl, setCheckoutUrl] = useState<string>();
-  const key = useRef<string>();
+  const key = useRef<string | undefined>(undefined);
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;

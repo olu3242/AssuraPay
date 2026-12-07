@@ -1,19 +1,9 @@
-import {
-  requirePageIdentity,
-  withPageIdentity,
-} from '../../../lib/protected-page';
+import { requirePageIdentity, withPageIdentity, } from '../../../lib/protected-page';
 import { notFound } from 'next/navigation';
 import { BusinessIcon } from '../../components/business-icon';
 import { PERSONA_ICONS } from '../../../lib/iconography';
-import {
-  PERSONA_WORKSPACES,
-  type PersonaWorkspaceId,
-} from '../../../lib/persona-workspaces';
-import {
-  PersonaWorkspaceConsole,
-  PersonaWorkspaceSwitcher,
-} from '../../components/persona-workspace-console';
-
+import { PERSONA_WORKSPACES, type PersonaWorkspaceId, } from '../../../lib/persona-workspaces';
+import { PersonaWorkspaceConsole, PersonaWorkspaceSwitcher, } from '../../components/persona-workspace-console';
 /**
  * One persona workspace.
  *
@@ -27,32 +17,27 @@ import {
  * each module enforce their own requirements regardless of how this page was reached.
  */
 export function generateStaticParams() {
-  return PERSONA_WORKSPACES.map((entry) => ({ persona: entry.id }));
+    return PERSONA_WORKSPACES.map((entry) => ({ persona: entry.id }));
 }
-
-async function PersonaWorkspacePage({
-  params,
-}: {
-  params: { persona: string };
+async function PersonaWorkspacePage({ params, }: {
+    params: Promise<{
+        persona: string;
+    }>;
 }) {
-  const workspace = PERSONA_WORKSPACES.find(
-    (entry) => entry.id === params.persona,
-  );
-  if (!workspace) notFound();
-
-  return (
-    <main className="shell" data-persona={workspace.id}>
-      <PersonaWorkspaceSwitcher current={workspace.id as PersonaWorkspaceId} />
+    const resolvedparams = await params;
+    const workspace = PERSONA_WORKSPACES.find((entry) => entry.id === resolvedparams.persona);
+    if (!workspace)
+        notFound();
+    return (<main className="shell" data-persona={workspace.id}>
+      <PersonaWorkspaceSwitcher current={workspace.id as PersonaWorkspaceId}/>
       <p className="eyebrow">{workspace.title}</p>
       <h1 className="icon-heading">
         <span className="icon-persona">
-          <BusinessIcon name={PERSONA_ICONS[workspace.id]} size="lg" />
+          <BusinessIcon name={PERSONA_ICONS[workspace.id]} size="lg"/>
         </span>
         {workspace.purpose}
       </h1>
-      <PersonaWorkspaceConsole workspace={workspace} />
-    </main>
-  );
+      <PersonaWorkspaceConsole workspace={workspace}/>
+    </main>);
 }
-
 export default withPageIdentity(PersonaWorkspacePage);

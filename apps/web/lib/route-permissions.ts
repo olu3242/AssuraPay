@@ -28,6 +28,15 @@ export class RouteAccessError extends Error {
 export const ROUTE_PERMISSION_REQUIREMENTS: Readonly<
   Record<string, RouteAccess>
 > = {
+  '/api/v1/setup|GET': { access: 'identity' },
+  // Platform data additionally requires the independently persisted operator assignment.
+  '/api/v1/setup/platform|GET': { access: 'identity' },
+  '/api/v1/setup/users|GET': { access: 'permission', permissionKey: 'roles:read' },
+  '/api/v1/setup/audit|GET': { access: 'permission', permissionKey: 'configurations:read' },
+  '/api/v1/operations|GET': {
+    access: 'permission',
+    permissionKey: 'flow-relay:read',
+  },
   '/api/v1/counterparty-invitations/options|GET': {
     access: 'permission',
     permissionKey: 'contracts:create',
@@ -260,11 +269,14 @@ export const ROUTE_PERMISSION_REQUIREMENTS: Readonly<
     permissionKey: 'approval-thresholds:create',
   },
   '/api/health/live|GET': { access: 'public' },
+  '/api/health/authentication|GET': { access: 'public' },
   '/api/health/ready|GET': { access: 'public' },
   '/api/v1/auth/login|POST': { access: 'public' },
   '/api/v1/auth/assertion|POST': { access: 'public' },
   '/api/v1/auth/logout|POST': { access: 'identity' },
   '/api/v1/auth/register|POST': { access: 'public' },
+  '/api/v1/auth/recover|POST': { access: 'public' },
+  '/api/v1/auth/reset-password|POST': { access: 'public' },
   '/api/v1/auth/session|GET': { access: 'identity' },
   '/api/v1/auth/verify-email|POST': { access: 'public' },
   '/api/v1/authorization-decisions/[id]/approve|POST': {

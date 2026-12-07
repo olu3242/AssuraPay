@@ -4,7 +4,8 @@ import {
   authorizedContextForRoute,
 } from '../../../../../../lib/trust-app';
 import { approvalRoles } from '../../../../../../lib/approval-authority';
-export async function POST(r: Request, { params }: { params: { id: string } }) {
+export async function POST(r: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const b = await r.json();
     const context = await authorizedContextForRoute(r);

@@ -9,7 +9,8 @@ import { foundWorkspace } from '../../../../../../lib/grant-administration';
  * bootstrapWorkspaceGrants refuses unless the caller is already an ACTIVE OWNER
  * and the workspace holds no grant yet.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const context = await authorizedContextForRoute(request);
     return Response.json(await foundWorkspace(context, params.id), { status: 201 });

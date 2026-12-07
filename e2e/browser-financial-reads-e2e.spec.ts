@@ -111,6 +111,9 @@ test.describe('browser-financial-reads-e2e: governance', () => {
       expect(body.total, segment).toBe(0);
       expect(body.nextCursor, segment).toBeUndefined();
     }
+    await page.goto('/records/payment-instructions');
+    await expect(page.getByRole('heading', { name: /payment instruction records/i })).toBeVisible();
+    await expect(page.getByText('No records in this workspace.')).toBeVisible();
   });
 
   test('reports no position at all for a workspace with no financial records', async ({ page }) => {

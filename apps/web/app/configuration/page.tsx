@@ -6,7 +6,7 @@ import { ConfigurationConsole } from '../components/configuration-console';
 async function ConfigurationPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Platform administration</p>
+      <p className="eyebrow">Organization settings</p>
       <h1>Configuration Center</h1>
       <p className="lead">
         Adapt your business process through governed, versioned configuration.

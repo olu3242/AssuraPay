@@ -1,7 +1,7 @@
 {
-  "branch": "feat/gap-harmonization",
-  "generatedAt": "2026-12-06T00:29:24.666Z",
-  "head": "319a74ed4321107fb26d18e465f7c72550665ff8",
+  "branch": "feat/financial-performance-certification",
+  "generatedAt": "2026-12-07T04:17:21.061Z",
+  "head": "2d685825f0cad66b532bf9b070a7877f249a7b09",
   "passed": true,
   "reosVersion": "1.0.0",
   "stage": "certify",
@@ -9,7 +9,7 @@
     {
       "command": "pnpm run lint",
       "description": "ESLint across the workspace",
-      "durationMs": 23827,
+      "durationMs": 46895,
       "exitCode": 0,
       "findings": [],
       "id": "lint",
@@ -23,7 +23,7 @@
     {
       "command": "pnpm run typecheck",
       "description": "TypeScript project typecheck",
-      "durationMs": 6486,
+      "durationMs": 37965,
       "exitCode": 0,
       "findings": [],
       "id": "typecheck",
@@ -35,120 +35,54 @@
       "skipped": false
     },
     {
-      "command": "pnpm run test:unit",
       "description": "Unit tests",
-      "durationMs": 216712,
-      "exitCode": 0,
+      "durationMs": 0,
+      "exitCode": null,
       "findings": [],
       "id": "test:unit",
       "kind": "command",
-      "outputTail": [
-        "   ✓ e2e: the REOS command surface > prints usage and exits zero with no arguments 557ms",
-        "   ✓ e2e: the REOS command surface > exits non-zero on an unknown command 653ms",
-        "   ✓ e2e: stages 1 to 4 run end to end through the CLI > discover writes a snapshot of the repository 13012ms",
-        "   ✓ e2e: stages 1 to 4 run end to end through the CLI > manifest writes both the JSON input and the Markdown record 29540ms",
-        "   ✓ e2e: stages 1 to 4 run end to end through the CLI > dependencies selects a capability and records the rejections 39373ms",
-        "   ✓ e2e: stages 1 to 4 run end to end through the CLI > next names the selected capability, or says the backlog is empty 20142ms",
-        "   ✓ e2e: stages 1 to 4 are byte-for-byte deterministic > produces identical artifacts across two independent CLI runs 68208ms",
-        "   ✓ e2e: certification gates report structurally > runs the in-process validators and writes a certification report 22678ms",
-        " Test Files  158 passed (158)",
-        "      Tests  1313 passed (1313)",
-        "   Start at  18:18:25",
-        "   Duration  215.17s (transform 20.51s, setup 0ms, collect 165.90s, tests 256.92s, environment 70ms, prepare 117.84s)",
-        "$ vitest run",
-        "\u001b[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.\u001b[39m",
-        "(node:13668) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.",
-        "(Use `node --trace-deprecation ...` to show where the warning was created)",
-        "(node:7172) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.",
-        "(Use `node --trace-deprecation ...` to show where the warning was created)",
-        "(node:16716) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.",
-        "(Use `node --trace-deprecation ...` to show where the warning was created)"
-      ],
+      "outputTail": [],
       "passed": true,
-      "skipped": false
+      "skipped": true
     },
     {
-      "command": "pnpm run test:integration",
       "description": "Integration tests",
-      "durationMs": 94845,
-      "exitCode": 0,
+      "durationMs": 0,
+      "exitCode": null,
       "findings": [],
       "id": "test:integration",
       "kind": "command",
-      "outputTail": [
-        " ↓ packages/organizations/src/counterparty-boundary.test.ts (1 test | 1 skipped)",
-        " ↓ packages/permissions/src/invitation-permissions.test.ts (2 tests | 2 skipped)",
-        " ✓ packages/agreement-intelligence/src/agreement-intelligence.integration.test.ts (1 test) 6ms",
-        " ↓ packages/notifications/src/marketing-template.test.ts (1 test | 1 skipped)",
-        " ✓ packages/reos/src/reos.integration.test.ts (24 tests) 12699ms",
-        "   ✓ integration: stage 1 discovers the real repository > produces identical bytes when run twice against unchanged state 3315ms",
-        "   ✓ integration: validators run clean against the repository > passes architecture validation 4612ms",
-        "   ✓ integration: validators run clean against the repository > scans every package source, not only the barrel 3738ms",
-        "   ✓ integration: validators run clean against the repository > passes dependency validation with no undeclared imports 503ms",
-        "   ✓ integration: validators run clean against the repository > passes security validation, proving no custody primitive exists 516ms",
-        " Test Files  16 passed | 142 skipped (158)",
-        "      Tests  39 passed | 1274 skipped (1313)",
-        "   Start at  18:22:09",
-        "   Duration  86.70s (transform 19.98s, setup 0ms, collect 154.21s, tests 12.82s, environment 63ms, prepare 101.13s)",
-        "$ vitest run --testNamePattern=integration",
-        "\u001b[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.\u001b[39m",
-        "(node:16112) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.",
-        "(Use `node --trace-deprecation ...` to show where the warning was created)",
-        "(node:35876) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.",
-        "(Use `node --trace-deprecation ...` to show where the warning was created)"
-      ],
+      "outputTail": [],
       "passed": true,
-      "skipped": false
+      "skipped": true
     },
     {
-      "command": "pnpm run test:e2e",
       "description": "End-to-end tests",
-      "durationMs": 250800,
-      "exitCode": 0,
+      "durationMs": 0,
+      "exitCode": null,
       "findings": [],
       "id": "test:e2e",
       "kind": "command",
-      "outputTail": [
-        " ↓ packages/reos/src/reos.integration.test.ts (24 tests | 24 skipped)",
-        " ✓ packages/reos/src/reos.e2e.test.ts (8 tests) 232241ms",
-        "   ✓ e2e: the REOS command surface > prints usage and exits zero with no arguments 546ms",
-        "   ✓ e2e: the REOS command surface > exits non-zero on an unknown command 465ms",
-        "   ✓ e2e: stages 1 to 4 run end to end through the CLI > discover writes a snapshot of the repository 11142ms",
-        "   ✓ e2e: stages 1 to 4 run end to end through the CLI > manifest writes both the JSON input and the Markdown record 24314ms",
-        "   ✓ e2e: stages 1 to 4 run end to end through the CLI > dependencies selects a capability and records the rejections 38952ms",
-        "   ✓ e2e: stages 1 to 4 run end to end through the CLI > next names the selected capability, or says the backlog is empty 22779ms",
-        "   ✓ e2e: stages 1 to 4 are byte-for-byte deterministic > produces identical artifacts across two independent CLI runs 100928ms",
-        "   ✓ e2e: certification gates report structurally > runs the in-process validators and writes a certification report 33104ms",
-        " Test Files  15 passed | 143 skipped (158)",
-        "      Tests  22 passed | 1291 skipped (1313)",
-        "   Start at  18:23:37",
-        "   Duration  248.26s (transform 17.17s, setup 0ms, collect 152.52s, tests 232.49s, environment 66ms, prepare 90.45s)",
-        "$ vitest run --testNamePattern=e2e",
-        "\u001b[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.\u001b[39m",
-        "(node:43076) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.",
-        "(Use `node --trace-deprecation ...` to show where the warning was created)",
-        "(node:40448) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.",
-        "(Use `node --trace-deprecation ...` to show where the warning was created)"
-      ],
+      "outputTail": [],
       "passed": true,
-      "skipped": false
+      "skipped": true
     },
     {
       "description": "Architecture validation",
-      "durationMs": 5905,
+      "durationMs": 6215,
       "exitCode": 0,
       "findings": [],
       "id": "architecture",
       "kind": "validator",
       "outputTail": [
-        "architecture: 327 unit(s) checked, 0 finding(s)"
+        "architecture: 339 unit(s) checked, 0 finding(s)"
       ],
       "passed": true,
       "skipped": false
     },
     {
       "description": "Dependency validation",
-      "durationMs": 1116,
+      "durationMs": 1066,
       "exitCode": 0,
       "findings": [
         {
@@ -174,20 +108,20 @@
     },
     {
       "description": "Security validation",
-      "durationMs": 1291,
+      "durationMs": 866,
       "exitCode": 0,
       "findings": [],
       "id": "security",
       "kind": "validator",
       "outputTail": [
-        "security: 494 unit(s) checked, 0 finding(s)"
+        "security: 531 unit(s) checked, 0 finding(s)"
       ],
       "passed": true,
       "skipped": false
     },
     {
       "description": "Execution contract validation",
-      "durationMs": 2628,
+      "durationMs": 1290,
       "exitCode": 0,
       "findings": [
         {
@@ -200,14 +134,14 @@
       "id": "contract",
       "kind": "validator",
       "outputTail": [
-        "execution-contract: 326 unit(s) checked, 1 finding(s)"
+        "execution-contract: 529 unit(s) checked, 1 finding(s)"
       ],
       "passed": true,
       "skipped": false
     },
     {
       "description": "Reconciliation governance policy",
-      "durationMs": 17,
+      "durationMs": 3,
       "exitCode": 0,
       "findings": [
         {
@@ -372,41 +306,41 @@
     {
       "command": "pnpm run build",
       "description": "Production build",
-      "durationMs": 86746,
+      "durationMs": 137275,
       "exitCode": 0,
       "findings": [],
       "id": "build",
       "kind": "command",
       "outputTail": [
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "{\"component\":\"service-boundary\",\"event\":\"service.unavailable\",\"code\":\"UNCLASSIFIED_SERVICE_FAILURE\"}",
-        "(node:16304) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Cdev/Assura%20MVP%202/AssuraPayWIPMVP/AssuraPay/packages/runtime/src/migrations-directory.ts is not specified and it doesn't parse as CommonJS.",
-        "Reparsing as ES module because module syntax was detected. This incurs a performance overhead.",
-        "To eliminate this warning, add \"type\": \"module\" to \\\\?\\C:\\Cdev\\Assura MVP 2\\AssuraPayWIPMVP\\AssuraPay\\packages\\runtime\\package.json.",
-        "(Use `node --trace-warnings ...` to show where the warning was created)"
+        "@assurapay/web:build:     └ [+5 more paths]",
+        "@assurapay/web:build: + First Load JS shared by all                           103 kB",
+        "@assurapay/web:build:   ├ chunks/5397-69072797532d2078.js                    46.3 kB",
+        "@assurapay/web:build:   ├ chunks/8399b70a-c08ed854998d480d.js                54.2 kB",
+        "@assurapay/web:build:   └ other shared chunks (total)                        2.01 kB",
+        "@assurapay/web:build:",
+        "@assurapay/web:build:",
+        "@assurapay/web:build: ○  (Static)   prerendered as static content",
+        "@assurapay/web:build: ●  (SSG)      prerendered as static HTML (uses generateStaticParams)",
+        "@assurapay/web:build: ƒ  (Dynamic)  server-rendered on demand",
+        "@assurapay/web:build:",
+        "@assurapay/web:build: (node:16160) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Cdev/Assura%20MVP%202/AssuraPayWIPMVP/AssuraPay/packages/runtime/src/migrations-directory.ts is not specified and it doesn't parse as CommonJS.",
+        "@assurapay/web:build: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.",
+        "@assurapay/web:build: To eliminate this warning, add \"type\": \"module\" to \\\\?\\C:\\Cdev\\Assura MVP 2\\AssuraPayWIPMVP\\AssuraPay\\packages\\runtime\\package.json.",
+        "@assurapay/web:build: (Use `node --trace-warnings ...` to show where the warning was created)",
+        "@assurapay/web:build: RUNTIME_PACKAGE_VERIFIED {\"routesChecked\":4,\"migrationsChecked\":59,\"migrationSetSha256\":\"6672067e0cb95c3d20e4d595f92e01bdd502bb7e5ea41f75de39a62da9ca87b9\",\"isolatedRuntimeResolved\":true}",
+        " Tasks:    1 successful, 1 total",
+        "Cached:    0 cached, 1 total",
+        "  Time:    2m15.776s",
+        "$ turbo run build --filter={apps/web}..."
       ],
       "passed": true,
       "skipped": false
     }
   ],
   "totals": {
-    "executed": 11,
+    "executed": 8,
     "failed": 0,
-    "passed": 11,
-    "skipped": 0
+    "passed": 8,
+    "skipped": 3
   }
 }

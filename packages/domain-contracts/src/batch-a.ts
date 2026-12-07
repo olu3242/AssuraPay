@@ -374,7 +374,7 @@ export type BatchAAggregateContract = {
   readonly table: string;
   /** Canonical engine id from `docs/ENGINE_CATALOG.md`. */
   readonly engine: string;
-  readonly schema: z.ZodType<Record<string, unknown>, z.ZodTypeDef, unknown>;
+  readonly schema: z.ZodType<Record<string, unknown>, unknown>;
   readonly schemaVersion: number;
 };
 

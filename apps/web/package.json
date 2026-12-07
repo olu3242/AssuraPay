@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --hostname localhost",
-    "build": "next build && node ../../scripts/verify-runtime-package.mjs",
+    "build": "tsx ../../scripts/verify-migration-history.ts && tsx ../../scripts/validate-hosted-environment.ts && next build && node ../../scripts/verify-runtime-package.mjs",
     "start": "next start --hostname localhost"
   },
   "dependencies": {
@@ -14,6 +14,7 @@
     "@assurapay/agreement-intelligence": "workspace:*",
     "@assurapay/audit-ledger": "workspace:*",
     "@assurapay/completion-assurance": "workspace:*",
+    "@assurapay/configuration": "workspace:*",
     "@assurapay/database": "workspace:*",
     "@assurapay/database-testing": "workspace:*",
     "@assurapay/domain": "workspace:*",
@@ -36,11 +37,10 @@
     "@assurapay/settlement-execution": "workspace:*",
     "@assurapay/shared": "workspace:*",
     "@assurapay/workflow-intelligence": "workspace:*",
-    "next": "^14.2.15",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "lucide-react": "^0.468.0",
     "framer-motion": "^11.11.9",
-    "@assurapay/configuration": "workspace:*"
+    "lucide-react": "^0.468.0",
+    "next": "15.5.29",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

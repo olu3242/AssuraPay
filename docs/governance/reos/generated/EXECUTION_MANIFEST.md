@@ -9,10 +9,10 @@
 | --- | --- |
 | Repository | assurapay |
 | Version | 0.1.0 |
-| Branch | feat/gap-harmonization |
-| HEAD | 319a74ed4321107fb26d18e465f7c72550665ff8 |
+| Branch | feat/financial-performance-certification |
+| HEAD | 2d685825f0cad66b532bf9b070a7877f249a7b09 |
 | Worktree clean | no |
-| Manifest digest | 49221fedda73 |
+| Manifest digest | 8c3225742f2b |
 | REOS version | 1.0.0 |
 
 ## Architecture
@@ -26,9 +26,10 @@
 
 | Lifecycle | Count |
 | --- | --- |
-| implementing | 3 |
-| certified | 7 |
-| released | 76 |
+| implementing | 4 |
+| implemented | 85 |
+| certified | 1 |
+| released | 2 |
 | deferred | 1 |
 
 ## Engine reconciliation
@@ -38,98 +39,104 @@ from repository evidence: package presence, test files, and certification wiring
 
 | # | Engine | Wave | Declared | Observed | Lifecycle | Package | Divergent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 01 | Identity & Digital Trust | 1 | Conditionally implemented | implemented | released | packages/identity | **yes** |
-| 02 | Organization & Multi-Tenant | 1 | Conditionally implemented | implemented | released | packages/organizations | **yes** |
-| 03 | Roles, Permissions & Governance | 1 | Conditionally implemented | implemented | released | packages/permissions | **yes** |
-| 04 | Party Verification | 1 | Conditionally implemented | implemented | released | packages/parties | **yes** |
-| 05 | Legal Governance | 1 | Conditionally implemented | implemented | released | packages/legal | **yes** |
+| 01 | Identity & Digital Trust | 1 | Conditionally implemented | implemented | implemented | packages/identity | **yes** |
+| 02 | Organization & Multi-Tenant | 1 | Conditionally implemented | implemented | implemented | packages/organizations | **yes** |
+| 03 | Roles, Permissions & Governance | 1 | Conditionally implemented | implemented | implemented | packages/permissions | **yes** |
+| 04 | Party Verification | 1 | Conditionally implemented | implemented | implemented | packages/parties | **yes** |
+| 05 | Legal Governance | 1 | Conditionally implemented | implemented | implemented | packages/legal | **yes** |
 | 06 | Counterparty & Transaction Risk | 1 | Conditionally implemented | partial | implementing | packages/progressive-trust | no |
 | 07 | Compliance Foundation | 1 | Deferred | deferred | deferred | — | no |
-| 08 | Audit & Evidence Ledger | 1 | Conditionally implemented | implemented | released | packages/audit-ledger | **yes** |
+| 08 | Audit & Evidence Ledger | 1 | Conditionally implemented | implemented | implemented | packages/audit-ledger | **yes** |
 | 09 | Notification & Communication | 1 | Conditionally implemented | partial | implementing | packages/notifications | no |
 | 10 | Enterprise Configuration | 1 | Conditionally implemented | partial | implementing | packages/configuration | no |
-| 11 | Contract Authoring | 2 | — | implemented | released | packages/agreement-creation | no |
-| 12 | Clause Intelligence | 2 | — | implemented | released | packages/agreement-creation | no |
-| 13 | Negotiation | 2 | — | implemented | released | packages/agreement-creation | no |
-| 14 | Approval Workflow | 2 | — | implemented | released | packages/agreement-creation | no |
-| 15 | Digital Execution | 2 | — | implemented | released | packages/agreement-creation | no |
-| 16 | AI Contract Analysis | 2 | — | implemented | released | packages/agreement-intelligence | no |
-| 17 | Contract Risk | 2 | — | implemented | released | packages/agreement-intelligence | no |
-| 18 | Contract Version | 2 | — | implemented | released | packages/agreement-intelligence | no |
-| 19 | Contract Repository | 2 | — | implemented | released | packages/agreement-intelligence | no |
-| 20 | Agreement Intelligence | 2 | — | implemented | released | packages/agreement-intelligence | no |
-| 21 | Performance Blueprint | 3 | — | implemented | released | packages/performance-blueprint | no |
-| 22 | Scope Definition | 3 | — | implemented | released | packages/performance-blueprint | no |
-| 23 | Deliverables | 3 | — | implemented | released | packages/performance-blueprint | no |
-| 24 | Milestone Planning | 3 | — | implemented | released | packages/performance-blueprint | no |
-| 25 | Definition of Done | 3 | — | implemented | released | packages/performance-blueprint | no |
-| 26 | Acceptance Criteria | 3 | — | implemented | released | packages/performance-readiness | no |
-| 27 | Success Metrics | 3 | — | implemented | released | packages/performance-readiness | no |
-| 28 | Dependency Intelligence | 3 | — | implemented | released | packages/performance-readiness | no |
-| 29 | Payment Trigger | 3 | — | implemented | released | packages/performance-readiness | no |
-| 30 | Performance Baseline | 3 | — | implemented | released | packages/performance-readiness | no |
-| 31 | Execution Orchestration | 4 | — | implemented | released | packages/execution-orchestration | no |
-| 32 | Progress Measurement | 4 | — | implemented | released | packages/execution-orchestration | no |
-| 33 | Evidence Management | 4 | — | implemented | released | packages/execution-orchestration | no |
-| 34 | Validation & Acceptance Testing | 4 | — | implemented | released | packages/execution-orchestration | no |
-| 35 | Quality Assurance | 4 | — | implemented | released | packages/execution-orchestration | no |
-| 36 | Inspection & Field Verification | 4 | — | implemented | released | packages/completion-assurance | no |
-| 37 | Issue, Risk & Corrective Action | 4 | — | implemented | released | packages/completion-assurance | no |
-| 38 | Change Control | 4 | — | implemented | released | packages/completion-assurance | no |
-| 39 | Acceptance & Decision | 4 | — | implemented | released | packages/completion-assurance | no |
-| 40 | Completion Certification | 4 | — | implemented | released | packages/completion-assurance | no |
-| 41 | Payment Eligibility | 5 | — | implemented | released | packages/settlement-assurance | no |
-| 42 | Financial Entitlement | 5 | — | implemented | released | packages/settlement-assurance | no |
-| 43 | Invoice & Claim Management | 5 | — | implemented | released | packages/settlement-assurance | no |
-| 44 | Escrow & Funding Assurance | 5 | — | implemented | released | packages/settlement-assurance | no |
-| 45 | Conditional Release Orchestration | 5 | — | implemented | released | packages/settlement-assurance | no |
-| 46 | Financial Approval & Authority | 5 | — | implemented | released | packages/settlement-execution | no |
-| 47 | Payment Execution & Treasury Integration | 5 | — | implemented | released | packages/settlement-execution | no |
-| 48 | Reconciliation & Financial Ledger | 5 | — | implemented | released | packages/settlement-execution | no |
-| 49 | Dispute, Claim & Appeal Resolution | 5 | — | implemented | released | packages/settlement-execution | no |
-| 50 | Final Settlement & Financial Closure | 5 | — | implemented | released | packages/settlement-execution | no |
-| 51 | Execution Assurance Index | 6 | — | implemented | released | packages/enterprise-intelligence | no |
-| 52 | Settlement Assurance Index | 6 | — | implemented | released | packages/enterprise-intelligence | no |
-| 53 | Enterprise KPI | 6 | — | implemented | released | packages/enterprise-intelligence | no |
-| 54 | Executive Dashboard | 6 | — | implemented | released | packages/enterprise-intelligence | no |
-| 55 | Predictive Execution Intelligence | 6 | — | implemented | released | packages/enterprise-intelligence | no |
-| 56 | Financial & Payment Intelligence | 6 | — | implemented | released | packages/enterprise-analytics | no |
-| 57 | Vendor & Customer Performance | 6 | — | implemented | released | packages/enterprise-analytics | no |
-| 58 | Portfolio Analytics | 6 | — | implemented | released | packages/enterprise-analytics | no |
-| 59 | Renewal & Relationship Intelligence | 6 | — | implemented | released | packages/enterprise-analytics | no |
-| 60 | AI Decision Support & Continuous Improvement | 6 | — | implemented | released | packages/enterprise-analytics | no |
+| 11 | Contract Authoring | 2 | — | implemented | implemented | packages/agreement-creation | no |
+| 12 | Clause Intelligence | 2 | — | implemented | implemented | packages/agreement-creation | no |
+| 13 | Negotiation | 2 | — | implemented | implemented | packages/agreement-creation | no |
+| 14 | Approval Workflow | 2 | — | implemented | implemented | packages/agreement-creation | no |
+| 15 | Digital Execution | 2 | — | implemented | implemented | packages/agreement-creation | no |
+| 16 | AI Contract Analysis | 2 | — | implemented | implemented | packages/agreement-intelligence | no |
+| 17 | Contract Risk | 2 | — | implemented | implemented | packages/agreement-intelligence | no |
+| 18 | Contract Version | 2 | — | implemented | implemented | packages/agreement-intelligence | no |
+| 19 | Contract Repository | 2 | — | implemented | implemented | packages/agreement-intelligence | no |
+| 20 | Agreement Intelligence | 2 | — | implemented | implemented | packages/agreement-intelligence | no |
+| 21 | Performance Blueprint | 3 | — | implemented | implemented | packages/performance-blueprint | no |
+| 22 | Scope Definition | 3 | — | implemented | implemented | packages/performance-blueprint | no |
+| 23 | Deliverables | 3 | — | implemented | implemented | packages/performance-blueprint | no |
+| 24 | Milestone Planning | 3 | — | implemented | implemented | packages/performance-blueprint | no |
+| 25 | Definition of Done | 3 | — | implemented | implemented | packages/performance-blueprint | no |
+| 26 | Acceptance Criteria | 3 | — | implemented | implemented | packages/performance-readiness | no |
+| 27 | Success Metrics | 3 | — | implemented | implemented | packages/performance-readiness | no |
+| 28 | Dependency Intelligence | 3 | — | implemented | implemented | packages/performance-readiness | no |
+| 29 | Payment Trigger | 3 | — | implemented | implemented | packages/performance-readiness | no |
+| 30 | Performance Baseline | 3 | — | implemented | implemented | packages/performance-readiness | no |
+| 31 | Execution Orchestration | 4 | — | implemented | implemented | packages/execution-orchestration | no |
+| 32 | Progress Measurement | 4 | — | implemented | implemented | packages/execution-orchestration | no |
+| 33 | Evidence Management | 4 | — | implemented | implemented | packages/execution-orchestration | no |
+| 34 | Validation & Acceptance Testing | 4 | — | implemented | implemented | packages/execution-orchestration | no |
+| 35 | Quality Assurance | 4 | — | implemented | implemented | packages/execution-orchestration | no |
+| 36 | Inspection & Field Verification | 4 | — | implemented | implemented | packages/completion-assurance | no |
+| 37 | Issue, Risk & Corrective Action | 4 | — | implemented | implemented | packages/completion-assurance | no |
+| 38 | Change Control | 4 | — | implemented | implemented | packages/completion-assurance | no |
+| 39 | Acceptance & Decision | 4 | — | implemented | implemented | packages/completion-assurance | no |
+| 40 | Completion Certification | 4 | — | implemented | implemented | packages/completion-assurance | no |
+| 41 | Payment Eligibility | 5 | — | implemented | implemented | packages/settlement-assurance | no |
+| 42 | Financial Entitlement | 5 | — | implemented | implemented | packages/settlement-assurance | no |
+| 43 | Invoice & Claim Management | 5 | — | implemented | implemented | packages/settlement-assurance | no |
+| 44 | Escrow & Funding Assurance | 5 | — | implemented | implemented | packages/settlement-assurance | no |
+| 45 | Conditional Release Orchestration | 5 | — | implemented | implemented | packages/settlement-assurance | no |
+| 46 | Financial Approval & Authority | 5 | — | implemented | implemented | packages/settlement-execution | no |
+| 47 | Payment Execution & Treasury Integration | 5 | — | implemented | implemented | packages/settlement-execution | no |
+| 48 | Reconciliation & Financial Ledger | 5 | — | implemented | implemented | packages/settlement-execution | no |
+| 49 | Dispute, Claim & Appeal Resolution | 5 | — | implemented | implemented | packages/settlement-execution | no |
+| 50 | Final Settlement & Financial Closure | 5 | — | implemented | implemented | packages/settlement-execution | no |
+| 51 | Execution Assurance Index | 6 | — | implemented | implemented | packages/enterprise-intelligence | no |
+| 52 | Settlement Assurance Index | 6 | — | implemented | implemented | packages/enterprise-intelligence | no |
+| 53 | Enterprise KPI | 6 | — | implemented | implemented | packages/enterprise-intelligence | no |
+| 54 | Executive Dashboard | 6 | — | implemented | implemented | packages/enterprise-intelligence | no |
+| 55 | Predictive Execution Intelligence | 6 | — | implemented | implemented | packages/enterprise-intelligence | no |
+| 56 | Financial & Payment Intelligence | 6 | — | implemented | implemented | packages/enterprise-analytics | no |
+| 57 | Vendor & Customer Performance | 6 | — | implemented | implemented | packages/enterprise-analytics | no |
+| 58 | Portfolio Analytics | 6 | — | implemented | implemented | packages/enterprise-analytics | no |
+| 59 | Renewal & Relationship Intelligence | 6 | — | implemented | implemented | packages/enterprise-analytics | no |
+| 60 | AI Decision Support & Continuous Improvement | 6 | — | implemented | implemented | packages/enterprise-analytics | no |
 
 ## Platform capabilities
 
 | Capability | Title | Status | Lifecycle | Probes | Rationale |
 | --- | --- | --- | --- | --- | --- |
-| delivery.auth-runtime-remediation | Approved Supabase project and packaged authentication runtime | implemented | certified | 18/18 | All 18 evidence probes satisfied at HEAD. |
-| delivery.counterparty-onboarding | Agreement-scoped counterparty invitation and onboarding | implemented | certified | 8/8 | All 8 evidence probes satisfied at HEAD. |
-| delivery.release-iconography | Release evidence and semantic iconography harmonization | implemented | certified | 9/9 | All 9 evidence probes satisfied at HEAD. |
-| delivery.repository-harmonization | Harmonized credential tooling, delivery retries and lifecycle workspaces | implemented | certified | 19/19 | All 19 evidence probes satisfied at HEAD. |
-| delivery.unified-product-experience | Unified governed product, conversion and configuration experience | implemented | certified | 12/12 | All 12 evidence probes satisfied at HEAD. |
-| persistence.async-domain-repository-interface | Asynchronous domain repository interface (satisfied by removal) | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
-| persistence.async-repository-interface | Asynchronous repository interface | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
-| persistence.domain-store-durability | Domain store durability for Engines 06-70 | implemented | released | 8/8 | All 8 evidence probes satisfied at HEAD. |
-| persistence.domain-store-environment-gate | Domain store durable-environment gate (satisfied by removal) | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
-| persistence.postgres-repository | PostgreSQL repository implementation | implemented | released | 10/10 | All 10 evidence probes satisfied at HEAD. |
-| persistence.production-runtime-wiring | Production persistence runtime wiring | implemented | released | 10/10 | All 10 evidence probes satisfied at HEAD. |
-| persistence.repository-conformance | TrustPersistence conformance specification | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
-| persistence.rls-certification | Row Level Security certification | implemented | released | 8/8 | All 8 evidence probes satisfied at HEAD. |
-| persistence.schema-ownership-reconciliation | Trust schema ownership reconciliation | implemented | released | 8/8 | All 8 evidence probes satisfied at HEAD. |
+| administration.organization-setup | Audited platform administration and organized organization setup | implemented | certified | 8/8 | All 8 evidence probes satisfied at HEAD. |
+| delivery.auth-runtime-remediation | Approved Supabase project and packaged authentication runtime | implemented | implemented | 18/18 | All 18 evidence probes satisfied at HEAD. |
+| delivery.authentication-environment-convergence | P0 authentication snapshot recovery and hosted environment contract | implemented | implemented | 13/13 | All 13 evidence probes satisfied at HEAD. |
+| delivery.counterparty-onboarding | Agreement-scoped counterparty invitation and onboarding | implemented | implemented | 8/8 | All 8 evidence probes satisfied at HEAD. |
+| delivery.financial-performance-certification | Isolated identity tests and canonical financial control closure | implemented | implemented | 6/6 | All 6 evidence probes satisfied at HEAD. |
+| delivery.migration-integrity-convergence | Immutable applied migration history and canonical authentication return | implemented | implemented | 8/8 | All 8 evidence probes satisfied at HEAD. |
+| delivery.operational-resilience | Workspace operational evidence and isolated encrypted recovery | implemented | implemented | 10/10 | All 10 evidence probes satisfied at HEAD. |
+| delivery.release-iconography | Release evidence and semantic iconography harmonization | implemented | implemented | 9/9 | All 9 evidence probes satisfied at HEAD. |
+| delivery.repository-harmonization | Harmonized credential tooling, delivery retries and lifecycle workspaces | implemented | implemented | 19/19 | All 19 evidence probes satisfied at HEAD. |
+| delivery.unified-product-experience | Unified governed product, conversion and configuration experience | implemented | implemented | 12/12 | All 12 evidence probes satisfied at HEAD. |
+| persistence.async-domain-repository-interface | Asynchronous domain repository interface (satisfied by removal) | implemented | implemented | 5/5 | All 5 evidence probes satisfied at HEAD. |
+| persistence.async-repository-interface | Asynchronous repository interface | implemented | implemented | 5/5 | All 5 evidence probes satisfied at HEAD. |
+| persistence.domain-store-durability | Domain store durability for Engines 06-70 | implemented | implemented | 8/8 | All 8 evidence probes satisfied at HEAD. |
+| persistence.domain-store-environment-gate | Domain store durable-environment gate (satisfied by removal) | implemented | implemented | 5/5 | All 5 evidence probes satisfied at HEAD. |
+| persistence.postgres-repository | PostgreSQL repository implementation | implemented | implemented | 10/10 | All 10 evidence probes satisfied at HEAD. |
+| persistence.production-runtime-wiring | Production persistence runtime wiring | implemented | implemented | 10/10 | All 10 evidence probes satisfied at HEAD. |
+| persistence.repository-conformance | TrustPersistence conformance specification | implemented | implemented | 4/4 | All 4 evidence probes satisfied at HEAD. |
+| persistence.rls-certification | Row Level Security certification | implemented | implemented | 8/8 | All 8 evidence probes satisfied at HEAD. |
+| persistence.schema-ownership-reconciliation | Trust schema ownership reconciliation | implemented | implemented | 8/8 | All 8 evidence probes satisfied at HEAD. |
 | reos.execution-os | Repository Execution Operating System | implemented | released | 7/7 | All 7 evidence probes satisfied at HEAD. |
-| runtime.agent-registration | Agent Runtime registration | implemented | released | 3/3 | All 3 evidence probes satisfied at HEAD. |
-| runtime.migration-directory | Configured migration directory for deployment readiness | implemented | certified | 3/3 | All 3 evidence probes satisfied at HEAD. |
+| runtime.agent-registration | Agent Runtime registration | implemented | implemented | 3/3 | All 3 evidence probes satisfied at HEAD. |
+| runtime.migration-directory | Configured migration directory for deployment readiness | implemented | implemented | 3/3 | All 3 evidence probes satisfied at HEAD. |
+| security.runtime-dependencies | Patched web runtime and verified production dependency audit | partial | implementing | 6/7 | 6 of 7 evidence probes satisfied at HEAD. |
 | settlement.non-custody-guard | Non-custody architectural guard | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
-| trust.grant-administration-api | HTTP surface for workspace founding and role assignment | implemented | released | 6/6 | All 6 evidence probes satisfied at HEAD. |
-| trust.identity-assertions | HMAC identity assertions | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
-| trust.identity-gateway | Production identity gateway | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
-| trust.permission-enforcement | Permission enforcement middleware | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
-| trust.permission-grant-catalogue | Permission grant catalogue and workspace bootstrap | implemented | released | 8/8 | All 8 evidence probes satisfied at HEAD. |
-| trust.route-permission-integration | Route-level permission mapping | implemented | released | 6/6 | All 6 evidence probes satisfied at HEAD. |
-| trust.route-permission-rollout | Route migration to authorized context | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
-| trust.session-assertion-issuance | Identity assertion issuance from an authenticated session | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
-| trust.supabase-authentication | Supabase credential verification before session issuance | implemented | certified | 6/6 | All 6 evidence probes satisfied at HEAD. |
+| trust.grant-administration-api | HTTP surface for workspace founding and role assignment | implemented | implemented | 6/6 | All 6 evidence probes satisfied at HEAD. |
+| trust.identity-assertions | HMAC identity assertions | implemented | implemented | 4/4 | All 4 evidence probes satisfied at HEAD. |
+| trust.identity-gateway | Production identity gateway | implemented | implemented | 4/4 | All 4 evidence probes satisfied at HEAD. |
+| trust.permission-enforcement | Permission enforcement middleware | implemented | implemented | 4/4 | All 4 evidence probes satisfied at HEAD. |
+| trust.permission-grant-catalogue | Permission grant catalogue and workspace bootstrap | implemented | implemented | 8/8 | All 8 evidence probes satisfied at HEAD. |
+| trust.route-permission-integration | Route-level permission mapping | implemented | implemented | 6/6 | All 6 evidence probes satisfied at HEAD. |
+| trust.route-permission-rollout | Route migration to authorized context | implemented | implemented | 4/4 | All 4 evidence probes satisfied at HEAD. |
+| trust.session-assertion-issuance | Identity assertion issuance from an authenticated session | implemented | implemented | 5/5 | All 5 evidence probes satisfied at HEAD. |
+| trust.supabase-authentication | Supabase credential verification before session issuance | implemented | implemented | 6/6 | All 6 evidence probes satisfied at HEAD. |
 
 ## Reconciliation findings
 
@@ -153,15 +160,16 @@ from repository evidence: package presence, test files, and certification wiring
 
 ## Execution backlog
 
-3 open item(s). Highest-priority first.
+4 open item(s). Highest-priority first.
 
 | Capability | Title | Lifecycle | Priority | Executable | Blocked by | Blocks |
 | --- | --- | --- | --- | --- | --- | --- |
+| security.runtime-dependencies | Patched web runtime and verified production dependency audit | implementing | -4 | yes | — | 2 |
 | engine:06 | Engine 06 — Counterparty & Transaction Risk | implementing | 106 | yes | — | 54 |
 | engine:09 | Engine 09 — Notification & Communication | implementing | 109 | yes | — | 51 |
 | engine:10 | Engine 10 — Enterprise Configuration | implementing | 110 | no | engine:09 | 50 |
 
 ## Certification coverage
 
-- Certification scripts: 88
+- Certification scripts: 93
 - Packages without a certification script: packages/agreement-atlas, packages/configuration, packages/database, packages/database-testing, packages/domain, packages/domain-contracts, packages/flow-orchestration, packages/notifications, packages/progressive-trust

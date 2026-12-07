@@ -5,7 +5,7 @@
       "directory": "apps/web",
       "framework": "next",
       "name": "@assurapay/web",
-      "routes": 35,
+      "routes": 39,
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
         "@assurapay/agreement-atlas",
@@ -203,6 +203,12 @@
       "testNamePattern": null
     },
     {
+      "command": "node scripts/auth-test-stack.mjs test",
+      "packageDirectory": null,
+      "script": "certify:browser:isolated",
+      "testNamePattern": null
+    },
+    {
       "command": "vitest run packages/governance-core/src/governance-core.test.ts --testNamePattern=09",
       "packageDirectory": "packages/governance-core",
       "script": "certify:certification",
@@ -267,6 +273,12 @@
       "packageDirectory": "packages/performance-blueprint",
       "script": "certify:deliverables",
       "testNamePattern": "23"
+    },
+    {
+      "command": "node scripts/audit-production.mjs",
+      "packageDirectory": null,
+      "script": "certify:dependency-audit",
+      "testNamePattern": null
     },
     {
       "command": "vitest run packages/performance-readiness/src/performance-readiness.test.ts --testNamePattern=28",
@@ -389,6 +401,12 @@
       "testNamePattern": null
     },
     {
+      "command": "tsx scripts/verify-migration-history.ts",
+      "packageDirectory": null,
+      "script": "certify:migrations",
+      "testNamePattern": null
+    },
+    {
       "command": "vitest run packages/performance-blueprint/src/performance-blueprint.test.ts --testNamePattern=24",
       "packageDirectory": "packages/performance-blueprint",
       "script": "certify:milestone-planning",
@@ -479,6 +497,12 @@
       "testNamePattern": null
     },
     {
+      "command": "node scripts/auth-test-stack.mjs postgres",
+      "packageDirectory": null,
+      "script": "certify:postgres:isolated",
+      "testNamePattern": null
+    },
+    {
       "command": "vitest run packages/enterprise-intelligence/src/enterprise-intelligence.test.ts --testNamePattern=55",
       "packageDirectory": "packages/enterprise-intelligence",
       "script": "certify:predictive-execution",
@@ -501,6 +525,12 @@
       "packageDirectory": "packages/settlement-execution",
       "script": "certify:reconciliation-ledger",
       "testNamePattern": "48"
+    },
+    {
+      "command": "tsx scripts/rehearse-recovery.ts",
+      "packageDirectory": null,
+      "script": "certify:recovery",
+      "testNamePattern": null
     },
     {
       "command": "node scripts/release-certification.ts",
@@ -1182,6 +1212,31 @@
     },
     {
       "category": "operations",
+      "path": "docs/operations/AUTHENTICATION_ENVIRONMENT.md",
+      "title": "Authentication environment convergence"
+    },
+    {
+      "category": "operations",
+      "path": "docs/operations/FINANCIAL_CERTIFICATION.md",
+      "title": "Financial execution and performance assurance certification"
+    },
+    {
+      "category": "operations",
+      "path": "docs/operations/MIGRATION_INTEGRITY.md",
+      "title": "Migration integrity and UAT convergence"
+    },
+    {
+      "category": "operations",
+      "path": "docs/operations/OPERATIONAL_RESILIENCE.md",
+      "title": "Financial closure and operational resilience"
+    },
+    {
+      "category": "operations",
+      "path": "docs/operations/ORGANIZATION_SETUP.md",
+      "title": "Organization Setup and platform administration"
+    },
+    {
+      "category": "operations",
       "path": "docs/operations/SUPABASE_REMEDIATION.md",
       "title": "Supabase provisioning and authentication recovery"
     },
@@ -1364,6 +1419,11 @@
       "category": "security",
       "path": "docs/security/PNPM_POLICY_REPORT.md",
       "title": "pnpm Build-Script Policy Report"
+    },
+    {
+      "category": "security",
+      "path": "docs/security/RUNTIME_DEPENDENCIES.md",
+      "title": "Runtime dependency security and compatibility"
     },
     {
       "category": "security",
@@ -2279,6 +2339,13 @@
       "id": "20261205212703",
       "name": "server_only_data_api_boundary",
       "path": "supabase/migrations/20261205212703_server_only_data_api_boundary.sql"
+    },
+    {
+      "declaresPolicies": 5,
+      "declaresRowLevelSecurity": false,
+      "id": "20261206013816",
+      "name": "financial_release_entitlement_caps",
+      "path": "supabase/migrations/20261206013816_financial_release_entitlement_caps.sql"
     }
   ],
   "packages": [
@@ -2505,7 +2572,7 @@
       "moduleType": null,
       "name": "@assurapay/configuration",
       "sourceFiles": 1,
-      "sourceLines": 469,
+      "sourceLines": 479,
       "testFiles": [
         "packages/configuration/src/configuration.test.ts"
       ],
@@ -2538,7 +2605,7 @@
       "moduleType": null,
       "name": "@assurapay/database",
       "sourceFiles": 22,
-      "sourceLines": 12274,
+      "sourceLines": 12276,
       "testFiles": [
         "packages/database/src/async-conformance.test.ts",
         "packages/database/src/postgres-client.test.ts",
@@ -2578,6 +2645,7 @@
         "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
         "packages/database-testing/src/durability-coverage.test.ts",
         "packages/database-testing/src/engine-identity.test.ts",
+        "packages/database-testing/src/financial-caps.postgres.test.ts",
         "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
         "packages/database-testing/src/flow-trigger.postgres.test.ts",
         "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
@@ -2585,6 +2653,7 @@
         "packages/database-testing/src/migrations.postgres.test.ts",
         "packages/database-testing/src/money-integrality.postgres.test.ts",
         "packages/database-testing/src/notifications.postgres.test.ts",
+        "packages/database-testing/src/platform-administration.postgres.test.ts",
         "packages/database-testing/src/postgres-store.postgres.test.ts",
         "packages/database-testing/src/progressive-trust.postgres.test.ts",
         "packages/database-testing/src/rls-certification.postgres.test.ts",
@@ -2611,7 +2680,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 33
+        "unit": 35
       },
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
@@ -2625,6 +2694,7 @@
         "@assurapay/notifications",
         "@assurapay/organizations",
         "@assurapay/performance-readiness",
+        "@assurapay/permissions",
         "@assurapay/progressive-trust",
         "@assurapay/shared"
       ]
@@ -2668,17 +2738,18 @@
       "moduleType": null,
       "name": "@assurapay/domain-contracts",
       "sourceFiles": 14,
-      "sourceLines": 4150,
+      "sourceLines": 4151,
       "testFiles": [
         "packages/domain-contracts/src/batch-a.test.ts",
-        "packages/domain-contracts/src/batch-c.test.ts"
+        "packages/domain-contracts/src/batch-c.test.ts",
+        "packages/domain-contracts/src/resource-bounds.test.ts"
       ],
       "tests": {
         "e2e": 0,
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 2
+        "unit": 3
       },
       "workspaceDependencies": []
     },
@@ -2875,13 +2946,15 @@
       "moduleType": null,
       "name": "@assurapay/identity",
       "sourceFiles": 6,
-      "sourceLines": 1488,
+      "sourceLines": 1559,
       "testFiles": [
         "packages/identity/src/assertions.test.ts",
         "packages/identity/src/credential-login.test.ts",
+        "packages/identity/src/credential-recovery.test.ts",
         "packages/identity/src/gateway.test.ts",
         "packages/identity/src/identity.test.ts",
         "packages/identity/src/issuance.test.ts",
+        "packages/identity/src/platform-administration-input.test.ts",
         "packages/identity/src/supabase-auth.test.ts",
         "packages/identity/src/verification.test.ts"
       ],
@@ -2890,7 +2963,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 7
+        "unit": 9
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -2941,8 +3014,9 @@
       "moduleType": null,
       "name": "@assurapay/notifications",
       "sourceFiles": 8,
-      "sourceLines": 1368,
+      "sourceLines": 1372,
       "testFiles": [
+        "packages/notifications/src/deferred-resend.test.ts",
         "packages/notifications/src/invitation-delivery.test.ts",
         "packages/notifications/src/marketing-template.test.ts",
         "packages/notifications/src/notification-retry.test.ts",
@@ -2955,7 +3029,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 6
+        "unit": 7
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -3090,26 +3164,29 @@
         "CatalogueError",
         "PermissionEnforcementError",
         "PermissionService",
+        "PlatformAdministrationError",
+        "PlatformAdministrationService",
         "TrustStoreMembershipReader"
       ],
       "externalDependencies": [],
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/permissions",
-      "sourceFiles": 3,
-      "sourceLines": 1168,
+      "sourceFiles": 4,
+      "sourceLines": 1257,
       "testFiles": [
         "packages/permissions/src/catalogue.test.ts",
         "packages/permissions/src/enforcement.test.ts",
         "packages/permissions/src/invitation-permissions.test.ts",
-        "packages/permissions/src/permissions.test.ts"
+        "packages/permissions/src/permissions.test.ts",
+        "packages/permissions/src/platform-administration.test.ts"
       ],
       "tests": {
         "e2e": 0,
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 4
+        "unit": 5
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -3220,7 +3297,7 @@
       "moduleType": null,
       "name": "@assurapay/settlement-assurance",
       "sourceFiles": 1,
-      "sourceLines": 582,
+      "sourceLines": 595,
       "testFiles": [
         "packages/settlement-assurance/src/persisted-contracts-batch-c.test.ts",
         "packages/settlement-assurance/src/persisted-contracts.test.ts",
@@ -3261,8 +3338,9 @@
       "moduleType": null,
       "name": "@assurapay/settlement-execution",
       "sourceFiles": 5,
-      "sourceLines": 1532,
+      "sourceLines": 1614,
       "testFiles": [
+        "packages/settlement-execution/src/financial-closure.test.ts",
         "packages/settlement-execution/src/paystack-webhook.test.ts",
         "packages/settlement-execution/src/paystack.test.ts",
         "packages/settlement-execution/src/performance-assurance-gateway.test.ts",
@@ -3280,7 +3358,7 @@
         "integration": 1,
         "performance": 0,
         "security": 0,
-        "unit": 9
+        "unit": 10
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -3291,15 +3369,17 @@
     {
       "directory": "packages/shared",
       "exportedClasses": [
+        "AuthenticationConfigurationError",
         "SupabaseProjectError"
       ],
       "externalDependencies": [],
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/shared",
-      "sourceFiles": 3,
-      "sourceLines": 634,
+      "sourceFiles": 5,
+      "sourceLines": 679,
       "testFiles": [
+        "packages/shared/src/authentication-config.test.ts",
         "packages/shared/src/supabase-project.test.ts",
         "packages/shared/src/trust.test.ts"
       ],
@@ -3308,7 +3388,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 2
+        "unit": 3
       },
       "workspaceDependencies": []
     },
@@ -3355,8 +3435,9 @@
   "reosVersion": "1.0.0",
   "repository": {
     "git": {
-      "branch": "feat/gap-harmonization",
+      "branch": "feat/financial-performance-certification",
       "branches": [
+        "feat/financial-performance-certification",
         "feat/gap-harmonization",
         "main",
         "origin",
@@ -3384,6 +3465,7 @@
         "origin/feat/engines-61-70-agent-runtime",
         "origin/feat/escrow-agreement-convergence-e2e",
         "origin/feat/f1-batch-e-performance-blueprint",
+        "origin/feat/financial-performance-certification",
         "origin/feat/flow-orchestration-os",
         "origin/feat/flow-os-operations",
         "origin/feat/flow-os-recovery-operator",
@@ -3424,25 +3506,62 @@
       ],
       "clean": false,
       "dirtyFiles": [
-        "apps/web/package.json",
-        "docs/governance/execution-ledger/319a74ed4321-delivery.auth-runtime-remediation.json",
-        "docs/governance/execution-ledger/INDEX.md",
+        ".env.example",
+        "apps/web/app/api/v1/setup/audit/route.ts",
+        "apps/web/app/api/v1/setup/platform/route.ts",
+        "apps/web/app/api/v1/setup/route.ts",
+        "apps/web/app/api/v1/setup/users/route.ts",
+        "apps/web/app/components/access-administration.tsx",
+        "apps/web/app/components/app-navigation.tsx",
+        "apps/web/app/components/bootstrap-console.tsx",
+        "apps/web/app/components/configuration-console.tsx",
+        "apps/web/app/components/organization-setup.module.css",
+        "apps/web/app/components/organization-setup.tsx",
+        "apps/web/app/configuration/page.tsx",
+        "apps/web/app/setup/[section]/page.tsx",
+        "apps/web/app/setup/page.tsx",
+        "apps/web/lib/authentication-return.test.ts",
+        "apps/web/lib/authentication-return.ts",
+        "apps/web/lib/credential-inventory.ts",
+        "apps/web/lib/iconography.ts",
+        "apps/web/lib/persona-workspaces.ts",
+        "apps/web/lib/product-model.ts",
+        "apps/web/lib/protected-page.ts",
+        "apps/web/lib/route-permissions.ts",
+        "apps/web/lib/setup-api.test.ts",
+        "apps/web/lib/setup-api.ts",
+        "apps/web/lib/setup-contract.ts",
+        "docs/DATA_SCHEMA.md",
         "docs/governance/reos/capability-registry.json",
         "docs/governance/reos/generated/CERTIFICATION_REPORT.md",
+        "docs/governance/reos/generated/DEPENDENCY_RESOLUTION.md",
         "docs/governance/reos/generated/EXECUTION_MANIFEST.md",
-        "docs/governance/reos/generated/EXECUTION_REPORT.md",
         "docs/governance/reos/generated/certification.json",
         "docs/governance/reos/generated/dependency-resolution.json",
         "docs/governance/reos/generated/discovery.json",
         "docs/governance/reos/generated/execution-manifest.json",
-        "docs/governance/reos/generated/execution-report.json",
         "docs/governance/reos/generated/forensics.json",
-        "docs/operations/SUPABASE_REMEDIATION.md",
-        "packages/database-testing/src/audit-role.postgres.test.ts",
-        "packages/database/src/postgres-store.ts"
+        "docs/operations/ORGANIZATION_SETUP.md",
+        "e2e/platform-setup.spec.ts",
+        "e2e/setup-return.spec.ts",
+        "e2e/setup.spec.ts",
+        "packages/configuration/src/configuration.test.ts",
+        "packages/configuration/src/index.ts",
+        "packages/database-testing/package.json",
+        "packages/database-testing/src/platform-administration.postgres.test.ts",
+        "packages/identity/src/index.ts",
+        "packages/identity/src/platform-administration-input.test.ts",
+        "packages/permissions/src/index.ts",
+        "packages/permissions/src/platform-administration.test.ts",
+        "packages/permissions/src/platform-administration.ts",
+        "packages/shared/src/identity-contracts.ts",
+        "packages/shared/src/index.ts",
+        "pnpm-lock.yaml",
+        "scripts/provision-platform-admin.test.ts",
+        "scripts/provision-platform-admin.ts"
       ],
-      "head": "319a74ed4321107fb26d18e465f7c72550665ff8",
-      "headShort": "319a74e",
+      "head": "2d685825f0cad66b532bf9b070a7877f249a7b09",
+      "headShort": "2d68582",
       "reflogAvailable": true,
       "remotes": [
         "origin"
@@ -3450,7 +3569,7 @@
       "tags": [
         "rc-engine-60"
       ],
-      "upstream": "origin/feat/gap-harmonization"
+      "upstream": "origin/feat/financial-performance-certification"
     },
     "name": "assurapay",
     "packageManager": "pnpm@11.3.0",
@@ -3587,9 +3706,27 @@
         ]
       },
       {
+        "compositionRoot": "apps/web/lib/operational-reads.test.ts",
+        "registeredEngines": [
+          "PermissionService"
+        ]
+      },
+      {
         "compositionRoot": "apps/web/lib/provider-operations.ts",
         "registeredEngines": [
           "RefundPolicyService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/setup-api.test.ts",
+        "registeredEngines": [
+          "PermissionService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/setup-api.ts",
+        "registeredEngines": [
+          "PlatformAdministrationService"
         ]
       },
       {
@@ -3690,22 +3827,24 @@
       "integration": 15,
       "performance": 2,
       "security": 3,
-      "unit": 123
+      "unit": 132
     },
-    "files": 158
+    "files": 167
   },
   "totals": {
     "applications": 1,
-    "documents": 164,
+    "documents": 170,
     "engines": 60,
-    "migrations": 58,
+    "migrations": 59,
     "packages": 31,
-    "testFiles": 158
+    "testFiles": 167
   },
   "workflows": [
     {
       "jobs": [
+        "browser",
         "postgres",
+        "recovery",
         "verify"
       ],
       "name": "AssuraPay CI",
