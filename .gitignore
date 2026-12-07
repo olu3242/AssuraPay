@@ -28,3 +28,5 @@ apps/web/apps/
 /artifacts/release-certification/
 
 .vercel
+# Task-runner cache and environment-hash summaries are generated locally.
+.turbo/

@@ -221,6 +221,14 @@
           "satisfied": true
         },
         {
+          "kind": "path",
+          "matches": [
+            "turbo.json"
+          ],
+          "query": "turbo.json",
+          "satisfied": true
+        },
+        {
           "kind": "symbol",
           "matches": [
             "apps/web/app/api/health/authentication/route.ts",
@@ -275,13 +283,21 @@
           ],
           "query": "apps/web/lib/authentication-readiness.test.ts",
           "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/turbo-environment.test.ts"
+          ],
+          "query": "scripts/turbo-environment.test.ts",
+          "satisfied": true
         }
       ],
-      "rationale": "All 11 evidence probes satisfied at HEAD.",
-      "satisfiedProbes": 11,
+      "rationale": "All 13 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 13,
       "status": "implemented",
       "title": "P0 authentication snapshot recovery and hosted environment contract",
-      "totalProbes": 11
+      "totalProbes": 13
     },
     {
       "git": {
@@ -3088,7 +3104,7 @@
       "totalProbes": 6
     }
   ],
-  "head": "13f64af84382ccfd307e360c257295fabb696e90",
+  "head": "1ac864a84a1fe70a40684358c4a837dee101a4b5",
   "reosVersion": "1.0.0",
   "stage": "forensics",
   "summary": {

@@ -7,16 +7,16 @@
 | Field | Value |
 | --- | --- |
 | Branch | feat/financial-performance-certification |
-| HEAD | 13f64af84382ccfd307e360c257295fabb696e90 |
+| HEAD | 1ac864a84a1fe70a40684358c4a837dee101a4b5 |
 | Worktree clean | no |
-| Uncommitted files | 41 |
-| Generated at | 2026-12-07T01:47:47.098Z |
+| Uncommitted files | 15 |
+| Generated at | 2026-12-07T02:06:24.130Z |
 
 ## Capability implemented
 
-`delivery.authentication-environment-convergence` — lifecycle **certified**
+`delivery.authentication-environment-convergence` — lifecycle **implemented**
 
-## Files modified (522)
+## Files modified (525)
 
 - `.env.example`
 - `.gitattributes`
@@ -349,6 +349,7 @@
 - `docs/evidence/unified-product/public-build-audit.json`
 - `docs/finance/MONETARY_INVARIANTS.md`
 - `docs/governance/execution-ledger/13f64af84382-delivery.authentication-environment-convergence.json`
+- `docs/governance/execution-ledger/1ac864a84a1f-delivery.authentication-environment-convergence.json`
 - `docs/governance/execution-ledger/1ef37f36afd2-runtime.migration-directory.json`
 - `docs/governance/execution-ledger/1ef37f36afd2-trust.supabase-authentication.json`
 - `docs/governance/execution-ledger/319a74ed4321-delivery.auth-runtime-remediation.json`
@@ -529,6 +530,7 @@
 - `scripts/run-migrations.js`
 - `scripts/run-migrations.test.ts`
 - `scripts/run-migrations.ts`
+- `scripts/turbo-environment.test.ts`
 - `scripts/validate-hosted-environment.test.ts`
 - `scripts/validate-hosted-environment.ts`
 - `scripts/verify-runtime-package.mjs`
@@ -538,6 +540,7 @@
 - `supabase/migrations/20261205212703_server_only_data_api_boundary.sql`
 - `supabase/migrations/20261206013816_financial_release_entitlement_caps.sql`
 - `tsconfig.json`
+- `turbo.json`
 - `vitest.config.ts`
 - `vitest.postgres.config.ts`
 
@@ -548,7 +551,7 @@
 | architecture | pass | 334 | 0 | 0 |
 | dependencies | pass | 32 | 0 | 2 |
 | security | pass | 516 | 0 | 0 |
-| execution-contract | pass | 496 | 0 | 1 |
+| execution-contract | pass | 499 | 0 | 1 |
 
 ### Findings
 
@@ -581,8 +584,8 @@ No newly introduced violations.
 
 ## Ledger
 
-Recorded as `13f64af84382-delivery.authentication-environment-convergence` in `docs/governance/execution-ledger/`.
+Recorded as `1ac864a84a1f-delivery.authentication-environment-convergence` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`13f64af84382ccfd307e360c257295fabb696e90`
+`1ac864a84a1fe70a40684358c4a837dee101a4b5`

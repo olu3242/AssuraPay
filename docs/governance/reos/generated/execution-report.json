@@ -1,12 +1,12 @@
 {
   "capability": "delivery.authentication-environment-convergence",
-  "capabilityLifecycle": "certified",
+  "capabilityLifecycle": "implemented",
   "certification": {
     "available": true,
     "failedSteps": [],
     "passed": true
   },
-  "commit": "13f64af84382ccfd307e360c257295fabb696e90",
+  "commit": "1ac864a84a1fe70a40684358c4a837dee101a4b5",
   "filesModified": [
     ".env.example",
     ".gitattributes",
@@ -339,6 +339,7 @@
     "docs/evidence/unified-product/public-build-audit.json",
     "docs/finance/MONETARY_INVARIANTS.md",
     "docs/governance/execution-ledger/13f64af84382-delivery.authentication-environment-convergence.json",
+    "docs/governance/execution-ledger/1ac864a84a1f-delivery.authentication-environment-convergence.json",
     "docs/governance/execution-ledger/1ef37f36afd2-runtime.migration-directory.json",
     "docs/governance/execution-ledger/1ef37f36afd2-trust.supabase-authentication.json",
     "docs/governance/execution-ledger/319a74ed4321-delivery.auth-runtime-remediation.json",
@@ -519,6 +520,7 @@
     "scripts/run-migrations.js",
     "scripts/run-migrations.test.ts",
     "scripts/run-migrations.ts",
+    "scripts/turbo-environment.test.ts",
     "scripts/validate-hosted-environment.test.ts",
     "scripts/validate-hosted-environment.ts",
     "scripts/verify-runtime-package.mjs",
@@ -528,10 +530,11 @@
     "supabase/migrations/20261205212703_server_only_data_api_boundary.sql",
     "supabase/migrations/20261206013816_financial_release_entitlement_caps.sql",
     "tsconfig.json",
+    "turbo.json",
     "vitest.config.ts",
     "vitest.postgres.config.ts"
   ],
-  "generatedAt": "2026-12-07T01:47:47.098Z",
+  "generatedAt": "2026-12-07T02:06:24.130Z",
   "governance": {
     "baselined": 15,
     "findings": [
@@ -691,7 +694,7 @@
     "phase": 2,
     "resolved": []
   },
-  "ledgerEntryId": "13f64af84382-delivery.authentication-environment-convergence",
+  "ledgerEntryId": "1ac864a84a1f-delivery.authentication-environment-convergence",
   "recommendedNextCapability": {
     "blockedBy": [],
     "blocks": [
@@ -959,27 +962,9 @@
     "clean": false,
     "dirtyFiles": [
       ".github/workflows/ci.yml",
-      "apps/web/app/api/health/authentication/route.ts",
-      "apps/web/app/api/health/ready/route.ts",
-      "apps/web/app/api/v1/auth/login/route.ts",
-      "apps/web/app/api/v1/auth/register/route.ts",
-      "apps/web/app/components/bootstrap-console.tsx",
-      "apps/web/lib/authentication-readiness.test.ts",
-      "apps/web/lib/authentication-routes.test.ts",
-      "apps/web/lib/credential-recovery.ts",
-      "apps/web/lib/integration-readiness.test.ts",
-      "apps/web/lib/integration-readiness.ts",
-      "apps/web/lib/route-coverage.test.ts",
-      "apps/web/lib/route-permissions.test.ts",
-      "apps/web/lib/route-permissions.ts",
-      "apps/web/lib/service-errors.test.ts",
-      "apps/web/lib/service-errors.ts",
-      "apps/web/lib/trust-app.ts",
-      "apps/web/package.json",
-      "config/uat-environment.json",
+      ".gitignore",
       "docs/governance/reos/capability-registry.json",
       "docs/governance/reos/generated/CERTIFICATION_REPORT.md",
-      "docs/governance/reos/generated/DEPENDENCY_RESOLUTION.md",
       "docs/governance/reos/generated/EXECUTION_MANIFEST.md",
       "docs/governance/reos/generated/certification.json",
       "docs/governance/reos/generated/dependency-resolution.json",
@@ -987,20 +972,12 @@
       "docs/governance/reos/generated/execution-manifest.json",
       "docs/governance/reos/generated/forensics.json",
       "docs/operations/AUTHENTICATION_ENVIRONMENT.md",
-      "docs/operations/FINANCIAL_CERTIFICATION.md",
-      "docs/operations/OPERATIONAL_RESILIENCE.md",
-      "docs/security/RUNTIME_DEPENDENCIES.md",
-      "packages/identity/src/supabase-auth.ts",
-      "packages/shared/src/authentication-config.test.ts",
-      "packages/shared/src/authentication-config.ts",
-      "packages/shared/src/index.ts",
-      "scripts/reviewed-management-migration-rehearsal.ts",
-      "scripts/reviewed-management-migration.test.ts",
-      "scripts/reviewed-management-migration.ts",
-      "scripts/validate-hosted-environment.test.ts",
-      "scripts/validate-hosted-environment.ts"
+      "package.json",
+      "pnpm-lock.yaml",
+      "scripts/turbo-environment.test.ts",
+      "turbo.json"
     ],
-    "head": "13f64af84382ccfd307e360c257295fabb696e90"
+    "head": "1ac864a84a1fe70a40684358c4a837dee101a4b5"
   },
   "stage": "report",
   "validation": [
@@ -1036,7 +1013,7 @@
       "validator": "security"
     },
     {
-      "checked": 496,
+      "checked": 499,
       "findings": [
         {
           "location": "packages/parties/src",

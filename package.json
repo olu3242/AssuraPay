@@ -12,7 +12,7 @@
   ],
   "scripts": {
     "dev": "npm --workspace apps/web run dev",
-    "build": "npm --workspace apps/web run build",
+    "build": "turbo run build --filter={apps/web}...",
     "start": "npm --workspace apps/web run start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
@@ -150,6 +150,7 @@
     "prettier": "^3.3.3",
     "tailwindcss": "^3.4.19",
     "tsx": "4.23.15",
+    "turbo": "2.11.10",
     "typescript": "^5.5.4",
     "vitest": "^2.1.4"
   },

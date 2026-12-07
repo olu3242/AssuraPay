@@ -753,9 +753,9 @@
       "priority": -5,
       "dependsOn": ["security.runtime-dependencies"],
       "evidence": {
-        "paths": ["scripts/validate-hosted-environment.ts", "packages/shared/src/authentication-config.ts", "apps/web/app/api/health/authentication/route.ts", "docs/operations/AUTHENTICATION_ENVIRONMENT.md", "config/uat-environment.json"],
+        "paths": ["scripts/validate-hosted-environment.ts", "packages/shared/src/authentication-config.ts", "apps/web/app/api/health/authentication/route.ts", "docs/operations/AUTHENTICATION_ENVIRONMENT.md", "config/uat-environment.json", "turbo.json"],
         "symbols": ["loadSupabaseAuthenticationConfig", "authenticationReadiness", "coreReadiness"],
-        "tests": ["scripts/validate-hosted-environment.test.ts", "packages/shared/src/authentication-config.test.ts", "apps/web/lib/authentication-readiness.test.ts"]
+        "tests": ["scripts/validate-hosted-environment.test.ts", "packages/shared/src/authentication-config.test.ts", "apps/web/lib/authentication-readiness.test.ts", "scripts/turbo-environment.test.ts"]
       },
       "certify": "certify",
       "requiresLiveInfrastructure": false,

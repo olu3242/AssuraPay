@@ -79,6 +79,7 @@ jobs:
             artifacts/release-certification/provenance.json
             artifacts/release-certification/dependency-audit.json
             artifacts/release-certification/environment-contract.json
+            artifacts/release-certification/turbo-environment.json
           retention-days: 14
 
   # Durability is a separate job because it needs a database, and because it must
