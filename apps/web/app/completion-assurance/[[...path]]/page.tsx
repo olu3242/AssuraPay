@@ -1,3 +1,4 @@
+import { OverviewCascade } from '../../components/overview-cascade';
 import { PageIntro } from '../../components/page-intro';
 
 /**
@@ -26,14 +27,7 @@ export default function CompletionPage() {
       <PageIntro category="Completion" title="Review and certify completion">
         A completion certificate is out of reach until inspection has passed, every blocking issue is resolved and an acceptance decision is on record.
       </PageIntro>
-      <section className="grid">
-        {SECTIONS.map((section) => (
-          <article className="card" key={section.title}>
-            <h2>{section.title}</h2>
-            <p>{section.detail}</p>
-          </article>
-        ))}
-      </section>
+      <OverviewCascade sections={SECTIONS} />
     </main>
   );
 }

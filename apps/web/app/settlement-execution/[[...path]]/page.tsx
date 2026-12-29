@@ -1,3 +1,4 @@
+import { OverviewCascade } from '../../components/overview-cascade';
 import { PageIntro } from '../../components/page-intro';
 
 /**
@@ -26,14 +27,7 @@ export default function PaymentsPage() {
       <PageIntro category="Payments" title="Release and reconciliation">
         A payment instruction only ever reflects what the licensed financial provider reports. No payment is submitted without two independent approvals.
       </PageIntro>
-      <section className="grid">
-        {SECTIONS.map((section) => (
-          <article className="card" key={section.title}>
-            <h2>{section.title}</h2>
-            <p>{section.detail}</p>
-          </article>
-        ))}
-      </section>
+      <OverviewCascade sections={SECTIONS} />
     </main>
   );
 }

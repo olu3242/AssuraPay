@@ -1,3 +1,4 @@
+import { OverviewCascade } from '../../components/overview-cascade';
 import { PageIntro } from '../../components/page-intro';
 
 /**
@@ -26,14 +27,7 @@ export default function PortfolioPage() {
       <PageIntro category="Portfolio" title="Portfolio insights">
         Every model behind these figures is registered and monitored. A recommendation is never acted on by itself — it waits for a person to decide.
       </PageIntro>
-      <section className="grid">
-        {SECTIONS.map((section) => (
-          <article className="card" key={section.title}>
-            <h2>{section.title}</h2>
-            <p>{section.detail}</p>
-          </article>
-        ))}
-      </section>
+      <OverviewCascade sections={SECTIONS} />
     </main>
   );
 }

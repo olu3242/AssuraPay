@@ -73,6 +73,7 @@ export function AppNavigation() {
   const [switching, setSwitching] = useState(false);
   const [sectionsOpen, setSectionsOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
   const load = useCallback(async () => {
     const response = await fetch('/api/v1/auth/session', { cache: 'no-store' });
@@ -110,6 +111,16 @@ export function AppNavigation() {
     // Re-read on navigation: activating a workspace on `/start` must be reflected here without a
     // reload, and the session is the only thing that knows it changed.
   }, [load, pathname]);
+
+  useEffect(() => {
+    if (!sectionsOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node))
+        setSectionsOpen(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [sectionsOpen]);
 
   const activeWorkspaceId = session?.activeWorkspaceId ?? session?.workspaceId;
   const currentSection = activeSection(pathname);
@@ -155,8 +166,13 @@ export function AppNavigation() {
 
   return (
     <header
+      ref={headerRef}
       className="app-navigation"
       data-testid="app-navigation"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setSectionsOpen(false);
+      }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && sectionsOpen) {
           setSectionsOpen(false);
@@ -218,6 +234,7 @@ export function AppNavigation() {
         onClick={() => setSectionsOpen((open) => !open)}
       >
         <span>
+          <small>Navigate</small>
           {SECTIONS.find((section) => section.href === currentSection)?.label ??
             'Application sections'}
         </span>
@@ -227,6 +244,7 @@ export function AppNavigation() {
         id="application-sections"
         aria-label="Application"
         data-expanded={sectionsOpen}
+        hidden={!sectionsOpen}
       >
         {SECTIONS.map((section) => {
           const Icon = sectionIcons[section.href];

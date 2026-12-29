@@ -1,3 +1,4 @@
+import { OverviewCascade } from '../../components/overview-cascade';
 import { PageIntro } from '../../components/page-intro';
 
 /**
@@ -26,14 +27,7 @@ export default function DeliveryPlanPage() {
       <PageIntro category="Delivery plan" title="Plan the delivery">
         An accepted reading of the agreement becomes a plan once its scope, deliverables, milestones and completion rules are confirmed.
       </PageIntro>
-      <section className="grid">
-        {SECTIONS.map((section) => (
-          <article className="card" key={section.title}>
-            <h2>{section.title}</h2>
-            <p>{section.detail}</p>
-          </article>
-        ))}
-      </section>
+      <OverviewCascade sections={SECTIONS} />
     </main>
   );
 }

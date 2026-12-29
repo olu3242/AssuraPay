@@ -2158,3 +2158,153 @@
   #assurapay-landing .ap-hero-description { font-size: 17px; }
   #assurapay-landing .ap-section { padding-block: 45px; }
 }
+
+/* Read the story in stages, not as a wall of panels. Photographs keep their native
+   aspect ratio and are never covered by product overlays. */
+#assurapay-landing .ap-hero-visual { padding: 0; }
+#assurapay-landing .ap-hero-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  border-radius: 18px;
+}
+#assurapay-landing .ap-delivery-preview {
+  position: static;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 0;
+  border-radius: var(--ap-radius);
+  box-shadow: none;
+}
+#assurapay-landing .ap-delivery-preview summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 52px;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--ap-text);
+}
+#assurapay-landing .ap-delivery-preview summary::-webkit-details-marker { display: none; }
+#assurapay-landing .ap-delivery-preview summary > span { font-weight: 650; flex: 1; }
+#assurapay-landing .ap-delivery-preview[open] summary > svg { transform: rotate(180deg); }
+#assurapay-landing .ap-delivery-preview-body { padding: 0 16px 16px; border-top: 1px solid var(--ap-line); }
+#assurapay-landing .ap-outcome-slide { align-items: center; min-height: 0; }
+#assurapay-landing .ap-outcome-slide > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+}
+#assurapay-landing .ap-outcome-controls { padding: 8px; }
+#assurapay-landing .ap-nav-disclosure { position: relative; }
+#assurapay-landing .ap-nav-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--ap-text);
+  background: transparent;
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-radius-sm);
+  font-weight: 600;
+  font-size: 14px;
+}
+#assurapay-landing .ap-nav-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+#assurapay-landing .ap-nav-dropdown {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 10px);
+  left: 0;
+  display: grid;
+  min-width: 190px;
+  padding: 6px;
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-radius);
+  box-shadow: var(--ap-shadow-raised);
+}
+#assurapay-landing .ap-nav-dropdown[hidden], #assurapay-landing .ap-cascade-panel[hidden] { display: none; }
+#assurapay-landing .ap-nav-dropdown a { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: var(--ap-radius-sm); color: var(--ap-text); }
+#assurapay-landing .ap-nav-dropdown a:hover { background: var(--ap-light-blue); }
+#assurapay-landing .ap-mobile-nav { gap: 0; }
+#assurapay-landing .ap-mobile-nav a { padding: 12px 0; min-height: 44px; border-bottom: 1px solid var(--ap-line); }
+#assurapay-landing .ap-cascade {
+  overflow: hidden;
+  border: 1px solid var(--ap-line);
+  background: var(--ap-surface);
+  border-radius: var(--ap-radius);
+}
+#assurapay-landing .ap-cascade-item + .ap-cascade-item { border-top: 1px solid var(--ap-line); }
+#assurapay-landing .ap-cascade h3 { margin: 0; font-size: 18px; }
+#assurapay-landing .ap-cascade h3 button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  width: 100%;
+  text-align: start;
+  padding: 14px clamp(16px, 3vw, 28px);
+  background: var(--ap-surface);
+  border: 0;
+  font: inherit;
+  font-weight: 650;
+  color: var(--ap-text);
+}
+#assurapay-landing .ap-cascade h3 button:hover,
+#assurapay-landing .ap-cascade h3 button[aria-expanded='true'] { background: var(--ap-soft); }
+#assurapay-landing .ap-cascade h3 button[aria-expanded='true'] > svg { transform: rotate(180deg); }
+#assurapay-landing .ap-cascade-number { color: var(--ap-primary); font-size: 13px; font-variant-numeric: tabular-nums; }
+#assurapay-landing .ap-cascade-panel { padding: clamp(16px, 3vw, 28px); color: var(--ap-muted); }
+#assurapay-landing .ap-cascade-item[data-open='true'] .ap-cascade-panel { animation: ap-cascade-in 180ms ease-out; }
+@keyframes ap-cascade-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+#assurapay-landing .ap-story-stage { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 40px); align-items: center; }
+#assurapay-landing .ap-story-stage img { width: 100%; height: auto; display: block; object-fit: contain; aspect-ratio: 3 / 2; border-radius: var(--ap-radius-sm); }
+#assurapay-landing .ap-story-stage p { font-size: clamp(16px, 2vw, 21px); line-height: 1.65; }
+#assurapay-landing .ap-template-select {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--ap-muted);
+}
+#assurapay-landing .ap-template-select select {
+  max-width: 100%;
+  min-height: 44px;
+  background: var(--ap-surface);
+  color: var(--ap-text);
+  font: inherit;
+  padding: 8px 12px;
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-radius-sm);
+}
+@media (max-width: 800px) {
+  #assurapay-landing .ap-story-stage { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #assurapay-landing .ap-cascade-item[data-open='true'] .ap-cascade-panel { animation: none; }
+}
+
+/* Keep copy and section controls on separate reading rows on narrow screens. */
+@media (min-width: 1000px) {
+  #assurapay-landing .ap-hero h1 { font-size: clamp(48px, 4.7vw, 68px); }
+}
+@media (max-width: 800px) {
+  #assurapay-landing .ap-section-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  #assurapay-landing .ap-section-heading > p {
+    margin-block: 0;
+    max-width: 100%;
+  }
+}

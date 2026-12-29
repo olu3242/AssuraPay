@@ -171,3 +171,63 @@ test('desktop layout and primary destinations render', async ({ page }) => {
     fullPage: true,
   });
 });
+
+test('clear photographs, cascading stages and desktop navigation preserve optional detail', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const hero = page.locator('.ap-hero-photo');
+  const delivery = page.locator('.ap-delivery-preview');
+  const heroSize = await hero.boundingBox();
+  const disclosureSize = await delivery.boundingBox();
+  expect(heroSize!.width / heroSize!.height).toBeCloseTo(1.5, 1);
+  expect(disclosureSize!.y).toBeGreaterThanOrEqual(
+    heroSize!.y + heroSize!.height,
+  );
+  await expect(delivery.locator('summary')).toContainText('Sample data');
+  await expect(delivery.locator('.ap-delivery-preview-body')).toBeHidden();
+  await delivery.locator('summary').click();
+  await expect(
+    delivery.getByText('Payment awaits authorization'),
+  ).toBeVisible();
+  await delivery.locator('summary').click();
+  const explore = page.getByRole('button', { name: 'Explore', exact: true });
+  await explore.click();
+  await expect(page.locator('#ap-explore-menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(explore).toBeFocused();
+  await expect(page.locator('#ap-explore-menu')).toBeHidden();
+  await explore.click();
+  await page
+    .locator('#ap-explore-menu')
+    .getByRole('link', { name: 'Industries' })
+    .click();
+  await expect(page).toHaveURL(/#industries$/);
+  await expect(page.locator('#ap-explore-menu')).toBeHidden();
+  const process = page.locator('#how-it-works');
+  const buttons = process.locator('.ap-cascade h3 button');
+  await expect(buttons).toHaveCount(3);
+  await buttons.nth(1).click();
+  await expect(buttons.nth(0)).toHaveAttribute('aria-expanded', 'false');
+  await expect(buttons.nth(1)).toHaveAttribute('aria-expanded', 'true');
+  await expect(process.locator('.ap-cascade-panel:visible')).toContainText(
+    'acceptance conditions',
+  );
+  await buttons.nth(1).click();
+  await expect(process.locator('.ap-cascade-panel:visible')).toHaveCount(0);
+  const template = page.getByLabel('Choose a template', { exact: true });
+  await template.selectOption('3');
+  await expect(page.locator('#use-cases h3')).toHaveText(
+    'Cross-Border Procurement',
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const mobileHero = await hero.boundingBox();
+  const mobileReview = await delivery.boundingBox();
+  expect(mobileReview!.y).toBeGreaterThanOrEqual(
+    mobileHero!.y + mobileHero!.height,
+  );
+  expect(mobileHero!.width / mobileHero!.height).toBeCloseTo(1.5, 1);
+  await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
+});

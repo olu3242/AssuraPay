@@ -1,3 +1,4 @@
+import { OverviewCascade } from '../../components/overview-cascade';
 import { PageIntro } from '../../components/page-intro';
 
 /**
@@ -26,14 +27,7 @@ export default function PaymentEligibilityPage() {
       <PageIntro category="Payment eligibility" title="Payment eligibility and assurance">
         AssuraPay never holds funds. Money sits with a licensed financial provider; this records whether the conditions for releasing it have been met.
       </PageIntro>
-      <section className="grid">
-        {SECTIONS.map((section) => (
-          <article className="card" key={section.title}>
-            <h2>{section.title}</h2>
-            <p>{section.detail}</p>
-          </article>
-        ))}
-      </section>
+      <OverviewCascade sections={SECTIONS} />
     </main>
   );
 }

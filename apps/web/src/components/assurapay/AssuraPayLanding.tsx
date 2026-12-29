@@ -1,7 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useTheme } from '../../../app/components/theme';
 import {
@@ -9,7 +15,6 @@ import {
   X,
   Sun,
   Moon,
-  Check,
   ShieldCheck,
   FileText,
   Sparkles,
@@ -17,9 +22,7 @@ import {
   LockKeyhole,
   CheckCircle2,
   ChevronDown,
-  UploadCloud,
   Building2,
-  CircleCheck,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
@@ -160,6 +163,55 @@ function CustomerOutcomes() {
   );
 }
 
+/** Only one optional stage occupies the canvas at a time; all stages remain reachable. */
+function Cascade({
+  id,
+  items,
+}: {
+  id: string;
+  items: { title: string; content: ReactNode }[];
+}) {
+  const [active, setActive] = useState<number | null>(0);
+  return (
+    <div className="ap-cascade">
+      {items.map((item, index) => (
+        <div
+          className="ap-cascade-item"
+          key={item.title}
+          data-open={active === index}
+        >
+          <h3>
+            <button
+              type="button"
+              id={`${id}-trigger-${index}`}
+              aria-expanded={active === index}
+              aria-controls={`${id}-panel-${index}`}
+              onClick={() =>
+                setActive((value) => (value === index ? null : index))
+              }
+            >
+              <span className="ap-cascade-number">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span>{item.title}</span>
+              <ChevronDown size={20} aria-hidden="true" />
+            </button>
+          </h3>
+          <div
+            id={`${id}-panel-${index}`}
+            className="ap-cascade-panel"
+            role="region"
+            aria-labelledby={`${id}-trigger-${index}`}
+            hidden={active !== index}
+          >
+            {item.content}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function PurchaseStory() {
   const steps = [
     {
@@ -192,31 +244,31 @@ function PurchaseStory() {
     >
       <div className="ap-section-heading">
         <div>
-          <span className="ap-eyebrow">Everyday commercial assurance</span>
-          <h2 id="purchase-title">From the tool counter to the job site.</h2>
+          <h2 id="purchase-title">From purchase to payment.</h2>
         </div>
         <p>
           Follow a purchase from agreed terms to delivery evidence and an
           accountable settlement decision.
         </p>
       </div>
-      <div className="ap-story-grid">
-        {steps.map((step) => (
-          <article className="ap-story-card" key={step.title}>
-            <img
-              src={step.image}
-              alt={step.alt}
-              width={1536}
-              height={1024}
-              loading="lazy"
-            />
-            <div>
-              <h3>{step.title}</h3>
+      <Cascade
+        id="purchase-stage"
+        items={steps.map((step) => ({
+          title: step.title,
+          content: (
+            <div className="ap-story-stage">
+              <img
+                src={step.image}
+                alt={step.alt}
+                width={1536}
+                height={1024}
+                loading="lazy"
+              />
               <p>{step.detail}</p>
             </div>
-          </article>
-        ))}
-      </div>
+          ),
+        }))}
+      />
       <p className="ap-story-note">
         Illustrative scenes, not real customers or live transactions.
       </p>
@@ -438,6 +490,10 @@ function Governance() {
 
 export default function AssuraPayLanding() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [desktopOpen, setDesktopOpen] = useState(false);
+  const desktopMenu = useRef<HTMLElement>(null);
+  const desktopButton = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [text, setText] = useState(templateText(templates[0]));
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -461,6 +517,16 @@ export default function AssuraPayLanding() {
     window.addEventListener('scroll', scroll, { passive: true });
     return () => window.removeEventListener('scroll', scroll);
   }, []);
+  useEffect(() => {
+    if (!desktopOpen && !menuOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setMenuOpen(false);
+      if (!desktopMenu.current?.contains(event.target as Node))
+        setDesktopOpen(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [desktopOpen, menuOpen]);
   function useTemplate(template: Template) {
     setText(templateText(template));
     document.getElementById('product')?.scrollIntoView({
@@ -477,9 +543,13 @@ export default function AssuraPayLanding() {
           Skip to content
         </a>
         <header
+          ref={header}
           className={`site ap-header ${scrolled ? 'ap-header-scrolled' : ''}`}
           onKeyDown={(event) => {
-            if (event.key === 'Escape' && menuOpen) {
+            if (event.key === 'Escape' && desktopOpen) {
+              setDesktopOpen(false);
+              desktopButton.current?.focus();
+            } else if (event.key === 'Escape' && menuOpen) {
               setMenuOpen(false);
               menuButton.current?.focus();
             }
@@ -498,12 +568,45 @@ export default function AssuraPayLanding() {
                 Assura<span>Pay</span>
               </span>
             </Link>
-            <nav className="ap-desktop-nav" aria-label="Main navigation">
-              {navigation.map(([label, href]) => (
-                <a key={href} href={href}>
-                  {label}
-                </a>
-              ))}
+            <nav
+              ref={desktopMenu}
+              className="ap-desktop-nav"
+              aria-label="Main navigation"
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget))
+                  setDesktopOpen(false);
+              }}
+            >
+              <a href="#how-it-works">How it works</a>
+              <div className="ap-nav-disclosure">
+                <button
+                  ref={desktopButton}
+                  type="button"
+                  className="ap-nav-trigger"
+                  aria-expanded={desktopOpen}
+                  aria-controls="ap-explore-menu"
+                  onClick={() => setDesktopOpen((value) => !value)}
+                >
+                  Explore <ChevronDown size={16} aria-hidden="true" />
+                </button>
+                <div
+                  id="ap-explore-menu"
+                  className="ap-nav-dropdown"
+                  hidden={!desktopOpen}
+                >
+                  {navigation
+                    .filter(([, href]) => href !== '#how-it-works')
+                    .map(([label, href]) => (
+                      <a
+                        key={href}
+                        href={href}
+                        onClick={() => setDesktopOpen(false)}
+                      >
+                        {label}
+                      </a>
+                    ))}
+                </div>
+              </div>
             </nav>
             <div className="ap-header-actions">
               <button
@@ -589,36 +692,34 @@ export default function AssuraPayLanding() {
                   height={1024}
                   fetchPriority="high"
                 />
-                <div
-                  className="ap-delivery-preview"
-                  aria-label="Illustrative delivery review"
-                >
-                  <div className="ap-delivery-preview-top">
-                    <span>
-                      <i /> Delivery review
-                    </span>
+                <details className="ap-delivery-preview">
+                  <summary className="ap-delivery-preview-top">
+                    <span>Delivery review</span>
                     <small>Sample data</small>
+                    <ChevronDown size={18} aria-hidden="true" />
+                  </summary>
+                  <div className="ap-delivery-preview-body">
+                    <h2>Contractor tool order</h2>
+                    <ul>
+                      <li>
+                        <FileText size={18} aria-hidden="true" />
+                        <strong>Expectations agreed</strong>
+                        <CheckCircle2 size={17} aria-hidden="true" />
+                      </li>
+                      <li>
+                        <ClipboardCheck size={18} aria-hidden="true" />
+                        <strong>Delivery reviewed</strong>
+                        <CheckCircle2 size={17} aria-hidden="true" />
+                      </li>
+                      <li>
+                        <LockKeyhole size={18} aria-hidden="true" />
+                        <strong>Payment awaits authorization</strong>
+                        <LockKeyhole size={16} aria-hidden="true" />
+                      </li>
+                    </ul>
+                    <p>Illustrative workflow · No live transaction</p>
                   </div>
-                  <h2>Contractor tool order</h2>
-                  <ul>
-                    <li>
-                      <FileText size={18} aria-hidden="true" />
-                      <strong>Expectations agreed</strong>
-                      <CheckCircle2 size={17} aria-hidden="true" />
-                    </li>
-                    <li>
-                      <ClipboardCheck size={18} aria-hidden="true" />
-                      <strong>Delivery reviewed</strong>
-                      <CheckCircle2 size={17} aria-hidden="true" />
-                    </li>
-                    <li>
-                      <LockKeyhole size={18} aria-hidden="true" />
-                      <strong>Payment awaits authorization</strong>
-                      <LockKeyhole size={16} aria-hidden="true" />
-                    </li>
-                  </ul>
-                  <p>Illustrative workflow · No live transaction</p>
-                </div>
+                </details>
               </div>
             </div>
           </section>
@@ -672,75 +773,38 @@ export default function AssuraPayLanding() {
                 Clear commitments, verified outcomes and authorized settlement.
               </p>
             </div>
-            <div className="ap-process-grid">
-              <article className="ap-process-card">
-                <span className="ap-step">
-                  01 <span>Create / upload</span>
-                </span>
-                <div className="ap-process-art ap-process-art-upload">
-                  <div className="ap-mini-document">
-                    <FileText size={22} />
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                  <span className="ap-art-icon">
-                    <UploadCloud size={22} />
-                  </span>
-                  <span className="ap-art-chip">
-                    <Sparkles size={12} />A structured draft
-                  </span>
-                </div>
-                <h3>Agree the terms.</h3>
-                <p>
-                  Bring your invoice, proposal, or contract. Shape it into a
-                  shared agreement everyone can review.
-                </p>
-              </article>
-              <article className="ap-process-card">
-                <span className="ap-step">
-                  02 <span>Milestone agreement</span>
-                </span>
-                <div className="ap-process-art ap-process-art-plan">
-                  <div className="ap-mini-check">
-                    <Check size={13} />
-                    <span>Scope agreed</span>
-                  </div>
-                  <div className="ap-mini-check">
-                    <Check size={13} />
-                    <span>Milestones defined</span>
-                  </div>
-                  <div className="ap-mini-check ap-mini-check-pending">
-                    <CircleCheck size={13} />
-                    <span>Acceptance criteria</span>
-                  </div>
-                </div>
-                <h3>Define and verify delivery.</h3>
-                <p>
-                  Align on deliverables, evidence, and acceptance conditions.
-                  Give every payment a clear checkpoint.
-                </p>
-              </article>
-              <article className="ap-process-card">
-                <span className="ap-step">
-                  03 <span>Verify & release</span>
-                </span>
-                <div className="ap-process-art ap-process-art-release">
-                  <div className="ap-art-shield">
-                    <ShieldCheck size={43} />
-                  </div>
-                  <span className="ap-art-chip">
-                    <CheckCircle2 size={12} />
-                    Approved with evidence
-                  </span>
-                </div>
-                <h3>Authorize settlement.</h3>
-                <p>
-                  Review the evidence. Record acceptance. Authorize an eligible
-                  release for your financial provider to execute.
-                </p>
-              </article>
-            </div>
+            <Cascade
+              id="workflow-stage"
+              items={[
+                {
+                  title: 'Agree the terms.',
+                  content: (
+                    <p>
+                      Bring your invoice, proposal or contract. Shape it into a
+                      shared agreement everyone can review.
+                    </p>
+                  ),
+                },
+                {
+                  title: 'Define and verify delivery.',
+                  content: (
+                    <p>
+                      Align on deliverables, evidence and acceptance conditions.
+                      Give every payment a clear checkpoint.
+                    </p>
+                  ),
+                },
+                {
+                  title: 'Authorize settlement.',
+                  content: (
+                    <p>
+                      Review the evidence, record acceptance and authorize an
+                      eligible release for your financial provider to execute.
+                    </p>
+                  ),
+                },
+              ]}
+            />
           </section>
           <PurchaseStory />
           <IndustryOverview />

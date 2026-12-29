@@ -1,3 +1,4 @@
+import { OverviewCascade } from '../components/overview-cascade';
 import { PageIntro } from '../components/page-intro';
 
 /**
@@ -64,14 +65,7 @@ export default function InsightsPage() {
         certification or a payment, and any recommendation waits for a person to decide.
       </PageIntro>
 
-      <section className="grid">
-        {SECTIONS.map((section) => (
-          <article className="card" key={section.title}>
-            <h2>{section.title}</h2>
-            <p>{section.detail}</p>
-          </article>
-        ))}
-      </section>
+      <OverviewCascade sections={SECTIONS} />
 
       <section className="card">
         <h2>How a journey runs</h2>

@@ -45,6 +45,7 @@ export default function AssuraPayTemplateCarousel({
   const completed = statuses.filter((status) => status === 'completed').length;
 
   function handleKeys(event: KeyboardEvent<HTMLElement>) {
+    if (event.target instanceof HTMLSelectElement) return;
     if (event.key === 'ArrowRight') {
       event.preventDefault();
       handleNext();
@@ -94,30 +95,20 @@ export default function AssuraPayTemplateCarousel({
           </button>
         </div>
       </div>
-      <div className="ap-template-tabs" aria-label="Choose a template">
-        {templates.map((template, index) => {
-          const Icon = template.icon;
-          return (
-            <button
-              key={template.id}
-              onClick={() => setCurrentIndex(index)}
-              aria-pressed={index === currentIndex}
-            >
-              <Icon size={17} />
-              <span>
-                {
-                  [
-                    'Services SOW',
-                    'Construction',
-                    'Software delivery',
-                    'Cross-border',
-                  ][index]
-                }
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <label className="ap-template-select">
+        <span>Agreement template</span>
+        <select
+          aria-label="Choose a template"
+          value={currentIndex}
+          onChange={(event) => setCurrentIndex(Number(event.target.value))}
+        >
+          {templates.map((template, index) => (
+            <option key={template.id} value={index}>
+              {template.title}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="ap-carousel-shell">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div

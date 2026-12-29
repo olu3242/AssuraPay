@@ -1,3 +1,4 @@
+import { OverviewCascade } from '../../components/overview-cascade';
 import { PageIntro } from '../../components/page-intro';
 
 /**
@@ -26,14 +27,7 @@ export default function ContractsPage({ params }: { params: { path?: string[] } 
       <PageIntro category="Agreements" title={params.path?.length ? 'Agreement' : 'Agreements'}>
         Draft, review, negotiate and sign an agreement. Only the exact approved document can be signed.
       </PageIntro>
-      <section className="grid">
-        {SECTIONS.map((section) => (
-          <article className="card" key={section.title}>
-            <h2>{section.title}</h2>
-            <p>{section.detail}</p>
-          </article>
-        ))}
-      </section>
+      <OverviewCascade sections={SECTIONS} />
     </main>
   );
 }

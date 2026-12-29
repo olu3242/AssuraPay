@@ -148,20 +148,30 @@ test('reference photography and persona carousel load and navigate to real works
   await expect(
     carousel.getByRole('link', { name: 'Explore workspace' }),
   ).toHaveAttribute('href', '/workspace/finance');
-  const photos = page.locator('.ap-story-card img');
+  const story = page.locator('#purchase-story');
+  const photos = story.locator('.ap-story-stage img');
   await expect(photos).toHaveCount(3);
-  for (const photo of await photos.all()) {
+  for (let index = 0; index < 3; index++) {
+    const trigger = story.locator('.ap-cascade h3 button').nth(index);
+    if (index > 0) await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(story.locator('.ap-story-stage img:visible')).toHaveCount(1);
+    const photo = photos.nth(index);
     await photo.scrollIntoViewIfNeeded();
     await expect
       .poll(() =>
         photo.evaluate((image: HTMLImageElement) => image.naturalWidth),
       )
       .toBe(1536);
+    const size = await photo.boundingBox();
+    expect(size!.width / size!.height).toBeCloseTo(1.5, 1);
   }
   // Capture the whole page from the top, where the sticky header actually belongs.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-  await page.screenshot({ path: 'test-results/harmonized-landing-desktop-hero.png' });
+  await page.screenshot({
+    path: 'test-results/harmonized-landing-desktop-hero.png',
+  });
   await page.screenshot({
     path: 'test-results/harmonized-landing-desktop.png',
     fullPage: true,
@@ -216,12 +226,29 @@ test('landscape and tablet layouts stay inside the viewport', async ({
   }
 });
 
-
-test('landing and all persona routes use the same loaded Inter font and theme ink', async ({ page }) => {
+test('landing and all persona routes use the same loaded Inter font and theme ink', async ({
+  page,
+}) => {
   for (const theme of ['light', 'dark']) {
     await page.goto('/');
-    await page.evaluate((value) => localStorage.setItem('assurapay-landing-theme', value), theme);
-    for (const route of ['/', '/start', ...['buyer', 'seller', 'enterprise', 'finance', 'verifier', 'disputes', 'compliance', 'admin'].map((p) => `/workspace/${p}`)]) {
+    await page.evaluate(
+      (value) => localStorage.setItem('assurapay-landing-theme', value),
+      theme,
+    );
+    for (const route of [
+      '/',
+      '/start',
+      ...[
+        'buyer',
+        'seller',
+        'enterprise',
+        'finance',
+        'verifier',
+        'disputes',
+        'compliance',
+        'admin',
+      ].map((p) => `/workspace/${p}`),
+    ]) {
       await page.goto(route);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const style = await page.evaluate(async () => {
@@ -230,13 +257,99 @@ test('landing and all persona routes use the same loaded Inter font and theme in
         const heading = document.querySelector('main h1')!;
         const body = getComputedStyle(document.body);
         const font = getComputedStyle(heading).fontFamily;
-        const expected = (theme: string | undefined) => theme === 'dark' ? 'rgb(237, 243, 255)' : 'rgb(15, 27, 53)';
-        return { font, bodyFont: body.fontFamily, color: body.color, expected: expected(document.documentElement.dataset.theme), loaded: [...document.fonts].some(f => f.family.includes('Inter Variable') && f.status === 'loaded') };
+        const expected = (theme: string | undefined) =>
+          theme === 'dark' ? 'rgb(237, 243, 255)' : 'rgb(15, 27, 53)';
+        return {
+          font,
+          bodyFont: body.fontFamily,
+          color: body.color,
+          expected: expected(document.documentElement.dataset.theme),
+          loaded: [...document.fonts].some(
+            (f) => f.family.includes('Inter Variable') && f.status === 'loaded',
+          ),
+        };
       });
       expect(style.font).toContain('Inter Variable');
       expect(style.bodyFont).toContain('Inter Variable');
       expect(style.color).toBe(style.expected);
       expect(style.loaded).toBe(true);
     }
+  }
+});
+
+test('desktop application navigation is collapsed, supports keyboard and dismissal', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/settlements');
+  const trigger = page.locator('.app-navigation__menu');
+  await expect(trigger).toBeVisible();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  const nav = page.getByRole('navigation', {
+    name: 'Application',
+    exact: true,
+  });
+  await expect(nav).toBeHidden();
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(nav).toBeVisible();
+  await expect(nav.getByRole('link')).toHaveCount(8);
+  await page.keyboard.press('Tab');
+  await expect(nav.getByRole('link').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(nav).toBeHidden();
+  await trigger.click();
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(nav).toBeHidden();
+});
+
+test('every persona selector is compact, can open all workspaces and navigate', async ({
+  page,
+}) => {
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto('/workspace/buyer');
+    const selector = page.locator('.workspace-disclosure');
+    await expect(selector).not.toHaveAttribute('open', '');
+    await selector.locator('summary').click();
+    await expect(selector.locator('nav')).toBeVisible();
+    await expect(selector.locator('nav a')).toHaveCount(8);
+    await selector.locator('a[href="/workspace/finance"]').click();
+    await expect(page).toHaveURL(/\/workspace\/finance$/);
+    await expect(selector.locator('summary')).toContainText('Financial operations');
+    await expect(selector.locator('nav')).toBeHidden();
+  }
+});
+
+test('module overviews reveal descriptive topics without hiding page-level boundaries', async ({
+  page,
+}) => {
+  for (const route of [
+    '/contracts',
+    '/agreement-intelligence',
+    '/performance-blueprint',
+    '/performance-readiness',
+    '/execution-orchestration',
+    '/completion-assurance',
+    '/settlement-assurance',
+    '/settlement-execution',
+    '/enterprise-intelligence',
+    '/enterprise-analytics',
+    '/workflow-intelligence',
+  ]) {
+    await page.goto(route);
+    await expect(page.locator('main .page-intro .lead')).toBeVisible();
+    const topics = page.getByRole('region', { name: 'Overview topics' });
+    const items = topics.locator('details');
+    expect(await items.count()).toBeGreaterThan(2);
+    await expect(topics.locator('details[open]')).toHaveCount(1);
+    await expect(items.nth(1).locator('p')).toBeHidden();
+    await items.nth(1).locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(items.nth(1).locator('p')).toBeVisible();
   }
 });
