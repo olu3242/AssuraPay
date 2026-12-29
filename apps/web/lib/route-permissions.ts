@@ -526,6 +526,18 @@ export const ROUTE_PERMISSION_REQUIREMENTS: Readonly<
     access: 'permission',
     permissionKey: 'evidence-packages:verify',
   },
+  '/api/v1/field-proof|GET': {
+    access: 'permission',
+    permissionKey: 'evidence-packages:create',
+  },
+  '/api/v1/field-proof|POST': {
+    access: 'permission',
+    permissionKey: 'evidence-packages:create',
+  },
+  '/api/v1/field-proof/[id]|GET': {
+    access: 'permission',
+    permissionKey: 'evidence-packages:verify',
+  },
   '/api/v1/evidence-packages|POST': {
     access: 'permission',
     permissionKey: 'evidence-packages:create',

@@ -79,6 +79,45 @@ describe('FE07 ten canonical contextual agents', () => {
       true,
     );
   });
+  it('keeps private proof findings scope-bound and does not expose photo content or references', async () => {
+    for (const [id, tenantId, actorId, status] of [
+      ['own-proof', 'tenant', 'actor', 'REJECTED'],
+      ['other-author', 'tenant', 'other', 'SUBMITTED'],
+      ['other-tenant-proof', 'other', 'actor', 'SUBMITTED'],
+    ])
+      await state.store.append('evidencePackages', {
+        id,
+        tenantId,
+        workspaceId: 'workspace',
+        status,
+        files: [
+          {
+            reference: 'field-proof:v1:private-reference',
+            hash: 'secret-hash',
+          },
+        ],
+        chainOfCustody: [{ action: 'SUBMITTED', actorId }],
+      });
+    const seller = await contextualAssistance(context, [
+      'evidence-packages:create',
+    ]);
+    expect(seller.map((row) => row.recordId)).toEqual(['own-proof']);
+    expect(seller[0]?.signal).toBe('field-proof-recapture');
+    const reviewer = await contextualAssistance(context, [
+      'evidence-packages:verify',
+    ]);
+    expect(reviewer.map((row) => row.recordId)).toEqual([
+      'own-proof',
+      'other-author',
+    ]);
+    expect(JSON.stringify(reviewer)).not.toMatch(
+      /private-reference|secret-hash/,
+    );
+    state.disabled = 'evidence';
+    expect(
+      await contextualAssistance(context, ['evidence-packages:verify']),
+    ).toEqual([]);
+  });
   it('reveals no records without read permission and respects a disabled agent policy', async () => {
     expect(await contextualAssistance(context, [])).toEqual([]);
     state.disabled = 'settlement';

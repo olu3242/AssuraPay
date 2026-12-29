@@ -173,6 +173,11 @@ export async function matchesCommercialEvent(
         'contractVersionsV2',
         blueprint.contractVersionId,
       );
+      const authoringDocument = await byId(
+        rows,
+        'documentVersions',
+        signature?.documentVersionId,
+      );
       return (
         !!cert &&
         cert.status === 'VALID' &&
@@ -180,11 +185,17 @@ export async function matchesCommercialEvent(
         signature?.contractId === agreement.id &&
         signature.status === 'COMPLETED' &&
         typeof cert.documentHash === 'string' &&
+        /^[a-f0-9]{64}$/.test(cert.documentHash) &&
         cert.documentHash === signature.documentHash &&
-        version?.contractId === agreement.id &&
-        version.executionCertificateId === cert.id &&
-        version.documentHash === cert.documentHash &&
-        version.status === 'ACTIVE'
+        authoringDocument?.contractId === agreement.id &&
+        ['APPROVED', 'EXECUTED'].includes(String(authoringDocument.status)) &&
+        authoringDocument.contentHash === cert.documentHash &&
+        (version
+          ? version.contractId === agreement.id &&
+            version.executionCertificateId === cert.id &&
+            version.documentHash === cert.documentHash &&
+            version.status === 'ACTIVE'
+          : blueprint.contractVersionId === authoringDocument.id)
       );
     }
     case 'AgreementIntelligencePublished': {

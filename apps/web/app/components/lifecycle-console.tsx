@@ -13,6 +13,11 @@ import { LookupInput } from './lookup-input';
 import { BusinessIcon } from './business-icon';
 import { actionIcon } from '../../lib/iconography';
 import { LifecycleRecords } from './lifecycle-records';
+import {
+  FieldProofCapture,
+  FieldProofReview,
+  FieldProofPolicyEditor,
+} from './field-proof-controls';
 import Link from 'next/link';
 import type { CommercialJourney } from '../../lib/commercial-journey';
 import { journeyReferenceOptions } from '../../lib/commercial-journey-stages';
@@ -491,6 +496,44 @@ function ActionForm({
           }}
         />
       </fieldset>
+      {action.id === 'require-evidence' && (
+        <FieldProofPolicyEditor
+          onPolicy={(description) => {
+            setValues((current) => ({
+              ...current,
+              kind: 'DELIVERY_PHOTO_GEO_V1',
+              description,
+              mandatory: true,
+            }));
+            key.current = undefined;
+          }}
+        />
+      )}
+      {action.id === 'submit-evidence' && (
+        <FieldProofCapture
+          onReceipt={(choice, file) => {
+            setValues((current) => ({
+              ...current,
+              workItemId: choice.workItemId,
+              deliverableId: choice.deliverableId,
+              files: [
+                ...(current.workItemId === choice.workItemId &&
+                current.deliverableId === choice.deliverableId &&
+                Array.isArray(current.files)
+                  ? (current.files as Values[]).filter(
+                      (row) => row.requirementId !== file.requirementId,
+                    )
+                  : []),
+                file,
+              ],
+            }));
+            key.current = undefined;
+          }}
+        />
+      )}
+      {action.id === 'verify-evidence' && (
+        <FieldProofReview packageId={String(values.id ?? '')} />
+      )}
       {action.financial ? (
         <label className="lifecycle-check">
           <input

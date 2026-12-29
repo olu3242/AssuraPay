@@ -295,7 +295,7 @@ function evidenceText(value: unknown, max: number): value is string {
   return typeof value === 'string' && value.length <= max && value.trim().length > 0 && !/[\u0000-\u001f\u007f]/.test(value);
 }
 
-async function assertEvidenceWorkBinding(store: TrustPersistence, context: RequestContext, workItemId: string, deliverableId: string) {
+export async function assertEvidenceWorkBinding(store: TrustPersistence, context: RequestContext, workItemId: string, deliverableId: string) {
   const item = await get<WorkItem>(store, 'workItems', context, workItemId);
   if (item.deliverableId !== deliverableId) throw new Error('EVIDENCE_DELIVERABLE_MISMATCH');
   const [deliverable, execution] = await Promise.all([
@@ -337,8 +337,26 @@ function validateEvidenceFiles(files: unknown, requirements: readonly EvidenceRe
   return result;
 }
 
+export const FIELD_DELIVERY_PROOF_KIND = 'DELIVERY_PHOTO_GEO_V1';
+export type FieldEvidenceVerifier = (input: {
+  context: RequestContext; workItemId: string; deliverableId: string;
+  requirement: EvidenceRequirement; file: EvidenceFile; mode: 'submit' | 'review';
+}) => Promise<void>;
+
 export class EvidenceManagementEngine {
-  constructor(private readonly store: TrustPersistence) {}
+  constructor(private readonly store: TrustPersistence, private readonly fieldProof?: FieldEvidenceVerifier) {}
+
+  private async checkFieldProof(context: RequestContext, workItemId: string, deliverableId: string, files: EvidenceFile[], requirements: EvidenceRequirement[], mode: 'submit' | 'review') {
+    for (const file of files) {
+      const requirement = requirements.find(entry => entry.id === file.requirementId);
+      if (requirement?.kind !== FIELD_DELIVERY_PROOF_KIND) {
+        if (file.reference.startsWith('field-proof:')) throw new Error('FIELD_PROOF_REQUIREMENT_MISMATCH');
+        continue;
+      }
+      if (!this.fieldProof) throw new Error('FIELD_PROOF_STORAGE_UNCONFIGURED');
+      await this.fieldProof({ context, workItemId, deliverableId, requirement, file, mode });
+    }
+  }
 
   private async requirements(context: RequestContext, deliverableId: string) {
     const workspaceId = ws(context);
@@ -379,7 +397,9 @@ export class EvidenceManagementEngine {
         !evidenceText(input.workItemId, 128) || !evidenceText(input.deliverableId, 128))
       throw new Error('EVIDENCE_SUBMISSION_INVALID');
     await assertEvidenceWorkBinding(this.store, context, input.workItemId, input.deliverableId);
-    const files = validateEvidenceFiles(input.files, await this.requirements(context, input.deliverableId));
+    const requirements = await this.requirements(context, input.deliverableId);
+    const files = validateEvidenceFiles(input.files, requirements);
+    await this.checkFieldProof(context, input.workItemId, input.deliverableId, files, requirements, 'submit');
     const stamp = now();
     const pkg: EvidencePackage = {
       id: randomUUID(),
@@ -418,7 +438,9 @@ export class EvidenceManagementEngine {
     if (item.assigneeId === context.actorUserId) throw new Error('EVIDENCE_SELF_REVIEW_DENIED');
     if (input.decision === 'VERIFIED') {
       await assertEvidenceWorkBinding(this.store, context, pkg.workItemId, pkg.deliverableId);
-      validateEvidenceFiles(pkg.files, await this.requirements(context, pkg.deliverableId));
+      const requirements = await this.requirements(context, pkg.deliverableId);
+      const files = validateEvidenceFiles(pkg.files, requirements);
+      await this.checkFieldProof(context, pkg.workItemId, pkg.deliverableId, files, requirements, 'review');
     }
     const verified: EvidencePackage = {
       ...pkg,

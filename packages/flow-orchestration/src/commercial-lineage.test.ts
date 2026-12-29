@@ -64,22 +64,27 @@ async function fixture() {
     deliverableId: 'deliverable-a',
     tenantId: 'foreign-tenant',
   });
+  await add('documentVersions', 'authoring-document', {
+    contractId: 'agreement',
+    contentHash: 'a'.repeat(64),
+    status: 'APPROVED',
+  });
   await add('signaturePackages', 'signature', {
     contractId: 'agreement',
     documentVersionId: 'authoring-document',
-    documentHash: 'executed-hash',
+    documentHash: 'a'.repeat(64),
     status: 'COMPLETED',
   });
   await add('agreementExecutionCertificates', 'agreement-cert', {
     contractId: 'agreement',
     packageId: 'signature',
-    documentHash: 'executed-hash',
+    documentHash: 'a'.repeat(64),
     status: 'VALID',
   });
   await add('contractVersionsV2', 'document', {
     contractId: 'agreement',
     executionCertificateId: 'agreement-cert',
-    documentHash: 'executed-hash',
+    documentHash: 'a'.repeat(64),
     status: 'ACTIVE',
   });
   await add('agreementIntelligenceVersions', 'intel', {

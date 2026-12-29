@@ -29,7 +29,9 @@ export type AdvisorySignal =
   | 'record-requested'
   | 'record-pending'
   | 'record-submitted'
-  | 'record-draft';
+  | 'record-draft'
+  | 'field-proof-review'
+  | 'field-proof-recapture';
 
 export type ContextualFinding = {
   agentId: string;
@@ -143,6 +145,57 @@ export async function contextualAssistance(
         });
       }
     }
+  }
+  // Field proof guidance is record-based. Neither raw coordinates, image bytes, content
+  // hashes nor provider references are put into the AI advisory candidate list.
+  const mayReviewField = permissions.includes('evidence-packages:verify');
+  const maySubmitField = permissions.includes('evidence-packages:create');
+  if (
+    (mayReviewField || maySubmitField) &&
+    policies.find((row) => row.payload.agentId === 'evidence')?.payload
+      .enabled !== false
+  ) {
+    const packages = (
+      await trustStore.list<
+        import('@assurapay/execution-orchestration').EvidencePackage
+      >('evidencePackages')
+    )
+      .filter(
+        (row) =>
+          row.workspaceId === context.activeWorkspaceId &&
+          (!('tenantId' in row) || row.tenantId === context.tenantId) &&
+          (mayReviewField ||
+            row.chainOfCustody?.some(
+              (entry) =>
+                entry.action === 'SUBMITTED' &&
+                entry.actorId === context.actorUserId,
+            )) &&
+          Array.isArray(row.files) &&
+          row.files.some((file) =>
+            file.reference.startsWith('field-proof:v1:'),
+          ) &&
+          ['SUBMITTED', 'REJECTED'].includes(row.status),
+      )
+      .slice(0, 6);
+    for (const pkg of packages)
+      findings.push({
+        agentId: 'evidence',
+        recordId: pkg.id,
+        title: 'Delivery photo & location',
+        signal:
+          pkg.status === 'REJECTED'
+            ? 'field-proof-recapture'
+            : 'field-proof-review',
+        reason:
+          pkg.status === 'REJECTED'
+            ? 'Review the rejection and collect new delivery evidence.'
+            : mayReviewField
+              ? 'Inspect the private photo and recorded location and tracking checks; independently decide the evidence review.'
+              : 'Your private field evidence is awaiting an independent reviewer.',
+        href: '/execution-orchestration',
+        basis:
+          'Authorized record finding. An AI recommendation cannot verify evidence, establish eligibility or authorize settlement.',
+      });
   }
   for (const agent of CONTEXTUAL_AGENTS) {
     const policy = policies.find((row) => row.payload.agentId === agent.id);

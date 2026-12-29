@@ -941,6 +941,87 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "Version 2 observes committed, scope- and lineage-matched events across independent requests. Existing V1 preserved. Synthetic local tests do not certify live providers or authenticated mobile workflows."
+    },
+    {
+      "id": "workflow.automated-commercial-assignment",
+      "title": "Automatic commercial tracking assignment",
+      "kind": "platform",
+      "priority": -14,
+      "dependsOn": [
+        "workflow.commercial-lineage-tracking"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/commercial-assignment.ts",
+          "packages/agreement-creation/src/index.ts",
+          "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+        ],
+        "symbols": [
+          "assignTrackedCommercialWorkItem"
+        ],
+        "tests": [
+          "apps/web/lib/commercial-assignment.test.ts",
+          "packages/agreement-creation/src/agreement-creation.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Local and isolated synthetic certification only; hosted commissioning and mobile lifecycle remain separate gates."
+    },
+    {
+      "id": "delivery.private-field-proof",
+      "title": "Private field proof and governed advisory",
+      "kind": "platform",
+      "priority": -14,
+      "dependsOn": [
+        "workflow.automated-commercial-assignment"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/field-proof.ts",
+          "apps/web/lib/private-field-storage.ts",
+          "apps/web/app/components/field-proof-controls.tsx",
+          "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+        ],
+        "symbols": [
+          "captureFieldProof",
+          "fieldEvidenceVerifier"
+        ],
+        "tests": [
+          "apps/web/lib/field-proof.test.ts",
+          "apps/web/lib/contextual-agents.test.ts",
+          "e2e/browser-record-page-e2e.spec.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Local and isolated synthetic certification only; hosted commissioning and mobile lifecycle remain separate gates."
+    },
+    {
+      "id": "delivery.scoped-simulated-settlement",
+      "title": "Isolated simulated financial lifecycle",
+      "kind": "platform",
+      "priority": -14,
+      "dependsOn": [
+        "delivery.private-field-proof",
+        "delivery.financial-performance-certification"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/staging-settlement-simulator.ts",
+          "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+        ],
+        "symbols": [
+          "stagingSettlementSimulator"
+        ],
+        "tests": [
+          "apps/web/lib/staging-settlement-simulator.test.ts",
+          "packages/settlement-execution/src/financial-closure.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Local and isolated synthetic certification only; hosted commissioning and mobile lifecycle remain separate gates."
     }
   ]
 }

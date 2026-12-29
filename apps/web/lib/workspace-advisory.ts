@@ -36,6 +36,8 @@ const SIGNALS: ReadonlySet<AdvisorySignal> = new Set([
   'record-pending',
   'record-submitted',
   'record-draft',
+  'field-proof-review',
+  'field-proof-recapture',
 ]);
 
 export type AdvisoryResult = {
@@ -84,6 +86,7 @@ export function configuredAdvisoryModel(
   env: Record<string, string | undefined>,
 ): string | null {
   return env.VERCEL_ENV === 'preview' &&
+    env.ASSURAPAY_WORKSPACE_AI_APPROVAL === 'dedicated-budget-verified' &&
     env.ASSURAPAY_WORKSPACE_AI_MODEL === MODEL &&
     Boolean(env.VERCEL_OIDC_TOKEN)
     ? MODEL

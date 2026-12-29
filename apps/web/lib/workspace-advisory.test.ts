@@ -64,9 +64,13 @@ describe('governed workspace advisory', () => {
     const env = {
       VERCEL_ENV: 'preview',
       ASSURAPAY_WORKSPACE_AI_MODEL: model,
+      ASSURAPAY_WORKSPACE_AI_APPROVAL: 'dedicated-budget-verified',
       VERCEL_OIDC_TOKEN: 'fixture',
     };
     expect(configuredAdvisoryModel(env)).toBe(model);
+    expect(
+      configuredAdvisoryModel({ ...env, ASSURAPAY_WORKSPACE_AI_APPROVAL: '' }),
+    ).toBeNull();
     expect(
       configuredAdvisoryModel({ ...env, VERCEL_ENV: 'production' }),
     ).toBeNull();

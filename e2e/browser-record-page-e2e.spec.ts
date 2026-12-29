@@ -75,6 +75,46 @@ async function grantRole(
 }
 
 test.describe('browser-record-page-e2e: the page reflects real authority', () => {
+  test('mobile seller delivery controls are scoped and do not expose reviewer access', async ({
+    page,
+  }) => {
+    const { workspaceId, userId } = await foundWorkspace(
+      page,
+      'mobile-field-proof',
+    );
+    await grantRole(page, workspaceId, userId, 'EXECUTION_MANAGER');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/execution-orchestration');
+    await page.locator('#stage-delivery').selectOption('submit-evidence');
+    await page
+      .getByText('Capture delivery photo & location', { exact: true })
+      .click();
+    await expect(
+      page.getByText(
+        'No assigned work has a delivery photo and geocode requirement.',
+      ),
+    ).toBeVisible();
+    const headers = await assertion(page, workspaceId);
+    expect(
+      (await page.request.get('/api/v1/field-proof', { headers })).status(),
+    ).toBe(200);
+    expect(
+      (
+        await page.request.get('/api/v1/field-proof/unknown', { headers })
+      ).status(),
+    ).toBe(403);
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 844, height: 390 },
+    ]) {
+      await page.setViewportSize(viewport);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+        ),
+      ).toBe(true);
+    }
+  });
   test('tells a signed-out visitor to sign in rather than showing an empty record', async ({
     page,
   }) => {

@@ -215,6 +215,7 @@ describe('Engine 15 Digital Execution', () => {
     const witnessed = { ...signed, eventId: '2', action: 'WITNESSED' as const };
     await e.callback(ctx, pack.id, witnessed, sig(witnessed));
     const cert = await e.issue(ctx, pack.id);
+    expect((await s.list<{ id: string; status: string }>('documentVersions')).find(row => row.id === d.documentVersionId)?.status).toBe('EXECUTED');
     expect((await e.issue(ctx, pack.id)).canonicalHash).toBe(cert.canonicalHash);
     expect((await e.revoke(ctx, cert.id)).status).toBe('REVOKED');
   });

@@ -1395,3 +1395,5 @@ textarea {
 
 .journey-reference { display: grid; gap: .35rem; margin-top: .5rem; color: var(--ap-muted); font-size: .875rem; }
 .journey-reference select { width: 100%; min-width: 0; }
+
+.field-proof-photo { display: block; width: 100%; max-width: 640px; height: auto; object-fit: contain; border-radius: 8px; }
