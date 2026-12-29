@@ -1356,3 +1356,17 @@ textarea {
 .financial-charts table { width: 100%; table-layout: fixed; }
 .financial-charts td { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 @media (max-width: 650px) { .financial-chart-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Governed workspace assistance: distinct role accent, shared typography. */
+.workspace-advisory {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workspace-advisory[data-commercial-view='buyer'] { border-top: 3px solid #1d4ed8; }
+.workspace-advisory[data-commercial-view='seller'] { border-top: 3px solid #047857; }
+.workspace-advisory-body { display: grid; gap: 0.65rem; min-width: 0; margin-top: 0.75rem; }
+.workspace-advisory-body ul { margin: 0; padding-inline-start: 1.2rem; }
+.workspace-advisory-body li { margin-block: 0.3rem; }
+@media (max-width: 640px) {
+  .workspace-advisory .button { width: 100%; min-height: 44px; white-space: normal; }
+}

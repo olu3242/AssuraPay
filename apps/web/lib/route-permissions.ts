@@ -76,6 +76,7 @@ export const ROUTE_PERMISSION_REQUIREMENTS: Readonly<
     permissionKey: 'configurations:read',
   },
   '/api/v1/contextual-assistance|GET': { access: 'identity' },
+  '/api/v1/contextual-assistance/rank|POST': { access: 'permission', permissionKey: 'contracts:read' },
   '/api/v1/record-documents|GET': { access: 'identity' },
   '/api/v1/configurations/[id]/validate|POST': {
     access: 'permission',

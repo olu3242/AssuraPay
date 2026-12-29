@@ -64,6 +64,38 @@
   },
   "capabilities": [
     {
+      "id": "web.governed-workspace-advisory",
+      "title": "Governed AI prioritization for buyer and seller workspaces",
+      "kind": "platform",
+      "priority": -40,
+      "dependsOn": [
+        "runtime.agent-registration",
+        "trust.permission-enforcement"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/workspace-advisory.ts",
+          "apps/web/app/api/v1/contextual-assistance/rank/route.ts",
+          "apps/web/app/components/workspace-assistance-summary.tsx",
+          "docs/product/WORKSPACE_ADVISORY.md"
+        ],
+        "symbols": [
+          "prioritizeWorkspaceFindings",
+          "advisoryProvider",
+          "WorkspaceAssistanceSummary"
+        ],
+        "tests": [
+          "apps/web/lib/workspace-advisory.test.ts",
+          "apps/web/lib/workspace-advisory-route.test.ts",
+          "e2e/browser-commercial-account-e2e.spec.ts",
+          "e2e/browser-persona-workspace-e2e.spec.ts"
+        ]
+      },
+      "certify": "repo:certify",
+      "requiresLiveInfrastructure": true,
+      "notes": "Staging-only OIDC inference ranks anonymized authorized signals; no protected actions. Runtime inference and full mobile hosted E2E require separate positive live evidence; no production promotion."
+    },
+    {
       "id": "administration.organization-setup",
       "title": "Audited platform administration and organized organization setup",
       "kind": "platform",

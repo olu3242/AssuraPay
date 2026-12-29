@@ -11,11 +11,36 @@ import type {
 type Row = {
   id: string;
   workspaceId: string;
+  tenantId?: string;
   status?: string;
   dueDate?: string;
   title?: string;
   matched?: boolean;
 };
+export type AdvisorySignal =
+  | 'invitation-pending'
+  | 'invitation-expired'
+  | 'invitation-delivery-failed'
+  | 'invitation-review'
+  | 'deadline-overdue'
+  | 'reconciliation-unmatched'
+  | 'record-failed'
+  | 'record-reversed'
+  | 'record-requested'
+  | 'record-pending'
+  | 'record-submitted'
+  | 'record-draft';
+
+export type ContextualFinding = {
+  agentId: string;
+  recordId: string;
+  title: string;
+  reason: string;
+  href: string;
+  basis: string;
+  signal: AdvisorySignal;
+};
+
 export async function contextualAssistance(
   context: RequestContext,
   permissions: readonly string[],
@@ -34,7 +59,8 @@ export async function contextualAssistance(
     advisor: ['financial-entitlements'],
     coordinator: ['milestones', 'release-requests'],
   };
-  const findings = [];
+  const findings: ContextualFinding[] = [];
+
   if (permissions.includes('contracts:read')) {
     const invitations = (
       await trustStore.list<CounterpartyInvitation>('invitations')
@@ -103,6 +129,13 @@ export async function contextualAssistance(
           agentId,
           recordId: invitation.id,
           title: 'Counterparty invitation',
+          signal: failed
+            ? 'invitation-delivery-failed'
+            : expired
+              ? 'invitation-expired'
+              : open
+                ? 'invitation-pending'
+                : 'invitation-review',
           reason,
           href: '/invitations',
           basis:
@@ -118,7 +151,9 @@ export async function contextualAssistance(
       const type = RECORD_TYPES.find((row) => row.id === id);
       if (!type || !permissions.includes(type.permissionKey)) continue;
       const records = (await trustStore.list<Row>(type.collection)).filter(
-        (row) => row.workspaceId === context.activeWorkspaceId,
+        (row) =>
+          row.workspaceId === context.activeWorkspaceId &&
+          (!row.tenantId || row.tenantId === context.tenantId),
       );
       for (const record of records) {
         const overdue =
@@ -142,6 +177,11 @@ export async function contextualAssistance(
           agentId: agent.id,
           recordId: record.id,
           title: record.title ?? type.title,
+          signal: overdue
+            ? 'deadline-overdue'
+            : record.matched === false
+              ? 'reconciliation-unmatched'
+              : (`record-${record.status?.toLowerCase()}` as AdvisorySignal),
           reason: overdue
             ? 'Review the recorded delivery deadline.'
             : record.matched === false

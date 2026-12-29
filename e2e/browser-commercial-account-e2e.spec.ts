@@ -68,6 +68,35 @@ for (const [view, size] of [
       return (await response.json()).permissionKeys as string[];
     };
     const before = await permissions();
+    const assistant = page.getByTestId('workspace-ai-assistance');
+    await expect(assistant).toBeVisible();
+    await expect(assistant).toHaveAttribute('data-commercial-view', view);
+    await assistant
+      .getByRole('button', { name: 'View recommendations' })
+      .click();
+    await expect(assistant).toContainText('No advisory findings');
+    await expect(assistant.getByTestId('workspace-ai-rank')).toHaveCount(0);
+    await expect(assistant).toContainText('AI never certifies delivery');
+    const minted = await page.request.post('/api/v1/auth/assertion', {
+      data: { workspaceId: session.activeWorkspaceId },
+    });
+    expect(minted.ok()).toBe(true);
+    const token = (await minted.json()).assertion;
+    const rank = await page.request.post('/api/v1/contextual-assistance/rank', {
+      headers: { 'x-assurapay-identity-assertion': token },
+      data: { workspaceId: 'not-authorized' },
+    });
+    if (before.includes('contracts:read')) {
+      expect(rank.ok()).toBe(true);
+      expect(await rank.json()).toMatchObject({
+        source: 'record-rules',
+        status: 'no-findings',
+        findings: [],
+      });
+    } else {
+      expect(rank.status()).toBe(403);
+    }
+
     expect(before).not.toContain('payment-instructions:submit');
     expect(before).not.toContain('authorization-decisions:approve');
     expect(before).not.toContain('completion-certificates:issue');
@@ -95,6 +124,12 @@ for (const [view, size] of [
       ),
     ).toBe(true);
     expect(await permissions()).toEqual(before);
+    await expect(assistant).toHaveAttribute('data-commercial-view', other);
+    await assistant
+      .getByRole('button', { name: 'View recommendations' })
+      .click();
+    await expect(assistant).toContainText('No advisory findings');
+    await expect(page.getByTestId('workspace-ai-rank')).toHaveCount(0);
     await page.getByRole('button', { name: /Navigate/ }).click();
     const navigation = page.getByRole('navigation', { name: 'Application' });
     await expect(

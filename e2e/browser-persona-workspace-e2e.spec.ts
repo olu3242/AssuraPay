@@ -284,3 +284,63 @@ test.describe('browser-persona-workspace-e2e: presentation is not policy', () =>
     expect(response.ok()).toBe(false);
   });
 });
+
+for (const [view, size] of [
+  ['buyer', { width: 390, height: 844 }],
+  ['seller', { width: 844, height: 390 }],
+] as const) {
+  test(`governed advisory on ${view} ${size.width}x${size.height} with authorized draft and isolated provider disabled`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const { workspaceId, userId } = await foundWorkspace(
+      page,
+      `advisory-${view}`,
+    );
+    await grantRole(page, workspaceId, userId, 'CONTRACT_AUTHOR');
+    const created = await page.request.post('/api/v1/contracts', {
+      headers: await assertion(page, workspaceId),
+      data: {
+        contractNumber: `AI-QA-${Date.now()}`,
+        title: 'Synthetic advisory agreement',
+        contractType: 'PROCUREMENT',
+      },
+    });
+    expect(created.status(), await created.text()).toBe(201);
+    const before = await page.request.get('/api/v1/contracts', {
+      headers: await assertion(page, workspaceId),
+    });
+    const records = await before.json();
+    await page.goto(`/workspace/${view}`);
+    const assistant = page.getByTestId('workspace-ai-assistance');
+    await assistant
+      .getByRole('button', { name: 'View recommendations' })
+      .click();
+    await expect(assistant).toContainText('Synthetic advisory agreement');
+    await assistant.getByTestId('workspace-ai-rank').click();
+    await expect(assistant.getByTestId('workspace-ai-source')).toContainText(
+      'Live AI unavailable or not configured',
+    );
+    await expect(assistant).toContainText('Synthetic advisory agreement');
+    await expect(assistant).toContainText('AI never certifies delivery');
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const after = await page.request.get('/api/v1/contracts', {
+      headers: await assertion(page, workspaceId),
+    });
+    expect(await after.json()).toEqual(records);
+    const anonymous = await page.context().browser()!.newContext();
+    try {
+      const refused = await anonymous.request.post(
+        new URL('/api/v1/contextual-assistance/rank', page.url()).toString(),
+        { data: {} },
+      );
+      expect([401, 403]).toContain(refused.status());
+    } finally {
+      await anonymous.close();
+    }
+  });
+}

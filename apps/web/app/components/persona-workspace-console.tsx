@@ -43,7 +43,12 @@ type Phase =
   | { kind: 'signed-out' }
   | { kind: 'no-workspace' }
   | { kind: 'error'; detail: string }
-  | { kind: 'ready'; held: Set<string>; open: Set<PersonaWorkspaceId> };
+  | {
+      kind: 'ready';
+      held: Set<string>;
+      open: Set<PersonaWorkspaceId>;
+      activeWorkspaceId: string;
+    };
 
 async function failureOf(response: Response): Promise<string> {
   try {
@@ -103,6 +108,7 @@ export function PersonaWorkspaceConsole({
       };
       setPhase({
         kind: 'ready',
+        activeWorkspaceId,
         held: new Set(body.permissionKeys),
         open: new Set(body.workspaces),
       });
@@ -300,7 +306,13 @@ export function PersonaWorkspaceConsole({
         </section>
       )}
 
-      {entered && <WorkspaceAssistanceSummary key={workspace.id} />}
+      {(entered || commercial) && (
+        <WorkspaceAssistanceSummary
+          key={`${phase.activeWorkspaceId}:${workspace.id}`}
+          lens={commercial}
+          canRank={phase.held.has('contracts:read')}
+        />
+      )}
       <ProductWorkspaceTools held={phase.held} />
       {dashboard}
 
