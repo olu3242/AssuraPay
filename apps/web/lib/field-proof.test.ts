@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { InMemoryTrustStore } from '@assurapay/database';
 import {
@@ -304,45 +305,57 @@ describe('private field proof with independent verification', () => {
       }),
     ).rejects.toThrow('FIELD_PROOF_STORAGE_UNCONFIGURED');
   });
-  it('rejects wrong project, public bucket, unconfigured and production storage without object requests', async () => {
-    const mock = vi
-      .fn()
-      .mockResolvedValue(
-        Response.json({ id: 'assurapay-field-proof-staging', public: true }),
-      );
+  it('uses a dedicated authenticated principal, checks bucket restrictions, and refuses cross-workspace, public and production storage', async () => {
+    const tenant = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const workspace = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+    const principal = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    const email = 'storage-machine@example.test';
+    const origin = 'https://gpqetmxkwrgntbfoyabr.supabase.co';
+    const token = 'fixture.' + Buffer.from(JSON.stringify({
+      sub: principal, role: 'authenticated', iss: origin + '/auth/v1',
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    })).toString('base64url') + '.signature';
     const env = {
       VERCEL_ENV: 'preview',
       SUPABASE_PROJECT_REF: 'gpqetmxkwrgntbfoyabr',
-      SUPABASE_URL: 'https://gpqetmxkwrgntbfoyabr.supabase.co',
+      SUPABASE_URL: origin,
+      SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture',
       ASSURAPAY_FIELD_PROOF_BUCKET: 'assurapay-field-proof-staging',
-      ASSURAPAY_FIELD_PROOF_STORAGE_KEY: 'synthetic-contract-credential',
+      ASSURAPAY_FIELD_PROOF_QA_TENANT: tenant,
+      ASSURAPAY_FIELD_PROOF_QA_WORKSPACE: workspace,
+      ASSURAPAY_FIELD_PROOF_STORAGE_USER_ID: principal,
+      ASSURAPAY_FIELD_PROOF_STORAGE_EMAIL: email,
+      ASSURAPAY_FIELD_PROOF_STORAGE_PASSWORD: 'synthetic-fixture-not-a-secret',
     };
-    const key =
-      'v1/' +
-      'a'.repeat(64) +
-      '/' +
-      'b'.repeat(64) +
-      '/12345678-1234-4abc-8def-123456789abc.json';
-    await expect(
-      privateFieldStorage({ ...env, VERCEL_ENV: 'production' }, mock).get(key),
-    ).rejects.toThrow('FIELD_PROOF_STORAGE_UNCONFIGURED');
-    await expect(
-      privateFieldStorage(
-        {
-          ...env,
-          SUPABASE_PROJECT_REF: 'abcdefghijklmnopqrst',
-          SUPABASE_URL: 'https://abcdefghijklmnopqrst.supabase.co',
-        },
-        mock,
-      ).get(key),
-    ).rejects.toThrow('FIELD_PROOF_STORAGE_UNCONFIGURED');
+    const key = 'v1/' + createHash('sha256').update(JSON.stringify([tenant, workspace])).digest('hex') +
+      '/' + 'b'.repeat(64) + '/12345678-1234-4abc-8def-123456789abc.json';
+    const session = () => Response.json({ user: { id: principal, email }, access_token: token });
+    const bucket = (isPublic = false) => Response.json({
+      id: 'assurapay-field-proof-staging', public: isPublic,
+      file_size_limit: 3145728, allowed_mime_types: ['application/json'],
+    });
+    const mock = vi.fn();
+    await expect(privateFieldStorage({ ...env, VERCEL_ENV: 'production' }, mock).get(key)).rejects.toThrow('FIELD_PROOF_STORAGE_UNCONFIGURED');
+    await expect(privateFieldStorage({ ...env, SUPABASE_PROJECT_REF: 'abcdefghijklmnopqrst' }, mock).get(key)).rejects.toThrow('FIELD_PROOF_STORAGE_UNCONFIGURED');
+    await expect(privateFieldStorage({ ...env, SUPABASE_PUBLISHABLE_KEY: 'sb_secret_fixture' }, mock).get(key)).rejects.toThrow('FIELD_PROOF_STORAGE_UNCONFIGURED');
+    await expect(privateFieldStorage(env, mock).get('v1/' + 'f'.repeat(64) + key.slice(67))).rejects.toThrow('FIELD_PROOF_REFERENCE_INVALID');
     expect(mock).not.toHaveBeenCalled();
-    await expect(privateFieldStorage(env, mock).get(key)).rejects.toThrow(
-      'FIELD_PROOF_STORAGE_PRIVATE_REQUIRED',
-    );
+    mock.mockResolvedValueOnce(Response.json({ user: { id: workspace, email }, access_token: token }));
+    await expect(privateFieldStorage(env, mock).get(key)).rejects.toThrow('FIELD_PROOF_STORAGE_UNAVAILABLE');
     expect(mock).toHaveBeenCalledTimes(1);
-    expect(mock.mock.calls[0][0]).toContain(
-      '/bucket/assurapay-field-proof-staging',
-    );
+    mock.mockClear();
+    mock.mockResolvedValueOnce(session()).mockResolvedValueOnce(bucket(true));
+    await expect(privateFieldStorage(env, mock).get(key)).rejects.toThrow('FIELD_PROOF_STORAGE_PRIVATE_REQUIRED');
+    expect(mock).toHaveBeenCalledTimes(2);
+    mock.mockClear();
+    mock.mockResolvedValueOnce(session()).mockResolvedValueOnce(bucket()).mockResolvedValueOnce(Response.json({ version: 1 }));
+    expect(await privateFieldStorage(env, mock).get(key)).toMatchObject({ version: 1 });
+    expect(mock.mock.calls[0][0]).toBe(origin + '/auth/v1/token?grant_type=password');
+    expect(mock.mock.calls[1][0]).toContain('/bucket/assurapay-field-proof-staging');
+    expect(mock.mock.calls[2][0]).toContain('/object/authenticated/assurapay-field-proof-staging/' + key);
+    expect(mock.mock.calls[2][1].headers).toEqual({
+      apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token,
+    });
+    expect(JSON.stringify(mock.mock.calls.slice(1))).not.toContain(env.ASSURAPAY_FIELD_PROOF_STORAGE_PASSWORD);
   });
 });

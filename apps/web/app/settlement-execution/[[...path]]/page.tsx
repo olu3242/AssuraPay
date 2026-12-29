@@ -1,3 +1,4 @@
+import { PageIntro } from '../../components/page-intro';
 import {
   requirePageIdentity,
   withPageIdentity,
@@ -12,12 +13,10 @@ async function LifecyclePage({
   const contractId = typeof contract === 'string' ? contract : undefined;
   return (
     <main className="shell">
-      <p className="eyebrow">AssuraPay workspace</p>
-      <h1>Payments and reconciliation</h1>
-      <p className="lead">
+      <PageIntro category="AssuraPay workspace" title="Payments and reconciliation">
         Prepare authorized instructions and reconcile provider-confirmed
         outcomes.
-      </p>
+      </PageIntro>
       <LifecycleConsole
         stage="finance"
         contractId={contractId}

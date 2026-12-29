@@ -1,3 +1,5 @@
+import { OverviewCascade } from '../../components/overview-cascade';
+import { PageIntro } from '../../components/page-intro';
 import {
   requirePageIdentity,
   withPageIdentity,
@@ -44,20 +46,11 @@ const SECTIONS = [
 async function AgreementReviewPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Agreement review</p>
-      <h1>What the agreement actually commits you to</h1>
-      <p className="lead">
+      <PageIntro category="Agreement review" title="What the agreement actually commits you to">
         A reading of a signed agreement stays advisory until someone with
         authority accepts it. Once accepted it is fixed and cannot be edited.
-      </p>
-      <section className="grid">
-        {SECTIONS.map((section) => (
-          <article className="card" key={section.title}>
-            <h2>{section.title}</h2>
-            <p>{section.detail}</p>
-          </article>
-        ))}
-      </section>
+      </PageIntro>
+      <OverviewCascade sections={SECTIONS} />
     </main>
   );
 }

@@ -69,7 +69,7 @@ test.describe('browser-app-chrome-e2e: one header, on the right pages', () => {
       '[data-testid="app-navigation"] a[aria-current="page"]',
     );
     await expect(current).toHaveCount(1);
-    await expect(current).toHaveText('Financial Assurance');
+    await expect(current).toHaveText('Financial assurance');
   });
 
   test('offers every destination it lists, so no header link 404s', async ({

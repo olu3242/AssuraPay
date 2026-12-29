@@ -404,6 +404,7 @@ describe('every page opens with a category label', () => {
         entry.file.endsWith('page.tsx') &&
         !EXEMPT_PAGES.has(entry.file) &&
         !entry.source.includes('eyebrow') &&
+        !/<PageIntro\s+category=/.test(entry.source) &&
         // A page that delegates its whole body to a component inherits that component's header.
         !/return\s*(?:\(\s*)?<[A-Z]/.test(entry.source),
     );

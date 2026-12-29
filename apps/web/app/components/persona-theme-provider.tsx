@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { scopedGet } from './scoped-fetch';
-import { PERSONA_THEMES } from '../../lib/product-model';
+import { PERSONA_THEMES, personaPresentation } from '../../lib/product-model';
 export function PersonaThemeProvider({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [revision, setRevision] = useState(0);
@@ -24,14 +24,15 @@ export function PersonaThemeProvider({ children }: { children: ReactNode }) {
       }[];
     }>('/api/v1/product-context').then((result) => {
       if (cancelled || result.kind !== 'ok') return;
-      const candidate = path.split('/')[2];
-      const persona = result.value.workspaces.includes(candidate)
-        ? candidate
-        : result.value.workspaces[0];
+      // An explicit view is a presentation choice, not a permission grant.
+      // A founding administrator viewing the buyer or seller page must not
+      // have that page's theme overwritten with the admin palette.
+      const persona = personaPresentation(path, result.value.workspaces);
+      if (!persona) return;
       const theme = PERSONA_THEMES[persona as keyof typeof PERSONA_THEMES];
       if (!theme) return;
       const custom = result.value.branding.find(
-        (row) => row.persona === persona,
+        (row) => row.persona === persona && result.value.workspaces.includes(persona),
       );
       const chosen = custom ?? theme;
       const root = document.documentElement;
@@ -43,6 +44,7 @@ export function PersonaThemeProvider({ children }: { children: ReactNode }) {
       for (const shell of document.querySelectorAll<HTMLElement>(
         'main[data-persona]',
       )) {
+        if (!custom || shell.dataset.persona !== persona) continue;
         shell.style.setProperty('--ap-accent', chosen.primary);
         shell.style.setProperty('--ap-accent-hover', chosen.hover);
         shell.style.setProperty('--ap-persona-soft', chosen.soft);
@@ -57,8 +59,11 @@ export function PersonaThemeProvider({ children }: { children: ReactNode }) {
         '--ap-accent-hover',
         '--ap-persona-soft',
         '--ap-chart-accent',
-      ])
+      ]) {
         root.style.removeProperty(key);
+        for (const shell of document.querySelectorAll<HTMLElement>('main[data-persona]'))
+          shell.style.removeProperty(key);
+      }
     };
   }, [path, revision]);
   return <>{children}</>;

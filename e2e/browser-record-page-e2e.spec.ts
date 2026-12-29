@@ -287,6 +287,7 @@ test.describe('browser-record-page-e2e: a real record, read and walked', () => {
       page.getByRole('heading', { name: 'Reconciliation record', exact: true }),
     ).toBeVisible();
     await page
+      .getByTestId('commercial-journey')
       .getByRole('link', { name: 'Open agreements', exact: true })
       .click();
     await expect(

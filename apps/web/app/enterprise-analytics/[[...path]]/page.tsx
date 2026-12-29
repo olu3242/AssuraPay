@@ -1,3 +1,5 @@
+import { OverviewCascade } from '../../components/overview-cascade';
+import { PageIntro } from '../../components/page-intro';
 import {
   requirePageIdentity,
   withPageIdentity,
@@ -40,21 +42,12 @@ const SECTIONS = [
 async function PortfolioPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Portfolio</p>
-      <h1>Patterns across agreements and counterparties</h1>
-      <p className="lead">
+      <PageIntro category="Portfolio" title="Patterns across agreements and counterparties">
         Every model behind these figures is registered and monitored. A
         recommendation is never acted on by itself — it waits for a person to
         decide.
-      </p>
-      <section className="grid">
-        {SECTIONS.map((section) => (
-          <article className="card" key={section.title}>
-            <h2>{section.title}</h2>
-            <p>{section.detail}</p>
-          </article>
-        ))}
-      </section>
+      </PageIntro>
+      <OverviewCascade sections={SECTIONS} />
     </main>
   );
 }

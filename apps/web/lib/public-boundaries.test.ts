@@ -2,11 +2,17 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   PRODUCT_PILLARS,
-  PERSONA_THEMES,
+  PERSONA_THEMES, personaPresentation,
   CONTEXTUAL_AGENTS,
   productPillarForPath,
 } from './product-model';
 describe('conversion and operational boundaries', () => {
+  it('keeps a requested commercial palette even when only admin access is held', () => {
+    expect(personaPresentation('/workspace/buyer', ['admin'])).toBe('buyer');
+    expect(personaPresentation('/workspace/seller', ['admin'])).toBe('seller');
+    expect(personaPresentation('/settings', ['admin'])).toBe('admin');
+    expect(personaPresentation('/workspace/unknown', [])).toBeUndefined();
+  });
   it('keeps the canonical section active across module and record navigation', () => {
     expect(productPillarForPath('/settlements')).toBe('financial');
     expect(productPillarForPath('/records/invoices/id')).toBe('financial');

@@ -1,4 +1,23 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { registerAndConfirm } from './authentication';
+
+async function authenticate(page: Page, label: string, found = false) {
+  await page.goto('/start?advanced=1');
+  await page.getByTestId('email').fill(`harmonize-${label}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@assurapay.test`);
+  await page.getByTestId('display-name').fill(`Harmonization ${label}`);
+  await registerAndConfirm(page);
+  await page.getByTestId('sign-in').click();
+  await expect(page.getByTestId('session-summary')).toBeVisible();
+  if (!found) return;
+  await page.getByTestId('organization-name').fill(`Harmonization ${label} workspace`);
+  await page.getByTestId('found-tenant').click();
+  await expect(page.getByTestId('outcome-ok')).toContainText('Tenant founding succeeded');
+  const workspaceId = (await page.getByTestId('membership-workspace').innerText()).trim();
+  const userId = (await page.getByTestId('session-user').innerText()).trim();
+  await page.getByTestId(`activate-${workspaceId}`).click();
+  await expect(page.getByTestId('session-workspace')).toHaveText(workspaceId);
+  return { workspaceId, userId };
+}
 
 const routes = [
   '/agreement-intelligence',
@@ -106,6 +125,7 @@ test('mobile section navigation is usable and closes with Escape', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await authenticate(page, 'navigation');
   await page.goto('/settlements');
   const menu = page.locator('.app-navigation__menu');
   await expect(menu).toContainText('Financial assurance');
@@ -310,44 +330,46 @@ test('desktop application navigation is collapsed, supports keyboard and dismiss
   await expect(nav).toBeHidden();
 });
 
-test('every persona selector is compact, can open all workspaces and navigate', async ({
-  page,
-}) => {
-  for (const size of [
-    { width: 390, height: 844 },
-    { width: 1440, height: 900 },
-  ]) {
+test('persona selector is compact, lists only authorized workspaces and navigates', async ({ page }) => {
+  const fixture = await authenticate(page, 'persona', true);
+  expect(fixture).toBeTruthy();
+  const { workspaceId, userId } = fixture!;
+  const mint = async () => {
+    const response = await page.request.post('/api/v1/auth/assertion', { data: { workspaceId } });
+    expect(response.ok()).toBe(true);
+    return { 'x-assurapay-identity-assertion': (await response.json()).assertion };
+  };
+  const grant = await page.request.post('/api/v1/roles/assignments', {
+    headers: await mint(), data: { userId, role: 'PAYMENT_OPERATOR' },
+  });
+  expect(grant.status(), await grant.text()).toBe(201);
+  const contextResponse = await page.request.get('/api/v1/product-context', { headers: await mint() });
+  expect(contextResponse.ok()).toBe(true);
+  const { workspaces } = (await contextResponse.json()) as {workspaces: string[]};
+  expect(workspaces).toContain('finance');
+  expect(workspaces).toContain('admin');
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(size);
-    await page.goto('/workspace/buyer');
+    await page.goto('/workspace/admin');
     const selector = page.locator('.workspace-disclosure');
     await expect(selector).not.toHaveAttribute('open', '');
     await selector.locator('summary').click();
     await expect(selector.locator('nav')).toBeVisible();
-    await expect(selector.locator('nav a')).toHaveCount(8);
+    await expect(selector.locator('nav a')).toHaveCount(workspaces.length);
+    const hrefs = await selector.locator('nav a').evaluateAll(links => links.map(link => link.getAttribute('href')));
+    expect(hrefs.sort()).toEqual(workspaces.map(id => '/workspace/' + id).sort());
     await selector.locator('a[href="/workspace/finance"]').click();
     await expect(page).toHaveURL(/\/workspace\/finance$/);
-    await expect(selector.locator('summary')).toContainText(
-      'Financial operations',
-    );
+    await expect(selector.locator('a[href="/workspace/finance"]')).toHaveAttribute('aria-current', 'page');
     await expect(selector.locator('nav')).toBeHidden();
   }
 });
 
-test('module overviews reveal descriptive topics without hiding page-level boundaries', async ({
-  page,
-}) => {
+test('descriptive topics cascade while live workflow controls remain exposed', async ({ page }) => {
+  await authenticate(page, 'module-overview', true);
   for (const route of [
-    '/contracts',
-    '/agreement-intelligence',
-    '/performance-blueprint',
-    '/performance-readiness',
-    '/execution-orchestration',
-    '/completion-assurance',
-    '/settlement-assurance',
-    '/settlement-execution',
-    '/enterprise-intelligence',
-    '/enterprise-analytics',
-    '/workflow-intelligence',
+    '/agreement-intelligence', '/performance-readiness',
+    '/enterprise-intelligence', '/enterprise-analytics', '/workflow-intelligence',
   ]) {
     await page.goto(route);
     await expect(page.locator('main .page-intro .lead')).toBeVisible();
@@ -359,5 +381,15 @@ test('module overviews reveal descriptive topics without hiding page-level bound
     await items.nth(1).locator('summary').focus();
     await page.keyboard.press('Enter');
     await expect(items.nth(1).locator('p')).toBeVisible();
+  }
+  for (const [route, stage] of [
+    ['/contracts', 'agreements'], ['/performance-blueprint', 'planning'],
+    ['/execution-orchestration', 'delivery'], ['/completion-assurance', 'completion'],
+    ['/settlement-assurance', 'settlement'], ['/settlement-execution', 'finance'],
+  ]) {
+    await page.goto(route);
+    await expect(page.locator('main .page-intro .lead')).toBeVisible();
+    await expect(page.getByTestId('lifecycle-' + stage)).toBeVisible();
+    await expect(page.locator('#stage-' + stage)).toBeVisible();
   }
 });
