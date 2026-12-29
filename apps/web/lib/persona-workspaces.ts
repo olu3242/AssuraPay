@@ -138,7 +138,7 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
   {
     id: 'buyer',
     title: 'Buyer',
-    purpose: 'Protect funds and confirm that what was agreed was delivered.',
+    purpose: 'Review delivery before authorizing payment.',
     accent: PERSONA_THEMES.buyer.primary,
     accentDark: '#93B4FF',
     personas: ['customer'],
@@ -168,7 +168,7 @@ export const PERSONA_WORKSPACES: readonly PersonaWorkspace[] = Object.freeze([
   {
     id: 'seller',
     title: 'Seller',
-    purpose: 'Deliver the work, evidence it, and get paid for it.',
+    purpose: 'Deliver work, submit proof and track payment.',
     accent: PERSONA_THEMES.seller.primary,
     accentDark: '#6EE7B7',
     personas: ['supplier'],

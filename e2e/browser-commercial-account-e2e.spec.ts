@@ -3,9 +3,13 @@ import { expect, test } from '@playwright/test';
 
 for (const [view, size] of [
   ['buyer', { width: 1440, height: 900 }],
+  ['seller', { width: 1440, height: 900 }],
+  ['buyer', { width: 390, height: 844 }],
   ['seller', { width: 390, height: 844 }],
+  ['buyer', { width: 844, height: 390 }],
+  ['seller', { width: 844, height: 390 }],
 ] as const) {
-  test(`guided ${view} account, role home and switching preserve authority`, async ({
+  test(`guided ${view} account at ${size.width}x${size.height}: role home and switching preserve authority`, async ({
     page,
   }) => {
     await page.setViewportSize(size);
@@ -27,6 +31,26 @@ for (const [view, size] of [
     await expect(
       page.getByRole('heading', { name: `Welcome to your ${view} workspace` }),
     ).toBeVisible();
+    const home = page.getByTestId('commercial-home');
+    await expect(home).toHaveAttribute('data-commercial-view', view);
+    const steps = page.getByTestId(
+      view === 'buyer' ? 'buyer-decision-path' : 'seller-delivery-path',
+    );
+    await expect(steps.locator('li')).toHaveCount(3);
+    await expect(steps.locator('li').nth(1)).toContainText(
+      view === 'buyer' ? 'Review delivery' : 'Submit proof of delivery',
+    );
+    const firstAccent = await home.evaluate(
+      (node) => getComputedStyle(node).borderTopColor,
+    );
+    expect(firstAccent).toBe(
+      view === 'buyer' ? 'rgb(29, 78, 216)' : 'rgb(4, 120, 87)',
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
     await expect(page.getByTestId('workspace-switcher-select')).toBeVisible();
     const session = (await (
       await page.request.get('/api/v1/auth/session')
@@ -55,6 +79,21 @@ for (const [view, size] of [
     await expect(
       page.getByRole('heading', { name: `Welcome to your ${other} workspace` }),
     ).toBeVisible();
+    await expect(home).toHaveAttribute('data-commercial-view', other);
+    await expect(
+      page.getByTestId(
+        other === 'buyer' ? 'buyer-decision-path' : 'seller-delivery-path',
+      ),
+    ).toBeVisible();
+    const secondAccent = await home.evaluate(
+      (node) => getComputedStyle(node).borderTopColor,
+    );
+    expect(secondAccent).not.toBe(firstAccent);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
     expect(await permissions()).toEqual(before);
     await page.getByRole('button', { name: /Navigate/ }).click();
     const navigation = page.getByRole('navigation', { name: 'Application' });

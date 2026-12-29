@@ -193,32 +193,84 @@ export function PersonaWorkspaceConsole({
     <div data-testid="persona-workspace">
       {commercial && (
         <section
-          className="panel commercial-home"
+          className={`panel commercial-home commercial-home--${commercial}`}
           data-testid="commercial-home"
+          data-commercial-view={commercial}
         >
           <div className="commercial-home-heading">
-            <h2>Welcome to your {commercial} workspace</h2>
-            <p>
-              {commercial === 'buyer'
-                ? 'Review commitments, delivery and payment status.'
-                : 'Manage commitments, delivery evidence and payment status.'}
-            </p>
+            <div className="commercial-intro">
+              <h2>Welcome to your {commercial} workspace</h2>
+              <p>
+                {commercial === 'buyer'
+                  ? 'Make each payment decision against the agreed terms and verified delivery.'
+                  : 'Keep delivery moving, submit proof of work and follow payment progress.'}
+              </p>
+            </div>
             <Link
               href={`/start?role=${commercial === 'buyer' ? 'seller' : 'buyer'}`}
-              className="button button--secondary"
+              className="button button--secondary commercial-switch"
             >
               Switch to {commercial === 'buyer' ? 'seller' : 'buyer'}
             </Link>
           </div>
-          <p className="account-muted">
-            Your selected view changes navigation, not permissions.
+          {commercial === 'buyer' ? (
+            <div
+              className="commercial-steps commercial-decision"
+              data-testid="buyer-decision-path"
+            >
+              <h3>Review before you authorize</h3>
+              <ol>
+                <li>
+                  <strong>Agree terms</strong>
+                  <span>Confirm scope, price and acceptance criteria.</span>
+                </li>
+                <li>
+                  <strong>Review delivery</strong>
+                  <span>
+                    Check the submitted evidence against the agreement.
+                  </span>
+                </li>
+                <li>
+                  <strong>Review payment status</strong>
+                  <span>
+                    See eligibility and authorized external settlement.
+                  </span>
+                </li>
+              </ol>
+            </div>
+          ) : (
+            <div
+              className="commercial-steps commercial-delivery"
+              data-testid="seller-delivery-path"
+            >
+              <h3>Your delivery workflow</h3>
+              <ol>
+                <li>
+                  <strong>Confirm commitments</strong>
+                  <span>Know what to deliver and when.</span>
+                </li>
+                <li>
+                  <strong>Submit proof of delivery</strong>
+                  <span>Attach evidence for buyer acceptance.</span>
+                </li>
+                <li>
+                  <strong>Track payment progress</strong>
+                  <span>
+                    Follow eligibility, approvals and external settlement.
+                  </span>
+                </li>
+              </ol>
+            </div>
+          )}
+          <p className="account-muted commercial-role-note">
+            Switching views changes navigation, not permissions.
           </p>
           {!entered && (
             <div data-testid="commercial-access-pending">
               <h3>Your workspace is ready</h3>
               <p>
-                Live controls appear once you have the relevant access. Manage
-                your account or ask your workspace administrator.
+                Live actions require the relevant permissions. Ask your
+                workspace administrator for access.
               </p>
             </div>
           )}
