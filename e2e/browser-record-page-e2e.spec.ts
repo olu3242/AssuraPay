@@ -24,7 +24,7 @@ async function foundWorkspace(
   page: Page,
   label: string,
 ): Promise<{ workspaceId: string; userId: string }> {
-  await page.goto('/start');
+  await page.goto('/start?advanced=1');
   await page.getByTestId('email').fill(uniqueEmail(label));
   await page.getByTestId('display-name').fill(`Record ${label}`);
   await registerAndConfirm(page);
@@ -120,7 +120,7 @@ test.describe('browser-record-page-e2e: the page reflects real authority', () =>
   }) => {
     await page.goto('/records/invoices/any-id');
     await expect(page).toHaveURL(/auth\/sign-in/);
-    await expect(page.getByTestId('bootstrap-console')).toBeVisible();
+    await expect(page.getByTestId('guided-account')).toBeVisible();
     await expect(page.getByTestId('record-details')).toHaveCount(0);
   });
 

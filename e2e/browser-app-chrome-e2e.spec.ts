@@ -20,7 +20,7 @@ function uniqueEmail(label: string): string {
 }
 
 async function register(page: Page, label: string): Promise<void> {
-  await page.goto('/start');
+  await page.goto('/start?advanced=1');
   await page.getByTestId('email').fill(uniqueEmail(label));
   await page.getByTestId('display-name').fill(`Chrome ${label}`);
   await registerAndConfirm(page);

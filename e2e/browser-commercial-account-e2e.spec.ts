@@ -169,7 +169,7 @@ test('five role lenses share one sandbox and never call monetary APIs', async ({
   const sandbox = page.getByTestId('commitment-sandbox');
   const role = sandbox.getByLabel('Interactive role lens');
   await expect(role.locator('option')).toHaveCount(5);
-  await sandbox.locator('summary').click();
+  await sandbox.locator('.ap-delivery-preview > summary').click();
   await role.selectOption('Finance Teams');
   await expect(
     sandbox.getByRole('button', { name: 'Simulate release authorization' }),
@@ -228,7 +228,7 @@ for (const size of [
     await page.goto('/');
     const sandbox = page.getByTestId('commitment-sandbox');
     const role = sandbox.getByLabel('Interactive role lens');
-    await sandbox.locator('summary').click();
+    await sandbox.locator('.ap-delivery-preview > summary').click();
     await role.selectOption('Institutions');
     await expect(
       sandbox.getByRole('button', { name: 'Simulate external settlement' }),
@@ -339,7 +339,7 @@ test('delivery exceptions block authorization, with tracking optional only under
   await page.goto('/');
   const sandbox = page.getByTestId('commitment-sandbox');
   const role = sandbox.getByLabel('Interactive role lens');
-  await sandbox.locator('summary').click();
+  await sandbox.locator('.ap-delivery-preview > summary').click();
   for (const scenario of [
     'outside-zone',
     'photo-mismatch',

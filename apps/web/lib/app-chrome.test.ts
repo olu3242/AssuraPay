@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -161,6 +162,24 @@ describe('the chrome is styled in tokens, because there is no Tailwind', () => {
 describe('the stylesheet styles things that render', () => {
   const globals = () =>
     files.find((entry) => entry.file === 'globals.css')!.source;
+
+  it('keeps shared role, navigation, and lifecycle selectors at stylesheet scope', () => {
+    // CSS nesting is valid syntax; a missing/misplaced delimiter can silently scope
+    // an entire design system to an unrelated element. Assert actual rule ancestry.
+    const sheet = postcss.parse(globals());
+    for (const selector of [
+      '.app-navigation nav[hidden]',
+      '.workspace-disclosure',
+      '.overview-cascade',
+      '.panel.commercial-home',
+      '.lifecycle-console',
+    ]) {
+      const rules = sheet.nodes.filter(
+        (node) => node.type === 'rule' && node.selector === selector,
+      );
+      expect(rules.length, selector).toBeGreaterThan(0);
+    }
+  });
 
   /** Every class token written in a `className` under `app/`. */
   function classesUsed(): Set<string> {

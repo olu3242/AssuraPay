@@ -56,7 +56,7 @@ test('invitation sign-in preserves its permitted return path and persona', async
   page,
 }) => {
   await page.goto('/auth/sign-in?next=/invitations/claim&persona=buyer');
-  await expect(page.getByTestId('bootstrap-console')).toHaveAttribute(
+  await expect(page.getByTestId('guided-account')).toHaveAttribute(
     'data-persona',
     'buyer',
   );
