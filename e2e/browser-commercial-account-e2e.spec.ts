@@ -287,7 +287,104 @@ for (const size of [
     await expect(
       sandbox.getByRole('button', { name: 'Simulate external settlement' }),
     ).toBeDisabled();
-    await expect(audit.locator('li')).toHaveCount(2);
+    await expect(audit.locator('li')).toHaveCount(3);
     expect(mutations).toEqual([]);
   });
 }
+
+test('delivery exceptions block authorization, with tracking optional only under unlocked terms', async ({
+  page,
+}) => {
+  const mutations: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/v1/') && request.method() !== 'GET')
+      mutations.push(request.url());
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const sandbox = page.getByTestId('commitment-sandbox');
+  const role = sandbox.getByLabel('Interactive role lens');
+  await sandbox.locator('summary').click();
+  for (const scenario of [
+    'outside-zone',
+    'photo-mismatch',
+    'tracking-in-transit',
+  ]) {
+    await role.selectOption('Sellers');
+    await sandbox
+      .getByRole('button', { name: 'Clear sample evidence' })
+      .click();
+    await sandbox.getByTestId('sample-proof-scenario').selectOption(scenario);
+    await sandbox
+      .getByRole('button', { name: 'Capture sample evidence' })
+      .click();
+    await expect(
+      sandbox
+        .getByTestId('sample-automated-checks')
+        .locator('[data-status="FAIL"]'),
+    ).toHaveCount(1);
+    await role.selectOption('Buyers');
+    await expect(sandbox.getByRole('checkbox').first()).toBeDisabled();
+    await expect(
+      sandbox.getByRole('button', { name: 'Approve sample delivery evidence' }),
+    ).toBeDisabled();
+    await role.selectOption('Finance Teams');
+    await expect(
+      sandbox.getByTestId('sample-payment-eligibility'),
+    ).toContainText('Not eligible');
+    await expect(
+      sandbox.getByRole('button', { name: 'Simulate release authorization' }),
+    ).toBeDisabled();
+    await role.selectOption('Institutions');
+    await expect(
+      sandbox.getByRole('button', { name: 'Simulate external settlement' }),
+    ).toBeDisabled();
+  }
+  await role.selectOption('Enterprises');
+  const required = sandbox.getByRole('checkbox', {
+    name: /Require sample shipment tracking/,
+  });
+  await expect(required).toBeDisabled();
+  await sandbox.getByRole('button', { name: 'Reopen sample terms' }).click();
+  await required.uncheck();
+  await sandbox
+    .getByRole('button', { name: 'Simulate mutual terms lock' })
+    .click();
+  await role.selectOption('Buyers');
+  await expect(
+    sandbox
+      .getByTestId('sample-automated-checks')
+      .locator('[data-status="NOT_REQUIRED"]'),
+  ).toHaveCount(1);
+  for (const checkbox of await sandbox.getByRole('checkbox').all())
+    await checkbox.check();
+  await sandbox
+    .getByRole('button', { name: 'Approve sample delivery evidence' })
+    .click();
+  await role.selectOption('Finance Teams');
+  await expect(sandbox.getByTestId('sample-payment-eligibility')).toContainText(
+    'Eligible',
+  );
+  await sandbox
+    .getByRole('button', { name: 'Simulate release authorization' })
+    .click();
+  await role.selectOption('Institutions');
+  await sandbox
+    .getByRole('button', { name: 'Simulate external settlement' })
+    .click();
+  await expect(sandbox.getByTestId('sample-audit-trail')).toContainText(
+    'Automated delivery checks blocked',
+  );
+  await expect(sandbox.getByTestId('sample-audit-trail')).toContainText(
+    'Sample tracking requirement waived',
+  );
+  await expect(sandbox.getByTestId('sample-audit-trail')).toContainText(
+    'Automated delivery checks passed',
+  );
+  expect(mutations).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});

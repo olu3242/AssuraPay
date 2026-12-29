@@ -797,6 +797,33 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "MI01-MI08 source scope under AP-EG5. Reproduce missing applied migration59 separately from changed bytes. Preserve approved SQL/ledger; protect reviewed applied prefix and trusted Git history in CI/build. Signup returns to validated canonical sign-in. Independent hosted identity/session/membership evidence is required before acceptance; source, readiness and public pages cannot substitute. Branch merges, hosted recovery, live payments and production require their separately recorded authorization/evidence."
+    },
+    {
+      "id": "web.delivery-proof-preview",
+      "title": "Delivery proof sample: geocoded location, photo integrity, optional tracking and release checks",
+      "kind": "platform",
+      "priority": -20,
+      "dependsOn": [
+        "delivery.financial-performance-certification"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/delivery-proof-preview.ts",
+          "apps/web/src/components/assurapay/CommitmentSandbox.tsx",
+          "docs/product/DELIVERY_PROOF_WORKFLOW.md"
+        ],
+        "symbols": [
+          "evaluateSampleDeliveryProof",
+          "CommitmentSandbox"
+        ],
+        "tests": [
+          "apps/web/lib/delivery-proof-preview.test.ts",
+          "e2e/browser-commercial-account-e2e.spec.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Illustrative browser-only proof checks, reviewed against a fixed synthetic agreement policy. Never uses physical location, uploads a photo, calls a carrier, approves real evidence or executes a payment. Production provider integration and authenticated lifecycle certification are separate gated work."
     }
   ]
 }

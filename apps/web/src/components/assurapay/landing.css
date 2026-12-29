@@ -2361,3 +2361,16 @@
   #assurapay-landing .ap-boundary-arrow { max-width: none; }
   #assurapay-landing .ap-boundary-arrow svg:last-child { transform: rotate(90deg); }
 }
+
+/* Sample delivery proof: compact and readable on narrow screens. */
+#assurapay-landing .ap-proof-checks { display: grid; gap: .4rem; margin: .75rem 0; }
+#assurapay-landing .ap-proof-checks h3 { margin: 0; color: var(--ap-navy); font-size: .9rem; }
+#assurapay-landing .ap-proof-checks > p { margin: 0; }
+#assurapay-landing .ap-proof-check { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: .2rem .5rem; padding: .55rem; border: 1px solid var(--ap-line); border-radius: 8px; font-size: .78rem; color: var(--ap-navy); }
+#assurapay-landing .ap-proof-check > span { font-weight: 650; color: var(--ap-muted); }
+#assurapay-landing .ap-proof-check[data-status="PASS"] > span { color: var(--ap-status-confirmed); }
+#assurapay-landing .ap-proof-check[data-status="FAIL"] > span { color: var(--ap-status-blocked); }
+#assurapay-landing .ap-proof-check > small { grid-column: 1 / -1; color: var(--ap-muted); font-size: .72rem; overflow-wrap: anywhere; }
+#assurapay-landing .ap-proof-photo { margin: .3rem 0; min-width: 0; }
+#assurapay-landing .ap-proof-photo img { display: block; width: 100%; height: auto; object-fit: contain; border-radius: 8px; }
+#assurapay-landing .ap-proof-photo figcaption { color: var(--ap-muted); font-size: .72rem; margin-top: .35rem; }
