@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { JOURNEY_STAGES } from '../../lib/commercial-journey-stages';
 import type { CommercialJourney } from '../../lib/commercial-journey';
-import { scopedGet, type ScopedResult } from './scoped-fetch';
+import { scopedGet, scopedRequest, type ScopedResult } from './scoped-fetch';
 
 type ContractOption = { id: string; contractNumber?: string; title?: string };
 const displayStatus = (value?: string) =>
@@ -28,6 +28,34 @@ export function CommercialJourneyConsole({
   const [selected, setSelected] = useState(initialContract);
   const [result, setResult] = useState<ScopedResult<CommercialJourney>>();
   const [revision, setRevision] = useState(0);
+  const [workItem, setWorkItem] = useState('');
+  const [starting, setStarting] = useState(false);
+  const [trackingMessage, setTrackingMessage] = useState('');
+  async function startTracking(contractId: string, workItemId: string) {
+    setStarting(true);
+    setTrackingMessage('');
+    try {
+      const response = await scopedRequest<{ id: string }>(
+        `/api/v1/contracts/${encodeURIComponent(contractId)}/journey`,
+        {
+          body: { workItemId },
+          idempotencyKey: crypto.randomUUID(),
+        },
+      );
+      if (response.kind === 'ok') {
+        setTrackingMessage(
+          'Workflow tracking started. Committed events will advance the tracker.',
+        );
+        setWorkItem('');
+        setRevision((value) => value + 1);
+      } else
+        setTrackingMessage(
+          response.kind === 'error' ? response.detail : failure(response.kind),
+        );
+    } finally {
+      setStarting(false);
+    }
+  }
   useEffect(() => {
     let current = true;
     void scopedGet<ContractOption[]>('/api/v1/contracts').then((value) => {
@@ -82,8 +110,11 @@ export function CommercialJourneyConsole({
           <select
             id="journey-contract"
             value={selected}
+            disabled={starting}
             onChange={(event) => {
               setResult(undefined);
+              setWorkItem('');
+              setTrackingMessage('');
               setSelected(event.target.value);
             }}
           >
@@ -192,6 +223,7 @@ export function CommercialJourneyConsole({
               </details>
             ))}
           </div>
+          {trackingMessage && <p role="status">{trackingMessage}</p>}
           <details className="card journey-stage">
             <summary>
               <strong>Workflow automation & approvals</strong>
@@ -200,12 +232,54 @@ export function CommercialJourneyConsole({
               <p>Workflow tracking is restricted by your permissions.</p>
             ) : (
               <>
+                {journey.automation.trackingCandidates &&
+                  journey.automation.trackingCandidates.length > 0 && (
+                    <div className="journey-reference">
+                      <label htmlFor="journey-work-item">
+                        Start tracking a linked work item
+                      </label>
+                      <select
+                        id="journey-work-item"
+                        value={workItem}
+                        onChange={(event) => setWorkItem(event.target.value)}
+                        disabled={starting}
+                      >
+                        <option value="">Select a work item…</option>
+                        {journey.automation.trackingCandidates.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.label}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        className="button button--primary"
+                        type="button"
+                        disabled={
+                          starting ||
+                          !journey.automation.trackingCandidates.some(
+                            (item) => item.id === workItem,
+                          )
+                        }
+                        onClick={() =>
+                          void startTracking(journey.contract.id, workItem)
+                        }
+                      >
+                        {starting ? 'Starting…' : 'Start workflow tracking'}
+                      </button>
+                    </div>
+                  )}
                 {journey.automation.flows.length === 0 && (
                   <p>No linked commercial workflow instances are recorded.</p>
                 )}
                 {journey.automation.flows.map((flow) => (
                   <div className="journey-record-group" key={flow.id}>
-                    <h3>Workflow {flow.id}</h3>
+                    <h3>
+                      {flow.workItemId
+                        ? 'Work-item tracking'
+                        : 'Legacy workflow'}{' '}
+                      {flow.id}
+                    </h3>
+                    {flow.workItemId && <p>Work item: {flow.workItemId}</p>}
                     <p>Status: {displayStatus(flow.state)}</p>
                     <ul>
                       {flow.steps.map((step) => (
@@ -225,8 +299,9 @@ export function CommercialJourneyConsole({
               </>
             )}
             <p>
-              The flow waits for committed engine events and required human
-              decisions. It does not authorize a payment.
+              The tracker observes verified committed events, including actual
+              financial authorization. Historical steps are not a current
+              release decision. It does not authorize a payment.
             </p>
             <Link className="button button--secondary" href="/approvals">
               Open approvals

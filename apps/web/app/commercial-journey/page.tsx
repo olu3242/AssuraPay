@@ -9,6 +9,7 @@ async function CommercialJourneyPage({
   const { contract } = await searchParams;
   return (
     <main className="shell">
+      <p className="eyebrow">Execution assurance</p>
       <h1>Commercial journey</h1>
       <p className="lead">
         Follow one commitment from agreed terms to verified delivery and

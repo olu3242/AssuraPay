@@ -911,6 +911,36 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "Read-only contract-scoped route and shared persona UI; existing engine transitions retain authority. Hosted mobile and complete provider settlement certification require separate evidence."
+    },
+    {
+      "id": "workflow.commercial-lineage-tracking",
+      "title": "Committed commercial work-item lineage tracking",
+      "kind": "platform",
+      "priority": -15,
+      "dependsOn": [
+        "web.integrated-commercial-journey"
+      ],
+      "evidence": {
+        "paths": [
+          "packages/flow-orchestration/src/commercial-lineage.ts",
+          "packages/flow-orchestration/src/index.ts",
+          "packages/flow-orchestration/src/relay.ts",
+          "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
+          "docs/product/COMMERCIAL_WORK_ITEM_TRACKING.md"
+        ],
+        "symbols": [
+          "startCommercialTracking",
+          "applyCommittedCommercialEvent",
+          "matchesCommercialEvent"
+        ],
+        "tests": [
+          "packages/flow-orchestration/src/commercial-lineage.test.ts",
+          "apps/web/lib/commercial-journey.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Version 2 observes committed, scope- and lineage-matched events across independent requests. Existing V1 preserved. Synthetic local tests do not certify live providers or authenticated mobile workflows."
     }
   ]
 }

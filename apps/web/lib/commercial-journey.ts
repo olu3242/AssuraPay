@@ -1,5 +1,9 @@
 import type { RequestContext } from '@assurapay/shared';
-import { COMMERCIAL_COMMITMENT_FLOW_V1 } from '@assurapay/flow-orchestration';
+import {
+  COMMERCIAL_COMMITMENT_FLOW_V1,
+  COMMERCIAL_COMMITMENT_FLOW_V2,
+} from '@assurapay/flow-orchestration';
+import { mayStartCommercialTracking } from './commercial-tracking-access';
 import {
   RECORD_TYPES,
   labelOf,
@@ -32,10 +36,12 @@ export type CommercialJourney = {
         coverage: 'visible';
         flows: {
           id: string;
+          workItemId?: string;
           state?: string;
           steps: { title: string; state?: string }[];
         }[];
         truncated: boolean;
+        trackingCandidates?: { id: string; label: string }[];
       };
 };
 
@@ -137,16 +143,41 @@ export async function readCommercialJourney(
       (row) =>
         row.agreementId === contractId &&
         row.flowDefinitionId === COMMERCIAL_COMMITMENT_FLOW_V1.id &&
-        row.flowVersion === COMMERCIAL_COMMITMENT_FLOW_V1.version,
+        [
+          COMMERCIAL_COMMITMENT_FLOW_V1.version,
+          COMMERCIAL_COMMITMENT_FLOW_V2.version,
+        ].includes(Number(row.flowVersion)),
     );
     const steps = flows.length ? await scoped('flowStepInstances') : [];
+    const trackingCandidates = mayStartCommercialTracking(held)
+      ? (await scoped('workItems'))
+          .filter(
+            (row) =>
+              reachable
+                .get('execution-workspaces')
+                ?.has(String(row.executionWorkspaceId)) &&
+              !flows.some(
+                (flow) =>
+                  flow.flowVersion === 2 && flow.transactionId === row.id,
+              ),
+          )
+          .slice(0, LIMIT)
+          .map((row) => ({ id: row.id, label: labelOf(row) }))
+      : undefined;
     automation = {
+      ...(trackingCandidates ? { trackingCandidates } : {}),
       coverage: 'visible',
       truncated: flows.length > LIMIT,
       flows: flows.slice(0, LIMIT).map((flow) => ({
         id: flow.id,
+        ...(flow.flowVersion === 2
+          ? { workItemId: asText(flow.transactionId) }
+          : {}),
         state: asText(flow.state),
-        steps: COMMERCIAL_COMMITMENT_FLOW_V1.steps.flatMap((definition) => {
+        steps: (flow.flowVersion === 2
+          ? COMMERCIAL_COMMITMENT_FLOW_V2
+          : COMMERCIAL_COMMITMENT_FLOW_V1
+        ).steps.flatMap((definition) => {
           const step = steps.find(
             (row) =>
               row.flowInstanceId === flow.id &&

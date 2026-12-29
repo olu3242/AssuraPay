@@ -1392,3 +1392,6 @@ textarea {
   .journey-selector > button, .journey-stage > a.button { width: 100%; }
   .journey-record-group li { flex-direction: column; }
 }
+
+.journey-reference { display: grid; gap: .35rem; margin-top: .5rem; color: var(--ap-muted); font-size: .875rem; }
+.journey-reference select { width: 100%; min-width: 0; }
