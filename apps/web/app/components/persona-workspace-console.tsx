@@ -1,7 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronDown,
+  FileText,
+  PackageCheck,
+  Landmark,
+} from 'lucide-react';
+import { commercialView } from '../../lib/commercial-view';
+import { scopedGet } from './scoped-fetch';
 import Link from 'next/link';
 import {
   PERSONA_WORKSPACES,
@@ -128,7 +136,14 @@ export function PersonaWorkspaceConsole({
           you sign in.
         </p>
         <p>
-          <a className="button button--primary" href="/auth/sign-in">
+          <a
+            className="button button--primary"
+            href={
+              commercialView(workspace.id)
+                ? `/auth/sign-in?role=${workspace.id}`
+                : '/auth/sign-in'
+            }
+          >
             Sign in
           </a>
         </p>
@@ -144,7 +159,14 @@ export function PersonaWorkspaceConsole({
           will show what you can do there.
         </p>
         <p>
-          <Link className="button button--primary" href="/start">
+          <Link
+            className="button button--primary"
+            href={
+              commercialView(workspace.id)
+                ? `/start?role=${workspace.id}`
+                : '/start'
+            }
+          >
             Choose a workspace
           </Link>
         </p>
@@ -176,10 +198,81 @@ export function PersonaWorkspaceConsole({
     (item) => item.requires !== undefined && !phase.held.has(item.requires),
   );
   const entered = phase.open.has(workspace.id);
+  const commercial = commercialView(workspace.id);
 
   return (
     <div data-testid="persona-workspace">
-      {!entered && (
+      {commercial && (
+        <section
+          className="commercial-home"
+          aria-label="Commercial workspace overview"
+        >
+          <div className="commercial-home-heading">
+            <h2>Welcome to your {commercial} workspace</h2>
+            <Link
+              className="button button--secondary"
+              href={`/start?role=${commercial === 'buyer' ? 'seller' : 'buyer'}`}
+            >
+              Switch to {commercial === 'buyer' ? 'seller' : 'buyer'}
+            </Link>
+          </div>
+          <div className="commercial-home-grid">
+            {[
+              {
+                title: 'Agreements',
+                description: 'Review the terms of your commitments.',
+                href: '/contracts',
+                icon: FileText,
+                key: 'contracts:read',
+              },
+              {
+                title:
+                  commercial === 'buyer'
+                    ? 'Track delivery'
+                    : 'Delivery & evidence',
+                description:
+                  commercial === 'buyer'
+                    ? 'Review what was delivered.'
+                    : 'Prepare evidence of completed work.',
+                href: '/execution',
+                icon: PackageCheck,
+                key:
+                  commercial === 'buyer'
+                    ? 'deliverables:confirm'
+                    : 'evidence-requirements:create',
+              },
+              {
+                title: 'Payment status',
+                description: 'Review the path to authorized settlement.',
+                href: '/settlements',
+                icon: Landmark,
+                key: 'financial-position:read',
+              },
+            ].map((item) => (
+              <Link
+                className="card commercial-home-card"
+                key={item.href}
+                href={item.href}
+              >
+                <item.icon size={24} aria-hidden="true" />
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+                <span>
+                  {phase.held.has(item.key)
+                    ? 'Open overview'
+                    : 'Learn about this step'}{' '}
+                  <ArrowRight size={15} aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
+          </div>
+          <p className="account-muted">
+            Your view changes navigation, not permissions. Agreement access and
+            live actions depend on your authorized role.
+          </p>
+        </section>
+      )}
+      {!entered && !commercial && (
         <section className="card" data-testid="workspace-not-yours">
           <h2>You do not have authority in this workspace</h2>
           {/* Named rather than hidden. Someone following a link needs to know they lack the authority, not to
@@ -192,9 +285,25 @@ export function PersonaWorkspaceConsole({
         </section>
       )}
 
+      {commercial && phase.held.has('contracts:read') && (
+        <CommercialAgreements />
+      )}
+      {commercial && !entered && (
+        <section className="card" data-testid="commercial-access-pending">
+          <h2>Your workspace is ready</h2>
+          <p>
+            Live agreement and payment controls appear once you have the
+            relevant access. Use account settings to manage your workspace or
+            ask its administrator to assign access.
+          </p>
+          <Link href="/start" className="button button--secondary">
+            Manage account
+          </Link>
+        </section>
+      )}
       {dashboard}
 
-      {reachable.length > 0 && (
+      {reachable.length > 0 && !commercial && (
         <section
           className="workspace-module-list"
           data-testid="workspace-modules"
@@ -214,7 +323,20 @@ export function PersonaWorkspaceConsole({
         </section>
       )}
 
-      {withheld.length > 0 && (
+      {commercial && (
+        <p>
+          <Link href="/settings">Settings</Link>
+          {' · '}
+          <Link href="/start">Account & workspace</Link>
+          {phase.held.has('authorization-decisions:approve') && (
+            <>
+              {' '}
+              · <Link href="/approvals">Release approvals</Link>
+            </>
+          )}
+        </p>
+      )}
+      {withheld.length > 0 && !commercial && (
         <p className="lead" data-testid="workspace-withheld">
           {withheld.length} further area{withheld.length === 1 ? '' : 's'} in
           this workspace need
@@ -264,7 +386,7 @@ export function PersonaWorkspaceSwitcher({
     >
       <summary>
         <span>
-          <small>Persona workspace</small>
+          <small>Switch view</small>
           {label}
         </span>
         <ChevronDown size={18} aria-hidden="true" />
@@ -289,6 +411,60 @@ export function PersonaWorkspaceSwitcher({
         ))}
       </nav>
     </details>
+  );
+}
+
+/** Read actual authorized workspace records; the overview never invents agreements or totals. */
+function CommercialAgreements() {
+  const [records, setRecords] = useState<
+    | { id: string; contractNumber?: string; title?: string; status?: string }[]
+    | 'loading'
+    | 'unavailable'
+  >('loading');
+  useEffect(() => {
+    let cancelled = false;
+    void scopedGet<
+      { id: string; contractNumber?: string; title?: string; status?: string }[]
+    >('/api/v1/contracts')
+      .then((result) => {
+        if (!cancelled)
+          setRecords(
+            result.kind === 'ok' && Array.isArray(result.value)
+              ? result.value
+              : 'unavailable',
+          );
+      })
+      .catch(() => {
+        if (!cancelled) setRecords('unavailable');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return (
+    <section className="panel" data-testid="commercial-agreements">
+      <h2>Workspace agreements</h2>
+      {records === 'loading' ? (
+        <p role="status">Checking agreements…</p>
+      ) : records === 'unavailable' ? (
+        <p role="status">Agreements could not be read.</p>
+      ) : records.length === 0 ? (
+        <p>No agreements have been recorded in this workspace.</p>
+      ) : (
+        <ul>
+          {records.map((record) => (
+            <li key={record.id}>
+              <Link
+                href={`/records/contracts/${encodeURIComponent(record.id)}`}
+              >
+                {record.title || record.contractNumber || 'Agreement'}
+              </Link>
+              <span>{record.status?.replace(/_/g, ' ')}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

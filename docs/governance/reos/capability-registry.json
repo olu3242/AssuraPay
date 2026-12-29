@@ -329,7 +329,7 @@
         "files": 2,
         "tests": 1
       },
-      "notes": "Declares the authorization policy for the whole HTTP surface as a route table keyed on template|METHOD, resolves a requirement from a live request path and method, and applies it at the composition root through authorizedContextForRoute. Fails closed: an unmapped route or method throws rather than defaulting to allow. This capability is the policy and the enforcement entry point, not the per-route migration — see trust.permission-grant-catalogue and trust.route-permission-rollout, which cannot precede it."
+      "notes": "Declares the authorization policy for the whole HTTP surface as a route table keyed on template|METHOD, resolves a requirement from a live request path and method, and applies it at the composition root through authorizedContextForRoute. Fails closed: an unmapped route or method throws rather than defaulting to allow. This capability is the policy and the enforcement entry point, not the per-route migration \u2014 see trust.permission-grant-catalogue and trust.route-permission-rollout, which cannot precede it."
     },
     {
       "id": "trust.permission-grant-catalogue",
@@ -637,6 +637,34 @@
       "certify": "certify:browser",
       "requiresLiveInfrastructure": false,
       "notes": "Presentation-only convergence with the AssuraPay workflow review design, retaining scoped services, existing interaction contracts, real authorized data and non-custodial settlement. Browser certification uses an isolated PostgreSQL test database."
+    },
+    {
+      "id": "web.guided-commercial-account",
+      "title": "Guided buyer and seller account experience",
+      "kind": "platform",
+      "priority": 13,
+      "dependsOn": [
+        "trust.identity-gateway",
+        "trust.permission-enforcement"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/app/components/bootstrap-console.tsx",
+          "apps/web/lib/commercial-view.ts"
+        ],
+        "symbols": [
+          "CommercialView",
+          "BootstrapConsole",
+          "readCommercialView"
+        ],
+        "tests": [
+          "apps/web/lib/commercial-view.test.ts",
+          "e2e/browser-commercial-account-e2e.spec.ts"
+        ]
+      },
+      "certify": "certify:browser",
+      "requiresLiveInfrastructure": false,
+      "notes": "Simplifies account setup and commercial navigation without changing contractual relationships or permission grants."
     }
   ]
 }

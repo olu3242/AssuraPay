@@ -29,7 +29,7 @@ test.describe('browser-auth-e2e: the bootstrap journey', () => {
   test('registers, signs in, founds an organization, and activates a workspace context', async ({ page }) => {
     const email = uniqueEmail('bootstrap');
 
-    await page.goto('/start');
+    await page.goto('/start?advanced=1');
     await expect(page.getByTestId('bootstrap-console')).toBeVisible();
     // Nothing is claimed before anything happens.
     await expect(page.getByTestId('session-absent')).toBeVisible();
@@ -79,7 +79,7 @@ test.describe('browser-auth-e2e: the bootstrap journey', () => {
   }) => {
     const email = uniqueEmail('reload');
 
-    await page.goto('/start');
+    await page.goto('/start?advanced=1');
     await page.getByTestId('email').fill(email);
     await page.getByTestId('display-name').fill('RC1 Reload Owner');
     await page.getByTestId('register').click();
@@ -99,7 +99,7 @@ test.describe('browser-auth-e2e: the bootstrap journey', () => {
   test('signs out, and the session stops resolving', async ({ page }) => {
     const email = uniqueEmail('signout');
 
-    await page.goto('/start');
+    await page.goto('/start?advanced=1');
     await page.getByTestId('email').fill(email);
     await page.getByTestId('display-name').fill('RC1 Sign-out Owner');
     await page.getByTestId('register').click();

@@ -30,6 +30,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import IntakeParser from './IntakeParser';
+import CommitmentSandbox from './CommitmentSandbox';
 import AssuraPayTemplateCarousel from './AssuraPayTemplateCarousel';
 import { templates, templateText, type Template } from './templates';
 
@@ -52,7 +53,7 @@ const outcomes = [
       'Agree on delivery requirements and review evidence before authorizing payment.',
     image: '/images/acquisition-tools.webp',
     alt: 'Buyer and tool supplier checking a cordless drill purchase',
-    href: '/workspace/buyer',
+    href: '/start?role=buyer',
   },
   {
     role: 'Sellers',
@@ -61,7 +62,7 @@ const outcomes = [
       'Make commitments clear, document delivery and keep payment conversations grounded in evidence.',
     image: '/images/acquisition-delivery.webp',
     alt: 'Courier and workshop customer reviewing delivered tools',
-    href: '/workspace/seller',
+    href: '/start?role=seller',
   },
   {
     role: 'Enterprises',
@@ -80,6 +81,15 @@ const outcomes = [
     image: '/images/acquisition-client.webp',
     alt: 'Procurement professional matching documentation to a delivery',
     href: '/workspace/finance',
+  },
+  {
+    role: 'Institutions',
+    title: 'Verify the release record.',
+    detail:
+      'Review the authorization trail and execute settlement only through approved external rails.',
+    image: '/images/acquisition-client.webp',
+    alt: 'Procurement professional reviewing commercial records',
+    href: '/workspace/compliance',
   },
 ] as const;
 
@@ -118,7 +128,12 @@ function CustomerOutcomes() {
             <h3>{current.title}</h3>
             <p>{current.detail}</p>
             <Link href={current.href} className="ap-button ap-button-secondary">
-              Explore workspace <ArrowRight size={16} aria-hidden="true" />
+              {current.role === 'Buyers'
+                ? 'Start as buyer'
+                : current.role === 'Sellers'
+                  ? 'Start as seller'
+                  : 'Explore workspace'}{' '}
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
           <img
@@ -138,7 +153,10 @@ function CustomerOutcomes() {
           >
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
-          <div className="ap-outcome-dots" aria-label="Select customer outcome">
+          <div
+            className="ap-role-selectors"
+            aria-label="Select customer outcome"
+          >
             {outcomes.map((item, position) => (
               <button
                 key={item.role}
@@ -146,7 +164,9 @@ function CustomerOutcomes() {
                 aria-label={`Show ${item.role} outcome`}
                 aria-pressed={index === position}
                 onClick={() => setIndex(position)}
-              />
+              >
+                {item.role}
+              </button>
             ))}
           </div>
           <button
@@ -244,7 +264,7 @@ function PurchaseStory() {
     >
       <div className="ap-section-heading">
         <div>
-          <h2 id="purchase-title">From purchase to payment.</h2>
+          <h2 id="purchase-title">See a delivery from agreement to payment.</h2>
         </div>
         <p>
           Follow a purchase from agreed terms to delivery evidence and an
@@ -616,14 +636,14 @@ export default function AssuraPayLanding() {
               >
                 {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
               </button>
-              <Link className="ap-login" href="/start">
+              <Link className="ap-login" href="/auth/sign-in">
                 Log in
               </Link>
               <Link
                 href="/start"
                 className="ap-button ap-button-primary ap-header-cta"
               >
-                Get started
+                Start in 2 minutes
               </Link>
               <button
                 ref={menuButton}
@@ -648,8 +668,8 @@ export default function AssuraPayLanding() {
                   {label}
                 </a>
               ))}
-              <Link href="/start">Get started</Link>
-              <a href={demoLink}>Book a demo</a>
+              <Link href="/start">Start in 2 minutes</Link>
+              <a href={demoLink}>Book a 15-minute demo</a>
             </nav>
           )}
         </header>
@@ -659,29 +679,44 @@ export default function AssuraPayLanding() {
               <div className="ap-hero-copy">
                 <span className="ap-hero-pill">
                   <Handshake size={17} aria-hidden="true" />
-                  Commercial assurance for modern business
+                  Execution assurance · Non-custodial
                 </span>
                 <h1 id="hero-title">
-                  Do business
+                  Verify delivery
                   <br />
-                  with <span>confidence.</span>
+                  before <span>money moves.</span>
                 </h1>
                 <p className="ap-hero-description">
-                  Align agreements, verify delivery and make payment decisions
-                  with evidence — one coordinated workflow.
+                  One shared workspace for buyers, sellers, enterprises, finance
+                  teams and institutions to agree terms, verify delivery
+                  evidence and authorize external settlement.
                 </p>
                 <div className="ap-hero-buttons">
                   <Link href="/start" className="ap-button ap-button-primary">
-                    Get started
+                    Start in 2 minutes
                   </Link>
                   <a className="ap-button ap-button-secondary" href={demoLink}>
-                    Book a demo
+                    Book a 15-minute demo
                   </a>
                 </div>
                 <p className="ap-hero-note">
-                  Financial providers handle settlement. AssuraPay does not hold
-                  customer funds.
+                  Free interactive sandbox · No bank connection required to
+                  explore.
                 </p>
+                <div className="ap-hero-metrics" aria-label="Platform model">
+                  <div>
+                    <strong>$0</strong>
+                    <span>custody held</span>
+                  </div>
+                  <div>
+                    <strong>5</strong>
+                    <span>role lenses</span>
+                  </div>
+                  <div>
+                    <strong>1</strong>
+                    <span>shared audit record</span>
+                  </div>
+                </div>
               </div>
               <div className="ap-hero-visual">
                 <img
@@ -692,34 +727,7 @@ export default function AssuraPayLanding() {
                   height={1024}
                   fetchPriority="high"
                 />
-                <details className="ap-delivery-preview">
-                  <summary className="ap-delivery-preview-top">
-                    <span>Delivery review</span>
-                    <small>Sample data</small>
-                    <ChevronDown size={18} aria-hidden="true" />
-                  </summary>
-                  <div className="ap-delivery-preview-body">
-                    <h2>Contractor tool order</h2>
-                    <ul>
-                      <li>
-                        <FileText size={18} aria-hidden="true" />
-                        <strong>Expectations agreed</strong>
-                        <CheckCircle2 size={17} aria-hidden="true" />
-                      </li>
-                      <li>
-                        <ClipboardCheck size={18} aria-hidden="true" />
-                        <strong>Delivery reviewed</strong>
-                        <CheckCircle2 size={17} aria-hidden="true" />
-                      </li>
-                      <li>
-                        <LockKeyhole size={18} aria-hidden="true" />
-                        <strong>Payment awaits authorization</strong>
-                        <LockKeyhole size={16} aria-hidden="true" />
-                      </li>
-                    </ul>
-                    <p>Illustrative workflow · No live transaction</p>
-                  </div>
-                </details>
+                <CommitmentSandbox />
               </div>
             </div>
           </section>
@@ -731,7 +739,7 @@ export default function AssuraPayLanding() {
             <div className="ap-section-heading">
               <div>
                 <h2 id="benefits-title">
-                  Less uncertainty. More forward momentum.
+                  Evidence-backed commercial commitments.
                 </h2>
               </div>
             </div>
@@ -770,7 +778,8 @@ export default function AssuraPayLanding() {
                 <h2 id="process-title">Agree. Deliver. Settle.</h2>
               </div>
               <p>
-                Clear commitments, verified outcomes and authorized settlement.
+                Three checkpoints turn a commercial promise into a verified,
+                payable event.
               </p>
             </div>
             <Cascade
@@ -830,6 +839,77 @@ export default function AssuraPayLanding() {
           </section>
           <Governance />
           <section
+            className="ap-section ap-container ap-boundary"
+            aria-labelledby="boundary-title"
+          >
+            <div className="ap-section-heading">
+              <div>
+                <span className="ap-eyebrow">Trust & architecture</span>
+                <h2 id="boundary-title">
+                  The verification layer sits outside the money.
+                </h2>
+              </div>
+              <p>
+                AssuraPay verifies commercial conditions; an approved external
+                provider executes settlement.
+              </p>
+            </div>
+            <div className="ap-boundary-grid">
+              <article>
+                <h3>AssuraPay · no funds</h3>
+                <ol>
+                  <li>Mutual terms lock</li>
+                  <li>Evidence verification</li>
+                  <li>Governed release attestation</li>
+                </ol>
+              </article>
+              <div className="ap-boundary-arrow">
+                <LockKeyhole size={22} />
+                <small>Signed instruction only</small>
+                <ArrowRight size={22} />
+              </div>
+              <article>
+                <h3>External settlement</h3>
+                <ul>
+                  <li>Approved commercial banks</li>
+                  <li>Licensed escrow providers</li>
+                  <li>Treasury & payment APIs</li>
+                </ul>
+              </article>
+            </div>
+            <p className="ap-story-note">
+              Provider support is subject to integration, approval and
+              readiness. AssuraPay never takes custody.
+            </p>
+          </section>
+          <section
+            id="onboarding"
+            className="ap-section ap-container ap-pricing"
+            aria-labelledby="onboarding-title"
+          >
+            <div>
+              <span className="ap-eyebrow">Effortless setup</span>
+              <h2 id="onboarding-title">
+                Start in minutes. Connect providers when ready.
+              </h2>
+              <ol className="ap-onboarding-steps">
+                <li>
+                  <strong>Choose your role</strong> — Buyer or seller view
+                </li>
+                <li>
+                  <strong>Explore a commitment</strong> — Try the safe sandbox
+                </li>
+                <li>
+                  <strong>Prepare for pilot</strong> — Arrange access and
+                  approved settlement rails
+                </li>
+              </ol>
+            </div>
+            <Link href="/start" className="ap-button ap-button-primary">
+              Start in 2 minutes
+            </Link>
+          </section>
+          <section
             id="pricing"
             className="ap-section ap-container ap-pricing"
             aria-labelledby="pricing-title"
@@ -865,6 +945,22 @@ export default function AssuraPayLanding() {
                   'No. AssuraPay structures agreements, records evidence and approvals, and prepares governed payment instructions. Funds stay with licensed financial providers. Availability depends on your provider and arrangement.',
                 ],
                 [
+                  'How does the sandbox and pilot access work?',
+                  'The interactive example runs entirely in your browser with sample records. Create an account when you are ready to explore your workspace. A live pilot requires verified access and approved providers.',
+                ],
+                [
+                  'Can one workspace support all five stakeholder views?',
+                  'The views present the same scoped commercial workflow. Actual permissions and agreement relationships, not selected views, govern access.',
+                ],
+                [
+                  'Can we customize approval matrices and tolerances?',
+                  'Governed approval and policy configuration is handled by authorized workspace teams. Confirm your specific requirements during pilot qualification.',
+                ],
+                [
+                  'How do external payment providers connect?',
+                  'AssuraPay sends governed instructions only after required authorization. Approved providers execute on their rails, subject to integration and readiness.',
+                ],
+                [
                   'Can AI approve a payment?',
                   'No. AI can help prepare a draft or identify terms for review. Authorized people must accept the work and authorize eligible payment instructions. The financial provider remains responsible for execution.',
                 ],
@@ -890,10 +986,10 @@ export default function AssuraPayLanding() {
               <p>Start with clear commitments and evidence-backed decisions.</p>
               <div className="ap-hero-buttons">
                 <Link href="/start" className="ap-button ap-button-primary">
-                  Get started
+                  Start in 2 minutes
                 </Link>
                 <a href={demoLink} className="ap-button ap-button-secondary">
-                  Book a demo
+                  Book a 15-minute demo
                 </a>
               </div>
             </div>
@@ -925,11 +1021,18 @@ export default function AssuraPayLanding() {
               <a href="#industries">Industries</a>
               <a href="#pricing">Pilot & pricing</a>
               <a href="#trust">Trust & security</a>
+              <a href="#onboarding">Onboarding</a>
               <a href="#faq">FAQ</a>
             </nav>
             <nav aria-label="Footer company navigation">
+              <strong>Roles</strong>
+              <Link href="/start?role=buyer">For buyers</Link>
+              <Link href="/start?role=seller">For sellers</Link>
+              <Link href="/workspace/enterprise">For enterprises</Link>
+              <Link href="/workspace/finance">For finance teams</Link>
+              <Link href="/workspace/compliance">For institutions</Link>
               <strong>Get in touch</strong>
-              <a href={demoLink}>Book a demo</a>
+              <a href={demoLink}>Book a 15-minute demo</a>
               <a href="mailto:hello@assurapay.com">hello@assurapay.com</a>
               <Link href="/start">Open your workspace</Link>
             </nav>

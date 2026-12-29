@@ -7,7 +7,7 @@ test('local file intake populates a draft and rejects unsupported documents', as
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
-    'Do business',
+    'Verify delivery',
   );
   await expect(page.locator('img.brand-symbol')).toBeVisible();
   expect(
@@ -156,10 +156,10 @@ test('desktop layout and primary destinations render', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('header.app-navigation')).toHaveCount(0);
   await expect(
-    page.getByRole('link', { name: 'Get started' }).first(),
+    page.getByRole('link', { name: 'Start in 2 minutes' }).first(),
   ).toHaveAttribute('href', '/start');
   await expect(
-    page.getByRole('link', { name: 'Book a demo' }).first(),
+    page.getByRole('link', { name: 'Book a 15-minute demo' }).first(),
   ).toHaveAttribute('href', /^mailto:hello@assurapay.com/);
   expect(
     await page.evaluate(

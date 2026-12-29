@@ -1,6 +1,15 @@
 import { BootstrapConsole } from '../../components/bootstrap-console';
+import { commercialView } from '../../../lib/commercial-view';
 
-/** The existing organization founding and workspace activation workflow is shared with /start. */
-export default function OnboardingPage() {
-  return <BootstrapConsole mode="onboarding" />;
+export default function OnboardingPage({
+  searchParams,
+}: {
+  searchParams: { role?: string };
+}) {
+  return (
+    <BootstrapConsole
+      mode="onboarding"
+      initialView={commercialView(searchParams.role)}
+    />
+  );
 }

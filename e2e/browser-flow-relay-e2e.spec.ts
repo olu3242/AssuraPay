@@ -20,7 +20,7 @@ function uniqueEmail(label: string): string {
 }
 
 async function foundWorkspace(page: Page, label: string): Promise<{ workspaceId: string }> {
-  await page.goto('/start');
+  await page.goto('/start?advanced=1');
   await page.getByTestId('email').fill(uniqueEmail(label));
   await page.getByTestId('display-name').fill(`Relay ${label}`);
   await page.getByTestId('register').click();

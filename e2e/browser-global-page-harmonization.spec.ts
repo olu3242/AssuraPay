@@ -193,7 +193,7 @@ test('account entry routes use working account controls instead of descriptive s
     await page.goto(route);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(page.getByTestId('email')).toBeVisible();
-    await expect(page.getByTestId('sign-in')).toBeVisible();
+    await expect(page.getByTestId(route === '/auth/sign-in' ? 'sign-in' : 'register')).toBeVisible();
   }
 });
 

@@ -16,6 +16,12 @@ import {
 import { scopedGet } from './scoped-fetch';
 import { ThemeToggle } from './theme';
 import { activeSection, SECTIONS } from './navigation-sections';
+import {
+  commercialView,
+  readCommercialView,
+  rememberCommercialView,
+  type CommercialView,
+} from '../../lib/commercial-view';
 
 /**
  * The application chrome: brand, sections, the active workspace, and the one primary action.
@@ -68,6 +74,7 @@ const sectionIcons = {
 
 export function AppNavigation() {
   const pathname = usePathname();
+  const [view, setView] = useState<CommercialView>();
   const [session, setSession] = useState<Session | null>(null);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [switching, setSwitching] = useState(false);
@@ -80,10 +87,19 @@ export function AppNavigation() {
     if (!response.ok) {
       // Signed out is the ordinary case on the public routes, not an error worth showing.
       setSession(null);
+      setView(undefined);
       setWorkspaces([]);
       return;
     }
-    setSession((await response.json()) as Session);
+    const current = (await response.json()) as Session;
+    setSession(current);
+    const active = current.activeWorkspaceId ?? current.workspaceId;
+    const fromRoute = commercialView(
+      pathname.startsWith('/workspace/') ? pathname.split('/')[2] : undefined,
+    );
+    if (fromRoute && current.userId && active)
+      rememberCommercialView(current.userId, active, fromRoute);
+    setView(fromRoute ?? readCommercialView(current.userId, active));
 
     // `scopedGet` rather than a bare fetch, and the reason is a measurement rather than a
     // preference. `GET /v1/me/workspaces` is declared `access: 'identity'`, which reads like "a
@@ -103,10 +119,14 @@ export function AppNavigation() {
         ? (mine.value as Workspace[])
         : [],
     );
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
-    void load();
+    void load().catch(() => {
+      setSession(null);
+      setWorkspaces([]);
+      setView(undefined);
+    });
     setSectionsOpen(false);
     // Re-read on navigation: activating a workspace on `/start` must be reflected here without a
     // reload, and the session is the only thing that knows it changed.
@@ -124,6 +144,37 @@ export function AppNavigation() {
 
   const activeWorkspaceId = session?.activeWorkspaceId ?? session?.workspaceId;
   const currentSection = activeSection(pathname);
+  const commercial = activeWorkspaceId && view;
+  const sections = commercial
+    ? [
+        {
+          label: 'Workspace home',
+          href: `/workspace/${view}`,
+          icon: LayoutDashboard,
+        },
+        { label: 'Agreements', href: '/contracts', icon: FileText },
+        {
+          label: view === 'buyer' ? 'Track delivery' : 'Delivery & evidence',
+          href: '/execution',
+          icon: PackageCheck,
+        },
+        { label: 'Payment status', href: '/settlements', icon: Landmark },
+        { label: 'Account & switch role', href: '/start', icon: ShieldCheck },
+        { label: 'Settings', href: '/settings', icon: ClipboardCheck },
+      ]
+    : SECTIONS.map((section) => ({
+        ...section,
+        icon: sectionIcons[section.href],
+      }));
+  const selectedHref = commercial
+    ? pathname.startsWith('/workspace/')
+      ? `/workspace/${view}`
+      : pathname === '/settings'
+        ? '/settings'
+        : sections.some((section) => section.href === currentSection)
+          ? currentSection
+          : undefined
+    : currentSection;
 
   const activate = useCallback(
     async (workspaceId: string) => {
@@ -139,7 +190,7 @@ export function AppNavigation() {
         // minted for this workspace and refused for one the caller is not an active member of.
         if (minted.ok) {
           const { assertion } = (await minted.json()) as { assertion: string };
-          await fetch(
+          const activated = await fetch(
             `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/activate-context`,
             {
               method: 'POST',
@@ -150,13 +201,17 @@ export function AppNavigation() {
               body: JSON.stringify({}),
             },
           );
+          if (activated.ok && view) {
+            window.location.assign('/start');
+            return;
+          }
         }
         await load();
       } finally {
         setSwitching(false);
       }
     },
-    [activeWorkspaceId, load],
+    [activeWorkspaceId, load, view],
   );
 
   // The landing page carries its own chrome, scoped under `#assurapay-landing` with its own
@@ -214,10 +269,12 @@ export function AppNavigation() {
         {activeWorkspaceId && (
           <Link
             className="button button--primary app-navigation__cta"
-            href="/contracts"
+            href={commercial ? `/workspace/${view}` : '/contracts'}
             data-testid="new-agreement"
           >
-            Open agreements
+            {commercial
+              ? `${view === 'buyer' ? 'Buyer' : 'Seller'} home`
+              : 'Open agreements'}
           </Link>
         )}
         {/* Last in the row, and present whether or not a workspace is active: the theme is a reading
@@ -235,7 +292,7 @@ export function AppNavigation() {
       >
         <span>
           <small>Navigate</small>
-          {SECTIONS.find((section) => section.href === currentSection)?.label ??
+          {sections.find((section) => section.href === selectedHref)?.label ??
             'Application sections'}
         </span>
         <ChevronDown size={16} aria-hidden="true" />
@@ -246,16 +303,14 @@ export function AppNavigation() {
         data-expanded={sectionsOpen}
         hidden={!sectionsOpen}
       >
-        {SECTIONS.map((section) => {
-          const Icon = sectionIcons[section.href];
+        {sections.map((section) => {
+          const Icon = section.icon;
           return (
             <Link
               key={section.href}
               href={section.href}
               onClick={() => setSectionsOpen(false)}
-              aria-current={
-                currentSection === section.href ? 'page' : undefined
-              }
+              aria-current={selectedHref === section.href ? 'page' : undefined}
             >
               <Icon size={16} aria-hidden="true" />
               {section.label}
