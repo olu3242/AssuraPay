@@ -175,3 +175,97 @@ test('five role lenses share one sandbox and never call monetary APIs', async ({
     ),
   ).toBe(true);
 });
+
+for (const size of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+]) {
+  test(`illustrative lifecycle settles and records audit at ${size.width}x${size.height}`, async ({
+    page,
+  }) => {
+    const mutations: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/v1/') && request.method() !== 'GET')
+        mutations.push(request.url());
+    });
+    await page.setViewportSize(size);
+    await page.goto('/');
+    const sandbox = page.getByTestId('commitment-sandbox');
+    const role = sandbox.getByLabel('Interactive role lens');
+    await sandbox.locator('summary').click();
+    await role.selectOption('Institutions');
+    await expect(
+      sandbox.getByRole('button', { name: 'Simulate external settlement' }),
+    ).toBeDisabled();
+    await role.selectOption('Enterprises');
+    await sandbox.getByRole('button', { name: 'Reopen sample terms' }).click();
+    await role.selectOption('Sellers');
+    await sandbox
+      .getByRole('button', { name: 'Clear sample evidence' })
+      .click();
+    await role.selectOption('Enterprises');
+    await sandbox
+      .getByRole('button', { name: 'Simulate mutual terms lock' })
+      .click();
+    await role.selectOption('Sellers');
+    await sandbox
+      .getByRole('button', { name: 'Capture sample evidence' })
+      .click();
+    await role.selectOption('Finance Teams');
+    await expect(
+      sandbox.getByTestId('sample-payment-eligibility'),
+    ).toContainText('Not eligible');
+    await role.selectOption('Buyers');
+    for (const box of await sandbox.getByRole('checkbox').all())
+      await box.check();
+    await sandbox
+      .getByRole('button', { name: 'Approve sample delivery evidence' })
+      .click();
+    await role.selectOption('Finance Teams');
+    await expect(
+      sandbox.getByTestId('sample-payment-eligibility'),
+    ).toContainText('Eligible');
+    await sandbox
+      .getByRole('button', { name: 'Simulate release authorization' })
+      .click();
+    await role.selectOption('Institutions');
+    await sandbox
+      .getByRole('button', { name: 'Simulate external settlement' })
+      .click();
+    await expect(
+      sandbox.getByRole('button', { name: 'Sample settlement recorded' }),
+    ).toBeDisabled();
+    const audit = sandbox.getByTestId('sample-audit-trail');
+    await expect(audit.locator('li').last()).toContainText(
+      'Simulated external settlement completed',
+    );
+    await expect(audit).toContainText('Sample delivery evidence accepted');
+    await expect(audit).toContainText('Sample release authorization recorded');
+    await expect(sandbox).toContainText('No funds are transferred');
+    await role.selectOption('Sellers');
+    await expect(
+      sandbox.getByRole('button', { name: 'Clear sample evidence' }),
+    ).toBeDisabled();
+    await role.selectOption('Enterprises');
+    await expect(
+      sandbox.getByRole('button', { name: 'Reopen sample terms' }),
+    ).toBeDisabled();
+    await role.selectOption('Institutions');
+    await expect(audit.locator('li').last()).toContainText(
+      'Simulated external settlement completed',
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await sandbox.getByRole('button', { name: 'Reset sandbox' }).click();
+    await role.selectOption('Institutions');
+    await expect(
+      sandbox.getByRole('button', { name: 'Simulate external settlement' }),
+    ).toBeDisabled();
+    await expect(audit.locator('li')).toHaveCount(2);
+    expect(mutations).toEqual([]);
+  });
+}

@@ -2321,7 +2321,7 @@
 #assurapay-landing .ap-commitment-amount { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem; margin: .6rem 0; }
 #assurapay-landing .ap-commitment-amount strong { font-size: 1.55rem; color: var(--ap-navy); }
 #assurapay-landing .ap-commitment-amount span { color: var(--ap-primary); font-weight: 650; font-size: .78rem; }
-#assurapay-landing .ap-commitment-progress { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; margin: .8rem 0; }
+#assurapay-landing .ap-commitment-progress { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .4rem; margin: .8rem 0; }
 #assurapay-landing .ap-commitment-progress div { display: flex; align-items: center; gap: .35rem; border: 1px solid var(--ap-line); padding: .5rem; border-radius: 8px; color: var(--ap-muted); font-size: .68rem; }
 #assurapay-landing .ap-commitment-progress div[data-done="true"] { color: var(--ap-status-confirmed); }
 #assurapay-landing .ap-commitment-progress svg { flex-shrink: 0; }
@@ -2334,6 +2334,10 @@
 #assurapay-landing .ap-commitment-check small { display: block; font-size: .75rem; color: var(--ap-muted); margin-top: .25rem; }
 #assurapay-landing .ap-commitment-body .ap-button { width: 100%; margin-top: .65rem; white-space: normal; }
 #assurapay-landing .ap-commitment-body .ap-button:disabled { opacity: .5; cursor: not-allowed; }
+#assurapay-landing .ap-commitment-audit-title { margin: 1rem 0 .45rem; color: var(--ap-navy); font-size: .9rem; }
+#assurapay-landing .ap-commitment-audit { margin: 0; padding-inline-start: 1.4rem; color: var(--ap-navy); font-size: .8rem; }
+#assurapay-landing .ap-commitment-audit li { padding: .45rem .25rem; border-bottom: 1px solid var(--ap-line); overflow-wrap: anywhere; }
+#assurapay-landing .ap-commitment-audit small { display: block; color: var(--ap-muted); margin-top: .15rem; }
 #assurapay-landing .ap-commitment-body p { margin: .65rem 0; }
 #assurapay-landing .ap-commitment-custody { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; color: var(--ap-muted); font-size: .75rem; margin: .8rem 0 .4rem; }
 #assurapay-landing .ap-commitment-custody strong { color: var(--ap-status-confirmed); }
