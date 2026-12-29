@@ -1,55 +1,8 @@
-/**
- * Engine 01 — email verification, and the channel that carries it.
- *
- * ## The defect this closes
- *
- * `IdentityService.register` creates an identity with status `PENDING_VERIFICATION`.
- * `IdentityService.login` refuses anything whose status is not `ACTIVE`. The only transition
- * between the two is `IdentityService.activate`, and **no HTTP route reached it** — the web
- * application exposed `register`, `login`, `logout` and `session`, and nothing else under
- * `/v1/auth`. Every identity the platform could create was therefore permanently unable to sign
- * in, and the browser certification found it the only way it could be found: by registering
- * through the real UI and being refused at the next click with `AUTHENTICATION_DENIED`.
- *
- * The engine method existed the whole time. What was missing was a way for a user to prove the
- * email is theirs, which is the thing activation is supposed to be evidence of.
- *
- * ## Why a token, when login has no proof of possession at all
- *
- * `POST /v1/auth/login` takes `{ email }` and returns a session. It is passwordless in the literal
- * sense: possession of the address is never proven, because Engine 02's identity-provider
- * integration is not built. So one could argue activation needs no proof either.
- *
- * That argument is wrong in the direction that matters. Exposing `activate(userId)` as a route
- * would let anyone move *another* person's dormant, unverified registration into a state where it
- * can be signed into — turning a record nobody can use into a live account, on behalf of someone
- * who never completed anything. Adding a single-use token costs little and refuses that, and it
- * leaves the verification step correct for when the login path is eventually given real proof of
- * possession rather than requiring it to be revisited then.
- *
- * The token is stored as a SHA-256 digest and compared in constant time, which is the same
- * treatment `UserSession.sessionTokenHash` already gets in this engine — the raw value is returned
- * once and never persisted.
- *
- * ## The delivery channel is configured, and there is no default
- *
- * A verification token has to reach the person who registered. Engine 09, Notification &
- * Communication, is the engine that would carry it, and `docs/ENGINE_CATALOG.md` marks it
- * **Deferred** — the platform has no email transport of any kind.
- *
- * So the channel is stated by the deployment rather than assumed, in the same shape
- * `ASSURAPAY_DATABASE_SSL` is stated: there is no default and an unset value refuses to start.
- * A deployment that names `DIRECT_RETURN` is declaring that it has no delivery channel and that
- * `POST /v1/auth/register` may therefore hand the token straight back to its caller. That is a
- * property of the deployment, uniform for every caller of that deployment — not a branch keyed on
- * a test, which §19 of the RC1 brief forbids and which would certify a path production never runs.
- * The business rule is identical either way: a token is required, it is single-use, it expires,
- * and it is what makes an identity `ACTIVE`.
- */
-
+/** Engine 01 verification channels. Real deployments use managed email OTP;
+ * direct-return remains an isolated local synthetic test contract only. */
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
-export type IdentityVerificationChannel = 'DIRECT_RETURN' | 'NOTIFICATION_ENGINE';
+export type IdentityVerificationChannel = 'DIRECT_RETURN' | 'NOTIFICATION_ENGINE' | 'NEON_AUTH';
 
 export type IdentityVerificationConfig = {
   channel: IdentityVerificationChannel;
@@ -86,11 +39,7 @@ export function loadIdentityVerificationConfig(
   if (!channel)
     throw new IdentityVerificationConfigError(
       'VERIFICATION_CHANNEL_UNSET',
-      'set ASSURAPAY_IDENTITY_VERIFICATION_CHANNEL. A registered identity is PENDING_VERIFICATION ' +
-        'and cannot sign in until a verification token reaches its owner, so a deployment has to ' +
-        'state how that token travels. Engine 09 (Notification & Communication) is the engine that ' +
-        'would carry it and is deferred, so the only channel currently implemented is ' +
-        'DIRECT_RETURN, in which POST /v1/auth/register returns the token to its caller.',
+      'set ASSURAPAY_IDENTITY_VERIFICATION_CHANNEL=NEON_AUTH for a hosted deployment; DIRECT_RETURN is local synthetic testing only.',
     );
 
   if (channel === 'NOTIFICATION_ENGINE')
@@ -102,10 +51,21 @@ export function loadIdentityVerificationConfig(
         'fails loudly here rather than silently sending nothing.',
     );
 
-  if (channel !== 'DIRECT_RETURN')
+  if (channel === 'DIRECT_RETURN' && (env.VERCEL === '1' || env.VERCEL_ENV || ['staging', 'production'].includes((env.ASSURAPAY_DEPLOYMENT ?? '').trim().toLowerCase())))
+    throw new IdentityVerificationConfigError('VERIFICATION_CHANNEL_UNAVAILABLE', 'DIRECT_RETURN is restricted to isolated local synthetic environments.');
+
+  if (channel === 'DIRECT_RETURN' && env.NODE_ENV === 'production') {
+    let localDatabase = false;
+    try {
+      localDatabase = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(env.ASSURAPAY_DATABASE_URL ?? '').hostname);
+    } catch { /* no local database configured */ }
+    if (!localDatabase) throw new IdentityVerificationConfigError('VERIFICATION_CHANNEL_UNAVAILABLE', 'DIRECT_RETURN requires a loopback database in production-mode test builds.');
+  }
+
+  if (channel !== 'DIRECT_RETURN' && channel !== 'NEON_AUTH')
     throw new IdentityVerificationConfigError(
       'VERIFICATION_CHANNEL_UNKNOWN',
-      `ASSURAPAY_IDENTITY_VERIFICATION_CHANNEL=${channel} is not a channel. Use DIRECT_RETURN.`,
+      `ASSURAPAY_IDENTITY_VERIFICATION_CHANNEL=${channel} is not a channel. Use NEON_AUTH for hosted deployments or DIRECT_RETURN for isolated local tests.`,
     );
 
   const ttl = env.ASSURAPAY_IDENTITY_VERIFICATION_TTL_MS

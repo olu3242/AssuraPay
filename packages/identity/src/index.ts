@@ -68,6 +68,29 @@ export class IdentityService {
 // identity that some other route already moved to ACTIVE.
 const updated = { ...user, status: 'ACTIVE' as const, identityAssuranceLevel: 'IAL1_BASIC' as const, emailVerificationTokenHash: undefined, emailVerificationExpiresAt: undefined, emailVerifiedAt: now, updatedAt: now, version: user.version + 1 }; await this.store.replace('identities', updated); await this.store.audit({ actorId: userId, eventType: 'IdentityActivated', aggregateType: 'UserIdentity', aggregateId: userId, correlationId, metadata: {} }); return updated; }
   async registerAuthenticationMethod(userId: string, input: { methodType: string; provider: string; providerSubjectReference: string }) { await this.requireIdentity(userId); const now = new Date().toISOString(); const method: AuthenticationMethod = { id: randomUUID(), userId, ...input, providerSubjectReference: hash(input.providerSubjectReference), status: 'VERIFIED', verifiedAt: now, createdAt: now, updatedAt: now }; await this.store.append('authenticationMethods', method); return method; }
+  /** Called only after the server has authenticated a verified provider subject. No email-only linking. */
+  async loginVerifiedProvider(input: { email: string; displayName: string; providerSubjectReference: string; rawSessionToken: string; correlationId: string }) {
+    return this.store.transaction(async (tx) => {
+      const service = new IdentityService(tx);
+      const email = input.email.trim().toLowerCase();
+      const provider = 'neon-auth-email-otp';
+      const subject = hash(input.providerSubjectReference);
+      const methods = await tx.list<AuthenticationMethod>('authenticationMethods');
+      const bound = methods.find((entry) => entry.provider === provider && entry.providerSubjectReference === subject);
+      let user = (await tx.list<UserIdentity>('identities')).find((entry) => entry.email === email);
+      let method: AuthenticationMethod;
+      if (bound) {
+        if (!user || user.id !== bound.userId || user.status !== 'ACTIVE' || bound.status !== 'VERIFIED') throw new Error('AUTHENTICATION_DENIED');
+        method = bound;
+      } else {
+        if (user) throw new Error('AUTHENTICATION_DENIED');
+        const registered = await service.register({ email, displayName: input.displayName, correlationId: input.correlationId });
+        user = await service.activate(registered.identity.id, input.correlationId);
+        method = await service.registerAuthenticationMethod(user.id, { methodType: 'PASSWORDLESS_EMAIL', provider, providerSubjectReference: input.providerSubjectReference });
+      }
+      return service.login({ email, rawSessionToken: input.rawSessionToken, correlationId: input.correlationId, authenticationMethodId: method.id });
+    });
+  }
   async login(input: { email: string; rawSessionToken: string; authenticationMethodId?: string; deviceFingerprint?: string; ipContext?: string; userAgentContext?: string; correlationId: string }) {
     const user = (await this.store.list<UserIdentity>('identities')).find((entry) => entry.email === input.email.trim().toLowerCase()); if (!user || user.status !== 'ACTIVE') { await this.store.audit({ actorId: user?.id ?? 'anonymous', eventType: 'AuthenticationFailed', aggregateType: 'UserIdentity', aggregateId: user?.id ?? 'unknown', correlationId: input.correlationId, metadata: { reason: 'ACCOUNT_UNAVAILABLE' } }); throw new Error('AUTHENTICATION_DENIED'); }
     const method = input.authenticationMethodId ? (await this.store.list<AuthenticationMethod>('authenticationMethods')).find((entry) => entry.id === input.authenticationMethodId && entry.userId === user.id && entry.status === 'VERIFIED') : undefined; const methodId = method?.id ?? (await this.registerAuthenticationMethod(user.id, { methodType: 'PASSWORDLESS_EMAIL', provider: 'deterministic', providerSubjectReference: user.email })).id;

@@ -64,6 +64,31 @@
   },
   "capabilities": [
     {
+      "id": "trust.managed-email-onboarding",
+      "title": "Verified email onboarding for isolated staging",
+      "kind": "platform",
+      "priority": 1,
+      "dependsOn": [
+        "engine:01",
+        "engine:02",
+        "engine:03"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/managed-email-auth.ts"
+        ],
+        "symbols": [
+          "verifyManagedEmailOtp",
+          "loginVerifiedProvider"
+        ],
+        "tests": [
+          "apps/web/lib/managed-email-auth.test.ts"
+        ]
+      },
+      "certify": "test:unit",
+      "requiresLiveInfrastructure": false
+    },
+    {
       "id": "reos.execution-os",
       "title": "Repository Execution Operating System",
       "kind": "platform",

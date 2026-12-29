@@ -476,6 +476,7 @@ export const REQUIRED_TRUST_MIGRATIONS: readonly string[] = Object.freeze([
   // exactly as long as calling it was somebody's responsibility to remember. New table and new
   // trigger only: it reads and rewrites no existing row.
   '202611250002_the_flow_relay_has_a_durable_queue',
+  '202612280001_verified_identity_subject_uniqueness',
 ]);
 
 export type SchemaCompatibility = {

@@ -1,3 +1,4 @@
+import { loadIdentityVerificationConfig } from '@assurapay/identity';
 import { trust, errorResponse } from '../../../../../lib/trust-app';
 
 /**
@@ -17,11 +18,17 @@ import { trust, errorResponse } from '../../../../../lib/trust-app';
  */
 export async function POST(request: Request) {
   try {
+    if (loadIdentityVerificationConfig(process.env).channel !== 'DIRECT_RETURN')
+      return Response.json(
+        { error: 'Use the email code on the sign-in page.' },
+        { status: 403 },
+      );
     const body = await request.json();
     const identity = await trust.identity.verifyEmail({
       userId: body.userId,
       token: body.token,
-      correlationId: request.headers.get('x-correlation-id') ?? crypto.randomUUID(),
+      correlationId:
+        request.headers.get('x-correlation-id') ?? crypto.randomUUID(),
     });
     // Activation clears the digest, so there is nothing to strip — but the destructure stays as the
     // explicit statement that this response must never carry it, whatever the record holds later.

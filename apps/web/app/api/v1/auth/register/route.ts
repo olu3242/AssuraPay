@@ -1,3 +1,8 @@
+import {
+  emailAuthFailure,
+  sendManagedEmailOtp,
+  requireAuthJson,
+} from '../../../../../lib/managed-email-auth';
 import { loadIdentityVerificationConfig } from '@assurapay/identity';
 import { trust, errorResponse } from '../../../../../lib/trust-app';
 
@@ -18,13 +23,19 @@ import { trust, errorResponse } from '../../../../../lib/trust-app';
  * whose token it then cannot deliver.
  */
 export async function POST(request: Request) {
+  let synthetic = false;
   try {
     const verification = loadIdentityVerificationConfig(process.env);
+    synthetic = verification.channel === 'DIRECT_RETURN';
+    if (!synthetic) requireAuthJson(request);
     const body = await request.json();
+    if (verification.channel === 'NEON_AUTH')
+      return await sendManagedEmailOtp(body.email);
     const { identity, emailVerificationToken } = await trust.identity.register({
       email: body.email,
       displayName: body.displayName,
-      correlationId: request.headers.get('x-correlation-id') ?? crypto.randomUUID(),
+      correlationId:
+        request.headers.get('x-correlation-id') ?? crypto.randomUUID(),
       verificationTokenTtlMs: verification.tokenTtlMs,
     });
 
@@ -39,6 +50,6 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (error) {
-    return errorResponse(error);
+    return synthetic ? errorResponse(error) : emailAuthFailure(error);
   }
 }

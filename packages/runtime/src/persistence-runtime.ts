@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 import type { TrustPersistence } from '@assurapay/shared';
 import {
   InMemoryTrustStore,
@@ -144,7 +145,8 @@ export class RuntimeStartupError extends Error {
 }
 
 function defaultMigrationsDirectory(): string {
-  return path.resolve(process.cwd(), 'supabase/migrations');
+  const candidates = [path.resolve(process.cwd(), 'supabase/migrations'), path.resolve(process.cwd(), '../../supabase/migrations')];
+  return candidates.find((directory) => existsSync(directory)) ?? candidates[0];
 }
 
 /**

@@ -159,6 +159,7 @@ export function BootstrapConsole({
   const [outcome, setOutcome] = useState<Outcome>({ kind: 'idle' });
   /** True when the deployment delivers verification by email, so the journey pauses at the inbox. */
   const [verificationPending, setVerificationPending] = useState(false);
+  const [otp, setOtp] = useState('');
 
   /**
    * Obtains a single-use identity assertion for the current session.
@@ -301,6 +302,17 @@ export function BootstrapConsole({
         // the workspace id `POST /v1/tenants` names, for instance — without re-requesting it.
         const body = await response.json().catch(() => null);
         const failure = after ? await after(body) : undefined;
+        if (
+          response.status === 202 &&
+          (body as { verificationRequired?: boolean } | null)
+            ?.verificationRequired
+        ) {
+          setOutcome({
+            kind: 'ok',
+            message: 'Check your email for a one-time code.',
+          });
+          return;
+        }
         setOutcome(
           failure
             ? { kind: 'error', message: `${label} succeeded, but ${failure}` }
@@ -317,7 +329,7 @@ export function BootstrapConsole({
   );
 
   /**
-   * Registers, then verifies with the token registration returned.
+   * Hosted registration sends an email OTP; the direct-return branch exists only for isolated test deployments.
    *
    * Two calls behind one button, and the reason is a real property of the platform rather than a
    * convenience. A registered identity is `PENDING_VERIFICATION` and sign-in refuses anything that
@@ -340,7 +352,7 @@ export function BootstrapConsole({
         });
         if (!response.ok) return response;
 
-        const registered = (await response.json()) as {
+        const registered = (await response.clone().json()) as {
           id: string;
           emailVerificationToken?: string;
         };
@@ -348,6 +360,7 @@ export function BootstrapConsole({
           // The deployment has a delivery channel, so the token went to the address and the journey
           // continues in the user's inbox. Reported rather than treated as a failure.
           setVerificationPending(true);
+          setOtp('');
           return response;
         }
 
@@ -373,9 +386,24 @@ export function BootstrapConsole({
         fetch('/api/v1/auth/login', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({
+            email,
+            ...(verificationPending && otp ? { otp, displayName } : {}),
+          }),
         }),
-      refreshSession,
+      async (body) => {
+        if (
+          (body as { verificationRequired?: boolean } | null)
+            ?.verificationRequired
+        ) {
+          setVerificationPending(true);
+          setOtp('');
+          return;
+        }
+        setVerificationPending(false);
+        setOtp('');
+        await refreshSession();
+      },
     );
 
   // The tenant is minted by the route and never named here. See the note above.
@@ -550,12 +578,20 @@ export function BootstrapConsole({
         ) : !session ? (
           <section className="panel account-panel">
             <h2>
-              {authMode === 'register' ? 'Create your account' : 'Welcome back'}
+              {verificationPending
+                ? 'Check your email'
+                : authMode === 'register'
+                  ? 'Create your account'
+                  : 'Welcome back'}
             </h2>
             <form
               onSubmit={(event) => {
                 event.preventDefault();
-                void (authMode === 'register' ? register() : signIn());
+                void (verificationPending
+                  ? signIn()
+                  : authMode === 'register'
+                    ? register()
+                    : signIn());
               }}
             >
               {authMode === 'register' && (
@@ -581,24 +617,61 @@ export function BootstrapConsole({
                 data-testid="email"
                 required
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setVerificationPending(false);
+                  setOtp('');
+                }}
               />
               {verificationPending && (
-                <p role="status" data-testid="verification-pending">
-                  Check your email and verify your address before signing in.
-                </p>
+                <>
+                  <p role="status" data-testid="verification-pending">
+                    Enter the six-digit sign-in code sent to your email.
+                  </p>
+                  <label htmlFor="email-code">One-time code</label>
+                  <input
+                    id="email-code"
+                    name="otp"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    required
+                    data-testid="email-code"
+                    value={otp}
+                    onChange={(event) =>
+                      setOtp(
+                        event.target.value.replace(/[^0-9]/g, '').slice(0, 6),
+                      )
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="account-text-button"
+                    disabled={busy}
+                    onClick={() => {
+                      setOtp('');
+                      void register();
+                    }}
+                  >
+                    Resend code
+                  </button>
+                </>
               )}
               <button
                 className="button button--primary account-primary"
                 type="submit"
-                disabled={busy}
+                disabled={busy || (verificationPending && otp.length !== 6)}
                 data-testid={authMode === 'register' ? 'register' : 'sign-in'}
               >
                 {busy
                   ? 'Please wait…'
-                  : authMode === 'register'
-                    ? 'Create account'
-                    : 'Sign in'}{' '}
+                  : verificationPending
+                    ? 'Verify and continue'
+                    : authMode === 'register'
+                      ? 'Create account'
+                      : 'Sign in'}{' '}
                 <ArrowRight size={16} aria-hidden="true" />
               </button>
             </form>
@@ -612,6 +685,8 @@ export function BootstrapConsole({
                 disabled={busy}
                 onClick={() => {
                   setAuthMode(authMode === 'register' ? 'sign-in' : 'register');
+                  setVerificationPending(false);
+                  setOtp('');
                   setOutcome({ kind: 'idle' });
                 }}
               >
@@ -868,7 +943,11 @@ export function BootstrapConsole({
           type="email"
           data-testid="email"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setVerificationPending(false);
+            setOtp('');
+          }}
         />
         <label htmlFor="displayName">Display name</label>
         <input
@@ -887,10 +966,23 @@ export function BootstrapConsole({
           Register
         </button>
         {verificationPending ? (
-          <p data-testid="verification-pending">
-            Check your email — registration is not complete until the address is
-            verified.
-          </p>
+          <>
+            <p role="status" data-testid="verification-pending">
+              Enter the six-digit code sent to your email.
+            </p>
+            <label htmlFor="email-code">One-time code</label>
+            <input
+              id="email-code"
+              data-testid="email-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={otp}
+              onChange={(event) =>
+                setOtp(event.target.value.replace(/[^0-9]/g, '').slice(0, 6))
+              }
+            />
+          </>
         ) : null}
         <button
           type="button"
