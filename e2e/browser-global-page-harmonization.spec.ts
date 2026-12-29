@@ -300,7 +300,13 @@ test('desktop application navigation is collapsed, supports keyboard and dismiss
   await expect(trigger).toBeFocused();
   await expect(nav).toBeHidden();
   await trigger.click();
-  await page.getByRole('heading', { level: 1 }).click();
+  const panel = await nav.boundingBox();
+  expect(panel).not.toBeNull();
+  // Click outside the dropdown; the page heading is partially covered by the open panel.
+  await page.mouse.click(
+    panel!.x + panel!.width + 30,
+    panel!.y + panel!.height + 30,
+  );
   await expect(nav).toBeHidden();
 });
 
@@ -320,7 +326,9 @@ test('every persona selector is compact, can open all workspaces and navigate', 
     await expect(selector.locator('nav a')).toHaveCount(8);
     await selector.locator('a[href="/workspace/finance"]').click();
     await expect(page).toHaveURL(/\/workspace\/finance$/);
-    await expect(selector.locator('summary')).toContainText('Financial operations');
+    await expect(selector.locator('summary')).toContainText(
+      'Financial operations',
+    );
     await expect(selector.locator('nav')).toBeHidden();
   }
 });
