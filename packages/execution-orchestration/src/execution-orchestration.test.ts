@@ -87,6 +87,11 @@ describe('Engine 32 Progress Measurement', () => {
 describe('Engine 33 Evidence Management', () => {
   it('blocks submission until every mandatory requirement is covered and requires notes to verify', async () => {
     const s = new InMemoryTrustStore();
+    await s.append('deliverables', { id: 'd', workspaceId: 'w', blueprintId: 'bp', status: 'CONFIRMED' });
+    await s.append('blueprintMilestones', { id: 'm', workspaceId: 'w', blueprintId: 'bp', deliverableIds: ['d'], status: 'SCHEDULED' });
+    await s.append('executionWorkspaces', { id: 'exec', workspaceId: 'w', blueprintId: 'bp', milestoneId: 'm', status: 'ACTIVE' });
+    await s.append('workItems', { id: 'wi', workspaceId: 'w', deliverableId: 'd', executionWorkspaceId: 'exec', status: 'IN_PROGRESS', assigneeId: 'contractor' });
+    const verifier = { ...c, actorUserId: 'reviewer' };
     const e = new EvidenceManagementEngine(s);
     const photo = await e.defineRequirement(c, { deliverableId: 'd', kind: 'PHOTO', description: 'Site photo', mandatory: true });
     const signoff = await e.defineRequirement(c, {
@@ -98,20 +103,20 @@ describe('Engine 33 Evidence Management', () => {
     await expect(e.submit(c, {
         workItemId: 'wi',
         deliverableId: 'd',
-        files: [{ requirementId: photo.id, reference: 'secure://photo', hash: 'h1', mimeType: 'image/jpeg' }],
+        files: [{ requirementId: photo.id, reference: 'secure://photo', hash: 'a'.repeat(64), mimeType: 'image/jpeg' }],
       })).rejects.toThrow('MANDATORY_EVIDENCE_MISSING');
     const pkg = await e.submit(c, {
       workItemId: 'wi',
       deliverableId: 'd',
       files: [
-        { requirementId: photo.id, reference: 'secure://photo', hash: 'h1', mimeType: 'image/jpeg' },
-        { requirementId: signoff.id, reference: 'secure://signoff', hash: 'h2', mimeType: 'application/pdf' },
+        { requirementId: photo.id, reference: 'secure://photo', hash: 'a'.repeat(64), mimeType: 'image/jpeg' },
+        { requirementId: signoff.id, reference: 'secure://signoff', hash: 'b'.repeat(64), mimeType: 'application/pdf' },
       ],
     });
-    await expect(e.verify(c, { id: pkg.id, decision: 'VERIFIED', notes: '' })).rejects.toThrow('VERIFICATION_NOTES_REQUIRED');
-    const verified = await e.verify(c, { id: pkg.id, decision: 'VERIFIED', notes: 'matches site conditions' });
+    await expect(e.verify(verifier, { id: pkg.id, decision: 'VERIFIED', notes: '' })).rejects.toThrow('VERIFICATION_NOTES_REQUIRED');
+    const verified = await e.verify(verifier, { id: pkg.id, decision: 'VERIFIED', notes: 'matches site conditions' });
     expect(verified.status).toBe('VERIFIED');
-    await expect(e.verify(c, { id: pkg.id, decision: 'VERIFIED', notes: 'again' })).rejects.toThrow(
+    await expect(e.verify(verifier, { id: pkg.id, decision: 'VERIFIED', notes: 'again' })).rejects.toThrow(
       'EVIDENCE_PACKAGE_NOT_SUBMITTED',
     );
   });

@@ -824,6 +824,32 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "Illustrative browser-only proof checks, reviewed against a fixed synthetic agreement policy. Never uses physical location, uploads a photo, calls a carrier, approves real evidence or executes a payment. Production provider integration and authenticated lifecycle certification are separate gated work."
+    },
+    {
+      "id": "delivery.authenticated-evidence-boundary",
+      "title": "Authenticated evidence intake and independent verification boundary",
+      "kind": "platform",
+      "priority": -30,
+      "dependsOn": [
+        "web.delivery-proof-preview"
+      ],
+      "evidence": {
+        "paths": [
+          "packages/execution-orchestration/src/index.ts",
+          "docs/product/AUTHENTICATED_EVIDENCE_BOUNDARY.md"
+        ],
+        "symbols": [
+          "assertEvidenceWorkBinding",
+          "validateEvidenceFiles"
+        ],
+        "tests": [
+          "packages/execution-orchestration/src/evidence-boundary.test.ts",
+          "packages/execution-orchestration/src/execution-orchestration.e2e.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Bind every new evidence intake and positive review to scoped work and deliverable; deny client authority-field injection, self-review and rejected-evidence advancement. This is reference intake, not proof of location or uploaded image authenticity. Private asset storage and trusted tracking are separately gated."
     }
   ]
 }

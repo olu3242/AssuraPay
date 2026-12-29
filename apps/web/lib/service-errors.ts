@@ -82,6 +82,18 @@ export function userFacingServiceError(code?: string): string {
       'Account services are temporarily unavailable. Please try again later.',
     SERVICE_UNAVAILABLE:
       'AssuraPay is temporarily unavailable. Please try again later.',
+    EVIDENCE_FILE_INVALID:
+      'Provide a document reference, media type and a 64-character SHA-256 fingerprint.',
+    EVIDENCE_SELF_REVIEW_DENIED:
+      'An independent reviewer must review the submission. The submitter or work assignee cannot approve it.',
+    EVIDENCE_DELIVERABLE_MISMATCH:
+      'The selected evidence does not match the work item and deliverable.',
+    EVIDENCE_MILESTONE_MISMATCH:
+      'The deliverable is not part of the scheduled execution milestone.',
+    EVIDENCE_WORK_NOT_READY:
+      'The work and execution must be active or submitted before evidence can be accepted.',
+    MANDATORY_EVIDENCE_MISSING:
+      'Submit all required evidence before requesting acceptance.',
     WORKSPACE_ACCESS_DENIED:
       'Choose a workspace your account is authorized to access.',
   };
