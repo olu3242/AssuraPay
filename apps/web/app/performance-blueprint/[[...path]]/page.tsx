@@ -1,3 +1,5 @@
+import { PageIntro } from '../../components/page-intro';
+
 /**
  * Delivery plan — a section of the application, described in the user's language.
  *
@@ -21,9 +23,9 @@ const SECTIONS = [
 export default function DeliveryPlanPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Delivery plan</p>
-      <h1>Turn the agreement into a plan you can run</h1>
-      <p className="lead">An accepted reading of the agreement becomes a plan once its scope, deliverables, milestones and completion rules are confirmed.</p>
+      <PageIntro category="Delivery plan" title="Plan the delivery">
+        An accepted reading of the agreement becomes a plan once its scope, deliverables, milestones and completion rules are confirmed.
+      </PageIntro>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>

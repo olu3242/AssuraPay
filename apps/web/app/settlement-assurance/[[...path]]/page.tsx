@@ -1,3 +1,5 @@
+import { PageIntro } from '../../components/page-intro';
+
 /**
  * Payment eligibility — a section of the application, described in the user's language.
  *
@@ -21,9 +23,9 @@ const SECTIONS = [
 export default function PaymentEligibilityPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Payment eligibility</p>
-      <h1>What has to be true before money can move</h1>
-      <p className="lead">AssuraPay never holds funds. Money sits with a licensed financial provider; this records whether the conditions for releasing it have been met.</p>
+      <PageIntro category="Payment eligibility" title="Payment eligibility and assurance">
+        AssuraPay never holds funds. Money sits with a licensed financial provider; this records whether the conditions for releasing it have been met.
+      </PageIntro>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>

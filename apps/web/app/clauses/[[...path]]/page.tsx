@@ -1,1 +1,3 @@
-export default function ClausesPage(){return <main className="shell"><p className="eyebrow">Clause intelligence</p><h1>Clauses and deviations</h1><p className="lead">Published baselines are immutable. Custom clauses and deviations remain explicit, reviewable records.</p></main>}
+import { PageIntro } from '../../components/page-intro';
+
+export default function ClausesPage(){return <main className="shell"><PageIntro category="Clause intelligence" title="Clauses and deviations">Published baselines are immutable. Custom clauses and deviations remain explicit, reviewable records.</PageIntro></main>}

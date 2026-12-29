@@ -36,9 +36,8 @@ import { PostgresStoreError } from './store-error';
  * `NUMERIC` arrives from the driver as a **string**, to avoid the precision loss a float conversion would
  * cause — every score, threshold, confidence and percentage here is one. `BIGINT` does the same, and
  * `unpaid_amount_minor` and `retained_amount_minor` are integer minor units per CLAUDE.md's fourth
- * constraint. And `period_start` / `period_end` are `DATE`, which the driver hands back as a `Date` at local
- * midnight — so they are formatted back to `YYYY-MM-DD` rather than passed through an ISO conversion that
- * would shift the day in any zone behind UTC.
+ * constraint. And `period_start` / `period_end` are `DATE`, which the driver represents as a UTC-midnight
+ * instant. Cast them to text, preserving the exact calendar day no matter the application timezone.
  *
  * One statement per table, written out rather than generated: `persistence/unsafe-sql` confines the driver's
  * escape hatch to DDL.
@@ -148,21 +147,14 @@ function optionalInstant(collection: string, row: Row, column: string): string |
 }
 
 /**
- * A `DATE` column, as `YYYY-MM-DD`.
- *
- * The driver returns `date` as a `Date` at **local** midnight, so `toISOString()` would move the day back
- * for any zone behind UTC — a scoring period ending on the 31st would read as the 30th, and the
- * `period_end > period_start` check would still pass while the period silently shifted. Formatted from the
- * local components instead, which is what the value actually is: a calendar date with no zone.
+ * A `DATE` column, preserved as the exact calendar day by casting to text in the SELECT.
+ * A JavaScript Date is an instant rather than a calendar date; local getters shift UTC midnight
+ * to the previous day in western timezones. The stored date carries no timezone.
  */
 function calendarDate(collection: string, row: Row, column: string): string {
   const value = row[column];
-  if (typeof value === 'string') return value.slice(0, 10);
-  if (!(value instanceof Date)) return corrupt(collection, column, 'is not a date');
-  const year = value.getFullYear();
-  const month = String(value.getMonth() + 1).padStart(2, '0');
-  const day = String(value.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  if (typeof value !== 'string') return corrupt(collection, column, 'is not a calendar date');
+  return value;
 }
 
 /**
@@ -305,8 +297,8 @@ const financialForecasts = relation('financialForecasts', 'financial_forecasts',
 const performanceScorecards = relation('performanceScorecards', 'performance_scorecards', {
   async list(sql) {
     const rows = await sql<Row[]>`
-      SELECT id, workspace_id, party_id, party_role, period_start, period_end, metrics, overall_score,
-             computed_at, schema_version
+      SELECT id, workspace_id, party_id, party_role, period_start::text AS period_start,
+             period_end::text AS period_end, metrics, overall_score, computed_at, schema_version
       FROM performance_scorecards ORDER BY computed_at ASC, id ASC
     `;
     return rows.map((row) => {

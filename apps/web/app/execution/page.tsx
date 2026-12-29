@@ -1,3 +1,5 @@
+import { PageIntro } from '../components/page-intro';
+
 
 /**
  * The execution section's entry point.
@@ -18,11 +20,9 @@ export default function ExecutionPage() {
           every route from `layout.tsx` and already marks the current section. Two navigations on
           one screen disagree the moment either changes — and this one listed three destinations
           where the header lists seven. */}
-      <p className="eyebrow">Execution assurance</p>
-      <section className="card">
-        <h1>Execution workspace</h1>
-        <p>Operational milestones, evidence, validation and certification.</p>
-      </section>
+      <PageIntro category="Execution assurance" title="Execution workspace">
+        Operational milestones, evidence, validation and certification.
+      </PageIntro>
       <section className="grid">
         <div className="card">
           <h2>Milestones</h2>

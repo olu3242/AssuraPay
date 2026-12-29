@@ -1,3 +1,5 @@
+import { PageIntro } from '../../components/page-intro';
+
 /**
  * Insights — a section of the application, described in the user's language.
  *
@@ -21,9 +23,9 @@ const SECTIONS = [
 export default function InsightsPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Insights</p>
-      <h1>How execution and settlement are tracking</h1>
-      <p className="lead">Everything here is read from records you already govern. Nothing in this view changes anything, and every forecast starts unreviewed.</p>
+      <PageIntro category="Insights" title="Execution and settlement insights">
+        Everything here is read from records you already govern. Nothing in this view changes anything, and every forecast starts unreviewed.
+      </PageIntro>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>

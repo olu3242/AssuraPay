@@ -321,12 +321,27 @@ describe('integration: Batch L is activated and enterprise analytics becomes dur
     expect(seen.modelFeedback[0]).toEqual(record.feedback());
     expect(seen.recommendations[0]).toEqual(record.recommendation());
     expect(seen.financialForecasts[0]).toEqual(record.forecast());
-    // DATE columns, which the driver returns as a Date at *local* midnight — so a naive ISO conversion moves
-    // the day back in any zone behind UTC and the period silently shifts.
+    // DATE columns must round-trip exactly rather than move the period to the previous day in a
+    // zone west of UTC.
     expect(seen.performanceScorecards[0]).toEqual(record.scorecard());
     // BIGINT money, in integer minor units.
     expect(seen.portfolioSnapshots[0]).toEqual(record.snapshot());
     expect(seen.renewalAssessments[0]).toEqual(record.assessment());
+  }, 300_000);
+
+  it('preserves the performance period across application timezones', async () => {
+    const database = await seeded();
+    const original = process.env.TZ;
+    try {
+      for (const timezone of ['America/Chicago', 'UTC', 'Asia/Tokyo']) {
+        process.env.TZ = timezone;
+        const rows = await as(database, (store) => store.list('performanceScorecards'));
+        expect(rows[0], timezone).toEqual(record.scorecard());
+      }
+    } finally {
+      if (original === undefined) delete process.env.TZ;
+      else process.env.TZ = original;
+    }
   }, 300_000);
 });
 

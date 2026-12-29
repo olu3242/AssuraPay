@@ -1,3 +1,5 @@
+import { PageIntro } from '../../components/page-intro';
+
 /**
  * Portfolio — a section of the application, described in the user's language.
  *
@@ -21,9 +23,9 @@ const SECTIONS = [
 export default function PortfolioPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Portfolio</p>
-      <h1>Patterns across agreements and counterparties</h1>
-      <p className="lead">Every model behind these figures is registered and monitored. A recommendation is never acted on by itself — it waits for a person to decide.</p>
+      <PageIntro category="Portfolio" title="Portfolio insights">
+        Every model behind these figures is registered and monitored. A recommendation is never acted on by itself — it waits for a person to decide.
+      </PageIntro>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>

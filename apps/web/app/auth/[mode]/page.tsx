@@ -1,1 +1,10 @@
-import { TrustConsole } from '../../components/trust-console'; export default function AuthPage({ params }: { params: { mode: string } }) { return <TrustConsole section={params.mode === 'register' ? 'profile' : 'security'} />; }
+import { BootstrapConsole } from '../../components/bootstrap-console';
+
+/** Authentication entry points share the same working scoped account controls as /start. */
+export default function AuthPage({ params }: { params: { mode: string } }) {
+  return (
+    <BootstrapConsole
+      mode={params.mode === 'register' ? 'register' : 'sign-in'}
+    />
+  );
+}

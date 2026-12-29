@@ -12,7 +12,6 @@ import {
   Check,
   ShieldCheck,
   FileText,
-  BadgeCheck,
   Sparkles,
   Fingerprint,
   LockKeyhole,
@@ -21,6 +20,11 @@ import {
   UploadCloud,
   Building2,
   CircleCheck,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardCheck,
+  Handshake,
+  ArrowRight,
 } from 'lucide-react';
 import IntakeParser from './IntakeParser';
 import AssuraPayTemplateCarousel from './AssuraPayTemplateCarousel';
@@ -29,10 +33,240 @@ import { templates, templateText, type Template } from './templates';
 const demoLink =
   'mailto:hello@assurapay.com?subject=AssuraPay%20demo%20request';
 const navigation = [
+  ['Solutions', '#solutions'],
+  ['Industries', '#industries'],
   ['How it works', '#how-it-works'],
-  ['Use cases', '#use-cases'],
-  ['Trust & security', '#trust'],
+  ['Pilot & pricing', '#pricing'],
+  ['Trust', '#trust'],
+  ['FAQ', '#faq'],
 ];
+
+const outcomes = [
+  {
+    role: 'Buyers',
+    title: 'Get what you paid for.',
+    detail:
+      'Agree on delivery requirements and review evidence before authorizing payment.',
+    image: '/images/acquisition-tools.webp',
+    alt: 'Buyer and tool supplier checking a cordless drill purchase',
+    href: '/workspace/buyer',
+  },
+  {
+    role: 'Sellers',
+    title: 'Deliver with payment confidence.',
+    detail:
+      'Make commitments clear, document delivery and keep payment conversations grounded in evidence.',
+    image: '/images/acquisition-delivery.webp',
+    alt: 'Courier and workshop customer reviewing delivered tools',
+    href: '/workspace/seller',
+  },
+  {
+    role: 'Enterprises',
+    title: 'Make every commitment count.',
+    detail:
+      'Give teams a shared view of agreements, delivery progress and accountable decisions.',
+    image: '/images/acquisition-client.webp',
+    alt: 'Procurement professional reviewing a tool invoice',
+    href: '/workspace/enterprise',
+  },
+  {
+    role: 'Finance teams',
+    title: 'Know what you’re paying for.',
+    detail:
+      'Review certified work, eligible obligations and the approvals required for settlement.',
+    image: '/images/acquisition-client.webp',
+    alt: 'Procurement professional matching documentation to a delivery',
+    href: '/workspace/finance',
+  },
+] as const;
+
+function CustomerOutcomes() {
+  const [index, setIndex] = useState(0);
+  const current = outcomes[index];
+  const change = (step: number) =>
+    setIndex((value) => (value + step + outcomes.length) % outcomes.length);
+  return (
+    <section
+      id="solutions"
+      className="ap-section ap-container ap-outcomes"
+      aria-labelledby="outcomes-title"
+    >
+      <div className="ap-section-heading">
+        <div>
+          <span className="ap-eyebrow">Solutions</span>
+          <h2 id="outcomes-title">One shared workflow. Every role.</h2>
+        </div>
+      </div>
+      <div
+        className="ap-outcome-carousel"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Customer outcomes"
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            change(event.key === 'ArrowLeft' ? -1 : 1);
+          }
+        }}
+      >
+        <div className="ap-outcome-slide" aria-live="polite" aria-atomic="true">
+          <div className="ap-outcome-copy">
+            <span className="ap-eyebrow">For {current.role}</span>
+            <h3>{current.title}</h3>
+            <p>{current.detail}</p>
+            <Link href={current.href} className="ap-button ap-button-secondary">
+              Explore workspace <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <img
+            src={current.image}
+            alt={current.alt}
+            width={1536}
+            height={1024}
+            loading="lazy"
+          />
+        </div>
+        <div className="ap-outcome-controls">
+          <button
+            className="ap-icon-button"
+            type="button"
+            aria-label="Previous customer outcome"
+            onClick={() => change(-1)}
+          >
+            <ChevronLeft size={20} aria-hidden="true" />
+          </button>
+          <div className="ap-outcome-dots" aria-label="Select customer outcome">
+            {outcomes.map((item, position) => (
+              <button
+                key={item.role}
+                type="button"
+                aria-label={`Show ${item.role} outcome`}
+                aria-pressed={index === position}
+                onClick={() => setIndex(position)}
+              />
+            ))}
+          </div>
+          <button
+            className="ap-icon-button"
+            type="button"
+            aria-label="Next customer outcome"
+            onClick={() => change(1)}
+          >
+            <ChevronRight size={20} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PurchaseStory() {
+  const steps = [
+    {
+      title: 'Agree the purchase',
+      detail:
+        'Keep specifications, quantity, price and delivery terms together.',
+      image: '/images/acquisition-tools.webp',
+      alt: 'Buyer and hardware supplier reviewing a tool order',
+    },
+    {
+      title: 'Verify what arrives',
+      detail:
+        'Match the delivered tools to the order and record supporting evidence.',
+      image: '/images/acquisition-delivery.webp',
+      alt: 'Courier and customer checking tools at a workshop',
+    },
+    {
+      title: 'Review in AssuraPay',
+      detail:
+        'Review the agreement, evidence and invoice before an authorized payment decision.',
+      image: '/images/acquisition-client.webp',
+      alt: 'Procurement customer reviewing an invoice on a laptop',
+    },
+  ];
+  return (
+    <section
+      id="purchase-story"
+      className="ap-section ap-container"
+      aria-labelledby="purchase-title"
+    >
+      <div className="ap-section-heading">
+        <div>
+          <span className="ap-eyebrow">Everyday commercial assurance</span>
+          <h2 id="purchase-title">From the tool counter to the job site.</h2>
+        </div>
+        <p>
+          Follow a purchase from agreed terms to delivery evidence and an
+          accountable settlement decision.
+        </p>
+      </div>
+      <div className="ap-story-grid">
+        {steps.map((step) => (
+          <article className="ap-story-card" key={step.title}>
+            <img
+              src={step.image}
+              alt={step.alt}
+              width={1536}
+              height={1024}
+              loading="lazy"
+            />
+            <div>
+              <h3>{step.title}</h3>
+              <p>{step.detail}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p className="ap-story-note">
+        Illustrative scenes, not real customers or live transactions.
+      </p>
+    </section>
+  );
+}
+
+function IndustryOverview() {
+  const industries = [
+    [
+      'Procurement',
+      'Compare specifications, receiving evidence and the invoice against the agreed order.',
+    ],
+    [
+      'Construction',
+      'Confirm milestone delivery, inspections and acceptance before eligible payments.',
+    ],
+    [
+      'Trade & distribution',
+      'Track shipping, receipt and approved conditions across counterparties.',
+    ],
+    [
+      'Infrastructure',
+      'Keep complex obligations, approvals and completion records visible to authorized teams.',
+    ],
+  ];
+  return (
+    <section
+      id="industries"
+      className="ap-section ap-container ap-industries"
+      aria-labelledby="industries-title"
+    >
+      <div>
+        <span className="ap-eyebrow">Commercial challenges</span>
+        <h2 id="industries-title">Confidence across industries.</h2>
+      </div>
+      <div className="ap-faq-list">
+        {industries.map(([name, detail]) => (
+          <details key={name}>
+            <summary>
+              {name}
+              <ChevronDown size={18} aria-hidden="true" />
+            </summary>
+            <p>{detail}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 function Governance() {
   const [mode, setMode] = useState<'ai' | 'human'>('ai');
@@ -174,15 +408,15 @@ function Governance() {
           <div>
             <ShieldCheck size={23} />
             <span>
-              <strong>SOC 2 Type II</strong>
-              <small>Verify reports with your financial provider</small>
+              <strong>Controlled access</strong>
+              <small>Workspace permissions govern access to records</small>
             </span>
           </div>
           <div>
             <Building2 size={23} />
             <span>
-              <strong>Bank escrow</strong>
-              <small>Provider-held, where supported</small>
+              <strong>Evidence-backed review</strong>
+              <small>Support payment decisions with recorded evidence</small>
             </span>
           </div>
           <div>
@@ -193,8 +427,8 @@ function Governance() {
             </span>
           </div>
           <p>
-            Provider capabilities and certifications vary. These are diligence
-            checkpoints, not a claim that AssuraPay is SOC 2 certified.
+            Settlement options depend on the financial provider and approved
+            arrangement.
           </p>
         </div>
       </div>
@@ -280,13 +514,13 @@ export default function AssuraPayLanding() {
                 {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
               </button>
               <Link className="ap-login" href="/start">
-                Sign in
+                Log in
               </Link>
               <Link
                 href="/start"
                 className="ap-button ap-button-primary ap-header-cta"
               >
-                Create an agreement
+                Get started
               </Link>
               <button
                 ref={menuButton}
@@ -311,7 +545,7 @@ export default function AssuraPayLanding() {
                   {label}
                 </a>
               ))}
-              <Link href="/start">Create an agreement</Link>
+              <Link href="/start">Get started</Link>
               <a href={demoLink}>Book a demo</a>
             </nav>
           )}
@@ -321,67 +555,109 @@ export default function AssuraPayLanding() {
             <div className="ap-container ap-hero-grid">
               <div className="ap-hero-copy">
                 <span className="ap-hero-pill">
-                  <ShieldCheck size={15} />
-                  Clarity before commitment.
+                  <Handshake size={17} aria-hidden="true" />
+                  Commercial assurance for modern business
                 </span>
                 <h1 id="hero-title">
-                  Clear agreements.
+                  Do business
                   <br />
-                  <span>
-                    Confident
-                    <br className="ap-desktop-break" /> payments.
-                  </span>
+                  with <span>confidence.</span>
                 </h1>
                 <p className="ap-hero-description">
-                  Turn the work you agree on into outcomes you can verify. One
-                  shared space for milestones, evidence, and payments that
-                  follow the plan.
+                  Align agreements, verify delivery and make payment decisions
+                  with evidence — one coordinated workflow.
                 </p>
                 <div className="ap-hero-buttons">
                   <Link href="/start" className="ap-button ap-button-primary">
-                    Create an agreement
+                    Get started
                   </Link>
                   <a className="ap-button ap-button-secondary" href={demoLink}>
                     Book a demo
                   </a>
                 </div>
                 <p className="ap-hero-note">
-                  <Check size={14} />
-                  Start with an invoice, proposal, or contract.
+                  Financial providers handle settlement. AssuraPay does not hold
+                  customer funds.
                 </p>
-                <div className="ap-hero-proof">
-                  <span className="ap-proof-icon">
-                    <ShieldCheck size={21} />
-                  </span>
-                  <p>
-                    <strong>Your agreement. Your approvals.</strong>
-                    <br />
-                    Your money stays with a licensed provider.
-                  </p>
+              </div>
+              <div className="ap-hero-visual">
+                <img
+                  className="ap-hero-photo"
+                  src="/images/acquisition-tools.webp"
+                  alt="A contractor and tool supplier reviewing a cordless drill purchase"
+                  width={1536}
+                  height={1024}
+                  fetchPriority="high"
+                />
+                <div
+                  className="ap-delivery-preview"
+                  aria-label="Illustrative delivery review"
+                >
+                  <div className="ap-delivery-preview-top">
+                    <span>
+                      <i /> Delivery review
+                    </span>
+                    <small>Sample data</small>
+                  </div>
+                  <h2>Contractor tool order</h2>
+                  <ul>
+                    <li>
+                      <FileText size={18} aria-hidden="true" />
+                      <strong>Expectations agreed</strong>
+                      <CheckCircle2 size={17} aria-hidden="true" />
+                    </li>
+                    <li>
+                      <ClipboardCheck size={18} aria-hidden="true" />
+                      <strong>Delivery reviewed</strong>
+                      <CheckCircle2 size={17} aria-hidden="true" />
+                    </li>
+                    <li>
+                      <LockKeyhole size={18} aria-hidden="true" />
+                      <strong>Payment awaits authorization</strong>
+                      <LockKeyhole size={16} aria-hidden="true" />
+                    </li>
+                  </ul>
+                  <p>Illustrative workflow · No live transaction</p>
                 </div>
               </div>
-              <IntakeParser text={text} onTextChange={setText} />
             </div>
           </section>
-          <div className="ap-principle-strip">
-            <div className="ap-container">
-              <span>
-                <FileText size={18} />
-                Agree on the outcome
-              </span>
-              <span>
-                <BadgeCheck size={18} />
-                Verify the work
-              </span>
-              <span>
-                <LockKeyhole size={18} />
-                Authorize the release
-              </span>
-              <span className="ap-strip-caption">
-                An agreement is just the beginning.
-              </span>
+          <section
+            id="benefits"
+            className="ap-section ap-container"
+            aria-labelledby="benefits-title"
+          >
+            <div className="ap-section-heading">
+              <div>
+                <h2 id="benefits-title">
+                  Less uncertainty. More forward momentum.
+                </h2>
+              </div>
             </div>
-          </div>
+            <div className="ap-benefit-grid">
+              <article>
+                <FileText size={25} aria-hidden="true" />
+                <h3>Agree with clarity</h3>
+                <p>
+                  Align expectations, responsibilities and delivery
+                  requirements.
+                </p>
+              </article>
+              <article>
+                <ClipboardCheck size={25} aria-hidden="true" />
+                <h3>See the evidence</h3>
+                <p>Review what was delivered against what was agreed.</p>
+              </article>
+              <article>
+                <ShieldCheck size={25} aria-hidden="true" />
+                <h3>Move business forward</h3>
+                <p>
+                  Make authorized payment decisions with better information.
+                </p>
+              </article>
+            </div>
+          </section>
+          <CustomerOutcomes />
           <section
             id="how-it-works"
             className="ap-section ap-container"
@@ -390,16 +666,10 @@ export default function AssuraPayLanding() {
             <div className="ap-section-heading ap-process-heading">
               <div>
                 <span className="ap-eyebrow">From agreement to assurance</span>
-                <h2 id="process-title">
-                  Less chasing.
-                  <br />
-                  More moving forward.
-                </h2>
+                <h2 id="process-title">Agree. Deliver. Settle.</h2>
               </div>
               <p>
-                Make expectations visible from day one.
-                <br />
-                Then let every milestone tell the story.
+                Clear commitments, verified outcomes and authorized settlement.
               </p>
             </div>
             <div className="ap-process-grid">
@@ -421,7 +691,7 @@ export default function AssuraPayLanding() {
                     <Sparkles size={12} />A structured draft
                   </span>
                 </div>
-                <h3>Start with what you have.</h3>
+                <h3>Agree the terms.</h3>
                 <p>
                   Bring your invoice, proposal, or contract. Shape it into a
                   shared agreement everyone can review.
@@ -445,7 +715,7 @@ export default function AssuraPayLanding() {
                     <span>Acceptance criteria</span>
                   </div>
                 </div>
-                <h3>Define what done means.</h3>
+                <h3>Define and verify delivery.</h3>
                 <p>
                   Align on deliverables, evidence, and acceptance conditions.
                   Give every payment a clear checkpoint.
@@ -464,7 +734,7 @@ export default function AssuraPayLanding() {
                     Approved with evidence
                   </span>
                 </div>
-                <h3>Let proof move things forward.</h3>
+                <h3>Authorize settlement.</h3>
                 <p>
                   Review the evidence. Record acceptance. Authorize an eligible
                   release for your financial provider to execute.
@@ -472,21 +742,54 @@ export default function AssuraPayLanding() {
               </article>
             </div>
           </section>
+          <PurchaseStory />
+          <IndustryOverview />
           <div className="ap-template-section">
             <AssuraPayTemplateCarousel onUseTemplate={useTemplate} />
           </div>
+          <section
+            className="ap-section ap-container ap-intake-section"
+            aria-labelledby="intake-title"
+          >
+            <div>
+              <span className="ap-eyebrow">Interactive product preview</span>
+              <h2 id="intake-title">Start with the agreement you have.</h2>
+              <p>
+                Try a sample or parse a text export in your browser. Review the
+                draft before taking the next step.
+              </p>
+              <p className="ap-story-note">
+                Preview only. Nothing is uploaded or saved as a live agreement.
+              </p>
+            </div>
+            <IntakeParser text={text} onTextChange={setText} />
+          </section>
           <Governance />
           <section
+            id="pricing"
+            className="ap-section ap-container ap-pricing"
+            aria-labelledby="pricing-title"
+          >
+            <div>
+              <h2 id="pricing-title">A pilot shaped around your business.</h2>
+              <p>
+                Discuss your transaction volume, delivery requirements and
+                provider arrangements. Pricing and integrations are confirmed
+                during qualification.
+              </p>
+            </div>
+            <a href={demoLink} className="ap-button ap-button-primary">
+              Discuss a pilot
+            </a>
+          </section>
+          <section
+            id="faq"
             className="ap-section ap-container ap-faq"
             aria-labelledby="faq-title"
           >
             <div>
               <span className="ap-eyebrow">A few things, made clear</span>
-              <h2 id="faq-title">
-                Good questions.
-                <br />
-                Clear answers.
-              </h2>
+              <h2 id="faq-title">Frequently asked questions.</h2>
               <p>
                 Know how the agreement, approval, and payment boundaries work.
               </p>
@@ -519,14 +822,11 @@ export default function AssuraPayLanding() {
           <section className="ap-final-cta">
             <div className="ap-container">
               <span className="ap-eyebrow">Move forward, on the same page</span>
-              <h2>
-                Great work deserves
-                <br />a clear agreement.
-              </h2>
-              <p>Start with a shared plan. Finish with confidence.</p>
+              <h2>Make better business your next move.</h2>
+              <p>Start with clear commitments and evidence-backed decisions.</p>
               <div className="ap-hero-buttons">
                 <Link href="/start" className="ap-button ap-button-primary">
-                  Create an agreement
+                  Get started
                 </Link>
                 <a href={demoLink} className="ap-button ap-button-secondary">
                   Book a demo
@@ -550,16 +850,18 @@ export default function AssuraPayLanding() {
                 </span>
               </Link>
               <p>
-                Clear agreements. Verified outcomes.
-                <br />
-                Confident payments.
+                Commercial assurance from agreement through authorized
+                settlement.
               </p>
             </div>
             <nav aria-label="Footer product navigation">
               <strong>Explore</strong>
               <a href="#how-it-works">How it works</a>
-              <a href="#use-cases">Use cases</a>
+              <a href="#solutions">Solutions</a>
+              <a href="#industries">Industries</a>
+              <a href="#pricing">Pilot & pricing</a>
               <a href="#trust">Trust & security</a>
+              <a href="#faq">FAQ</a>
             </nav>
             <nav aria-label="Footer company navigation">
               <strong>Get in touch</strong>
@@ -573,8 +875,7 @@ export default function AssuraPayLanding() {
               © {new Date().getFullYear()} AssuraPay. All rights reserved.
             </span>
             <div>
-              <Link href="/privacy">Privacy</Link>
-              <Link href="/terms">Terms</Link>
+              <Link href="/legal">Legal policies</Link>
             </div>
           </div>
         </footer>

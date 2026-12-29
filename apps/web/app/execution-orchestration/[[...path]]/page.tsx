@@ -1,3 +1,5 @@
+import { PageIntro } from '../../components/page-intro';
+
 /**
  * Delivery — a section of the application, described in the user's language.
  *
@@ -21,9 +23,9 @@ const SECTIONS = [
 export default function DeliveryPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Delivery</p>
-      <h1>Track the work as it is done</h1>
-      <p className="lead">Work carries its evidence, its testing and a quality check before any progress counts towards payment.</p>
+      <PageIntro category="Delivery" title="Track delivery progress">
+        Work carries its evidence, its testing and a quality check before any progress counts towards payment.
+      </PageIntro>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>

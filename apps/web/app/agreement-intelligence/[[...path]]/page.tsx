@@ -1,3 +1,5 @@
+import { PageIntro } from '../../components/page-intro';
+
 /**
  * Agreement review — a section of the application, described in the user's language.
  *
@@ -21,9 +23,9 @@ const SECTIONS = [
 export default function AgreementReviewPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Agreement review</p>
-      <h1>What the agreement actually commits you to</h1>
-      <p className="lead">A reading of a signed agreement stays advisory until someone with authority accepts it. Once accepted it is fixed and cannot be edited.</p>
+      <PageIntro category="Agreement review" title="Review agreement commitments">
+        A reading of a signed agreement stays advisory until someone with authority accepts it. Once accepted it is fixed and cannot be edited.
+      </PageIntro>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>

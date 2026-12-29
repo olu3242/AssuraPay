@@ -54,7 +54,7 @@ test.describe('browser-app-chrome-e2e: one header, on the right pages', () => {
     await page.goto('/settlements');
     const current = page.locator('[data-testid="app-navigation"] a[aria-current="page"]');
     await expect(current).toHaveCount(1);
-    await expect(current).toHaveText('Settlements');
+    await expect(current).toHaveText('Financial assurance');
   });
 
   test('offers every destination it lists, so no header link 404s', async ({ page }) => {
@@ -106,6 +106,20 @@ test.describe('browser-app-chrome-e2e: the workspace switcher reflects the sessi
     for (const route of ['/settlements', '/execution', '/approvals']) {
       await page.goto(route);
       await expect(page.getByTestId('workspace-switcher-select')).toHaveValue(workspaceId);
+    }
+  });
+
+  test('keeps the active workspace and actions usable on portrait and landscape phones', async ({ page }) => {
+    const workspaceId = await foundAndActivate(page, 'responsive');
+    for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+      await page.setViewportSize(viewport);
+      for (const route of ['/workspace/admin', '/contracts', '/settlements']) {
+        await page.goto(route);
+        await expect(page.getByTestId('workspace-switcher-select')).toHaveValue(workspaceId);
+        await expect(page.getByTestId('new-agreement')).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${route} at ${viewport.width}px`).toBe(true);
+      }
     }
   });
 

@@ -7,7 +7,7 @@ test('local file intake populates a draft and rejects unsupported documents', as
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
-    'Clear agreements',
+    'Do business',
   );
   await expect(page.locator('img.brand-symbol')).toBeVisible();
   expect(
@@ -156,7 +156,7 @@ test('desktop layout and primary destinations render', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('header.app-navigation')).toHaveCount(0);
   await expect(
-    page.getByRole('link', { name: 'Create an agreement' }).first(),
+    page.getByRole('link', { name: 'Get started' }).first(),
   ).toHaveAttribute('href', '/start');
   await expect(
     page.getByRole('link', { name: 'Book a demo' }).first(),

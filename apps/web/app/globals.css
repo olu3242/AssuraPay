@@ -43,12 +43,23 @@
   --ap-soft: #f7f9fd;
   --ap-line: #e2e8f2;
 
-  /* ---- ink ---- */
+  /* ---- typography and semantic ink: shared by marketing and every workspace ---- */
+  --ap-font-family: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ap-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ap-on-fill: #ffffff;
+  /* Fixed dark-surface text for the trust/assurance section in either theme. */
+  --ap-inverse-text: #ffffff;
+  --ap-inverse-muted: #b8c6dd;
+  --ap-inverse-accent: #9bbfff;
+  --ap-inverse-confirmed: #6ee7b7;
   --ap-text: #0f1b35;
   --ap-muted: #58677f;
 
   /* ---- brand ---- */
   --ap-primary: #2563eb;
+  /* A stable fill with readable white text, distinct from the theme-adaptive link colour. */
+  --ap-primary-fill: #2563eb;
+  --ap-primary-fill-hover: #1d4ed8;
   --ap-primary-strong: #1d4ed8;
   --ap-light-blue: #edf4ff;
   --ap-positive: #059669;
@@ -64,9 +75,12 @@
 
   --ap-radius: 12px;
   --ap-radius-sm: 8px;
+  --ap-shell-width: 1240px;
+  --ap-page-gutter: 1.5rem;
+  --ap-section-gap: 1.5rem;
 
   color-scheme: light;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--ap-font-family);
 }
 
 /* ---------------------------------------------------------------------------
@@ -181,12 +195,12 @@
  * each accent as a fill behind white and for each accent-text against its own theme's background, so a
  * later tweak cannot quietly drop one below 4.5:1. The lowest is the verifier's amber at 4.80:1.
  *
- * `--ap-accent` defaults to the brand blue, so an unthemed page is AssuraPay rather than unstyled. The
+ * `--ap-accent` uses the fixed brand fill; accent text follows the theme. The
  * brand tokens above are untouched: a workspace recolours its own chrome, not the product's identity.
  */
 :root {
-  --ap-accent: var(--ap-primary);
-  --ap-accent-text: var(--ap-accent);
+  --ap-accent: var(--ap-primary-fill);
+  --ap-accent-text: var(--ap-primary);
 }
 
 [data-persona='buyer'] { --ap-accent: #1D4ED8; }
@@ -233,6 +247,7 @@
    themes, and `#assurapay-landing` sets its own background so the landing page
    itself is unaffected. */
 body {
+  font-family: var(--ap-font-family);
   margin: 0;
   background: var(--ap-soft);
   color: var(--ap-text);
@@ -322,19 +337,13 @@ textarea {
 /* ===========================================================================
    Layout
 
-   `main` is the fallback for a page that uses neither container class, and the
-   two container classes exist because both are in the markup: `.shell` on 20
-   pages and `.page-shell` on every trust-foundation route through
-   `trust-console.tsx`. `.page-shell` was **used and defined nowhere**, so those
-   routes fell back to the bare `main` rule and were visibly narrower than the
-   rest of the application. They are now the same measure.
+   Application content has one measure; both legacy shell classes use it.
+   Do not target bare main: the public landing has a full-bleed main.
    =========================================================================== */
 
-main,
 .shell,
 .page-shell {
-  width: min(1240px, 100% - 3rem);
-  max-width: 76rem;
+  width: min(var(--ap-shell-width), 100% - 2 * var(--ap-page-gutter));
   margin: 0 auto;
   padding: 2.75rem 0 5rem;
 }
@@ -364,6 +373,25 @@ main,
   line-height: 1.8;
 }
 
+.page-intro {
+  margin: 0 0 var(--ap-section-gap);
+  overflow-wrap: anywhere;
+}
+
+.page-intro .eyebrow {
+  margin-bottom: 0.5rem;
+}
+
+.page-intro h1 {
+  max-width: 52rem;
+  margin: 0;
+}
+
+.page-intro .lead {
+  margin: 0.75rem 0 0;
+}
+
+
 /* ===========================================================================
    Surfaces
    =========================================================================== */
@@ -377,8 +405,10 @@ main,
 }
 
 .card {
+  min-width: 0;
   padding: 1.25rem 1.35rem;
   margin-bottom: 1rem;
+  overflow-wrap: anywhere;
 }
 
 /* Inside a grid the gap already separates them, and the margin was adding a second one below the
@@ -387,8 +417,13 @@ main,
   margin-bottom: 0;
 }
 
+.card > :first-child { margin-top: 0; }
+.card > :last-child { margin-bottom: 0; }
+
 .panel {
-  margin: 1.5rem 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: var(--ap-section-gap) 0;
   padding: 1.35rem 1.5rem;
 }
 
@@ -404,7 +439,9 @@ main,
   font-weight: 600;
 }
 
-.panel input {
+.panel input,
+.panel select,
+.panel textarea {
   display: block;
   width: 100%;
   max-width: 28rem;
@@ -418,7 +455,7 @@ main,
 
 .panel dl {
   display: grid;
-  grid-template-columns: minmax(8rem, max-content) 1fr;
+  grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
   gap: 0.4rem 1.25rem;
   margin: 0;
 }
@@ -431,7 +468,7 @@ main,
 
 .panel dd {
   margin: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--ap-font-mono);
   font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }
@@ -465,14 +502,14 @@ main,
 
 .membership__id {
   color: var(--ap-muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--ap-font-mono);
   font-size: 0.8125rem;
 }
 
 .grid {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
 }
 
 /* ===========================================================================
@@ -496,7 +533,9 @@ main,
   font-size: 0.875rem;
   font-weight: 650;
   line-height: 1.5;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
+  max-width: 100%;
   transition:
     transform 180ms ease,
     background 180ms ease,
@@ -523,7 +562,7 @@ main,
 .button--primary {
   background: var(--ap-accent);
   border-color: var(--ap-accent);
-  color: #ffffff;
+  color: var(--ap-on-fill);
   box-shadow: 0 4px 8px rgba(37, 99, 235, 0.09);
 }
 
@@ -567,7 +606,7 @@ main,
   flex-wrap: wrap;
   gap: 1rem 1.5rem;
   min-height: 72px;
-  padding: 0.6rem max(1.5rem, calc((100% - 1240px) / 2));
+  padding: 0.6rem max(var(--ap-page-gutter), calc((100% - var(--ap-shell-width)) / 2));
   background: var(--ap-surface);
   background: var(--ap-header);
   border-bottom: 1px solid var(--ap-line);
@@ -655,7 +694,8 @@ main,
 }
 
 .app-workspace select {
-  max-width: 18rem;
+  min-width: 0;
+  max-width: min(18rem, 100%);
   padding: 0.4rem 0.6rem;
   border-radius: var(--ap-radius-sm);
   color: inherit;
@@ -678,8 +718,8 @@ main,
 .app-theme-toggle {
   display: inline-grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   padding: 0;
   color: var(--ap-muted);
@@ -801,7 +841,7 @@ main,
 .record-fields {
   display: grid;
   gap: 0.7rem 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   margin: 0.75rem 0 0;
 }
 
@@ -829,15 +869,41 @@ main,
    =========================================================================== */
 
 @media (max-width: 560px) {
-  main,
+  :root {
+    --ap-page-gutter: 1rem;
+    --ap-section-gap: 1.25rem;
+  }
+
   .shell,
   .page-shell {
-    width: calc(100% - 2rem);
     padding-top: 2rem;
   }
 
   .app-navigation {
-    padding-inline: 1rem;
+    gap: 0.5rem 1rem;
+    padding-inline: var(--ap-page-gutter);
+  }
+
+  .app-navigation__actions {
+    flex-wrap: wrap;
+  }
+
+  .app-workspace {
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .panel dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+
+  .panel dd + dt {
+    margin-top: 0.5rem;
+  }
+
+  .card, .panel {
+    padding: 1rem;
   }
 }
 
@@ -849,4 +915,99 @@ main,
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* One presentation hierarchy for the public identity and application workspace landscape. */
+.page-intro[data-variant='workspace'] {
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  border-inline-start: 4px solid var(--ap-accent);
+  border-radius: var(--ap-radius);
+  padding: clamp(1rem, 2.3vw, 1.75rem);
+  box-shadow: var(--ap-shadow-card);
+}
+.page-intro[data-variant='workspace'] .lead {
+  max-width: 54rem;
+}
+.app-navigation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 1rem;
+  padding-block: 0.65rem 0;
+}
+.app-brand {
+  justify-self: start;
+}
+.app-navigation__actions {
+  width: auto;
+  justify-self: end;
+  margin-left: 0;
+}
+.app-navigation nav {
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0 1.3rem;
+}
+.app-navigation nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .65rem 0 .8rem;
+}
+.app-navigation__menu {
+  display: none;
+}
+@media (max-width: 760px) {
+  .app-navigation {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .4rem .5rem;
+  }
+  .app-navigation__actions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: .35rem;
+  }
+  /* A selected workspace needs a whole row; do not squeeze its name, the brand,
+     primary action and theme switch into the signed-out header layout. */
+  .app-navigation__actions:has(.app-workspace) {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    justify-content: flex-start;
+    min-width: 0;
+  }
+  .app-navigation__actions:has(.app-workspace) .app-theme-toggle { margin-left: auto; }
+  .app-workspace {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+  .app-workspace__label { font-size: .65rem; }
+  .app-workspace select { max-width: min(180px, 100%); }
+  .app-navigation__cta { min-height: 36px; padding: .35rem .6rem; }
+  .app-navigation__menu {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    padding: .6rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--ap-accent-text);
+    font-weight: 650;
+    text-align: start;
+    font-size: .875rem;
+  }
+  .app-navigation nav[data-expanded='false'] { display: none; }
+  .app-navigation nav[data-expanded='true'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-bottom: .5rem;
+  }
+  .app-navigation nav a { padding: .65rem 0; font-size: .82rem; }
+}
+@media (max-width: 400px) {
+  .app-navigation__actions { max-width: 100%; }
+  .app-workspace { flex-basis: 100%; }
+  .app-workspace select { max-width: 100%; }
+  .app-brand { font-size: 1.12rem; }
 }

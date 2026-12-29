@@ -1,3 +1,5 @@
+import { PageIntro } from '../components/page-intro';
+
 import { ApprovalInboxConsole } from '../components/approval-inbox';
 
 /**
@@ -19,12 +21,10 @@ export default function ApprovalsPage({
 }) {
   return (
     <main className="shell">
-      <p className="eyebrow">Approvals</p>
-      <h1>Waiting for your decision</h1>
-      <p className="lead">
+      <PageIntro category="Approvals" title="Waiting for your decision">
         Releasing money needs a person. Each item below is an execution step that cannot continue
         until someone with the right role decides, and your decision is recorded against it.
-      </p>
+      </PageIntro>
       <ApprovalInboxConsole highlightTaskId={searchParams?.task} />
     </main>
   );

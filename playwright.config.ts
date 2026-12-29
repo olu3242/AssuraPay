@@ -40,9 +40,15 @@ const PORT = Number(process.env.ASSURAPAY_E2E_PORT ?? 3100);
 // `next start` explicitly instead — measured, not assumed: the first run of this suite timed out for exactly
 // that reason.
 /** The development image's pre-installed Chromium, when this is running there. */
-const PINNED_CHROMIUM = ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find((candidate) =>
-  existsSync(candidate),
-);
+const configuredChromium = process.env.ASSURAPAY_E2E_CHROMIUM_PATH;
+if (configuredChromium && !existsSync(configuredChromium)) {
+  throw new Error('ASSURAPAY_E2E_CHROMIUM_PATH does not exist');
+}
+const PINNED_CHROMIUM =
+  configuredChromium ??
+  ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find((candidate) =>
+    existsSync(candidate),
+  );
 
 // Started from the **repository root** with the app directory as an argument, not from `apps/web`.
 //
@@ -96,7 +102,9 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'off',
   },
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
+  reporter: process.env.CI
+    ? [['list'], ['html', { open: 'never' }]]
+    : [['list']],
   projects: [
     {
       name: 'chromium',
@@ -107,7 +115,9 @@ export default defineConfig({
         // version bump would otherwise fail with a download error. CI has no such path: it runs
         // `playwright install chromium`, which puts the browser where Playwright expects it. Pinning
         // unconditionally would have made the config work in exactly one of the two places.
-        launchOptions: PINNED_CHROMIUM ? { executablePath: PINNED_CHROMIUM } : {},
+        launchOptions: PINNED_CHROMIUM
+          ? { executablePath: PINNED_CHROMIUM }
+          : {},
       },
     },
   ],
@@ -137,7 +147,8 @@ export default defineConfig({
       // composition production cannot use, so the local instance serves TLS and this states `require`. The
       // certificate is self-signed, which `require` accepts and `verify-full` would not — the distinction the
       // config already draws.
-      ASSURAPAY_DATABASE_SSL: process.env.ASSURAPAY_E2E_DATABASE_SSL ?? 'require',
+      ASSURAPAY_DATABASE_SSL:
+        process.env.ASSURAPAY_E2E_DATABASE_SSL ?? 'require',
       // Stated for the same reason TLS is, and it is a deployment property rather than a test
       // switch: Engine 09 (Notification & Communication) is deferred, so this deployment has no way
       // to email a verification token and declares that `POST /v1/auth/register` returns it to the

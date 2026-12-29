@@ -1,3 +1,5 @@
+import { PageIntro } from '../../../components/page-intro';
+
 import { notFound } from 'next/navigation';
 import { RecordView } from '../../../components/record-view';
 import { recordType } from '../../../../lib/record-reads';
@@ -23,12 +25,10 @@ export default function RecordPage({ params }: { params: { type: string; id: str
 
   return (
     <main className="shell">
-      <p className="eyebrow">{definition.title}</p>
-      <h1>{definition.title}</h1>
-      <p className="lead">
+      <PageIntro category="Record details" title={definition.title}>
         This record as the platform holds it, what it is attached to in both directions, and the
         append-only history of every transition recorded against it.
-      </p>
+      </PageIntro>
       <RecordView type={definition.id} id={params.id} />
     </main>
   );

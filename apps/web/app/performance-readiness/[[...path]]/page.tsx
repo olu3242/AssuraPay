@@ -1,3 +1,5 @@
+import { PageIntro } from '../../components/page-intro';
+
 /**
  * Milestone readiness — a section of the application, described in the user's language.
  *
@@ -21,9 +23,9 @@ const SECTIONS = [
 export default function MilestoneReadinessPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Milestone readiness</p>
-      <h1>Is this milestone ready to be paid against?</h1>
-      <p className="lead">Confirmed acceptance criteria, agreed measures, cleared dependencies and a locked baseline decide whether a milestone can trigger payment.</p>
+      <PageIntro category="Milestone readiness" title="Milestone readiness and eligibility">
+        Confirmed acceptance criteria, agreed measures, cleared dependencies and a locked baseline decide whether a milestone can trigger payment.
+      </PageIntro>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>

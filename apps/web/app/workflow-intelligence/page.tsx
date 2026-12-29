@@ -1,3 +1,5 @@
+import { PageIntro } from '../components/page-intro';
+
 /**
  * Insights — the execution overview, without invented figures.
  *
@@ -57,12 +59,10 @@ const SECTIONS = [
 export default function InsightsPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Insights</p>
-      <h1>Execution overview</h1>
-      <p className="lead">
+      <PageIntro category="Insights" title="Execution overview">
         A read-only view for delivery and contract managers. Nothing here changes an agreement, a
         certification or a payment, and any recommendation waits for a person to decide.
-      </p>
+      </PageIntro>
 
       <section className="grid">
         {SECTIONS.map((section) => (

@@ -30,7 +30,7 @@ test.describe('browser-landing-e2e: the designed landing page', () => {
     // alt text. This is the assertion that fails if the asset is missing from the tree again.
     expect(await symbol.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Clear agreements');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Do business');
   });
 
   test('carries the design system’s own palette rather than a default stylesheet', async ({ page }) => {

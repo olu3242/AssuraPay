@@ -1,3 +1,5 @@
+import { PageIntro } from '../../components/page-intro';
+
 /**
  * Payments — a section of the application, described in the user's language.
  *
@@ -21,9 +23,9 @@ const SECTIONS = [
 export default function PaymentsPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Payments</p>
-      <h1>Release, reconcile and close out</h1>
-      <p className="lead">A payment instruction only ever reflects what the licensed financial provider reports. No payment is submitted without two independent approvals.</p>
+      <PageIntro category="Payments" title="Release and reconciliation">
+        A payment instruction only ever reflects what the licensed financial provider reports. No payment is submitted without two independent approvals.
+      </PageIntro>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>

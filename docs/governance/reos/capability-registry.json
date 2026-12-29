@@ -329,7 +329,7 @@
         "files": 2,
         "tests": 1
       },
-      "notes": "Declares the authorization policy for the whole HTTP surface as a route table keyed on template|METHOD, resolves a requirement from a live request path and method, and applies it at the composition root through authorizedContextForRoute. Fails closed: an unmapped route or method throws rather than defaulting to allow. This capability is the policy and the enforcement entry point, not the per-route migration \u2014 see trust.permission-grant-catalogue and trust.route-permission-rollout, which cannot precede it."
+      "notes": "Declares the authorization policy for the whole HTTP surface as a route table keyed on template|METHOD, resolves a requirement from a live request path and method, and applies it at the composition root through authorizedContextForRoute. Fails closed: an unmapped route or method throws rather than defaulting to allow. This capability is the policy and the enforcement entry point, not the per-route migration — see trust.permission-grant-catalogue and trust.route-permission-rollout, which cannot precede it."
     },
     {
       "id": "trust.permission-grant-catalogue",
@@ -604,6 +604,39 @@
       "certify": "certify:postgres",
       "requiresLiveInfrastructure": true,
       "notes": "DELIVERED AND CLOSED by Batches A-M (migrations 202608090001 through 202608110017). Every collection any canonical engine writes has a durable relational home: 132 written, 132 mapped, and the baseline in durability-coverage.test.ts is an empty list. Thirteen batches activated the aggregates of Engines 06-70 with canonical Zod schemas and compile-time conformance proofs, relational repositories per batch (BATCH_A_RELATIONS through BATCH_M_RELATIONS), store routing, tenant-composite foreign keys, FORCE row-level security on 114 of 117 tables with ZERO carrying ENABLE without FORCE (from 59), governed mutation boundaries, and database-enforced invariants including double entry via a deferred constraint trigger and dispute-hold enforcement at three release points. Batch J retired FileAssuraStore and AssuraPayService; 202608110016 retired workspaces, workspace_memberships and user_identities, the retirement this capability was the named condition for; 202608110017 retired agent_runtime.records. ON THE DECLARED EVIDENCE, and why it changed: the probes previously named packages/database/src/domain-store.ts, PostgresDomainStore, DOMAIN_AGGREGATE_OWNERSHIP and domain-store.postgres.test.ts. None of those has ever existed - git records no commit creating or deleting any of them. They described a single-store shape the accepted batch decision superseded before it was built, and the previous note deliberately left them pointing there, reasoning that repointing would flip the derived lifecycle without changing what exists while sixty-seven aggregates had no durable home. That reasoning was sound then and expired when the register closed: zero aggregates are unmapped. The cost of leaving them was measured before they were changed - fourteen execution-ledger entries recorded work for this capability, THIRTEEN of them with a passing full certification against a derived lifecycle of `planned` or `missing`, which is the lifecycle for `no evidence exists`. So repo:next selected this capability thirteen times by measuring against paths that were never real. The probes now name the artifacts that are the capability: the routing table, the required-table contract and the coverage gate whose baseline is empty. reos.governance.test.ts now fails certification for any capability whose ledger records a passing certification while its lifecycle says no evidence exists, so this class of drift cannot recur silently. NOT CLAIMED: one gap is open and recorded in docs/persistence/DURABILITY_GAP_ANALYSIS.md - an integer money column rounds a fractional value rather than refusing it, because the cast to BIGINT precedes any CHECK. Closing it means NUMERIC with an integrality CHECK on every money column, which is its own change."
+    },
+    {
+      "id": "ui.global-page-harmonization",
+      "title": "Global page and persona design-system convergence",
+      "kind": "platform",
+      "priority": 10,
+      "dependsOn": [
+        "trust.grant-administration-api",
+        "trust.route-permission-integration"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/app/components/page-intro.tsx",
+          "apps/web/app/components/navigation-sections.ts",
+          "apps/web/app/globals.css",
+          "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+          "apps/web/public/images/acquisition-tools.webp",
+          "apps/web/public/images/acquisition-delivery.webp",
+          "apps/web/public/images/acquisition-client.webp"
+        ],
+        "symbols": [
+          "PageIntro",
+          "activeSection"
+        ],
+        "tests": [
+          "apps/web/lib/app-chrome.test.ts",
+          "apps/web/lib/navigation-sections.test.ts",
+          "e2e/browser-global-page-harmonization.spec.ts"
+        ]
+      },
+      "certify": "certify:browser",
+      "requiresLiveInfrastructure": false,
+      "notes": "Presentation-only convergence with the AssuraPay workflow review design, retaining scoped services, existing interaction contracts, real authorized data and non-custodial settlement. Browser certification uses an isolated PostgreSQL test database."
     }
   ]
 }

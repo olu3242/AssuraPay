@@ -1,3 +1,5 @@
+import { PageIntro } from '../../components/page-intro';
+
 /**
  * Agreements — a section of the application, described in the user's language.
  *
@@ -21,9 +23,9 @@ const SECTIONS = [
 export default function ContractsPage({ params }: { params: { path?: string[] } }) {
   return (
     <main className="shell">
-      <p className="eyebrow">Agreements</p>
-      <h1>{params.path?.length ? 'Agreement' : 'Agreements'}</h1>
-      <p className="lead">Draft, review, negotiate and sign an agreement. Only the exact approved document can be signed.</p>
+      <PageIntro category="Agreements" title={params.path?.length ? 'Agreement' : 'Agreements'}>
+        Draft, review, negotiate and sign an agreement. Only the exact approved document can be signed.
+      </PageIntro>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>

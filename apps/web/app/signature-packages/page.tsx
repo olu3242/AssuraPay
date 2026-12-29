@@ -1,1 +1,3 @@
-export default function SignaturesPage(){return <main className="shell"><p className="eyebrow">Digital execution</p><h1>Signature packages</h1><p className="lead">Provider callbacks are authenticated, idempotent and bound to the approved document hash.</p></main>}
+import { PageIntro } from '../components/page-intro';
+
+export default function SignaturesPage(){return <main className="shell"><PageIntro category="Digital execution" title="Signature packages">Provider callbacks are authenticated, idempotent and bound to the approved document hash.</PageIntro></main>}

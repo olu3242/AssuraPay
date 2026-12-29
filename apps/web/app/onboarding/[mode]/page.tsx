@@ -1,1 +1,6 @@
-import { TrustConsole } from '../../components/trust-console'; export default function OnboardingPage({ params }: { params: { mode: string } }) { return <TrustConsole section={params.mode === 'organization' ? 'organization' : 'workspaces'} permissions={['organization.read']} />; }
+import { BootstrapConsole } from '../../components/bootstrap-console';
+
+/** The existing organization founding and workspace activation workflow is shared with /start. */
+export default function OnboardingPage() {
+  return <BootstrapConsole mode="onboarding" />;
+}

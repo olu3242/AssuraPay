@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import '@fontsource-variable/inter';
 import './globals.css';
 import { AppNavigation } from './components/app-navigation';
 import { THEME_BOOTSTRAP } from './components/theme-contract';

@@ -26,6 +26,7 @@ import { describe, expect, it } from 'vitest';
  */
 
 const APP = path.join(__dirname, '..', 'app');
+const LANDING = path.join(__dirname, '..', 'src', 'components', 'assurapay', 'landing.css');
 
 function sources(): Array<{ file: string; source: string }> {
   const walk = (directory: string): string[] =>
@@ -197,7 +198,6 @@ describe('the stylesheet styles things that render', () => {
 
 describe('the landing page and the application share one palette', () => {
   /** The one live landing stylesheet. The orphaned `preferred-landing` set was deleted with this change. */
-  const LANDING = path.join(__dirname, '..', 'src', 'components', 'assurapay', 'landing.css');
 
   it('declares the palette once, at the root, and lets the landing inherit it', () => {
     // This is the assertion the previous version of this test said it was standing in for.
@@ -323,19 +323,53 @@ describe('the interface claims no certification and no custody', () => {
   });
 });
 
-describe('every page opens with a category label', () => {
-  it('gives each page an eyebrow pill rather than a bare heading', () => {
-    // The audit's one unambiguously correct item. `/execution` and `/settlements` opened on a flat
-    // `<h1>`; the rest already used the pill. Sign-in flows and the landing page are exempt by name
-    // rather than by pattern, so adding a page cannot quietly join the exemption.
-    const offenders = files.filter(
-      (entry) =>
-        entry.file.endsWith('page.tsx') &&
-        !EXEMPT_PAGES.has(entry.file) &&
-        !entry.source.includes('eyebrow') &&
-        // A page that delegates its whole body to a component inherits that component's header.
-        !/return\s*(?:\(\s*)?<[A-Z]/.test(entry.source),
-    );
-    expect(offenders.map((entry) => entry.file)).toEqual([]);
+describe('shared self-hosted typography and semantic ink', () => {
+  it('keeps the landing and application on the same installed font and text palette', () => {
+    const globals = files.find((entry) => entry.file === 'globals.css')!.source;
+    const layout = files.find((entry) => entry.file === 'layout.tsx')!.source;
+    const landing = readFileSync(LANDING, 'utf8');
+    expect(layout).toContain("import '@fontsource-variable/inter'");
+    expect(globals).toContain("--ap-font-family: 'Inter Variable'");
+    expect(globals).toContain('font-family: var(--ap-font-family)');
+    expect(landing).toContain('font-family: var(--ap-font-family)');
+    expect(landing).not.toMatch(/^\s*color:\s*(?:#[0-9a-f]+|white|black);/im);
+    for (const token of ['--ap-status-confirmed', '--ap-status-blocked', '--ap-on-fill', '--ap-inverse-text', '--ap-inverse-muted']) {
+      expect(globals).toContain(`${token}:`);
+      expect(landing).toContain(`var(${token})`);
+    }
+  });
+});
+
+describe('every application page uses the same heading structure', () => {
+  it('uses PageIntro directly or delegates to one of its shared page renderers', () => {
+    const delegated = new Set(['BootstrapConsole', 'TrustConsole']);
+    const pages = files.filter((entry) => entry.file.endsWith('page.tsx') && entry.file !== 'page.tsx');
+    expect(pages.length).toBeGreaterThan(20);
+    for (const page of pages) {
+      const render = page.source.match(/return\s*(?:\(\s*)?<([A-Z]\w*)/);
+      const direct = /<PageIntro[\s>]/.test(page.source);
+      expect(direct || Boolean(render && delegated.has(render[1])), page.file).toBe(true);
+      if (direct) expect(page.source).not.toMatch(/<h1[\s>]/);
+    }
+    for (const component of ['bootstrap-console', 'trust-console']) {
+      const source = files.find((entry) => entry.file === path.join('components', component + '.tsx'))!.source;
+      expect(source).toMatch(/<PageIntro[\s>]/);
+      expect(source).not.toMatch(/<h1[\s>]/);
+    }
+    const intro = files.find((entry) => entry.file === path.join('components', 'page-intro.tsx'))!.source;
+    expect(intro).toContain('className="page-intro"');
+    expect(intro).toContain('className="eyebrow"');
+    expect(intro).toContain('<h1>{title}</h1>');
+  });
+
+  it('separates primary button fill from the lightened dark-mode text token', () => {
+    const globals = files.find((entry) => entry.file === 'globals.css')!.source;
+    expect(globals).toContain('--ap-accent: var(--ap-primary-fill)');
+    expect(globals).toContain('--ap-accent-text: var(--ap-primary)');
+    const fill = globals.match(/--ap-primary-fill:\s*#([a-f0-9]{6})/i)![1];
+    const channels = [0, 2, 4].map((index) => parseInt(fill.slice(index, index + 2), 16) / 255);
+    const linear = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+    const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    expect(1.05 / (luminance + 0.05)).toBeGreaterThanOrEqual(4.5);
   });
 });

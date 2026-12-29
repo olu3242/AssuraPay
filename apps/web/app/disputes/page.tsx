@@ -1,3 +1,5 @@
+import { PageIntro } from '../components/page-intro';
+
 import { DisputeRegister } from '../components/dispute-register';
 
 /**
@@ -15,12 +17,10 @@ import { DisputeRegister } from '../components/dispute-register';
 export default function DisputesPage() {
   return (
     <main className="shell" data-persona="disputes">
-      <p className="eyebrow">Disputes</p>
-      <h1>Contested execution</h1>
-      <p className="lead">
+      <PageIntro category="Disputes" title="Contested execution">
         Cases raised against delivery or payment, with the positions and evidence each side has put forward.
         A dispute can hold a release, so what is recorded here decides whether money moves.
-      </p>
+      </PageIntro>
       <DisputeRegister />
     </main>
   );

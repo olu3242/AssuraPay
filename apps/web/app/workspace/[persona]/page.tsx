@@ -1,3 +1,5 @@
+import { PageIntro } from '../../components/page-intro';
+
 import { notFound } from 'next/navigation';
 import {
   PERSONA_WORKSPACES,
@@ -31,8 +33,7 @@ export default function PersonaWorkspacePage({ params }: { params: { persona: st
   return (
     <main className="shell" data-persona={workspace.id}>
       <PersonaWorkspaceSwitcher current={workspace.id as PersonaWorkspaceId} />
-      <p className="eyebrow">{workspace.title}</p>
-      <h1>{workspace.purpose}</h1>
+      <PageIntro category="My workspace" title={workspace.title} variant="workspace">{workspace.purpose}</PageIntro>
       <PersonaWorkspaceConsole workspace={workspace} />
     </main>
   );

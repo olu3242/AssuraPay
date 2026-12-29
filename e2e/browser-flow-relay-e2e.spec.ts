@@ -95,6 +95,10 @@ test.describe('browser-flow-relay-e2e: the relay runs itself', () => {
     });
     expect(granted.status(), await granted.text()).toBe(201);
 
+    // Founding and the role grant may already have been drained. Require a newer drain and a
+    // quiescent queue after this contract, not merely a historical drain timestamp.
+    const priorDrain = (await status(page, workspaceId)).lastDrainedAt;
+
     // The ordinary way an engine commits an authoritative event: a real API call. Nothing here
     // touches the queue, the outbox or the relay — the enqueue is a database trigger precisely so no
     // caller has to know it exists.
@@ -114,7 +118,14 @@ test.describe('browser-flow-relay-e2e: the relay runs itself', () => {
       .poll(
         async () => {
           const current = await status(page, workspaceId);
-          return current.lastDrainedAt ? 'drained' : (current.workspace ?? current.worker);
+          return current.lastDrainedAt &&
+            current.lastDrainedAt !== priorDrain &&
+            current.workspace === 'UP_TO_DATE' &&
+            current.due === false &&
+            current.attempts === 0 &&
+            current.deadLettered === false
+            ? 'drained'
+            : (current.workspace ?? current.worker);
         },
         {
           timeout: 60_000,

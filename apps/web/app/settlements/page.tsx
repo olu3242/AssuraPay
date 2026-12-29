@@ -1,3 +1,5 @@
+import { PageIntro } from '../components/page-intro';
+
 
 /**
  * The settlements section's entry point.
@@ -15,11 +17,9 @@ export default function SettlementsPage() {
     <main className="shell">
       {/* As on `/execution`: the global header owns navigation, and a second nav here listed three
           of its seven destinations. */}
-      <p className="eyebrow">Settlement assurance</p>
-      <section className="card">
-        <h1>Settlement assurance</h1>
-        <p>Settlement cases are derived from certified milestones and assessed payment eligibility.</p>
-      </section>
+      <PageIntro category="Financial assurance" title="Settlements">
+        Settlement cases are derived from certified milestones and assessed payment eligibility.
+      </PageIntro>
       <section className="grid">
         <div className="card">
           <h2>Eligibility before entitlement</h2>

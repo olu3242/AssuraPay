@@ -1,3 +1,5 @@
+import { PageIntro } from '../../components/page-intro';
+
 /**
  * Completion — a section of the application, described in the user's language.
  *
@@ -21,9 +23,9 @@ const SECTIONS = [
 export default function CompletionPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Completion</p>
-      <h1>Certify that the work is finished</h1>
-      <p className="lead">A completion certificate is out of reach until inspection has passed, every blocking issue is resolved and an acceptance decision is on record.</p>
+      <PageIntro category="Completion" title="Review and certify completion">
+        A completion certificate is out of reach until inspection has passed, every blocking issue is resolved and an acceptance decision is on record.
+      </PageIntro>
       <section className="grid">
         {SECTIONS.map((section) => (
           <article className="card" key={section.title}>

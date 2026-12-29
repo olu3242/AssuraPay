@@ -1,0 +1,242 @@
+import { expect, test } from '@playwright/test';
+
+const routes = [
+  '/agreement-intelligence',
+  '/approvals',
+  '/auth/sign-in',
+  '/clauses',
+  '/completion-assurance',
+  '/contracts',
+  '/disputes',
+  '/enterprise-analytics',
+  '/enterprise-intelligence',
+  '/execution-orchestration',
+  '/execution',
+  '/legal',
+  '/onboarding/organization',
+  '/organization',
+  '/parties',
+  '/performance-blueprint',
+  '/performance-readiness',
+  '/settings',
+  '/settlement-assurance',
+  '/settlement-execution',
+  '/settlements',
+  '/signature-packages',
+  '/start',
+  '/workflow-intelligence',
+  ...[
+    'buyer',
+    'seller',
+    'enterprise',
+    'finance',
+    'verifier',
+    'disputes',
+    'compliance',
+    'admin',
+  ].map((persona) => '/workspace/' + persona),
+  ...[
+    'contracts',
+    'performance-blueprints',
+    'milestones',
+    'definition-of-done-packages',
+    'execution-workspaces',
+    'completion-certificates',
+    'payment-eligibility',
+    'financial-entitlements',
+    'invoices',
+    'funding-commitments',
+    'fund-reservations',
+    'release-requests',
+    'payment-instructions',
+    'reconciliation-records',
+    'ledger-entries',
+    'final-settlement-accounts',
+    'disputes',
+  ].map((type) => '/records/' + type + '/00000000-0000-4000-8000-000000000001'),
+];
+
+for (const route of routes) {
+  test(`global page hierarchy: ${route}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() =>
+      localStorage.setItem('assurapay-landing-theme', 'dark'),
+    );
+    await page.goto(route);
+    await expect(page.getByTestId('app-navigation')).toHaveCount(1);
+    await expect(page.locator('main .page-intro h1')).toBeVisible();
+    await expect(page.locator('main .page-intro .eyebrow')).toBeVisible();
+    await expect(page.locator('main h1')).toHaveCount(1);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(
+      page.locator('[data-testid="app-navigation"] a[aria-current="page"]'),
+    ).toHaveCount(1);
+
+    const fits = () =>
+      page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      );
+    expect(await fits(), 'mobile horizontal overflow').toBe(true);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByTestId('theme-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('main .page-intro h1')).toBeVisible();
+    expect(await fits(), 'desktop horizontal overflow').toBe(true);
+  });
+}
+
+test('public landing stays full width and carries its own chrome', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.getByTestId('app-navigation')).toHaveCount(0);
+  const main = page.locator('#assurapay-landing .ap-main');
+  await expect(main).toBeVisible();
+  const bounds = await main.boundingBox();
+  const viewportWidth = await page.evaluate(
+    () => document.documentElement.clientWidth,
+  );
+  expect(bounds?.width).toBeGreaterThanOrEqual(viewportWidth - 1);
+});
+
+test('mobile section navigation is usable and closes with Escape', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/settlements');
+  const menu = page.locator('.app-navigation__menu');
+  await expect(menu).toContainText('Financial assurance');
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(
+    page.getByRole('navigation', { name: 'Application' }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await page
+    .getByRole('navigation', { name: 'Application' })
+    .getByRole('link', { name: 'Agreements', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/contracts$/);
+  await expect(menu).toContainText('Agreements');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('reference photography and persona carousel load and navigate to real workspaces', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const hero = page.locator('.ap-hero-photo');
+  await expect(hero).toBeVisible();
+  expect(
+    await hero.evaluate((image: HTMLImageElement) => image.naturalWidth),
+  ).toBe(1536);
+  const carousel = page.getByRole('region', { name: 'Customer outcomes' });
+  await expect(carousel).toContainText('Get what you paid for.');
+  await carousel.getByRole('button', { name: 'Next customer outcome' }).click();
+  await expect(carousel).toContainText('Deliver with payment confidence.');
+  await carousel
+    .getByRole('button', { name: 'Show Finance teams outcome' })
+    .click();
+  await expect(carousel).toContainText('Know what you’re paying for.');
+  await expect(
+    carousel.getByRole('link', { name: 'Explore workspace' }),
+  ).toHaveAttribute('href', '/workspace/finance');
+  const photos = page.locator('.ap-story-card img');
+  await expect(photos).toHaveCount(3);
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        photo.evaluate((image: HTMLImageElement) => image.naturalWidth),
+      )
+      .toBe(1536);
+  }
+  // Capture the whole page from the top, where the sticky header actually belongs.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.screenshot({ path: 'test-results/harmonized-landing-desktop-hero.png' });
+  await page.screenshot({
+    path: 'test-results/harmonized-landing-desktop.png',
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('.ap-hero-photo')).toBeVisible();
+  await page.screenshot({ path: 'test-results/harmonized-landing-mobile.png' });
+});
+
+test('account entry routes use working account controls instead of descriptive screens', async ({
+  page,
+}) => {
+  for (const [route, title] of [
+    ['/auth/sign-in', 'Sign in'],
+    ['/auth/register', 'Create your account'],
+    ['/onboarding/organization', 'Set up your workspace'],
+  ]) {
+    await page.goto(route);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.getByTestId('email')).toBeVisible();
+    await expect(page.getByTestId('sign-in')).toBeVisible();
+  }
+});
+
+test('landscape and tablet layouts stay inside the viewport', async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 844, height: 390 },
+    { width: 768, height: 1024 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const route of [
+      '/',
+      '/workspace/buyer',
+      '/workspace/finance',
+      '/contracts',
+      '/start',
+    ]) {
+      await page.goto(route);
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth,
+        ),
+        `${route} at ${viewport.width}px`,
+      ).toBe(true);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    }
+  }
+});
+
+
+test('landing and all persona routes use the same loaded Inter font and theme ink', async ({ page }) => {
+  for (const theme of ['light', 'dark']) {
+    await page.goto('/');
+    await page.evaluate((value) => localStorage.setItem('assurapay-landing-theme', value), theme);
+    for (const route of ['/', '/start', ...['buyer', 'seller', 'enterprise', 'finance', 'verifier', 'disputes', 'compliance', 'admin'].map((p) => `/workspace/${p}`)]) {
+      await page.goto(route);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      const style = await page.evaluate(async () => {
+        await document.fonts.load('500 16px "Inter Variable"');
+        await document.fonts.ready;
+        const heading = document.querySelector('main h1')!;
+        const body = getComputedStyle(document.body);
+        const font = getComputedStyle(heading).fontFamily;
+        const expected = (theme: string | undefined) => theme === 'dark' ? 'rgb(237, 243, 255)' : 'rgb(15, 27, 53)';
+        return { font, bodyFont: body.fontFamily, color: body.color, expected: expected(document.documentElement.dataset.theme), loaded: [...document.fonts].some(f => f.family.includes('Inter Variable') && f.status === 'loaded') };
+      });
+      expect(style.font).toContain('Inter Variable');
+      expect(style.bodyFont).toContain('Inter Variable');
+      expect(style.color).toBe(style.expected);
+      expect(style.loaded).toBe(true);
+    }
+  }
+});
