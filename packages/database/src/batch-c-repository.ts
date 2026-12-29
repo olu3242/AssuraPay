@@ -361,7 +361,7 @@ const paymentInstructions = relation('paymentInstructions', 'payment_instruction
   async list(sql) {
     const rows = await sql<Row[]>`
       SELECT id, workspace_id, release_request_id, provider_key, idempotency_key, payload_digest,
-             beneficiary_reference, amount_minor, currency, status, provider_reference,
+             beneficiary_reference, amount_minor, currency, status, provider_reference, provider_reference_scheme,
              attempts, created_at, submitted_at, settled_at, schema_version
       FROM payment_instructions ORDER BY created_at ASC, id ASC
     `;
@@ -381,6 +381,7 @@ const paymentInstructions = relation('paymentInstructions', 'payment_instruction
           currency: text('paymentInstructions', row, 'currency'),
           status: text('paymentInstructions', row, 'status'),
           providerReference: optionalText('paymentInstructions', row, 'provider_reference'),
+          providerReferenceScheme: row.provider_reference_scheme === 'legacy-v0' ? undefined : optionalText('paymentInstructions', row, 'provider_reference_scheme'),
           attempts: amount('paymentInstructions', row, 'attempts'),
           createdAt: instant('paymentInstructions', row, 'created_at'),
           submittedAt: optionalInstant('paymentInstructions', row, 'submitted_at'),
@@ -394,7 +395,7 @@ const paymentInstructions = relation('paymentInstructions', 'payment_instruction
     await sql`
       INSERT INTO payment_instructions
         (id, tenant_id, workspace_id, release_request_id, provider_key, idempotency_key,
-         payload_digest, beneficiary_reference, amount_minor, currency, status, provider_reference,
+         payload_digest, beneficiary_reference, amount_minor, currency, status, provider_reference, provider_reference_scheme,
          attempts, created_at, submitted_at, settled_at, version, schema_version, updated_at)
       VALUES (
         ${record.id as string}, ${tenantId}, ${record.workspaceId as string},
@@ -402,7 +403,7 @@ const paymentInstructions = relation('paymentInstructions', 'payment_instruction
         ${record.idempotencyKey as string}, ${record.payloadDigest as string},
         ${record.beneficiaryReference as string},
         ${record.amountMinor as number}, ${record.currency as string}, ${record.status as string},
-        ${(record.providerReference as string | undefined) ?? null}, ${record.attempts as number},
+        ${(record.providerReference as string | undefined) ?? null}, ${(record.providerReferenceScheme as string | undefined) ?? 'legacy-v0'}, ${record.attempts as number},
         ${record.createdAt as string}, ${(record.submittedAt as string | undefined) ?? null},
         ${(record.settledAt as string | undefined) ?? null}, 1, ${BATCH_C_SCHEMA_VERSION},
         ${record.createdAt as string}

@@ -20,9 +20,13 @@ apps/web/apps/
 .npm-cache/
 
 /artifacts/local-verification/
+/artifacts/auth-test-stack/
+/artifacts/recovery-rehearsal/
 .env.*.local
 /supabase/.temp/
 
 /artifacts/release-certification/
 
 .vercel
+# Task-runner cache and environment-hash summaries are generated locally.
+.turbo/

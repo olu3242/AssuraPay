@@ -24,7 +24,7 @@ async function foundWorkspace(
   page: Page,
   label: string,
 ): Promise<{ workspaceId: string; userId: string }> {
-  await page.goto('/start');
+  await page.goto('/start?advanced=1');
   await page.getByTestId('email').fill(uniqueEmail(label));
   await page.getByTestId('display-name').fill(`Record ${label}`);
   await registerAndConfirm(page);
@@ -75,12 +75,52 @@ async function grantRole(
 }
 
 test.describe('browser-record-page-e2e: the page reflects real authority', () => {
+  test('mobile seller delivery controls are scoped and do not expose reviewer access', async ({
+    page,
+  }) => {
+    const { workspaceId, userId } = await foundWorkspace(
+      page,
+      'mobile-field-proof',
+    );
+    await grantRole(page, workspaceId, userId, 'EXECUTION_MANAGER');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/execution-orchestration');
+    await page.locator('#stage-delivery').selectOption('submit-evidence');
+    await page
+      .getByText('Capture delivery photo & location', { exact: true })
+      .click();
+    await expect(
+      page.getByText(
+        'No assigned work has a delivery photo and geocode requirement.',
+      ),
+    ).toBeVisible();
+    const headers = await assertion(page, workspaceId);
+    expect(
+      (await page.request.get('/api/v1/field-proof', { headers })).status(),
+    ).toBe(200);
+    expect(
+      (
+        await page.request.get('/api/v1/field-proof/unknown', { headers })
+      ).status(),
+    ).toBe(403);
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 844, height: 390 },
+    ]) {
+      await page.setViewportSize(viewport);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+        ),
+      ).toBe(true);
+    }
+  });
   test('tells a signed-out visitor to sign in rather than showing an empty record', async ({
     page,
   }) => {
     await page.goto('/records/invoices/any-id');
     await expect(page).toHaveURL(/auth\/sign-in/);
-    await expect(page.getByTestId('bootstrap-console')).toBeVisible();
+    await expect(page.getByTestId('guided-account')).toBeVisible();
     await expect(page.getByTestId('record-details')).toHaveCount(0);
   });
 
@@ -229,6 +269,54 @@ test.describe('browser-record-page-e2e: a real record, read and walked', () => {
     await expect(page.getByTestId('record-field-title')).toHaveText(
       'Equipment procurement',
     );
+
+    // The new journey is backed by that same authorized contract (not a sample).
+    await page
+      .getByRole('link', { name: 'Follow this commercial journey' })
+      .click();
+    await expect(page.getByTestId('commercial-journey')).toBeVisible();
+    await expect(
+      page
+        .getByTestId('commercial-journey')
+        .getByRole('heading', { name: /REC-/ }),
+    ).toBeVisible();
+    await page
+      .getByText('Reconciliation, exceptions & audit', { exact: true })
+      .click();
+    await expect(
+      page.getByRole('heading', { name: 'Reconciliation record', exact: true }),
+    ).toBeVisible();
+    await page
+      .getByTestId('commercial-journey')
+      .getByRole('link', { name: 'Open agreements', exact: true })
+      .click();
+    await expect(
+      page.getByRole('link', { name: 'Return to commercial journey' }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByTestId('lifecycle-agreements')
+        .getByRole('heading', { name: /REC-/ }),
+    ).toBeVisible();
+    await page.locator('#stage-agreements').selectOption('draft');
+    await expect(page.locator('#draft-contractId')).toHaveValue(contract.id);
+    await page
+      .getByRole('link', { name: 'Return to commercial journey' })
+      .click();
+    await expect(
+      page
+        .getByTestId('commercial-journey')
+        .getByRole('heading', { name: /REC-/ }),
+    ).toBeVisible();
+    // Verify narrow viewport layout without relying on a hosted account.
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await page.goto(`/records/contracts/${contract.id}`);
+    await expect(page.getByTestId('record-details')).toBeVisible();
 
     // The Related tab states the absence rather than rendering nothing.
     await page.getByTestId('record-tab-related').click();

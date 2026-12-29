@@ -3,8 +3,14 @@ import {
   errorResponse,
   workspaceScoped,
 } from '../../../../../lib/trust-app';
-import { getFlowRelayQueue } from '../../../../../lib/flow-app';
+import {
+  getFlowRelayQueue,
+  getFlowRelayWorker,
+} from '../../../../../lib/flow-app';
 import { MAX_ATTEMPTS } from '../../../../../lib/flow-relay-queue';
+import { relayObservation } from '../../../../../lib/relay-observation';
+import { operationalCode } from '../../../../../lib/operational-telemetry';
+export const dynamic = 'force-dynamic';
 
 /**
  * Whether this workspace's flows are being advanced.
@@ -42,32 +48,50 @@ export async function GET(request: Request) {
             'This deployment has no durable persistence, so the relay runs no worker and keeps no ' +
             'queue. Flows advance only when a caller asks them to.',
         },
-        { status: 503 },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }
 
-    const state = await queue.forWorkspace(scoped.tenantId, scoped.activeWorkspaceId);
+    const state = await queue.forWorkspace(
+      scoped.tenantId,
+      scoped.activeWorkspaceId,
+    );
+    const observation = relayObservation(
+      await getFlowRelayWorker(),
+      process.env,
+    );
 
     if (!state) {
       // No queue row means no orchestrated event has ever been committed here — which is a real
       // answer, and not the same as "drained and up to date".
       return Response.json({
-        worker: 'RUNNING',
+        ...observation,
         workspace: 'NO_ORCHESTRATED_EVENTS',
-        detail: 'Nothing has been committed in this workspace for the relay to advance.',
-      });
+        detail:
+          'Nothing has been committed in this workspace for the relay to advance.',
+      }, { headers: { 'Cache-Control': 'no-store' } });
     }
 
-    return Response.json({
-      worker: 'RUNNING',
-      workspace: state.deadLettered ? 'STALLED' : state.due ? 'ADVANCING' : 'UP_TO_DATE',
-      ...state,
-      maxAttempts: MAX_ATTEMPTS,
-      basis: state.deadLettered
-        ? `This workspace failed to advance ${MAX_ATTEMPTS} times in a row and is no longer ` +
-          'retried automatically. Its flows are not advancing and will not resume without a decision.'
-        : 'Advanced automatically whenever an engine commits a domain event in this workspace.',
-    });
+    return Response.json(
+      {
+        ...observation,
+        workspace: state.deadLettered
+          ? 'STALLED'
+          : state.due
+            ? 'ADVANCING'
+            : 'UP_TO_DATE',
+        ...state,
+        lastError: state.lastError
+          ? operationalCode(new Error(state.lastError))
+          : undefined,
+        maxAttempts: MAX_ATTEMPTS,
+        basis: state.deadLettered
+          ? `This workspace failed to advance ${MAX_ATTEMPTS} times in a row and is no longer ` +
+            'retried automatically. Its flows are not advancing and will not resume without a decision.'
+          : 'Queue evidence records this workspace. A process timer does not certify continuous scheduling.',
+      },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
   } catch (error) {
     return errorResponse(error);
   }

@@ -902,6 +902,15 @@ export class DigitalExecutionEngine {
       .find((x) => x.packageId === id);
     if (existing) return existing;
     await assertCounterpartyAcceptance(tx, p.contractId, p.documentHash, workspace(c));
+    const document = await find<DocumentVersion>(tx, 'documentVersions', c, p.documentVersionId);
+    const approval = await find<ApprovalRequest>(tx, 'approvalRequests', c, p.approvalRequestId);
+    if (document.contractId !== p.contractId ||
+      document.contentHash !== p.documentHash ||
+      approval.status !== 'APPROVED' ||
+      approval.contractId !== p.contractId ||
+      approval.documentVersionId !== document.id ||
+      approval.documentHash !== document.contentHash)
+      throw new Error('EXACT_APPROVED_DOCUMENT_REQUIRED');
     const canonicalHash = hash({
       packageId: id,
       contractId: p.contractId,
@@ -923,6 +932,7 @@ export class DigitalExecutionEngine {
       status: 'VALID',
       issuedAt: now(),
     };
+    await tx.replace('documentVersions', { ...document, status: 'EXECUTED' });
     await tx.append('agreementExecutionCertificates', x);
     await event(
       tx,

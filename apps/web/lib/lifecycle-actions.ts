@@ -442,7 +442,7 @@ export const LIFECYCLE_ACTIONS: readonly LifecycleAction[] = [
       rows('files', 'Evidence documents', [
         t('requirementId', 'Evidence requirement reference'),
         t('reference', 'Secure document reference'),
-        t('hash', 'Document hash'),
+        t('hash', 'SHA-256 fingerprint (64 hexadecimal characters)'),
         t('mimeType', 'Document media type'),
       ]),
     ],

@@ -46,6 +46,14 @@ export const PERSONA_THEMES = {
   compliance: { primary: '#475569', hover: '#334155', soft: '#F1F5F9' },
   admin: { primary: '#0F172A', hover: '#020617', soft: '#E2E8F0' },
 } as const;
+/** A known explicit route selects its display palette only; engine authority
+ * continues to come from the independently resolved permissions. */
+export function personaPresentation(path: string, allowed: readonly string[]) {
+  const candidate = path.startsWith('/workspace/') ? path.split('/')[2] : undefined;
+  const known = (value?: string): value is keyof typeof PERSONA_THEMES =>
+    !!value && Object.prototype.hasOwnProperty.call(PERSONA_THEMES, value);
+  return known(candidate) ? candidate : allowed.find(known);
+}
 export const CONTEXTUAL_AGENTS = [
   {
     id: 'atlas',
@@ -154,7 +162,7 @@ export const INDUSTRY_TEMPLATES = [
 export const PRODUCT_MODULES = {
   trust: [
     { label: 'Counterparties & verification', href: '/parties' },
-    { label: 'Organizations & access', href: '/configuration' },
+    { label: 'Organizations & access', href: '/setup' },
     { label: 'Legal policies & holds', href: '/legal' },
   ],
   agreements: [
@@ -206,7 +214,8 @@ export const PRODUCT_MODULES = {
 } as const;
 
 export function productPillarForPath(path: string) {
-  if (path.startsWith('/configuration')) return 'governance';
+  if (path.startsWith('/configuration') || path.startsWith('/setup'))
+    return 'governance';
   if (path.startsWith('/records/')) {
     const type = path.split('/')[2];
     if (type === 'contracts') return 'agreements';

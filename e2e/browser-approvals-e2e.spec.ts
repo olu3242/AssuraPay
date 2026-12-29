@@ -42,7 +42,7 @@ async function foundWorkspace(page: Page, label: string): Promise<string> {
   // The bootstrap journey, because there is no other way to reach an active workspace context: a
   // permission is evaluated against a workspace-scoped grant, and forced row-level security returns
   // nothing to a caller without one.
-  await page.goto('/start');
+  await page.goto('/start?advanced=1');
   await page.getByTestId('email').fill(uniqueEmail(label));
   await page.getByTestId('display-name').fill(`Approvals ${label}`);
   await registerAndConfirm(page);
@@ -89,8 +89,10 @@ test.describe('browser-approvals-e2e: the screen states its own condition', () =
   }) => {
     await page.goto('/approvals');
 
-    // Signed out is not the same fact as "no approvals", and the screen says which one it is.
-    await expect(page.getByTestId('approvals-signed-out')).toBeVisible();
+    // The server route guard sends an unauthenticated visitor to credentials;
+    // it never renders a private approval queue as an empty result.
+    await expect(page).toHaveURL(/auth\/sign-in/);
+    await expect(page.getByTestId('guided-account')).toBeVisible();
     await expect(page.getByTestId('approvals-empty')).toHaveCount(0);
     await expect(page.getByTestId('approval-entry')).toHaveCount(0);
   });

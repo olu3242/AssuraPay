@@ -24,7 +24,8 @@ import {
  * result that reads as an answer, and `errorResponse` maps the engine's refusal to a status a client can
  * branch on.
  */
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+export async function GET(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const context = await authorizedContextForRoute(request);
     return Response.json(await completion.certification.verify(context, params.id));

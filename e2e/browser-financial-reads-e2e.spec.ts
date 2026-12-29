@@ -35,7 +35,7 @@ function uniqueEmail(label: string): string {
 }
 
 async function foundWorkspace(page: Page, label: string): Promise<{ workspaceId: string; userId: string }> {
-  await page.goto('/start');
+  await page.goto('/start?advanced=1');
   await page.getByTestId('email').fill(uniqueEmail(label));
   await page.getByTestId('display-name').fill(`Financial ${label}`);
   await registerAndConfirm(page);
@@ -111,6 +111,9 @@ test.describe('browser-financial-reads-e2e: governance', () => {
       expect(body.total, segment).toBe(0);
       expect(body.nextCursor, segment).toBeUndefined();
     }
+    await page.goto('/records/payment-instructions');
+    await expect(page.getByRole('heading', { name: /payment instruction records/i })).toBeVisible();
+    await expect(page.getByText('No records in this workspace.')).toBeVisible();
   });
 
   test('reports no position at all for a workspace with no financial records', async ({ page }) => {

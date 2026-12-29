@@ -55,7 +55,7 @@ async function emit(
   });
 }
 function requireIntegerMinorUnits(value: number, field: string) {
-  if (!Number.isInteger(value) || value <= 0)
+  if (!Number.isSafeInteger(value) || value <= 0)
     throw new Error(`${field}_MUST_BE_POSITIVE_INTEGER_MINOR_UNITS`);
 }
 
@@ -308,6 +308,7 @@ export interface PaymentProviderGateway {
     workspaceId?: string;
     providerKey: string;
     idempotencyKey: string;
+    providerReferenceScheme?: 'legacy-v0' | 'workspace-v1';
     beneficiaryReference: string;
     amountMinor: number;
     currency: string;
@@ -317,6 +318,7 @@ export interface PaymentProviderGateway {
     providerReference: string;
     amountMinor?: number;
     currency?: string;
+    beneficiaryReference?: string;
   }): Promise<{
     status: 'PENDING' | 'SETTLED' | 'FAILED' | 'REVERSED';
   }>;
@@ -328,6 +330,8 @@ export type PaymentInstruction = {
   releaseRequestId: string;
   providerKey: string;
   idempotencyKey: string;
+  /** Absent on historical instructions, whose provider reference must remain stable. */
+  providerReferenceScheme?: 'legacy-v0' | 'workspace-v1';
   /**
    * Digest of the semantic payload this key was first used with.
    *
@@ -400,6 +404,7 @@ export class PaymentExecutionEngine {
       id: randomUUID(),
       workspaceId,
       ...record,
+      providerReferenceScheme: 'workspace-v1',
       payloadDigest,
       status: 'DRAFT',
       attempts: 0,
@@ -434,6 +439,7 @@ export class PaymentExecutionEngine {
       workspaceId: instruction.workspaceId,
       providerKey: instruction.providerKey,
       idempotencyKey: instruction.idempotencyKey,
+      providerReferenceScheme: instruction.providerReferenceScheme ?? 'legacy-v0',
       beneficiaryReference: instruction.beneficiaryReference,
       amountMinor: instruction.amountMinor,
       currency: instruction.currency,
@@ -489,6 +495,7 @@ export class PaymentExecutionEngine {
     const result = await this.gateway.getStatus({
       providerKey: instruction.providerKey,
       providerReference: instruction.providerReference!,
+      beneficiaryReference: instruction.beneficiaryReference,
       amountMinor: instruction.amountMinor,
       currency: instruction.currency,
     });

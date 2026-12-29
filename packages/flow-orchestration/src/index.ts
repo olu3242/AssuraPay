@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import type { RequestContext, TrustPersistence } from '@assurapay/shared';
+import type { OutboxEvent, RequestContext, TrustPersistence } from '@assurapay/shared';
 import { requireActiveWorkspace } from '@assurapay/shared';
+import { COMMERCIAL_COMMITMENT_FLOW_V2, isCommercialTracking, matchesCommercialEvent, scopedTrackingRows, trackingKey, trackingId, workItemLineage } from './commercial-lineage';
 
 const now = () => new Date().toISOString();
 const ws = (context: RequestContext) => {
@@ -243,15 +244,33 @@ export class FlowOrchestrator {
     assuranceLevel?: AssuranceLevel;
     idempotencyKey: string;
   }) {
+    if (isCommercialTracking(input) || input.idempotencyKey?.startsWith('commercial-track-v2:'))
+      throw new Error('COMMERCIAL_TRACKING_REQUIRES_VALIDATED_BINDING');
+    return this.startInternal(context, input);
+  }
+
+  private async startInternal(context: RequestContext, input: {
+    flowDefinitionId: string;
+    flowVersion: number;
+    organizationId: string;
+    transactionId: string;
+    agreementId?: string;
+    assuranceLevel?: AssuranceLevel;
+    idempotencyKey: string;
+  }, stableId?: string) {
     const workspaceId = ws(context);
     const definition = this.registry.get(input.flowDefinitionId, input.flowVersion);
     const existing = (await this.store.list<FlowInstance>('flowInstances')).find(
       (flow) => flow.workspaceId === workspaceId && flow.idempotencyKey === input.idempotencyKey,
     );
-    if (existing) return existing;
+    if (existing) {
+      if (stableId && (existing.id !== stableId || !isCommercialTracking(existing) || existing.transactionId !== input.transactionId || existing.agreementId !== input.agreementId))
+        throw new Error('COMMERCIAL_TRACKING_BINDING_CONFLICT');
+      return existing;
+    }
     const time = now();
     const flow: FlowInstance = {
-      id: randomUUID(), workspaceId,
+      id: stableId ?? randomUUID(), workspaceId,
       flowDefinitionId: definition.id, flowVersion: definition.version,
       organizationId: input.organizationId, transactionId: input.transactionId,
       agreementId: input.agreementId, initiatorId: context.actorUserId,
@@ -272,6 +291,68 @@ export class FlowOrchestrator {
       await emit(tx, context, flow.id, 'FLOW_STARTED', { transactionId: flow.transactionId, flowVersion: flow.flowVersion });
     });
     return this.evaluate(context, flow.id);
+  }
+
+  /** Explicitly start a read-only tracking instance for a verified work item.
+   * Scope comes from the authenticated context; callers cannot select an arbitrary organization or
+   * overwrite any prior flow. Stable key plus transaction prevent races in memory and PostgreSQL. */
+  async startCommercialTracking(context: RequestContext, agreementId: string, workItemId: string) {
+    ws(context);
+    if (!await workItemLineage(scopedTrackingRows(this.store, context), agreementId, workItemId))
+      throw new Error('COMMERCIAL_TRACKING_BINDING_NOT_FOUND');
+    const key = trackingKey(context, workItemId);
+    const id = trackingId(key);
+    try {
+      return await this.store.transaction(async tx => {
+        const rows = scopedTrackingRows(tx, context);
+        if (!await workItemLineage(rows, agreementId, workItemId)) throw new Error('COMMERCIAL_TRACKING_BINDING_NOT_FOUND');
+        const organizations = (await rows('trustOrganizations')).filter(row => row.status === 'ACTIVE');
+        const organizationId = organizations.length === 1 ? organizations[0].id : '';
+        const scopedEngine = new FlowOrchestrator(tx, this.registry, this.handlers);
+        return scopedEngine.startInternal(context, {
+          flowDefinitionId: COMMERCIAL_COMMITMENT_FLOW_V2.id, flowVersion: 2,
+          organizationId, transactionId: workItemId, agreementId, idempotencyKey: key,
+        }, id);
+      });
+    } catch (error) {
+      // A concurrent durable append can race the initial list; only the precise same binding
+      // may be recovered as a success after the transaction has rolled back.
+      if ((error as { code?: string }).code !== 'PERSISTENCE_DUPLICATE_RECORD') throw error;
+      const existing = await this.get(context, id);
+      if (!isCommercialTracking(existing) || existing.transactionId !== workItemId || existing.agreementId !== agreementId || existing.idempotencyKey !== key) throw error;
+      return existing;
+    }
+  }
+
+  /** Apply only a real, committed outbox event; no externally manufactured signal or correlation
+   * can move V2. The signal, step completion and evaluation share one store transaction. */
+  async applyCommittedCommercialEvent(context: RequestContext, flowId: string, eventId: string): Promise<boolean> {
+    try {
+      return await this.store.transaction(async tx => {
+        const engine = new FlowOrchestrator(tx, this.registry, this.handlers);
+        const flow = await engine.get(context, flowId);
+        if (!isCommercialTracking(flow) || NON_DISPATCHABLE_STATES.has(flow.state)) return false;
+        const event = (await tx.list<OutboxEvent>('outboxEvents')).find(row =>
+          row.id === eventId && row.workspaceId === ws(context) && row.tenantId === context.tenantId);
+        if (!event || !await matchesCommercialEvent(scopedTrackingRows(tx, context), flow, event)) return false;
+        const awaited = this.registry.get(flow.flowDefinitionId, flow.flowVersion).steps.find(step => step.waitForEvent === event.eventType);
+        if (!awaited || !(await engine.steps(context, flow.id)).some(step => step.stepDefinitionId === awaited.id && step.state === 'WAITING_EVENT')) return false;
+        await engine.signalInternal(context, {
+          flowId, eventType: event.eventType,
+          idempotencyKey: `committed-v2:${flow.id}:${event.id}`,
+          payload: { aggregateType: event.aggregateType, aggregateId: event.aggregateId, sourceEventId: event.id },
+        }, true);
+        return true;
+      });
+    } catch (error) {
+      if ((error as { code?: string }).code !== 'PERSISTENCE_DUPLICATE_RECORD') throw error;
+      // Another drain may have committed this exact signal while this transaction was waiting.
+      const existing = (await this.store.list<{ id: string; workspaceId: string; flowInstanceId: string; idempotencyKey: string }>('flowSignals')).find(signal =>
+        signal.workspaceId === ws(context) && signal.flowInstanceId === flowId &&
+        signal.idempotencyKey === `committed-v2:${flowId}:${eventId}`);
+      if (!existing) throw error;
+      return false;
+    }
   }
 
   async get(context: RequestContext, flowId: string) {
@@ -413,12 +494,19 @@ export class FlowOrchestrator {
 
   async signal(context: RequestContext, input: { flowId: string; eventType: string; idempotencyKey: string; payload?: Record<string, unknown> }) {
     const flow = await this.get(context, input.flowId);
+    if (isCommercialTracking(flow) || input.idempotencyKey?.startsWith('committed-v2:'))
+      throw new Error('COMMERCIAL_TRACKING_MANUAL_SIGNAL_DENIED');
+    return this.signalInternal(context, input);
+  }
+
+  private async signalInternal(context: RequestContext, input: { flowId: string; eventType: string; idempotencyKey: string; payload?: Record<string, unknown> }, committed = false) {
+    const flow = await this.get(context, input.flowId);
     const duplicate = (await this.store.list<{ id: string; workspaceId: string; idempotencyKey: string }>('flowSignals')).find(
       (signal) => signal.workspaceId === ws(context) && signal.idempotencyKey === input.idempotencyKey,
     );
     if (duplicate) return flow;
     const signal = {
-      id: randomUUID(), workspaceId: ws(context), flowInstanceId: flow.id, eventType: input.eventType,
+      id: committed ? trackingId(input.idempotencyKey) : randomUUID(), workspaceId: ws(context), flowInstanceId: flow.id, eventType: input.eventType,
       idempotencyKey: input.idempotencyKey, payload: input.payload ?? {}, receivedAt: now(),
     };
     await transition(
@@ -561,6 +649,7 @@ export const BASIC_COMMERCIAL_COMMITMENT_FLOW_V1: FlowDefinition = {
   ],
 };
 export { COMMERCIAL_COMMITMENT_FLOW_V1 } from './canonical-chain';
+export { COMMERCIAL_COMMITMENT_FLOW_V2, isCommercialTracking, scopedTrackingRows, workItemLineage } from './commercial-lineage';
 export { CANONICAL_DOMAIN_EVENTS } from './canonical-chain';
 export { DomainEventFlowBridge } from './domain-event-bridge';
 export { FlowSignalRelay } from './relay';

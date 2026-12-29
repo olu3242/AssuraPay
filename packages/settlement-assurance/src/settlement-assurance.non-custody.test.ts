@@ -20,6 +20,13 @@ const c = {
 };
 
 describe('non-custody constraint', () => {
+  it('does not free a release claim while a provider instruction remains active', async () => {
+    const store = new InMemoryTrustStore();
+    await store.append('releaseRequests', { id: 'release', workspaceId: 'w', status: 'CONDITIONS_MET' });
+    await store.append('paymentInstructions', { id: 'payment', workspaceId: 'w', releaseRequestId: 'release', status: 'SUBMITTED' });
+    await expect(new ConditionalReleaseOrchestrationEngine(store).cancel(c, { id: 'release', reason: 'Attempted premature cancellation' })).rejects.toThrow('RELEASE_HAS_ACTIVE_PAYMENT_INSTRUCTIONS');
+    expect((await store.list<{ status: string }>('releaseRequests'))[0].status).toBe('CONDITIONS_MET');
+  });
   it('defines no local hold/custody/debit/credit/transfer primitive of its own', () => {
     const source = readFileSync(resolve('packages/settlement-assurance/src/index.ts'), 'utf8');
     for (const forbidden of [

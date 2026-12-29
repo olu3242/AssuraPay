@@ -2,11 +2,17 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   PRODUCT_PILLARS,
-  PERSONA_THEMES,
+  PERSONA_THEMES, personaPresentation,
   CONTEXTUAL_AGENTS,
   productPillarForPath,
 } from './product-model';
 describe('conversion and operational boundaries', () => {
+  it('keeps a requested commercial palette even when only admin access is held', () => {
+    expect(personaPresentation('/workspace/buyer', ['admin'])).toBe('buyer');
+    expect(personaPresentation('/workspace/seller', ['admin'])).toBe('seller');
+    expect(personaPresentation('/settings', ['admin'])).toBe('admin');
+    expect(personaPresentation('/workspace/unknown', [])).toBeUndefined();
+  });
   it('keeps the canonical section active across module and record navigation', () => {
     expect(productPillarForPath('/settlements')).toBe('financial');
     expect(productPillarForPath('/records/invoices/id')).toBe('financial');
@@ -22,7 +28,20 @@ describe('conversion and operational boundaries', () => {
       );
     expect(layout).not.toContain('AppNavigation');
     expect(layout).not.toContain('PersonaThemeProvider');
-    expect(page).toContain('ConversionLanding');
+    expect(page).toContain('AssuraPayLanding');
+    expect(readFileSync('apps/web/app/pilot/page.tsx', 'utf8')).toContain(
+      'ConversionLanding',
+    );
+    const referenceLanding = readFileSync(
+      'apps/web/src/components/assurapay/AssuraPayLanding.tsx',
+      'utf8',
+    );
+    expect(referenceLanding).toContain(
+      'interactive example runs entirely in your browser',
+    );
+    expect(referenceLanding).toContain(
+      'A live pilot requires verified access and approved providers.',
+    );
     for (const internal of [
       'PerformanceAssuranceGateway',
       'COMMERCIAL_COMMITMENT_FLOW',
@@ -30,8 +49,10 @@ describe('conversion and operational boundaries', () => {
       'database schema',
       'Agent OS',
       'Configuration OS',
-    ])
+    ]) {
       expect(landing).not.toContain(internal);
+      expect(referenceLanding).not.toContain(internal);
+    }
     expect(landing).toContain('Pilot enquiries open');
     expect(landing).toContain('No live transaction');
   });

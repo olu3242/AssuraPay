@@ -1,6 +1,7 @@
 import {
   AssuranceRouter,
   COMMERCIAL_COMMITMENT_FLOW_V1,
+  COMMERCIAL_COMMITMENT_FLOW_V2,
   FlowOrchestrator,
   FlowRegistry,
   FlowSignalRelay,
@@ -9,7 +10,7 @@ import {
   FlowNotificationDispatcher,
   NotificationEngine,
   createSmtpTransport,
-  createResendTransport,
+  createDeferredResendTransport,
   loadSmtpConfig,
   unconfiguredEmailTransport,
   type NotificationTransport,
@@ -28,6 +29,7 @@ import { queueMarketingNotifications } from './marketing-notifications';
 import { monitorConfiguredDeadlines } from './configuration-monitor';
 import { configurations, ensureConfiguredFlows } from './configuration-app';
 import { processProviderEvents } from './provider-events';
+import { operationalCode } from './operational-telemetry';
 
 /**
  * Production Flow OS composition root.
@@ -37,6 +39,7 @@ import { processProviderEvents } from './provider-events';
  */
 export const flowRegistry = new FlowRegistry();
 flowRegistry.register(COMMERCIAL_COMMITMENT_FLOW_V1);
+flowRegistry.register(COMMERCIAL_COMMITMENT_FLOW_V2);
 
 export const assuranceRouting = new AssuranceRouter();
 
@@ -80,7 +83,7 @@ export const flowSignalRelay = new FlowSignalRelay(
  */
 function emailTransport(): NotificationTransport {
   if (process.env.EMAIL_PROVIDER === 'resend')
-    return createResendTransport(process.env);
+    return createDeferredResendTransport(process.env);
   if (
     process.env.EMAIL_PROVIDER &&
     !['smtp', 'unconfigured'].includes(process.env.EMAIL_PROVIDER)
@@ -377,12 +380,13 @@ export function ensureFlowRelayWorker(): void {
       }
     })
     .catch((error: unknown) => {
+      globalFlow.assurapayFlowRelayStarting = false;
       console.error(
         JSON.stringify({
           component: 'flow-relay',
           event: 'worker.start-failed',
           detail: {
-            error: error instanceof Error ? error.message : 'unknown',
+            error: operationalCode(error, 'FLOW_RELAY_START_FAILED'),
             consequence: 'flows advance only by request',
           },
         }),

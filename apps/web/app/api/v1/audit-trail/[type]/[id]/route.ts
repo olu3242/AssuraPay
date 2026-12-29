@@ -17,10 +17,8 @@ import { recordType } from '../../../../../../lib/record-reads';
  * An unknown type is refused before the gate rather than treated as a record with no history, because
  * an empty trail and a misspelled type must not look the same to a client.
  */
-export async function GET(
-  request: Request,
-  { params }: { params: { type: string; id: string } },
-) {
+export async function GET(request: Request, props: { params: Promise<{ type: string; id: string }> }) {
+  const params = await props.params;
   try {
     const definition = recordType(params.type);
     if (!definition) {

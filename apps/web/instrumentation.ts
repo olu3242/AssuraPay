@@ -9,7 +9,8 @@
 export async function register(): Promise<void> {
   // Server runtimes only. The edge runtime has no process signals, and importing the pool
   // there would pull the driver into a bundle that cannot use it.
-  if (process.env.NEXT_RUNTIME !== 'nodejs') return;
-  const { registerPersistenceShutdown } = await import('./lib/shutdown');
-  registerPersistenceShutdown();
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { registerPersistenceShutdown } = await import('./lib/shutdown');
+    registerPersistenceShutdown();
+  }
 }

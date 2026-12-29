@@ -5,16 +5,12 @@ export * from './gateway';
 export * from './issuance';
 export * from './verification';
 export * from './supabase-auth';
-import type { AuthenticationProvider } from './supabase-auth';
+import type { AuthenticationProof, AuthenticationProvider } from './supabase-auth';
 
-import type { AssuranceLevel, RequestContext, TrustPersistence } from '@assurapay/shared';
+import type { AssuranceLevel, RequestContext, TrustPersistence, UserIdentity, AuthenticationMethod, UserSession } from '@assurapay/shared';
+export type { IdentityStatus, UserIdentity, AuthenticationMethod, UserSession } from '@assurapay/shared';
 import { mintVerificationToken, verificationTokenDigest, verificationTokenMatches } from './verification';
 
-export type IdentityStatus = 'PENDING_VERIFICATION' | 'ACTIVE' | 'SUSPENDED' | 'LOCKED' | 'DISABLED' | 'DELETED';
-// `emailVerificationTokenHash` is a digest, never the token: the same treatment
-// `UserSession.sessionTokenHash` gets, for the same reason. Both are cleared when the token is
-// consumed, so a verification token is single-use by the absence of anything left to match.
-export type UserIdentity = { id: string; tenantNeutralSubjectId: string; email: string; phone?: string; displayName: string; legalName?: string; status: IdentityStatus; primaryAuthenticationMethod: string; identityAssuranceLevel: AssuranceLevel; emailVerificationTokenHash?: string; emailVerificationExpiresAt?: string; emailVerifiedAt?: string; phoneVerifiedAt?: string; lastAuthenticatedAt?: string; createdAt: string; updatedAt: string; version: number };
 
 /**
  * What `register` returns: the identity, plus the one and only copy of the raw verification token.
@@ -25,8 +21,6 @@ export type UserIdentity = { id: string; tenantNeutralSubjectId: string; email: 
  * configured delivery channel; see `verification.ts`.
  */
 export type RegisteredIdentity = { identity: UserIdentity; emailVerificationToken: string };
-export type AuthenticationMethod = { id: string; userId: string; methodType: string; provider: string; providerSubjectReference: string; status: 'PENDING' | 'VERIFIED' | 'REVOKED'; verifiedAt?: string; lastUsedAt?: string; createdAt: string; updatedAt: string };
-export type UserSession = { id: string; userId: string; workspaceId?: string; sessionTokenHash: string; authenticationMethodId: string; identityAssuranceLevel: AssuranceLevel; deviceId?: string; ipContext?: string; userAgentContext?: string; issuedAt: string; expiresAt: string; lastSeenAt: string; revokedAt?: string; revokedBy?: string; revocationReason?: string; status: 'ACTIVE' | 'REVOKED' | 'EXPIRED'; createdAt: string };
 export type TrustedDevice = { id: string; userId: string; deviceFingerprintHash: string; displayName: string; deviceType: string; trustStatus: 'SEEN' | 'TRUSTED' | 'REVOKED'; firstSeenAt: string; lastSeenAt: string; trustedAt?: string; trustExpiresAt?: string; revokedAt?: string; createdAt: string; updatedAt: string };
 export type StepUpChallenge = { id: string; userId: string; sessionId: string; requiredAssuranceLevel: AssuranceLevel; reason: string; challengeType: string; status: 'PENDING' | 'COMPLETED' | 'EXPIRED' | 'FAILED'; issuedAt: string; expiresAt: string; completedAt?: string; createdAt: string };
 
@@ -71,6 +65,7 @@ export class IdentityService {
 const updated = { ...user, status: 'ACTIVE' as const, identityAssuranceLevel: 'IAL1_BASIC' as const, emailVerificationTokenHash: undefined, emailVerificationExpiresAt: undefined, emailVerifiedAt: now, updatedAt: now, version: user.version + 1 }; await this.store.replace('identities', updated); await this.store.audit({ actorId: userId, eventType: 'IdentityActivated', aggregateType: 'UserIdentity', aggregateId: userId, correlationId, metadata: {} }); return updated; }
   async registerAuthenticationMethod(userId: string, input: { methodType: string; provider: string; providerSubjectReference: string }) { await this.requireIdentity(userId); const now = new Date().toISOString(); const method: AuthenticationMethod = { id: randomUUID(), userId, ...input, providerSubjectReference: hash(input.providerSubjectReference), status: 'VERIFIED', verifiedAt: now, createdAt: now, updatedAt: now }; await this.store.append('authenticationMethods', method); return method; }
   async login(input: { email: string; password?: string; rawSessionToken: string; deviceFingerprint?: string; ipContext?: string; userAgentContext?: string; correlationId: string }) {
+    const credentialEpochs = new Map((await this.store.list<UserIdentity>('identities')).map(user => [user.id, user.credentialEpoch ?? 0]));
     try {
     if (!this.authentication || typeof input.password !== 'string' || !input.password) throw new Error('AUTHENTICATION_DENIED');
     const proof = await this.authentication.authenticate({ email: input.email, password: input.password });
@@ -84,6 +79,7 @@ const updated = { ...user, status: 'ACTIVE' as const, identityAssuranceLevel: 'I
       if (!user) user = (await service.register({ email: proof.email, displayName: proof.email, correlationId: input.correlationId })).identity;
       if (user.status === 'PENDING_VERIFICATION') user = await service.activate(user.id, input.correlationId);
       if (user.status !== 'ACTIVE') throw new Error('AUTHENTICATION_DENIED');
+      if (user.credentialResetOperationId || (credentialEpochs.get(user.id) ?? 0) !== (user.credentialEpoch ?? 0)) throw new Error('AUTHENTICATION_DENIED');
       if (user.email !== proof.email) {
         if (!boundMethod || identities.some(entry=>entry.id!==user!.id&&entry.email===proof.email&&entry.status!=='DELETED')) throw new Error('AUTHENTICATION_DENIED');
         const changedAt = new Date().toISOString();
@@ -106,6 +102,48 @@ const updated = { ...user, status: 'ACTIVE' as const, identityAssuranceLevel: 'I
       await this.store.audit({ actorId: 'anonymous', eventType: 'AuthenticationFailed', aggregateType: 'UserIdentity', aggregateId: 'unknown', correlationId: input.correlationId, metadata: { reason: 'CREDENTIAL_VERIFICATION_FAILED' } });
       throw error;
     }
+  }
+  /** Verify possession through Supabase, bind the canonical subject and consume a proof once. */
+  async beginCredentialRecovery(input: { accessToken: string; correlationId: string }) {
+    if (!this.authentication?.verifyAccessToken) throw new Error('AUTHENTICATION_DENIED');
+    const proof = await this.authentication.verifyAccessToken({ accessToken: input.accessToken });
+    if (proof.provider !== 'supabase' || !proof.emailVerified || !proof.subject || !Number.isFinite(Date.parse(proof.expiresAt)) || Date.parse(proof.expiresAt) <= Date.now()) throw new Error('AUTHENTICATION_DENIED');
+    return this.store.transaction(async tx => {
+      const service = new IdentityService(tx, this.authentication);
+      const identities = await tx.list<UserIdentity>('identities');
+      const methods = await tx.list<AuthenticationMethod>('authenticationMethods');
+      const method = methods.find(row => row.provider === proof.provider && row.providerSubjectReference === hash(proof.subject));
+      let user = method ? identities.find(row => row.id === method.userId) : identities.find(row => row.email === proof.email);
+      if (method && (!user || method.status !== 'VERIFIED')) throw new Error('AUTHENTICATION_DENIED');
+      if (!user) user = (await service.register({ email: proof.email, displayName: proof.email, correlationId: input.correlationId })).identity;
+      if (user.status === 'PENDING_VERIFICATION') user = await service.activate(user.id, input.correlationId);
+      if (user.status !== 'ACTIVE' || (!method && methods.some(row => row.userId === user!.id && row.provider === proof.provider))) throw new Error('AUTHENTICATION_DENIED');
+      if (!method) await service.registerAuthenticationMethod(user.id, { methodType: 'PASSWORD', provider: proof.provider, providerSubjectReference: proof.subject });
+      const proofs = (user.credentialRecoveryProofs ?? []).filter(row => Date.parse(row.expiresAt) > Date.now());
+      const digest = hash(input.accessToken);
+      if (proofs.some(row => row.digest === digest) || proofs.length >= 20) throw new Error('AUTHENTICATION_DENIED');
+      const operationId = randomUUID(); const changedAt = new Date().toISOString();
+      const credentialEpoch = (user.credentialEpoch ?? 0) + 1;
+      if (!Number.isSafeInteger(credentialEpoch)) throw new Error('AUTHENTICATION_DENIED');
+      await tx.replace('identities', { ...user, credentialRecoveryProofs: [...proofs, { digest, expiresAt: proof.expiresAt }], credentialResetOperationId: operationId, credentialEpoch, credentialsChangedAt: changedAt, updatedAt: changedAt, version: user.version + 1 });
+      await service.revokeAll(user.id, { actorUserId: user.id, sessionId: 'credential-recovery', identityAssuranceLevel: 'IAL1_BASIC', memberships: [], correlationId: input.correlationId });
+      await tx.audit({ actorId: user.id, eventType: 'CredentialRecoveryVerified', aggregateType: 'UserIdentity', aggregateId: user.id, correlationId: input.correlationId, metadata: {} });
+      return { userId: user.id, operationId };
+    });
+  }
+  /** A crash or provider outage leaves the reset pending and new local logins fail closed. */
+  async completeCredentialRecovery(input: { userId: string; operationId: string; correlationId: string }) {
+    return this.store.transaction(async tx => {
+      const user = (await tx.list<UserIdentity>('identities')).find(row => row.id === input.userId);
+      if (!user || user.credentialResetOperationId !== input.operationId) throw new Error('AUTHENTICATION_DENIED');
+      const service = new IdentityService(tx, this.authentication);
+      await service.revokeAll(user.id, { actorUserId: user.id, sessionId: 'credential-recovery', identityAssuranceLevel: 'IAL1_BASIC', memberships: [], correlationId: input.correlationId });
+      const changedAt = new Date().toISOString();
+      const credentialEpoch = (user.credentialEpoch ?? 0) + 1;
+      if (!Number.isSafeInteger(credentialEpoch)) throw new Error('AUTHENTICATION_DENIED');
+      await tx.replace('identities', { ...user, credentialResetOperationId: undefined, credentialEpoch, credentialsChangedAt: changedAt, updatedAt: changedAt, version: user.version + 1 });
+      await tx.audit({ actorId: user.id, eventType: 'CredentialRecoveryCompleted', aggregateType: 'UserIdentity', aggregateId: user.id, correlationId: input.correlationId, metadata: {} });
+    });
   }
   /**
    * Records which workspace a session is working in.

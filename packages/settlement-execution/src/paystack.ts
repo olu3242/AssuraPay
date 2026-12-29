@@ -16,6 +16,11 @@ export function paystackConfiguration(env: ProviderEnvironment) {
 }
 
 export const paystackReference = (key: string) => 'ap_' + createHash('sha256').update(key).digest('hex').slice(0, 40);
+export function paystackTransferReference(input: Parameters<PaymentProviderGateway['submitPayment']>[0]) {
+  if (!input.providerReferenceScheme || input.providerReferenceScheme === 'legacy-v0') return paystackReference(input.idempotencyKey);
+  if (input.providerReferenceScheme !== 'workspace-v1' || !input.workspaceId) throw new FinancialProviderError('PAYMENT_REFERENCE_SCOPE_REQUIRED');
+  return paystackReference(JSON.stringify(['workspace-v1', input.workspaceId, input.idempotencyKey]));
+}
 const amount = (value: number) => { if (!Number.isSafeInteger(value) || value <= 0) throw new FinancialProviderError('PROVIDER_AMOUNT_INVALID'); };
 const currency = (value: string) => { if (value !== 'NGN') throw new FinancialProviderError('PROVIDER_CURRENCY_UNSUPPORTED'); };
 
@@ -69,9 +74,20 @@ export class PaystackAdapter implements PaymentProviderGateway {
   async submitPayment(input: Parameters<PaymentProviderGateway['submitPayment']>[0]) {
     if (input.providerKey !== 'paystack') throw new FinancialProviderError('PROVIDER_KEY_MISMATCH');
     amount(input.amountMinor); currency(input.currency);
-    const reference = paystackReference(input.idempotencyKey);
+    const reference = paystackTransferReference(input);
     // Every retry carries the same reference. The provider, rather than an in-process cache, owns deduplication.
-    const result = await this.request('/transfer', 'POST', { source: 'balance', amount: input.amountMinor, currency: input.currency, recipient: input.beneficiaryReference, reference, reason: 'AssuraPay certified-work settlement' });
+    let result: Record<string, unknown>;
+    try {
+      result = await this.request('/transfer', 'POST', { source: 'balance', amount: input.amountMinor, currency: input.currency, recipient: input.beneficiaryReference, reference, reason: 'AssuraPay certified-work settlement' });
+    } catch (error) {
+      if (!(error instanceof FinancialProviderError) || (!error.retryable && error.code !== 'PAYSTACK_REQUEST_REJECTED')) throw error;
+      // An uncertain response or duplicate reference is resolved by a provider read,
+      // never a fresh reference or an inferred success.
+      try {
+        result = await this.verifyTransfer(reference);
+      } catch { throw error; }
+      this.requireRecipient(result, input.beneficiaryReference);
+    }
     if (result.reference !== reference || result.amount !== input.amountMinor || result.currency !== input.currency) throw new FinancialProviderError('PAYSTACK_TRANSFER_MISMATCH');
     if (!['pending', 'success', 'otp', 'queued', 'received', 'failed', 'reversed'].includes(String(result.status))) throw new FinancialProviderError('PAYSTACK_TRANSFER_STATUS_UNKNOWN');
     return { providerReference: reference, status: ['failed', 'reversed'].includes(String(result.status)) ? 'REJECTED' as const : 'ACCEPTED' as const };
@@ -81,10 +97,16 @@ export class PaystackAdapter implements PaymentProviderGateway {
     if (result.reference !== reference) throw new FinancialProviderError('PAYSTACK_REFERENCE_MISMATCH');
     return result;
   }
-  async getStatus(input: { providerKey: string; providerReference: string; amountMinor?: number; currency?: string }) {
+  private requireRecipient(result: Record<string, unknown>, expected: string) {
+    const recipient = result.recipient;
+    const code = typeof recipient === 'string' ? recipient : recipient && typeof recipient === 'object' ? (recipient as Record<string, unknown>).recipient_code : undefined;
+    if (code !== expected) throw new FinancialProviderError('PAYSTACK_TRANSFER_RECIPIENT_MISMATCH');
+  }
+  async getStatus(input: Parameters<PaymentProviderGateway['getStatus']>[0]) {
     if (input.providerKey !== 'paystack') throw new FinancialProviderError('PROVIDER_KEY_MISMATCH');
     const result = await this.verifyTransfer(input.providerReference);
     if ((input.amountMinor !== undefined && result.amount !== input.amountMinor) || (input.currency !== undefined && result.currency !== input.currency)) throw new FinancialProviderError('PAYSTACK_TRANSFER_MISMATCH');
+    if (input.beneficiaryReference) this.requireRecipient(result, input.beneficiaryReference);
     const statuses = { success: 'SETTLED', failed: 'FAILED', reversed: 'REVERSED', pending: 'PENDING', otp: 'PENDING', queued: 'PENDING', received: 'PENDING' } as const;
     const status = statuses[String(result.status) as keyof typeof statuses];
     if (!status) throw new FinancialProviderError('PAYSTACK_TRANSFER_STATUS_UNKNOWN');

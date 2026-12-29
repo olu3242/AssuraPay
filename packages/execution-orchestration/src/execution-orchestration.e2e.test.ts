@@ -34,6 +34,8 @@ describe('e2e Batch 7 activated blueprint to financially earned, submitted work 
     });
     await orchestration.transitionWorkItem(c, { id: workItem.id, to: 'IN_PROGRESS' });
 
+    await s.append('deliverables', { id: 'frame-deliverable', workspaceId: 'w', blueprintId: 'blueprint', status: 'CONFIRMED' });
+    await s.append('blueprintMilestones', { id: 'erection-milestone', workspaceId: 'w', blueprintId: 'blueprint', deliverableIds: ['frame-deliverable'], status: 'SCHEDULED' });
     const evidence = new EvidenceManagementEngine(s);
     const requirement = await evidence.defineRequirement(c, {
       deliverableId: 'frame-deliverable',
@@ -44,9 +46,9 @@ describe('e2e Batch 7 activated blueprint to financially earned, submitted work 
     const pkg = await evidence.submit(c, {
       workItemId: workItem.id,
       deliverableId: 'frame-deliverable',
-      files: [{ requirementId: requirement.id, reference: 'secure://signoff', hash: 'h1', mimeType: 'application/pdf' }],
+      files: [{ requirementId: requirement.id, reference: 'secure://signoff', hash: 'a'.repeat(64), mimeType: 'application/pdf' }],
     });
-    await evidence.verify(c, { id: pkg.id, decision: 'VERIFIED', notes: 'matches inspection record' });
+    await evidence.verify({ ...c, actorUserId: 'reviewer' }, { id: pkg.id, decision: 'VERIFIED', notes: 'matches inspection record' });
 
     const validation = new ValidationAcceptanceTestingEngine(s);
     await validation.record(c, {

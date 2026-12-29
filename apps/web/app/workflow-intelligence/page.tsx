@@ -1,3 +1,5 @@
+import { OverviewCascade } from '../components/overview-cascade';
+import { PageIntro } from '../components/page-intro';
 import {
   requirePageIdentity,
   withPageIdentity,
@@ -64,22 +66,13 @@ const SECTIONS = [
 async function InsightsPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Insights</p>
-      <h1>Execution overview</h1>
-      <p className="lead">
+      <PageIntro category="Insights" title="Execution overview">
         A read-only view for delivery and contract managers. Nothing here
         changes an agreement, a certification or a payment, and any
         recommendation waits for a person to decide.
-      </p>
+      </PageIntro>
 
-      <section className="grid">
-        {SECTIONS.map((section) => (
-          <article className="card" key={section.title}>
-            <h2>{section.title}</h2>
-            <p>{section.detail}</p>
-          </article>
-        ))}
-      </section>
+      <OverviewCascade sections={SECTIONS} />
 
       <section className="card">
         <h2>How a journey runs</h2>

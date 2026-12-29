@@ -43,6 +43,21 @@ const empty: PositionRows = {
 const rows = (overrides: Partial<PositionRows>): PositionRows => ({ ...empty, ...overrides });
 
 describe('the position counts only what the records say', () => {
+  it('deduplicates authorized releases and matched settlement evidence for the stage charts', () => {
+    const [position] = computePositions(rows({
+      entitlements: [{ id: 'entitlement', workspaceId: 'w', currency: 'NGN', status: 'CONFIRMED', netPayableAmountMinor: 100 }],
+      releases: [{ id: 'release', workspaceId: 'w', currency: 'NGN', status: 'CONDITIONS_MET', requestedAmountMinor: 60 }],
+      authorizations: ['first', 'second'].map(id => ({ id, workspaceId: 'w', releaseRequestId: 'release', currency: 'NGN', status: 'AUTHORIZED', amountMinor: 60 })),
+      instructions: [{ id: 'payment', workspaceId: 'w', currency: 'NGN', status: 'SETTLED', amountMinor: 60, settledAt: '2026-12-05T12:00:00Z' }],
+      reconciliations: ['statement-1', 'statement-2'].map(id => ({ id, workspaceId: 'w', paymentInstructionId: 'payment', currency: 'NGN', recordedAmountMinor: 60, providerReportedAmountMinor: 60, matched: true })),
+    }));
+    expect(position).toMatchObject({ confirmedEntitlementMinor: 100, authorizedMinor: 60, reconciledMinor: 60, settledByMonth: [{ month: '2026-12', amountMinor: 60 }], undatedSettlements: 0 });
+  });
+  it('preserves synthetic NGN 3T integer reporting and refuses unsafe aggregate arithmetic', () => {
+    const commitment = { id: 'synthetic', workspaceId: 'w', currency: 'NGN', status: 'CONFIRMED', committedAmountMinor: 300_000_000_000_000 };
+    expect(computePositions(rows({ commitments: [commitment] }))[0].confirmedCommittedMinor).toBe(300_000_000_000_000);
+    expect(() => computePositions(rows({ commitments: [{ ...commitment, committedAmountMinor: Number.MAX_SAFE_INTEGER }, { ...commitment, id: 'overflow', committedAmountMinor: 1 }] }))).toThrow('PERSISTENCE_FINANCIAL_AMOUNT_INVALID');
+  });
   it('reports nothing at all for a workspace with no financial records', () => {
     // An empty workspace has no position, not a position of zeroes. A row of zeroes reads as "we
     // checked and there is nothing", which is the same screen a broken read would draw.

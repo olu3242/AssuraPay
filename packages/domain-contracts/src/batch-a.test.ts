@@ -99,7 +99,7 @@ describe('a schema failure is described without the value that failed', () => {
     const result = schema.safeParse({ severity: 'token-abcdef', notes: 42 });
     expect(result.success).toBe(false);
     const described = result.success ? '' : describeSchemaFailure(result.error);
-    expect(described).toContain('severity:invalid_enum_value');
+    expect(described).toContain('severity:invalid_value');
     expect(described).toContain('notes:invalid_type');
     expect(described).not.toContain('token-abcdef');
   });

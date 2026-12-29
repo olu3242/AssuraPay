@@ -104,6 +104,12 @@ activation.
 | `fund_reservations` | `reserved_amount_minor` | live writers |
 | `release_requests` | `requested_amount_minor` | live writers |
 
+## Financial execution closure
+
+Financial closure adds parent-serialized claim limits: the sum of noncancelled releases may not exceed either entitlement or milestone budget, even when reservations differ. Active instructions may not exceed their release, and a claim with active instructions cannot be cancelled. Lowering a parent limit below existing claims is refused. These rules apply both in the canonical engines/provider gateway and through invoker PostgreSQL triggers; existing inconsistent history blocks the upgrade rather than being rewritten.
+
+New Paystack transfer references are scoped by workspace and idempotency key. Historical references remain stable across retries. A lost response is an uncertain outcome until a provider read confirms the exact reference, amount, currency and recipient. Acceptance of a transfer instruction is distinct from settlement; a failed read never becomes a fabricated confirmation. Dashboard sums reject unsafe integer arithmetic and keep currencies separate.
+
 ## Prohibited shortcuts
 
 Storing an amount as `numeric`, `real`, or a JSON number. Deriving scale from a caller. Mutating a

@@ -60,7 +60,7 @@ Present the application through six product groups — Trust & Identity, Intelli
 
 ## Build conventions
 
-- Next.js 14 (App Router) + TypeScript + Tailwind.
+- Next.js 15 (App Router), React 19 + TypeScript + Tailwind. Runtime versions and the lockfile are pinned to audited releases; request APIs and route/page parameters are asynchronous.
 - Zod schemas mirror `docs/DATA_SCHEMA.md` exactly — schema doc is source of
   truth; regenerate types from it, don't let them drift.
 - No ORM lock-in assumed yet; write data-access behind a repository interface

@@ -9,10 +9,10 @@
 | --- | --- |
 | Repository | assurapay |
 | Version | 0.1.0 |
-| Branch | feat/gap-harmonization |
-| HEAD | 319a74ed4321107fb26d18e465f7c72550665ff8 |
+| Branch | feat/staging-certified-landing-integration |
+| HEAD | e0a1e211f2b8b00ec30a8322592264c58e7b26a2 |
 | Worktree clean | no |
-| Manifest digest | 49221fedda73 |
+| Manifest digest | 6b5633c11979 |
 | REOS version | 1.0.0 |
 
 ## Architecture
@@ -26,8 +26,8 @@
 
 | Lifecycle | Count |
 | --- | --- |
-| implementing | 3 |
-| certified | 7 |
+| implementing | 4 |
+| certified | 21 |
 | released | 76 |
 | deferred | 1 |
 
@@ -103,10 +103,18 @@ from repository evidence: package presence, test files, and certification wiring
 
 | Capability | Title | Status | Lifecycle | Probes | Rationale |
 | --- | --- | --- | --- | --- | --- |
+| administration.organization-setup | Audited platform administration and organized organization setup | implemented | certified | 8/8 | All 8 evidence probes satisfied at HEAD. |
 | delivery.auth-runtime-remediation | Approved Supabase project and packaged authentication runtime | implemented | certified | 18/18 | All 18 evidence probes satisfied at HEAD. |
+| delivery.authenticated-evidence-boundary | Authenticated evidence intake and independent verification boundary | implemented | certified | 6/6 | All 6 evidence probes satisfied at HEAD. |
+| delivery.authentication-environment-convergence | P0 authentication snapshot recovery and hosted environment contract | implemented | certified | 13/13 | All 13 evidence probes satisfied at HEAD. |
 | delivery.counterparty-onboarding | Agreement-scoped counterparty invitation and onboarding | implemented | certified | 8/8 | All 8 evidence probes satisfied at HEAD. |
+| delivery.financial-performance-certification | Isolated identity tests and canonical financial control closure | implemented | certified | 6/6 | All 6 evidence probes satisfied at HEAD. |
+| delivery.migration-integrity-convergence | Immutable applied migration history and canonical authentication return | implemented | certified | 8/8 | All 8 evidence probes satisfied at HEAD. |
+| delivery.operational-resilience | Workspace operational evidence and isolated encrypted recovery | implemented | certified | 10/10 | All 10 evidence probes satisfied at HEAD. |
+| delivery.private-field-proof | Private field proof and governed advisory | implemented | certified | 9/9 | All 9 evidence probes satisfied at HEAD. |
 | delivery.release-iconography | Release evidence and semantic iconography harmonization | implemented | certified | 9/9 | All 9 evidence probes satisfied at HEAD. |
 | delivery.repository-harmonization | Harmonized credential tooling, delivery retries and lifecycle workspaces | implemented | certified | 19/19 | All 19 evidence probes satisfied at HEAD. |
+| delivery.scoped-simulated-settlement | Isolated simulated financial lifecycle | implemented | certified | 5/5 | All 5 evidence probes satisfied at HEAD. |
 | delivery.unified-product-experience | Unified governed product, conversion and configuration experience | implemented | certified | 12/12 | All 12 evidence probes satisfied at HEAD. |
 | persistence.async-domain-repository-interface | Asynchronous domain repository interface (satisfied by removal) | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
 | persistence.async-repository-interface | Asynchronous repository interface | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
@@ -120,6 +128,7 @@ from repository evidence: package presence, test files, and certification wiring
 | reos.execution-os | Repository Execution Operating System | implemented | released | 7/7 | All 7 evidence probes satisfied at HEAD. |
 | runtime.agent-registration | Agent Runtime registration | implemented | released | 3/3 | All 3 evidence probes satisfied at HEAD. |
 | runtime.migration-directory | Configured migration directory for deployment readiness | implemented | certified | 3/3 | All 3 evidence probes satisfied at HEAD. |
+| security.runtime-dependencies | Patched web runtime and verified production dependency audit | partial | implementing | 6/7 | 6 of 7 evidence probes satisfied at HEAD. |
 | settlement.non-custody-guard | Non-custody architectural guard | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
 | trust.grant-administration-api | HTTP surface for workspace founding and role assignment | implemented | released | 6/6 | All 6 evidence probes satisfied at HEAD. |
 | trust.identity-assertions | HMAC identity assertions | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
@@ -130,6 +139,12 @@ from repository evidence: package presence, test files, and certification wiring
 | trust.route-permission-rollout | Route migration to authorized context | implemented | released | 4/4 | All 4 evidence probes satisfied at HEAD. |
 | trust.session-assertion-issuance | Identity assertion issuance from an authenticated session | implemented | released | 5/5 | All 5 evidence probes satisfied at HEAD. |
 | trust.supabase-authentication | Supabase credential verification before session issuance | implemented | certified | 6/6 | All 6 evidence probes satisfied at HEAD. |
+| web.certified-landing-integration | Certified workflow-review design integrated into the main landing | implemented | certified | 9/9 | All 9 evidence probes satisfied at HEAD. |
+| web.delivery-proof-preview | Delivery proof sample: geocoded location, photo integrity, optional tracking and release checks | implemented | certified | 7/7 | All 7 evidence probes satisfied at HEAD. |
+| web.governed-workspace-advisory | Governed AI prioritization for buyer and seller workspaces | implemented | certified | 11/11 | All 11 evidence probes satisfied at HEAD. |
+| web.integrated-commercial-journey | Permission-scoped commercial journey and canonical workflow tracking | implemented | certified | 9/9 | All 9 evidence probes satisfied at HEAD. |
+| workflow.automated-commercial-assignment | Automatic commercial tracking assignment | implemented | certified | 6/6 | All 6 evidence probes satisfied at HEAD. |
+| workflow.commercial-lineage-tracking | Committed commercial work-item lineage tracking | implemented | certified | 10/10 | All 10 evidence probes satisfied at HEAD. |
 
 ## Reconciliation findings
 
@@ -153,15 +168,16 @@ from repository evidence: package presence, test files, and certification wiring
 
 ## Execution backlog
 
-3 open item(s). Highest-priority first.
+4 open item(s). Highest-priority first.
 
 | Capability | Title | Lifecycle | Priority | Executable | Blocked by | Blocks |
 | --- | --- | --- | --- | --- | --- | --- |
+| security.runtime-dependencies | Patched web runtime and verified production dependency audit | implementing | -4 | yes | — | 2 |
 | engine:06 | Engine 06 — Counterparty & Transaction Risk | implementing | 106 | yes | — | 54 |
 | engine:09 | Engine 09 — Notification & Communication | implementing | 109 | yes | — | 51 |
 | engine:10 | Engine 10 — Enterprise Configuration | implementing | 110 | no | engine:09 | 50 |
 
 ## Certification coverage
 
-- Certification scripts: 88
+- Certification scripts: 93
 - Packages without a certification script: packages/agreement-atlas, packages/configuration, packages/database, packages/database-testing, packages/domain, packages/domain-contracts, packages/flow-orchestration, packages/notifications, packages/progressive-trust

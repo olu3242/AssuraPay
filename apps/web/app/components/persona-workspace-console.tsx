@@ -2,6 +2,9 @@
 
 import { scopedGet } from './scoped-fetch';
 import { ProductWorkspaceTools } from './product-workspace-tools';
+import { WorkspaceAssistanceSummary } from './workspace-assistance-summary';
+import { FinancialCharts } from './financial-charts';
+import type { FinancialPosition } from '../../lib/financial-reads';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BusinessIcon } from './business-icon';
@@ -40,7 +43,12 @@ type Phase =
   | { kind: 'signed-out' }
   | { kind: 'no-workspace' }
   | { kind: 'error'; detail: string }
-  | { kind: 'ready'; held: Set<string>; open: Set<PersonaWorkspaceId> };
+  | {
+      kind: 'ready';
+      held: Set<string>;
+      open: Set<PersonaWorkspaceId>;
+      activeWorkspaceId: string;
+    };
 
 async function failureOf(response: Response): Promise<string> {
   try {
@@ -100,6 +108,7 @@ export function PersonaWorkspaceConsole({
       };
       setPhase({
         kind: 'ready',
+        activeWorkspaceId,
         held: new Set(body.permissionKeys),
         open: new Set(body.workspaces),
       });
@@ -179,37 +188,164 @@ export function PersonaWorkspaceConsole({
     (item) => item.requires !== undefined && !phase.held.has(item.requires),
   );
   const entered = phase.open.has(workspace.id);
+  const commercial =
+    workspace.id === 'buyer' || workspace.id === 'seller'
+      ? workspace.id
+      : undefined;
+  const reportingAvailable =
+    phase.held.has('financial-position:read') ||
+    phase.held.has('approvals:read');
 
   return (
     <div data-testid="persona-workspace">
-      {!entered && (
+      {commercial && (
+        <section
+          className="panel commercial-home"
+          data-testid="commercial-home"
+          data-commercial-view={commercial}
+        >
+          <div className="commercial-home-heading">
+            <div className="commercial-intro">
+              <h2>Welcome to your {commercial} workspace</h2>
+              <p>
+                {commercial === 'buyer'
+                  ? 'Make each payment decision against the agreed terms and verified delivery.'
+                  : 'Keep delivery moving, submit proof of work and follow payment progress.'}
+              </p>
+            </div>
+            <Link
+              href={`/start?role=${commercial === 'buyer' ? 'seller' : 'buyer'}`}
+              className="button button--secondary commercial-switch"
+            >
+              Switch to {commercial === 'buyer' ? 'seller' : 'buyer'}
+            </Link>
+          </div>
+          {commercial === 'buyer' ? (
+            <div
+              className="commercial-steps commercial-decision"
+              data-testid="buyer-decision-path"
+            >
+              <h3>Review before you authorize</h3>
+              <ol>
+                <li>
+                  <strong>Agree terms</strong>
+                  <span>Confirm scope, price and acceptance criteria.</span>
+                </li>
+                <li>
+                  <strong>Review delivery</strong>
+                  <span>
+                    Check the submitted evidence against the agreement.
+                  </span>
+                </li>
+                <li>
+                  <strong>Review payment status</strong>
+                  <span>
+                    See eligibility and authorized external settlement.
+                  </span>
+                </li>
+              </ol>
+            </div>
+          ) : (
+            <div
+              className="commercial-steps commercial-delivery"
+              data-testid="seller-delivery-path"
+            >
+              <h3>Your delivery workflow</h3>
+              <ol>
+                <li>
+                  <strong>Confirm commitments</strong>
+                  <span>Know what to deliver and when.</span>
+                </li>
+                <li>
+                  <strong>Submit proof of delivery</strong>
+                  <span>Attach evidence for buyer acceptance.</span>
+                </li>
+                <li>
+                  <strong>Track payment progress</strong>
+                  <span>
+                    Follow eligibility, approvals and external settlement.
+                  </span>
+                </li>
+              </ol>
+            </div>
+          )}
+          <p className="account-muted commercial-role-note">
+            Switching views changes navigation, not permissions.
+          </p>
+          {!entered && (
+            <div data-testid="commercial-access-pending">
+              <h3>Your workspace is ready</h3>
+              <p>
+                Live actions require the relevant permissions. Ask your
+                workspace administrator for access.
+              </p>
+            </div>
+          )}
+        </section>
+      )}
+      {!entered && !commercial && (
         <section className="card" data-testid="workspace-not-yours">
-          <h2>You do not have authority in this workspace</h2>
+          <h2>
+            {reportingAvailable
+              ? 'Your operational actions here are restricted'
+              : 'You do not have authority in this workspace'}
+          </h2>
           {/* Named rather than hidden. Someone following a link needs to know they lack the authority, not to
               meet a blank page. */}
           <p>
-            Nothing here is available to you yet. Ask a workspace administrator
-            for the role this work needs, or switch to a workspace you hold
-            authority in.
+            {reportingAvailable ? (
+              'Your authorized reporting is shown below. Additional operations require their own permissions.'
+            ) : (
+              <>
+                Nothing here is available to you yet. Ask a workspace
+                administrator for the role this work needs, or switch to a
+                workspace you hold authority in.
+              </>
+            )}
           </p>
         </section>
       )}
 
+      {(entered || commercial) && (
+        <WorkspaceAssistanceSummary
+          key={`${phase.activeWorkspaceId}:${workspace.id}`}
+          lens={commercial}
+          canRank={phase.held.has('contracts:read')}
+        />
+      )}
+      {phase.held.has('contracts:read') && (
+        <section className="card">
+          <h2>Commercial journey</h2>
+          <p>
+            Follow an agreement, delivery proof, approvals and external
+            settlement in one place.
+          </p>
+          <Link className="button button--primary" href="/commercial-journey">
+            Open commercial journey
+          </Link>
+        </section>
+      )}
       <ProductWorkspaceTools held={phase.held} />
       {dashboard}
 
       {reachable.length > 0 && (
-        <section className="grid" data-testid="workspace-modules">
-          {reachable.map((item) => (
-            <article className="card" key={item.href}>
-              <h2>
-                <Link href={item.href} className="icon-label">
-                  <BusinessIcon name={routeIcon(item.href)} />
-                  {item.label}
-                </Link>
-              </h2>
-            </article>
-          ))}
+        <section
+          className="workspace-module-list"
+          data-testid="workspace-modules"
+        >
+          <h2>Workspace tools</h2>
+          <div className="grid">
+            {reachable.map((item) => (
+              <article className="card" key={item.href}>
+                <h2>
+                  <Link href={item.href} className="icon-label">
+                    <BusinessIcon name={routeIcon(item.href)} />
+                    {item.label}
+                  </Link>
+                </h2>
+              </article>
+            ))}
+          </div>
         </section>
       )}
 
@@ -239,25 +375,28 @@ export function PersonaWorkspaceSwitcher({
     );
   }, []);
   return (
-    <nav
-      aria-label="Workspace"
-      className="workspace-switcher"
-      data-testid="workspace-switcher"
-    >
-      {PERSONA_WORKSPACES.filter((entry) => allowed.includes(entry.id)).map(
-        (entry) => (
-          <Link
-            key={entry.id}
-            href={`/workspace/${entry.id}`}
-            aria-current={entry.id === current ? 'page' : undefined}
-            data-persona={entry.id}
-          >
-            <BusinessIcon name={PERSONA_ICONS[entry.id]} size="sm" />{' '}
-            {entry.title}
-          </Link>
-        ),
-      )}
-    </nav>
+    <details className="workspace-disclosure">
+      <summary>Workspace views</summary>
+      <nav
+        aria-label="Workspace"
+        className="workspace-switcher"
+        data-testid="persona-workspace-switcher"
+      >
+        {PERSONA_WORKSPACES.filter((entry) => allowed.includes(entry.id)).map(
+          (entry) => (
+            <Link
+              key={entry.id}
+              href={`/workspace/${entry.id}`}
+              aria-current={entry.id === current ? 'page' : undefined}
+              data-persona={entry.id}
+            >
+              <BusinessIcon name={PERSONA_ICONS[entry.id]} size="sm" />{' '}
+              {entry.title}
+            </Link>
+          ),
+        )}
+      </nav>
+    </details>
   );
 }
 
@@ -265,15 +404,7 @@ export function PersonaWorkspaceSwitcher({
 // The dashboard
 // ---------------------------------------------------------------------------
 
-type PositionRow = {
-  currency: string;
-  confirmedCommittedMinor: number;
-  reservedMinor: number;
-  unreservedMinor: number;
-  settledMinor: number;
-  inFlightMinor: number;
-  unmatchedReconciliations: number;
-};
+type PositionRow = FinancialPosition;
 
 /**
  * Figures, for the caller who may read them.
@@ -359,7 +490,16 @@ function WorkspaceDashboard({ held }: { held: Set<string> }) {
     };
   }, [mayReadPosition, mayReadApprovals]);
 
-  if (!mayReadPosition && !mayReadApprovals) return null;
+  if (!mayReadPosition && !mayReadApprovals)
+    return (
+      <section className="panel">
+        <h2>Financial overview</h2>
+        <p>
+          Your current permissions do not include financial reporting. No
+          financial amounts are displayed.
+        </p>
+      </section>
+    );
 
   return (
     <section className="grid" data-testid="workspace-dashboard">
@@ -423,6 +563,9 @@ function WorkspaceDashboard({ held }: { held: Set<string> }) {
           </p>
         </article>
       )}
+      {mayReadPosition && Array.isArray(positions) && positions.length > 0 ? (
+        <FinancialCharts positions={positions} held={held} />
+      ) : null}
     </section>
   );
 }

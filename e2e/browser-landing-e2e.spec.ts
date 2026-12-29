@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 test('preserves the master brand and accurately labels the product illustration', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/pilot');
   await expect(page.locator('header.conversion-nav')).toBeVisible();
   const symbol = page.locator('.conversion-brand img');
   expect(

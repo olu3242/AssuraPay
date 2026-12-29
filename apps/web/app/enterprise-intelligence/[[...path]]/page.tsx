@@ -1,3 +1,5 @@
+import { OverviewCascade } from '../../components/overview-cascade';
+import { PageIntro } from '../../components/page-intro';
 import {
   requirePageIdentity,
   withPageIdentity,
@@ -40,20 +42,11 @@ const SECTIONS = [
 async function InsightsPage() {
   return (
     <main className="shell">
-      <p className="eyebrow">Insights</p>
-      <h1>How execution and settlement are tracking</h1>
-      <p className="lead">
+      <PageIntro category="Insights" title="How execution and settlement are tracking">
         Everything here is read from records you already govern. Nothing in this
         view changes anything, and every forecast starts unreviewed.
-      </p>
-      <section className="grid">
-        {SECTIONS.map((section) => (
-          <article className="card" key={section.title}>
-            <h2>{section.title}</h2>
-            <p>{section.detail}</p>
-          </article>
-        ))}
-      </section>
+      </PageIntro>
+      <OverviewCascade sections={SECTIONS} />
     </main>
   );
 }

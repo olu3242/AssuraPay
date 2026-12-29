@@ -75,10 +75,18 @@
     }
   ],
   "completed": [
+    "administration.organization-setup",
     "delivery.auth-runtime-remediation",
+    "delivery.authenticated-evidence-boundary",
+    "delivery.authentication-environment-convergence",
     "delivery.counterparty-onboarding",
+    "delivery.financial-performance-certification",
+    "delivery.migration-integrity-convergence",
+    "delivery.operational-resilience",
+    "delivery.private-field-proof",
     "delivery.release-iconography",
     "delivery.repository-harmonization",
+    "delivery.scoped-simulated-settlement",
     "delivery.unified-product-experience",
     "engine:01",
     "engine:02",
@@ -157,9 +165,37 @@
     "trust.route-permission-integration",
     "trust.route-permission-rollout",
     "trust.session-assertion-issuance",
-    "trust.supabase-authentication"
+    "trust.supabase-authentication",
+    "web.certified-landing-integration",
+    "web.delivery-proof-preview",
+    "web.governed-workspace-advisory",
+    "web.integrated-commercial-journey",
+    "workflow.automated-commercial-assignment",
+    "workflow.commercial-lineage-tracking"
   ],
   "executable": [
+    {
+      "blockedBy": [],
+      "blocks": [
+        "delivery.authentication-environment-convergence",
+        "delivery.migration-integrity-convergence"
+      ],
+      "dependsOn": [
+        "delivery.operational-resilience"
+      ],
+      "executable": true,
+      "id": "security.runtime-dependencies",
+      "lifecycle": "implementing",
+      "priority": -4,
+      "requiresLiveInfrastructure": false,
+      "scope": {
+        "estimated": false,
+        "files": 3,
+        "tests": 2
+      },
+      "status": "partial",
+      "title": "Patched web runtime and verified production dependency audit"
+    },
     {
       "blockedBy": [],
       "blocks": [
@@ -306,8 +342,12 @@
       "title": "Engine 09 — Notification & Communication"
     }
   ],
-  "head": "319a74ed4321107fb26d18e465f7c72550665ff8",
+  "head": "e0a1e211f2b8b00ec30a8322592264c58e7b26a2",
   "rejected": [
+    {
+      "id": "engine:06",
+      "reason": "Executable but lower priority than the selected capability (106)."
+    },
     {
       "id": "engine:09",
       "reason": "Executable but lower priority than the selected capability (109)."
@@ -321,77 +361,25 @@
   "selected": {
     "blockedBy": [],
     "blocks": [
-      "engine:07",
-      "engine:08",
-      "engine:09",
-      "engine:10",
-      "engine:11",
-      "engine:12",
-      "engine:13",
-      "engine:14",
-      "engine:15",
-      "engine:16",
-      "engine:17",
-      "engine:18",
-      "engine:19",
-      "engine:20",
-      "engine:21",
-      "engine:22",
-      "engine:23",
-      "engine:24",
-      "engine:25",
-      "engine:26",
-      "engine:27",
-      "engine:28",
-      "engine:29",
-      "engine:30",
-      "engine:31",
-      "engine:32",
-      "engine:33",
-      "engine:34",
-      "engine:35",
-      "engine:36",
-      "engine:37",
-      "engine:38",
-      "engine:39",
-      "engine:40",
-      "engine:41",
-      "engine:42",
-      "engine:43",
-      "engine:44",
-      "engine:45",
-      "engine:46",
-      "engine:47",
-      "engine:48",
-      "engine:49",
-      "engine:50",
-      "engine:51",
-      "engine:52",
-      "engine:53",
-      "engine:54",
-      "engine:55",
-      "engine:56",
-      "engine:57",
-      "engine:58",
-      "engine:59",
-      "engine:60"
+      "delivery.authentication-environment-convergence",
+      "delivery.migration-integrity-convergence"
     ],
     "dependsOn": [
-      "engine:05"
+      "delivery.operational-resilience"
     ],
     "executable": true,
-    "id": "engine:06",
+    "id": "security.runtime-dependencies",
     "lifecycle": "implementing",
-    "priority": 106,
+    "priority": -4,
     "requiresLiveInfrastructure": false,
     "scope": {
       "estimated": false,
-      "files": 0,
-      "tests": 0
+      "files": 3,
+      "tests": 2
     },
     "status": "partial",
-    "title": "Engine 06 — Counterparty & Transaction Risk"
+    "title": "Patched web runtime and verified production dependency audit"
   },
-  "selectionReason": "Highest-priority executable capability (priority 106, lifecycle implementing) — unblocks 54 downstream capability/-ies",
+  "selectionReason": "Highest-priority executable capability (priority -4, lifecycle implementing) — unblocks 2 downstream capability/-ies",
   "stage": "dependencies"
 }

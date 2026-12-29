@@ -1,4 +1,4 @@
-import { validateSupabaseProject } from '@assurapay/shared';
+import { loadSupabaseAuthenticationConfig } from '@assurapay/shared';
 
 /** Engine 01 credential boundary. Provider tokens and passwords never enter persistence. */
 export type AuthenticationProof = {
@@ -11,10 +11,11 @@ export type AuthenticationProof = {
 
 export interface AuthenticationProvider {
   authenticate(input: { email: string; password: string }): Promise<AuthenticationProof>;
+  verifyAccessToken?(input: { accessToken: string }): Promise<AuthenticationProof>;
 }
 
 export class AuthenticationProviderError extends Error {
-  constructor(readonly code: 'AUTHENTICATION_PROVIDER_UNCONFIGURED' | 'AUTHENTICATION_PROVIDER_UNAVAILABLE' | 'AUTHENTICATION_DENIED' | 'AUTHENTICATION_RATE_LIMITED') {
+  constructor(readonly code: 'AUTHENTICATION_PROVIDER_UNCONFIGURED' | 'AUTHENTICATION_PROVIDER_UNAVAILABLE' | 'AUTHENTICATION_DENIED' | 'AUTHENTICATION_RATE_LIMITED', readonly diagnosticCode?: string) {
     super(code);
     this.name = 'AuthenticationProviderError';
   }
@@ -27,27 +28,17 @@ export class SupabaseAuthenticationProvider implements AuthenticationProvider {
   ) {}
 
   private configuration() {
-    const env = this.environment();
-    const key = env.SUPABASE_PUBLISHABLE_KEY?.trim();
-    let url: URL;
-    try { url = new URL(env.SUPABASE_URL ?? ''); }
-    catch { throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED'); }
-    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/' || !key?.startsWith('sb_publishable_'))
-      throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED');
-    if (env.SUPABASE_PROJECT_REF || env.VERCEL_ENV) {
-      try { validateSupabaseProject(env); }
-      catch { throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED'); }
-    }
-    return { url: url.origin, key };
+    try { return loadSupabaseAuthenticationConfig(this.environment()); }
+    catch (error) { throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED', error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : undefined); }
   }
 
-  private async request(endpoint: string, input: { email: string; password: string; data?: { display_name: string } }): Promise<Record<string, unknown>> {
+  private async request(endpoint: string, input: Record<string, unknown>, options: { method?: 'GET' | 'POST' | 'PUT'; accessToken?: string } = {}): Promise<Record<string, unknown>> {
     const { url, key } = this.configuration();
     try {
       const response = await this.transport(`${url}/auth/v1/${endpoint}`, {
-        method: 'POST',
-        headers: { apikey: key, 'content-type': 'application/json' },
-        body: JSON.stringify(input),
+        method: options.method ?? 'POST',
+        headers: { apikey: key, 'content-type': 'application/json', ...(options.accessToken ? { Authorization: 'Bearer ' + options.accessToken } : {}) },
+        ...(options.method === 'GET' ? {} : { body: JSON.stringify(input) }),
         cache: 'no-store',
         redirect: 'error',
         signal: AbortSignal.timeout(10_000),
@@ -55,7 +46,8 @@ export class SupabaseAuthenticationProvider implements AuthenticationProvider {
       if (response.status === 429) throw new AuthenticationProviderError('AUTHENTICATION_RATE_LIMITED');
       if (response.status >= 500) throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNAVAILABLE');
       if (!response.ok) throw new AuthenticationProviderError('AUTHENTICATION_DENIED');
-      const body: unknown = await response.json();
+      const text = await response.text();
+      const body: unknown = text ? JSON.parse(text) : {};
       if (!body || typeof body !== 'object' || Array.isArray(body))
         throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNAVAILABLE');
       return body as Record<string, unknown>;
@@ -65,8 +57,54 @@ export class SupabaseAuthenticationProvider implements AuthenticationProvider {
     }
   }
 
+  /** Only server configuration selects a fixed authentication return path. */
+  private applicationCallback(pathname: '/auth/sign-in' | '/auth/recovery'): string {
+    try {
+      const configured = this.environment().APP_BASE_URL?.trim() ?? '';
+      const callback = new URL(configured);
+      if (callback.username || callback.password || configured.includes('?') || configured.includes('#') || callback.pathname !== '/' || (callback.protocol !== 'https:' && !(callback.protocol === 'http:' && callback.hostname === 'localhost')))
+        throw new Error('INVALID_AUTHENTICATION_ORIGIN');
+      callback.pathname = pathname;
+      return callback.href;
+    } catch { throw new AuthenticationProviderError('AUTHENTICATION_PROVIDER_UNCONFIGURED'); }
+  }
+
   async signUp(input: { email: string; password: string; displayName: string }): Promise<void> {
-    await this.request('signup', { email: input.email.trim().toLowerCase(), password: input.password, data: { display_name: input.displayName } });
+    const callback = this.applicationCallback('/auth/sign-in');
+    await this.request('signup?redirect_to=' + encodeURIComponent(callback), { email: input.email.trim().toLowerCase(), password: input.password, data: { display_name: input.displayName } });
+  }
+
+  async requestPasswordRecovery(email: string): Promise<void> {
+    const callback = this.applicationCallback('/auth/recovery');
+    try { await this.request('recover?redirect_to=' + encodeURIComponent(callback), { email: email.trim().toLowerCase() }); }
+    catch (error) { if (!(error instanceof AuthenticationProviderError) || error.code !== 'AUTHENTICATION_DENIED') throw error; }
+  }
+
+  async verifyAccessToken(input: { accessToken: string }): Promise<AuthenticationProof> {
+    if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(input.accessToken) || input.accessToken.length > 8192)
+      throw new AuthenticationProviderError('AUTHENTICATION_DENIED');
+    // The provider verifies the token before any claim is read; decoding alone grants no authority.
+    const user = await this.request('user', {}, { method: 'GET', accessToken: input.accessToken });
+    let claims: { sub?: unknown; exp?: unknown };
+    try { claims = JSON.parse(Buffer.from(input.accessToken.split('.')[1], 'base64url').toString('utf8')); }
+    catch { throw new AuthenticationProviderError('AUTHENTICATION_DENIED'); }
+    if (typeof user.id !== 'string' || user.id !== claims.sub || typeof user.email !== 'string' || typeof user.email_confirmed_at !== 'string' || !Number.isFinite(Date.parse(user.email_confirmed_at)) || typeof claims.exp !== 'number' || !Number.isSafeInteger(claims.exp * 1000) || claims.exp * 1000 > 8_640_000_000_000_000 || claims.exp * 1000 <= Date.now())
+      throw new AuthenticationProviderError('AUTHENTICATION_DENIED');
+    return { provider: 'supabase', subject: user.id, email: user.email.trim().toLowerCase(), emailVerified: true, expiresAt: new Date(claims.exp * 1000).toISOString() };
+  }
+
+  async exchangeRecoveryProof(tokenHash: string): Promise<{ accessToken: string }> {
+    if (!/^[A-Za-z0-9_-]{32,256}$/.test(tokenHash)) throw new AuthenticationProviderError('AUTHENTICATION_DENIED');
+    const body = await this.request('verify', { token_hash: tokenHash, type: 'recovery' });
+    if (typeof body.access_token !== 'string' || !body.access_token) throw new AuthenticationProviderError('AUTHENTICATION_DENIED');
+    return { accessToken: body.access_token };
+  }
+
+  async updatePassword(input: { accessToken: string; password: string }): Promise<void> {
+    if (typeof input.password !== 'string' || input.password.length < 12 || input.password.length > 4096)
+      throw new AuthenticationProviderError('AUTHENTICATION_DENIED');
+    await this.request('user', { password: input.password }, { method: 'PUT', accessToken: input.accessToken });
+    await this.request('logout?scope=global', {}, { accessToken: input.accessToken });
   }
 
   async authenticate(input: { email: string; password: string }): Promise<AuthenticationProof> {

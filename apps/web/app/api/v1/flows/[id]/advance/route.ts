@@ -19,7 +19,8 @@ import { flowNotifications, flowSignalRelay, notificationEngine } from '../../..
  *
  * Idempotent throughout, so a scheduler may call it as often as it likes.
  */
-export async function POST(r: Request, { params }: { params: { id: string } }) {
+export async function POST(r: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const context = await authorizedContextForRoute(r);
     const advanced = await flowSignalRelay.drain(context, { flowId: params.id });

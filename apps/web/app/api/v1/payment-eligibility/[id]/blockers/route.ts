@@ -21,7 +21,8 @@ import { PostgresStoreError } from '@assurapay/database';
  * requires every condition to hold, so a caller needs the full set to know what remains — a truncated list
  * would imply that clearing what it names is sufficient.
  */
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+export async function GET(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     await authorizedContextForRoute(request);
     const eligibilities = await trustStore.list<{

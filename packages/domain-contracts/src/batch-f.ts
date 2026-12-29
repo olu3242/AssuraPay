@@ -159,7 +159,7 @@ export const contractDraftSchema = z
     status: z.enum(['WORKING', 'LOCKED', 'SUBMITTED', 'RETURNED', 'SUPERSEDED']),
     // Filled in against the template's declared variables. Unconstrained values, because a template
     // variable is whatever the template says it is.
-    variables: z.record(z.unknown()),
+    variables: z.record(z.string(), z.unknown()),
     // Set by `lock` and never cleared, so a submitted draft still records who locked it. The migration
     // makes the implication one way only — LOCKED requires a locker, a locker does not require LOCKED.
     lockedBy: identifier.optional(),
@@ -413,7 +413,7 @@ export type BatchFAggregateContract = {
   readonly collection: string;
   readonly table: string;
   readonly engine: string;
-  readonly schema: z.ZodType<Record<string, unknown>, z.ZodTypeDef, unknown>;
+  readonly schema: z.ZodType<Record<string, unknown>, unknown>;
   readonly schemaVersion: number;
 };
 

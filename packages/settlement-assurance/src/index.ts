@@ -51,7 +51,7 @@ async function emit(
   });
 }
 function requireIntegerMinorUnits(value: number, field: string) {
-  if (!Number.isInteger(value) || value <= 0) throw new Error(`${field}_MUST_BE_POSITIVE_INTEGER_MINOR_UNITS`);
+  if (!Number.isSafeInteger(value) || value <= 0) throw new Error(`${field}_MUST_BE_POSITIVE_INTEGER_MINOR_UNITS`);
 }
 
 // Engine 41 — Payment Eligibility
@@ -524,6 +524,16 @@ export class ConditionalReleaseOrchestrationEngine {
       .reduce((sum, candidate) => sum + candidate.requestedAmountMinor, 0);
     if (liveRequested + input.requestedAmountMinor > reservation.reservedAmountMinor)
       throw new Error('RELEASES_EXCEED_RESERVED_FUNDS');
+    const entitlementRequested = (await this.store.list<ReleaseRequest>('releaseRequests'))
+      .filter(row => row.workspaceId === ws(context) && row.financialEntitlementId === entitlement.id && row.status !== 'CANCELLED')
+      .reduce((sum, row) => sum + row.requestedAmountMinor, 0);
+    if (!Number.isSafeInteger(entitlementRequested + input.requestedAmountMinor) || entitlementRequested + input.requestedAmountMinor > entitlement.netPayableAmountMinor)
+      throw new Error('RELEASES_EXCEED_ENTITLEMENT');
+    const invoiceRequested = (await this.store.list<ReleaseRequest>('releaseRequests'))
+      .filter(row => row.workspaceId === ws(context) && row.invoiceId === invoice.id && row.status !== 'CANCELLED')
+      .reduce((sum, row) => sum + row.requestedAmountMinor, 0);
+    if (!Number.isSafeInteger(invoiceRequested + input.requestedAmountMinor) || invoiceRequested + input.requestedAmountMinor > invoice.amountMinor)
+      throw new Error('RELEASES_EXCEED_INVOICE');
     const request: ReleaseRequest = {
       id: randomUUID(),
       workspaceId: ws(context),
@@ -596,6 +606,9 @@ export class ConditionalReleaseOrchestrationEngine {
   async cancel(context: RequestContext, input: { id: string; reason: string }) {
     const request = await get<ReleaseRequest>(this.store, 'releaseRequests', context, input.id);
     if (request.status === 'CANCELLED') throw new Error('RELEASE_REQUEST_ALREADY_CANCELLED');
+    const payments = await this.store.list<{ workspaceId: string; releaseRequestId: string; status: string }>('paymentInstructions');
+    if (payments.some(row => row.workspaceId === ws(context) && row.releaseRequestId === request.id && !['FAILED', 'REVERSED'].includes(row.status)))
+      throw new Error('RELEASE_HAS_ACTIVE_PAYMENT_INSTRUCTIONS');
     if (!input.reason.trim()) throw new Error('CANCELLATION_REASON_REQUIRED');
     const cancelled: ReleaseRequest = { ...request, status: 'CANCELLED' };
     await this.store.replace('releaseRequests', cancelled);

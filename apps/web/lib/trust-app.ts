@@ -1,3 +1,6 @@
+import { fieldEvidenceVerifier } from './field-proof';
+import { privateFieldStorage } from './private-field-storage';
+import {stagingSettlementSimulator} from './staging-settlement-simulator';
 import {
   FinancialProviderError,
   PaystackAdapter,
@@ -151,7 +154,7 @@ const globalTrust = globalThis as typeof globalThis & {
 export { trustStore } from './persistence';
 import { getPersistenceRuntime } from './persistence';
 import { ensureFlowRelayWorker } from './flow-app';
-import { serviceErrorResponse } from './service-errors';
+import { authenticationErrorResponse, serviceErrorResponse } from './service-errors';
 import { DurableAssertionReplayStore } from './assertion-replay';
 
 /**
@@ -304,7 +307,7 @@ export const readiness = {
 export const orchestration = {
   workspaces: new ExecutionOrchestrationEngine(trustStore),
   progress: new ProgressMeasurementEngine(trustStore),
-  evidence: new EvidenceManagementEngine(trustStore),
+  evidence: new EvidenceManagementEngine(trustStore, fieldEvidenceVerifier(privateFieldStorage())),
   validation: new ValidationAcceptanceTestingEngine(trustStore),
   quality: new QualityAssuranceEngine(trustStore),
 };
@@ -315,15 +318,12 @@ export const completion = {
   acceptance: new AcceptanceDecisionEngine(trustStore),
   certification: new CompletionCertificationEngine(trustStore),
 };
+const stagingFinancialProvider=stagingSettlementSimulator(trustStore,new PaystackAdapter(()=>process.env));
 export const settlement = {
   eligibility: new PaymentEligibilityEngine(trustStore),
   entitlement: new FinancialEntitlementEngine(trustStore),
   invoices: new InvoiceClaimEngine(trustStore),
-  funding: new EscrowFundingAssuranceEngine(trustStore, {
-    async confirmFunding() {
-      throw new Error('INSTITUTIONAL_CUSTODY_PROVIDER_REQUIRED');
-    },
-  }),
+  funding: new EscrowFundingAssuranceEngine(trustStore, stagingFinancialProvider),
   release: new ConditionalReleaseOrchestrationEngine(trustStore),
 };
 export const treasury = {
@@ -354,7 +354,7 @@ export const treasury = {
     trustStore,
     new PerformanceAssuranceGateway(
       trustStore,
-      new PaystackAdapter(() => process.env),
+      stagingFinancialProvider,
     ),
   ),
   ledger: new ReconciliationLedgerEngine(trustStore),
@@ -758,8 +758,10 @@ const CONFLICT_CODES = new Set([
   'CATALOGUE_SEGREGATION_CONFLICT',
 ]);
 
-export function errorResponse(error: unknown) {
+export function errorResponse(error: unknown, correlationId?: string) {
   const message = error instanceof Error ? error.message : 'UNKNOWN_ERROR';
+  const authenticationFailure = authenticationErrorResponse(error, correlationId);
+  if (authenticationFailure) return authenticationFailure;
   if (error instanceof FinancialProviderError)
     return Response.json(
       { error: error.code },
@@ -773,20 +775,8 @@ export function errorResponse(error: unknown) {
     message === 'PROVIDER_OUTCOME_REQUIRES_RECONCILIATION'
   )
     return Response.json({ error: message }, { status: 409 });
-  const unavailable = serviceErrorResponse(error);
+  const unavailable = serviceErrorResponse(error, correlationId);
   if (unavailable) return unavailable;
-  if (
-    message === 'AUTHENTICATION_PROVIDER_UNCONFIGURED' ||
-    message === 'AUTHENTICATION_PROVIDER_UNAVAILABLE'
-  )
-    return Response.json({ error: message }, { status: 503 });
-  if (message === 'AUTHENTICATION_RATE_LIMITED')
-    return Response.json(
-      { error: message },
-      { status: 429, headers: { 'Retry-After': '60' } },
-    );
-  if (message === 'AUTHENTICATION_DENIED')
-    return Response.json({ error: message }, { status: 401 });
   // Assertion and gateway failures are authentication failures, not bad requests.
   const status =
     message.includes('UNAUTHENTICATED') ||

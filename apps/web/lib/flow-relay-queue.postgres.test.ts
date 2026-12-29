@@ -33,7 +33,14 @@ requireTestDatabaseUrl();
 
 const databases: TestDatabase[] = [];
 afterAll(async () => {
-  for (const database of databases.splice(0)) await database.dispose();
+  const pending = databases.splice(0);
+  const failures: unknown[] = [];
+  // Independent fixture databases can close in bounded parallel batches without extending test limits.
+  for (let index = 0; index < pending.length; index += 4) {
+    const outcomes = await Promise.allSettled(pending.slice(index, index + 4).map(database => database.dispose()));
+    for (const outcome of outcomes) if (outcome.status === 'rejected') failures.push(outcome.reason);
+  }
+  if (failures.length) throw new AggregateError(failures, 'RELAY_FIXTURE_CLEANUP_FAILED');
 });
 
 async function migratedDatabase(): Promise<TestDatabase> {

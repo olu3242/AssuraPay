@@ -4,7 +4,7 @@
       "directory": "apps/web",
       "framework": "next",
       "name": "@assurapay/web",
-      "routes": 35,
+      "routes": 41,
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
         "@assurapay/agreement-atlas",
@@ -182,6 +182,7 @@
       "certify:batch8",
       "certify:batch9",
       "certify:browser",
+      "certify:browser:isolated",
       "certify:certification",
       "certify:change-control",
       "certify:clauses",
@@ -193,6 +194,7 @@
       "certify:contract-version",
       "certify:definition-of-done",
       "certify:deliverables",
+      "certify:dependency-audit",
       "certify:dependency-intelligence",
       "certify:digital-execution",
       "certify:dispute-resolution",
@@ -213,6 +215,7 @@
       "certify:invoice-claim",
       "certify:issue-risk-capa",
       "certify:legal",
+      "certify:migrations",
       "certify:milestone-planning",
       "certify:milestones",
       "certify:negotiation",
@@ -228,10 +231,12 @@
       "certify:persistence",
       "certify:portfolio-analytics",
       "certify:postgres",
+      "certify:postgres:isolated",
       "certify:predictive-execution",
       "certify:progress-measurement",
       "certify:quality-assurance",
       "certify:reconciliation-ledger",
+      "certify:recovery",
       "certify:release-evidence",
       "certify:renewal-relationship-intelligence",
       "certify:reos",
@@ -244,7 +249,7 @@
       "certify:vendor-customer-performance",
       "certify:workflow-intelligence"
     ],
-    "targets": 88,
+    "targets": 93,
     "unscripted": [
       "packages/agreement-atlas",
       "packages/configuration",
@@ -261,6 +266,30 @@
     {
       "blocks": [],
       "dependsOn": [
+        "reos.execution-os",
+        "trust.grant-administration-api"
+      ],
+      "id": "administration.organization-setup",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement",
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
+      ],
+      "dependsOn": [
         "delivery.counterparty-onboarding"
       ],
       "id": "delivery.auth-runtime-remediation",
@@ -268,8 +297,41 @@
       "status": "implemented"
     },
     {
+      "blocks": [],
+      "dependsOn": [
+        "web.delivery-proof-preview"
+      ],
+      "id": "delivery.authenticated-evidence-boundary",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
       "blocks": [
-        "delivery.auth-runtime-remediation"
+        "delivery.migration-integrity-convergence"
+      ],
+      "dependsOn": [
+        "security.runtime-dependencies"
+      ],
+      "id": "delivery.authentication-environment-convergence",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement",
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "delivery.release-iconography"
@@ -280,8 +342,76 @@
     },
     {
       "blocks": [
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement",
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
+      ],
+      "dependsOn": [
+        "delivery.auth-runtime-remediation"
+      ],
+      "id": "delivery.financial-performance-certification",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [],
+      "dependsOn": [
+        "delivery.authentication-environment-convergence"
+      ],
+      "id": "delivery.migration-integrity-convergence",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.authentication-environment-convergence",
+        "delivery.migration-integrity-convergence",
+        "security.runtime-dependencies"
+      ],
+      "dependsOn": [
+        "delivery.financial-performance-certification"
+      ],
+      "id": "delivery.operational-resilience",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.scoped-simulated-settlement"
+      ],
+      "dependsOn": [
+        "workflow.automated-commercial-assignment"
+      ],
+      "id": "delivery.private-field-proof",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
         "delivery.auth-runtime-remediation",
-        "delivery.counterparty-onboarding"
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
+        "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement",
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "delivery.unified-product-experience"
@@ -293,9 +423,22 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
-        "delivery.unified-product-experience"
+        "delivery.scoped-simulated-settlement",
+        "delivery.unified-product-experience",
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "runtime.migration-directory",
@@ -306,10 +449,33 @@
       "status": "implemented"
     },
     {
+      "blocks": [],
+      "dependsOn": [
+        "delivery.financial-performance-certification",
+        "delivery.private-field-proof"
+      ],
+      "id": "delivery.scoped-simulated-settlement",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
-        "delivery.release-iconography"
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
+        "delivery.release-iconography",
+        "delivery.scoped-simulated-settlement",
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "delivery.repository-harmonization"
@@ -2646,9 +2812,16 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.domain-store-durability",
@@ -2658,7 +2831,13 @@
         "persistence.rls-certification",
         "persistence.schema-ownership-reconciliation",
         "runtime.migration-directory",
-        "trust.supabase-authentication"
+        "security.runtime-dependencies",
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "persistence.repository-conformance"
@@ -2690,9 +2869,16 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.domain-store-durability",
@@ -2701,7 +2887,13 @@
         "persistence.rls-certification",
         "persistence.schema-ownership-reconciliation",
         "runtime.migration-directory",
-        "trust.supabase-authentication"
+        "security.runtime-dependencies",
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "persistence.async-repository-interface"
@@ -2713,9 +2905,16 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.domain-store-durability",
@@ -2723,7 +2922,13 @@
         "persistence.rls-certification",
         "persistence.schema-ownership-reconciliation",
         "runtime.migration-directory",
-        "trust.supabase-authentication"
+        "security.runtime-dependencies",
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "persistence.postgres-repository"
@@ -2735,9 +2940,16 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
@@ -2748,7 +2960,13 @@
         "persistence.rls-certification",
         "persistence.schema-ownership-reconciliation",
         "runtime.migration-directory",
-        "trust.supabase-authentication"
+        "security.runtime-dependencies",
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "trust.permission-enforcement"
@@ -2787,10 +3005,18 @@
     },
     {
       "blocks": [
+        "administration.organization-setup",
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
@@ -2803,6 +3029,7 @@
         "persistence.schema-ownership-reconciliation",
         "runtime.agent-registration",
         "runtime.migration-directory",
+        "security.runtime-dependencies",
         "settlement.non-custody-guard",
         "trust.grant-administration-api",
         "trust.identity-assertions",
@@ -2812,7 +3039,13 @@
         "trust.route-permission-integration",
         "trust.route-permission-rollout",
         "trust.session-assertion-issuance",
-        "trust.supabase-authentication"
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.governed-workspace-advisory",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [],
       "id": "reos.execution-os",
@@ -2820,7 +3053,9 @@
       "status": "implemented"
     },
     {
-      "blocks": [],
+      "blocks": [
+        "web.governed-workspace-advisory"
+      ],
       "dependsOn": [
         "trust.permission-enforcement"
       ],
@@ -2831,11 +3066,24 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
-        "trust.supabase-authentication"
+        "security.runtime-dependencies",
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "persistence.production-runtime-wiring"
@@ -2843,6 +3091,18 @@
       "id": "runtime.migration-directory",
       "lifecycle": "certified",
       "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.authentication-environment-convergence",
+        "delivery.migration-integrity-convergence"
+      ],
+      "dependsOn": [
+        "delivery.operational-resilience"
+      ],
+      "id": "security.runtime-dependencies",
+      "lifecycle": "implementing",
+      "status": "partial"
     },
     {
       "blocks": [],
@@ -2854,7 +3114,9 @@
       "status": "implemented"
     },
     {
-      "blocks": [],
+      "blocks": [
+        "administration.organization-setup"
+      ],
       "dependsOn": [
         "trust.session-assertion-issuance"
       ],
@@ -2864,10 +3126,18 @@
     },
     {
       "blocks": [
+        "administration.organization-setup",
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
@@ -2880,6 +3150,7 @@
         "persistence.schema-ownership-reconciliation",
         "runtime.agent-registration",
         "runtime.migration-directory",
+        "security.runtime-dependencies",
         "trust.grant-administration-api",
         "trust.identity-gateway",
         "trust.permission-enforcement",
@@ -2887,7 +3158,13 @@
         "trust.route-permission-integration",
         "trust.route-permission-rollout",
         "trust.session-assertion-issuance",
-        "trust.supabase-authentication"
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.governed-workspace-advisory",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "reos.execution-os"
@@ -2898,10 +3175,18 @@
     },
     {
       "blocks": [
+        "administration.organization-setup",
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
@@ -2914,13 +3199,20 @@
         "persistence.schema-ownership-reconciliation",
         "runtime.agent-registration",
         "runtime.migration-directory",
+        "security.runtime-dependencies",
         "trust.grant-administration-api",
         "trust.permission-enforcement",
         "trust.permission-grant-catalogue",
         "trust.route-permission-integration",
         "trust.route-permission-rollout",
         "trust.session-assertion-issuance",
-        "trust.supabase-authentication"
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.governed-workspace-advisory",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "trust.identity-assertions"
@@ -2931,10 +3223,18 @@
     },
     {
       "blocks": [
+        "administration.organization-setup",
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
@@ -2947,12 +3247,19 @@
         "persistence.schema-ownership-reconciliation",
         "runtime.agent-registration",
         "runtime.migration-directory",
+        "security.runtime-dependencies",
         "trust.grant-administration-api",
         "trust.permission-grant-catalogue",
         "trust.route-permission-integration",
         "trust.route-permission-rollout",
         "trust.session-assertion-issuance",
-        "trust.supabase-authentication"
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.governed-workspace-advisory",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "trust.identity-gateway"
@@ -2963,6 +3270,7 @@
     },
     {
       "blocks": [
+        "administration.organization-setup",
         "trust.grant-administration-api",
         "trust.route-permission-rollout",
         "trust.session-assertion-issuance"
@@ -2976,6 +3284,7 @@
     },
     {
       "blocks": [
+        "administration.organization-setup",
         "trust.grant-administration-api",
         "trust.permission-grant-catalogue",
         "trust.route-permission-rollout",
@@ -2990,6 +3299,7 @@
     },
     {
       "blocks": [
+        "administration.organization-setup",
         "trust.grant-administration-api",
         "trust.session-assertion-issuance"
       ],
@@ -3002,6 +3312,7 @@
     },
     {
       "blocks": [
+        "administration.organization-setup",
         "trust.grant-administration-api"
       ],
       "dependsOn": [
@@ -3014,15 +3325,98 @@
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
+        "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
+        "delivery.financial-performance-certification",
+        "delivery.migration-integrity-convergence",
+        "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
-        "delivery.unified-product-experience"
+        "delivery.scoped-simulated-settlement",
+        "delivery.unified-product-experience",
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "runtime.migration-directory"
       ],
       "id": "trust.supabase-authentication",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [],
+      "dependsOn": [
+        "web.integrated-commercial-journey"
+      ],
+      "id": "web.certified-landing-integration",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.authenticated-evidence-boundary"
+      ],
+      "dependsOn": [
+        "delivery.financial-performance-certification"
+      ],
+      "id": "web.delivery-proof-preview",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [],
+      "dependsOn": [
+        "runtime.agent-registration",
+        "trust.permission-enforcement"
+      ],
+      "id": "web.governed-workspace-advisory",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement",
+        "web.certified-landing-integration",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
+      ],
+      "dependsOn": [
+        "delivery.financial-performance-certification"
+      ],
+      "id": "web.integrated-commercial-journey",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement"
+      ],
+      "dependsOn": [
+        "workflow.commercial-lineage-tracking"
+      ],
+      "id": "workflow.automated-commercial-assignment",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement",
+        "workflow.automated-commercial-assignment"
+      ],
+      "dependsOn": [
+        "web.integrated-commercial-journey"
+      ],
+      "id": "workflow.commercial-lineage-tracking",
       "lifecycle": "certified",
       "status": "implemented"
     }
@@ -3693,6 +4087,28 @@
     {
       "blockedBy": [],
       "blocks": [
+        "delivery.authentication-environment-convergence",
+        "delivery.migration-integrity-convergence"
+      ],
+      "dependsOn": [
+        "delivery.operational-resilience"
+      ],
+      "executable": true,
+      "id": "security.runtime-dependencies",
+      "lifecycle": "implementing",
+      "priority": -4,
+      "requiresLiveInfrastructure": false,
+      "scope": {
+        "estimated": false,
+        "files": 3,
+        "tests": 2
+      },
+      "status": "partial",
+      "title": "Patched web runtime and verified production dependency audit"
+    },
+    {
+      "blockedBy": [],
+      "blocks": [
         "engine:07",
         "engine:08",
         "engine:09",
@@ -3909,17 +4325,25 @@
     }
   ],
   "identity": {
-    "branch": "feat/gap-harmonization",
+    "branch": "feat/staging-certified-landing-integration",
     "clean": false,
-    "head": "319a74ed4321107fb26d18e465f7c72550665ff8",
+    "head": "e0a1e211f2b8b00ec30a8322592264c58e7b26a2",
     "repository": "assurapay",
     "version": "0.1.0"
   },
   "implementedCapabilities": [
+    "administration.organization-setup",
     "delivery.auth-runtime-remediation",
+    "delivery.authenticated-evidence-boundary",
+    "delivery.authentication-environment-convergence",
     "delivery.counterparty-onboarding",
+    "delivery.financial-performance-certification",
+    "delivery.migration-integrity-convergence",
+    "delivery.operational-resilience",
+    "delivery.private-field-proof",
     "delivery.release-iconography",
     "delivery.repository-harmonization",
+    "delivery.scoped-simulated-settlement",
     "delivery.unified-product-experience",
     "engine:01",
     "engine:02",
@@ -3998,19 +4422,25 @@
     "trust.route-permission-integration",
     "trust.route-permission-rollout",
     "trust.session-assertion-issuance",
-    "trust.supabase-authentication"
+    "trust.supabase-authentication",
+    "web.certified-landing-integration",
+    "web.delivery-proof-preview",
+    "web.governed-workspace-advisory",
+    "web.integrated-commercial-journey",
+    "workflow.automated-commercial-assignment",
+    "workflow.commercial-lineage-tracking"
   ],
   "lifecycleSummary": {
-    "certified": 7,
+    "certified": 21,
     "deferred": 1,
     "implemented": 0,
-    "implementing": 3,
+    "implementing": 4,
     "missing": 0,
     "planned": 0,
     "released": 76,
     "validated": 0
   },
-  "manifestDigest": "49221fedda73",
+  "manifestDigest": "6b5633c11979",
   "missingCapabilities": [],
   "packages": [
     {
@@ -4105,7 +4535,7 @@
       "moduleType": null,
       "name": "@assurapay/agreement-creation",
       "sourceFiles": 3,
-      "sourceLines": 2736,
+      "sourceLines": 2746,
       "testFiles": [
         "packages/agreement-creation/src/agreement-creation.e2e.test.ts",
         "packages/agreement-creation/src/agreement-creation.integration.test.ts",
@@ -4236,7 +4666,7 @@
       "moduleType": null,
       "name": "@assurapay/configuration",
       "sourceFiles": 1,
-      "sourceLines": 469,
+      "sourceLines": 479,
       "testFiles": [
         "packages/configuration/src/configuration.test.ts"
       ],
@@ -4269,7 +4699,7 @@
       "moduleType": null,
       "name": "@assurapay/database",
       "sourceFiles": 22,
-      "sourceLines": 12274,
+      "sourceLines": 12276,
       "testFiles": [
         "packages/database/src/async-conformance.test.ts",
         "packages/database/src/postgres-client.test.ts",
@@ -4309,6 +4739,7 @@
         "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
         "packages/database-testing/src/durability-coverage.test.ts",
         "packages/database-testing/src/engine-identity.test.ts",
+        "packages/database-testing/src/financial-caps.postgres.test.ts",
         "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
         "packages/database-testing/src/flow-trigger.postgres.test.ts",
         "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
@@ -4316,6 +4747,7 @@
         "packages/database-testing/src/migrations.postgres.test.ts",
         "packages/database-testing/src/money-integrality.postgres.test.ts",
         "packages/database-testing/src/notifications.postgres.test.ts",
+        "packages/database-testing/src/platform-administration.postgres.test.ts",
         "packages/database-testing/src/postgres-store.postgres.test.ts",
         "packages/database-testing/src/progressive-trust.postgres.test.ts",
         "packages/database-testing/src/rls-certification.postgres.test.ts",
@@ -4342,7 +4774,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 33
+        "unit": 35
       },
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
@@ -4356,6 +4788,7 @@
         "@assurapay/notifications",
         "@assurapay/organizations",
         "@assurapay/performance-readiness",
+        "@assurapay/permissions",
         "@assurapay/progressive-trust",
         "@assurapay/shared"
       ]
@@ -4399,17 +4832,18 @@
       "moduleType": null,
       "name": "@assurapay/domain-contracts",
       "sourceFiles": 14,
-      "sourceLines": 4150,
+      "sourceLines": 4151,
       "testFiles": [
         "packages/domain-contracts/src/batch-a.test.ts",
-        "packages/domain-contracts/src/batch-c.test.ts"
+        "packages/domain-contracts/src/batch-c.test.ts",
+        "packages/domain-contracts/src/resource-bounds.test.ts"
       ],
       "tests": {
         "e2e": 0,
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 2
+        "unit": 3
       },
       "workspaceDependencies": []
     },
@@ -4495,8 +4929,9 @@
       "moduleType": null,
       "name": "@assurapay/execution-orchestration",
       "sourceFiles": 1,
-      "sourceLines": 526,
+      "sourceLines": 628,
       "testFiles": [
+        "packages/execution-orchestration/src/evidence-boundary.test.ts",
         "packages/execution-orchestration/src/execution-orchestration.e2e.test.ts",
         "packages/execution-orchestration/src/execution-orchestration.integration.test.ts",
         "packages/execution-orchestration/src/execution-orchestration.test.ts",
@@ -4507,7 +4942,7 @@
         "integration": 1,
         "performance": 0,
         "security": 0,
-        "unit": 2
+        "unit": 3
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -4530,10 +4965,11 @@
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/flow-orchestration",
-      "sourceFiles": 6,
-      "sourceLines": 1102,
+      "sourceFiles": 7,
+      "sourceLines": 1581,
       "testFiles": [
         "packages/flow-orchestration/src/canonical-chain.test.ts",
+        "packages/flow-orchestration/src/commercial-lineage.test.ts",
         "packages/flow-orchestration/src/flow-orchestration.test.ts",
         "packages/flow-orchestration/src/flow-trigger-coverage.test.ts",
         "packages/flow-orchestration/src/operations.test.ts",
@@ -4546,7 +4982,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 7
+        "unit": 8
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -4606,13 +5042,15 @@
       "moduleType": null,
       "name": "@assurapay/identity",
       "sourceFiles": 6,
-      "sourceLines": 1488,
+      "sourceLines": 1559,
       "testFiles": [
         "packages/identity/src/assertions.test.ts",
         "packages/identity/src/credential-login.test.ts",
+        "packages/identity/src/credential-recovery.test.ts",
         "packages/identity/src/gateway.test.ts",
         "packages/identity/src/identity.test.ts",
         "packages/identity/src/issuance.test.ts",
+        "packages/identity/src/platform-administration-input.test.ts",
         "packages/identity/src/supabase-auth.test.ts",
         "packages/identity/src/verification.test.ts"
       ],
@@ -4621,7 +5059,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 7
+        "unit": 9
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -4672,8 +5110,9 @@
       "moduleType": null,
       "name": "@assurapay/notifications",
       "sourceFiles": 8,
-      "sourceLines": 1368,
+      "sourceLines": 1372,
       "testFiles": [
+        "packages/notifications/src/deferred-resend.test.ts",
         "packages/notifications/src/invitation-delivery.test.ts",
         "packages/notifications/src/marketing-template.test.ts",
         "packages/notifications/src/notification-retry.test.ts",
@@ -4686,7 +5125,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 6
+        "unit": 7
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -4821,26 +5260,29 @@
         "CatalogueError",
         "PermissionEnforcementError",
         "PermissionService",
+        "PlatformAdministrationError",
+        "PlatformAdministrationService",
         "TrustStoreMembershipReader"
       ],
       "externalDependencies": [],
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/permissions",
-      "sourceFiles": 3,
-      "sourceLines": 1168,
+      "sourceFiles": 4,
+      "sourceLines": 1257,
       "testFiles": [
         "packages/permissions/src/catalogue.test.ts",
         "packages/permissions/src/enforcement.test.ts",
         "packages/permissions/src/invitation-permissions.test.ts",
-        "packages/permissions/src/permissions.test.ts"
+        "packages/permissions/src/permissions.test.ts",
+        "packages/permissions/src/platform-administration.test.ts"
       ],
       "tests": {
         "e2e": 0,
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 4
+        "unit": 5
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -4951,7 +5393,7 @@
       "moduleType": null,
       "name": "@assurapay/settlement-assurance",
       "sourceFiles": 1,
-      "sourceLines": 582,
+      "sourceLines": 595,
       "testFiles": [
         "packages/settlement-assurance/src/persisted-contracts-batch-c.test.ts",
         "packages/settlement-assurance/src/persisted-contracts.test.ts",
@@ -4992,8 +5434,9 @@
       "moduleType": null,
       "name": "@assurapay/settlement-execution",
       "sourceFiles": 5,
-      "sourceLines": 1532,
+      "sourceLines": 1614,
       "testFiles": [
+        "packages/settlement-execution/src/financial-closure.test.ts",
         "packages/settlement-execution/src/paystack-webhook.test.ts",
         "packages/settlement-execution/src/paystack.test.ts",
         "packages/settlement-execution/src/performance-assurance-gateway.test.ts",
@@ -5011,7 +5454,7 @@
         "integration": 1,
         "performance": 0,
         "security": 0,
-        "unit": 9
+        "unit": 10
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -5022,15 +5465,17 @@
     {
       "directory": "packages/shared",
       "exportedClasses": [
+        "AuthenticationConfigurationError",
         "SupabaseProjectError"
       ],
       "externalDependencies": [],
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/shared",
-      "sourceFiles": 3,
-      "sourceLines": 634,
+      "sourceFiles": 5,
+      "sourceLines": 679,
       "testFiles": [
+        "packages/shared/src/authentication-config.test.ts",
         "packages/shared/src/supabase-project.test.ts",
         "packages/shared/src/trust.test.ts"
       ],
@@ -5039,7 +5484,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 2
+        "unit": 3
       },
       "workspaceDependencies": []
     },
@@ -5084,6 +5529,94 @@
     }
   ],
   "platformCapabilities": [
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "administration.organization-setup",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "packages/permissions/src/platform-administration.ts"
+          ],
+          "query": "packages/permissions/src/platform-administration.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/setup-api.ts"
+          ],
+          "query": "apps/web/lib/setup-api.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/organization-setup.tsx"
+          ],
+          "query": "apps/web/app/components/organization-setup.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/ORGANIZATION_SETUP.md"
+          ],
+          "query": "docs/operations/ORGANIZATION_SETUP.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/setup-api.ts",
+            "packages/database-testing/src/platform-administration.postgres.test.ts",
+            "packages/permissions/src/platform-administration.test.ts",
+            "packages/permissions/src/platform-administration.ts",
+            "scripts/provision-platform-admin.ts"
+          ],
+          "query": "PlatformAdministrationService",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/components/organization-setup.tsx",
+            "apps/web/app/setup/[section]/page.tsx",
+            "apps/web/app/setup/page.tsx"
+          ],
+          "query": "OrganizationSetup",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/permissions/src/platform-administration.test.ts"
+          ],
+          "query": "packages/permissions/src/platform-administration.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/setup-api.test.ts"
+          ],
+          "query": "apps/web/lib/setup-api.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 8 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 8,
+      "status": "implemented",
+      "title": "Audited platform administration and organized organization setup",
+      "totalProbes": 8
+    },
     {
       "git": {
         "historicalCommits": [],
@@ -5162,12 +5695,13 @@
         {
           "kind": "symbol",
           "matches": [
-            "apps/web/lib/integration-readiness.ts",
-            "packages/identity/src/supabase-auth.ts",
             "packages/runtime/src/config.ts",
+            "packages/shared/src/authentication-config.ts",
             "packages/shared/src/supabase-project.test.ts",
             "packages/shared/src/supabase-project.ts",
-            "scripts/run-migrations.ts"
+            "scripts/provision-platform-admin.ts",
+            "scripts/run-migrations.ts",
+            "scripts/validate-hosted-environment.ts"
           ],
           "query": "validateSupabaseProject",
           "satisfied": true
@@ -5252,6 +5786,205 @@
       "status": "implemented",
       "title": "Approved Supabase project and packaged authentication runtime",
       "totalProbes": 18
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "delivery.authenticated-evidence-boundary",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "packages/execution-orchestration/src/index.ts"
+          ],
+          "query": "packages/execution-orchestration/src/index.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/AUTHENTICATED_EVIDENCE_BOUNDARY.md"
+          ],
+          "query": "docs/product/AUTHENTICATED_EVIDENCE_BOUNDARY.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/field-proof.ts",
+            "packages/execution-orchestration/src/index.ts"
+          ],
+          "query": "assertEvidenceWorkBinding",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "packages/execution-orchestration/src/index.ts"
+          ],
+          "query": "validateEvidenceFiles",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/execution-orchestration/src/evidence-boundary.test.ts"
+          ],
+          "query": "packages/execution-orchestration/src/evidence-boundary.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/execution-orchestration/src/execution-orchestration.e2e.test.ts"
+          ],
+          "query": "packages/execution-orchestration/src/execution-orchestration.e2e.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 6 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "implemented",
+      "title": "Authenticated evidence intake and independent verification boundary",
+      "totalProbes": 6
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "delivery.authentication-environment-convergence",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/validate-hosted-environment.ts"
+          ],
+          "query": "scripts/validate-hosted-environment.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/shared/src/authentication-config.ts"
+          ],
+          "query": "packages/shared/src/authentication-config.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/api/health/authentication/route.ts"
+          ],
+          "query": "apps/web/app/api/health/authentication/route.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/AUTHENTICATION_ENVIRONMENT.md"
+          ],
+          "query": "docs/operations/AUTHENTICATION_ENVIRONMENT.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "config/uat-environment.json"
+          ],
+          "query": "config/uat-environment.json",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "turbo.json"
+          ],
+          "query": "turbo.json",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/health/authentication/route.ts",
+            "packages/identity/src/supabase-auth.ts",
+            "packages/shared/src/authentication-config.test.ts",
+            "packages/shared/src/authentication-config.ts",
+            "scripts/validate-hosted-environment.ts"
+          ],
+          "query": "loadSupabaseAuthenticationConfig",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/health/authentication/route.ts",
+            "apps/web/app/api/health/ready/route.ts",
+            "apps/web/lib/credential-inventory.ts",
+            "apps/web/lib/integration-readiness.ts"
+          ],
+          "query": "authenticationReadiness",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/health/ready/route.ts",
+            "apps/web/lib/credential-inventory.ts",
+            "apps/web/lib/integration-readiness.test.ts",
+            "apps/web/lib/integration-readiness.ts"
+          ],
+          "query": "coreReadiness",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/validate-hosted-environment.test.ts"
+          ],
+          "query": "scripts/validate-hosted-environment.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/shared/src/authentication-config.test.ts"
+          ],
+          "query": "packages/shared/src/authentication-config.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/authentication-readiness.test.ts"
+          ],
+          "query": "apps/web/lib/authentication-readiness.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/turbo-environment.test.ts"
+          ],
+          "query": "scripts/turbo-environment.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 13 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 13,
+      "status": "implemented",
+      "title": "P0 authentication snapshot recovery and hosted environment contract",
+      "totalProbes": 13
     },
     {
       "git": {
@@ -5352,6 +6085,362 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.financial-performance-certification",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/auth-test-stack.mjs"
+          ],
+          "query": "scripts/auth-test-stack.mjs",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/FINANCIAL_CERTIFICATION.md"
+          ],
+          "query": "docs/operations/FINANCIAL_CERTIFICATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/trust-app.ts",
+            "packages/identity/src/supabase-auth.test.ts",
+            "packages/identity/src/supabase-auth.ts"
+          ],
+          "query": "SupabaseAuthenticationProvider",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/public-boundaries.test.ts",
+            "apps/web/lib/staging-settlement-simulator.test.ts",
+            "apps/web/lib/trust-app.ts",
+            "packages/settlement-execution/src/financial-closure.test.ts",
+            "packages/settlement-execution/src/performance-assurance-gateway.test.ts",
+            "packages/settlement-execution/src/performance-assurance-gateway.ts",
+            "packages/settlement-execution/src/settlement-execution.non-custody.test.ts"
+          ],
+          "query": "PerformanceAssuranceGateway",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/auth-test-stack.test.ts"
+          ],
+          "query": "scripts/auth-test-stack.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/settlement-execution/src/financial-closure.test.ts"
+          ],
+          "query": "packages/settlement-execution/src/financial-closure.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 6 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "implemented",
+      "title": "Isolated identity tests and canonical financial control closure",
+      "totalProbes": 6
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "delivery.migration-integrity-convergence",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "scripts/verify-migration-history.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/MIGRATION_INTEGRITY.md"
+          ],
+          "query": "docs/operations/MIGRATION_INTEGRITY.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "config/uat-environment.json"
+          ],
+          "query": "config/uat-environment.json",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/verify-migration-history.test.ts",
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "assessMigrationHistory",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/verify-migration-history.test.ts",
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "verifyMigrationHistory",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/verify-migration-history.test.ts",
+            "scripts/verify-migration-history.ts"
+          ],
+          "query": "REVIEWED_APPLIED_MIGRATION_PLAN",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/verify-migration-history.test.ts"
+          ],
+          "query": "scripts/verify-migration-history.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/identity/src/supabase-auth.test.ts"
+          ],
+          "query": "packages/identity/src/supabase-auth.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 8 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 8,
+      "status": "implemented",
+      "title": "Immutable applied migration history and canonical authentication return",
+      "totalProbes": 8
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "delivery.operational-resilience",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/operational-reads.ts"
+          ],
+          "query": "apps/web/lib/operational-reads.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/operations/page.tsx"
+          ],
+          "query": "apps/web/app/operations/page.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/rehearse-recovery.ts"
+          ],
+          "query": "scripts/rehearse-recovery.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/operations/OPERATIONAL_RESILIENCE.md"
+          ],
+          "query": "docs/operations/OPERATIONAL_RESILIENCE.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/operations/route.ts",
+            "apps/web/lib/operational-reads.test.ts",
+            "apps/web/lib/operational-reads.ts"
+          ],
+          "query": "readOperations",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/rehearse-recovery.ts"
+          ],
+          "query": "rehearseRecovery",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/flow-relay/status/route.ts",
+            "apps/web/app/api/v1/operations/route.ts",
+            "apps/web/lib/flow-relay-worker.test.ts",
+            "apps/web/lib/relay-observation.ts"
+          ],
+          "query": "relayObservation",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/operational-reads.test.ts"
+          ],
+          "query": "apps/web/lib/operational-reads.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/flow-relay-worker.test.ts"
+          ],
+          "query": "apps/web/lib/flow-relay-worker.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/recovery-archive.test.ts"
+          ],
+          "query": "scripts/recovery-archive.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 10 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 10,
+      "status": "implemented",
+      "title": "Workspace operational evidence and isolated encrypted recovery",
+      "totalProbes": 10
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "delivery.private-field-proof",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/field-proof.ts"
+          ],
+          "query": "apps/web/lib/field-proof.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/private-field-storage.ts"
+          ],
+          "query": "apps/web/lib/private-field-storage.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/field-proof-controls.tsx"
+          ],
+          "query": "apps/web/app/components/field-proof-controls.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+          ],
+          "query": "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/field-proof/route.ts",
+            "apps/web/lib/field-proof.test.ts",
+            "apps/web/lib/field-proof.ts"
+          ],
+          "query": "captureFieldProof",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/field-proof.test.ts",
+            "apps/web/lib/field-proof.ts",
+            "apps/web/lib/trust-app.ts"
+          ],
+          "query": "fieldEvidenceVerifier",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/field-proof.test.ts"
+          ],
+          "query": "apps/web/lib/field-proof.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/contextual-agents.test.ts"
+          ],
+          "query": "apps/web/lib/contextual-agents.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-record-page-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-record-page-e2e.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 9 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 9,
+      "status": "implemented",
+      "title": "Private field proof and governed advisory",
+      "totalProbes": 9
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.release-iconography",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -5391,7 +6480,6 @@
         {
           "kind": "symbol",
           "matches": [
-            "apps/web/app/components/app-navigation.tsx",
             "apps/web/app/components/business-icon.tsx",
             "apps/web/app/components/configuration-console.tsx",
             "apps/web/app/components/conversion-landing.tsx",
@@ -5400,12 +6488,14 @@
             "apps/web/app/components/lifecycle-console.tsx",
             "apps/web/app/components/lifecycle-records.tsx",
             "apps/web/app/components/lookup-input.tsx",
+            "apps/web/app/components/organization-setup.tsx",
             "apps/web/app/components/persona-workspace-console.tsx",
             "apps/web/app/components/product-carousel.tsx",
             "apps/web/app/components/product-workspace-tools.tsx",
             "apps/web/app/components/record-view.tsx",
             "apps/web/app/components/status-badge.tsx",
             "apps/web/app/components/theme.tsx",
+            "apps/web/app/components/workspace-assistance-summary.tsx",
             "apps/web/app/contact/page.tsx",
             "apps/web/app/workspace/[persona]/page.tsx",
             "apps/web/lib/iconography.test.ts"
@@ -5534,6 +6624,8 @@
           "kind": "symbol",
           "matches": [
             "apps/web/app/components/lifecycle-console.tsx",
+            "apps/web/lib/commercial-journey.test.ts",
+            "apps/web/lib/commercial-journey.ts",
             "apps/web/lib/lifecycle-actions.test.ts",
             "apps/web/lib/lifecycle-actions.ts"
           ],
@@ -5641,6 +6733,66 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.scoped-simulated-settlement",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/staging-settlement-simulator.ts"
+          ],
+          "query": "apps/web/lib/staging-settlement-simulator.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+          ],
+          "query": "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/staging-settlement-simulator.test.ts",
+            "apps/web/lib/staging-settlement-simulator.ts",
+            "apps/web/lib/trust-app.ts"
+          ],
+          "query": "stagingSettlementSimulator",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/staging-settlement-simulator.test.ts"
+          ],
+          "query": "apps/web/lib/staging-settlement-simulator.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/settlement-execution/src/financial-closure.test.ts"
+          ],
+          "query": "packages/settlement-execution/src/financial-closure.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 5 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 5,
+      "status": "implemented",
+      "title": "Isolated simulated financial lifecycle",
+      "totalProbes": 5
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.unified-product-experience",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -5696,7 +6848,6 @@
         {
           "kind": "symbol",
           "matches": [
-            "apps/web/app/components/app-navigation.tsx",
             "apps/web/app/components/product-workspace-tools.tsx",
             "apps/web/lib/iconography.test.ts",
             "apps/web/lib/product-model.ts",
@@ -5800,16 +6951,21 @@
           "kind": "symbol",
           "matches": [
             "apps/web/lib/assurance-read-model.ts",
+            "apps/web/lib/commercial-assignment.ts",
             "apps/web/lib/counterparty-invitations.test.ts",
+            "apps/web/lib/field-proof.ts",
             "apps/web/lib/financial-reads.ts",
             "apps/web/lib/flow-app.ts",
             "apps/web/lib/flow-relay-queue.ts",
             "apps/web/lib/marketing.ts",
+            "apps/web/lib/operational-reads.ts",
             "apps/web/lib/performance-facts.ts",
             "apps/web/lib/persistence.ts",
             "apps/web/lib/provider-events.ts",
             "apps/web/lib/record-documents.ts",
             "apps/web/lib/settlement-facts.ts",
+            "apps/web/lib/setup-api.ts",
+            "apps/web/lib/staging-settlement-simulator.ts",
             "packages/agent-runtime/src/index.ts",
             "packages/agent-runtime/src/registration.ts",
             "packages/agreement-atlas/src/index.ts",
@@ -5821,6 +6977,7 @@
             "packages/configuration/src/index.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/durability-coverage.test.ts",
+            "packages/database-testing/src/platform-administration.postgres.test.ts",
             "packages/database-testing/src/postgres-store.postgres.test.ts",
             "packages/database-testing/src/wave4-batch-a-repository.postgres.test.ts",
             "packages/database-testing/src/wave5-batch-b-repository.postgres.test.ts",
@@ -5848,6 +7005,7 @@
             "packages/enterprise-analytics/src/index.ts",
             "packages/enterprise-intelligence/src/index.ts",
             "packages/execution-orchestration/src/index.ts",
+            "packages/flow-orchestration/src/commercial-lineage.ts",
             "packages/flow-orchestration/src/index.ts",
             "packages/flow-orchestration/src/operations.ts",
             "packages/flow-orchestration/src/recovery.ts",
@@ -5867,6 +7025,7 @@
             "packages/permissions/src/catalogue.ts",
             "packages/permissions/src/enforcement.ts",
             "packages/permissions/src/index.ts",
+            "packages/permissions/src/platform-administration.ts",
             "packages/progressive-trust/src/index.ts",
             "packages/reos/src/reos.persistence.test.ts",
             "packages/reos/src/validators/architecture.ts",
@@ -6178,11 +7337,13 @@
             "packages/database-testing/src/audit-role.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
             "packages/database-testing/src/durability-coverage.test.ts",
+            "packages/database-testing/src/financial-caps.postgres.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/identity-plane-rls.postgres.test.ts",
             "packages/database-testing/src/index.ts",
             "packages/database-testing/src/notifications.postgres.test.ts",
+            "packages/database-testing/src/platform-administration.postgres.test.ts",
             "packages/database-testing/src/postgres-store.postgres.test.ts",
             "packages/database-testing/src/progressive-trust.postgres.test.ts",
             "packages/database-testing/src/rls-certification.postgres.test.ts",
@@ -6227,6 +7388,7 @@
             "packages/runtime/src/config.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/persistence-runtime.ts",
+            "scripts/rehearse-recovery.ts",
             "supabase/migrations/202608080001_trust_schema_ownership_reconciliation.sql",
             "supabase/migrations/202608110004_wave6_batch_e_performance_blueprint.sql",
             "supabase/migrations/202608110005_wave6_batch_f_agreement_creation.sql",
@@ -6248,11 +7410,13 @@
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/audit-role.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
+            "packages/database-testing/src/financial-caps.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/hosted-compatibility.postgres.test.ts",
             "packages/database-testing/src/index.ts",
             "packages/database-testing/src/migrations.postgres.test.ts",
             "packages/database-testing/src/money-integrality.postgres.test.ts",
+            "packages/database-testing/src/platform-administration.postgres.test.ts",
             "packages/database-testing/src/schema-ownership.postgres.test.ts",
             "packages/database-testing/src/store-boundary.postgres.test.ts",
             "packages/database-testing/src/wave4-batch-a-repository.postgres.test.ts",
@@ -6273,6 +7437,9 @@
             "packages/database/src/schema-ownership.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/rehearse-recovery.ts",
+            "scripts/reviewed-management-migration-rehearsal.ts",
+            "scripts/reviewed-management-migration.ts",
             "scripts/run-migrations.ts"
           ],
           "query": "applyMigrations",
@@ -6292,7 +7459,10 @@
             "packages/database-testing/src/wave6-batch-f-repository.postgres.test.ts",
             "packages/database/src/migrations.ts",
             "packages/runtime/src/persistence-runtime.ts",
-            "scripts/run-migrations.ts"
+            "scripts/rehearse-recovery.ts",
+            "scripts/reviewed-management-migration-rehearsal.ts",
+            "scripts/run-migrations.ts",
+            "scripts/validate-hosted-environment.ts"
           ],
           "query": "verifySchemaCompatibility",
           "satisfied": true
@@ -6374,11 +7544,13 @@
         {
           "kind": "symbol",
           "matches": [
+            "apps/web/lib/persistence-recovery.test.ts",
             "apps/web/lib/persistence.ts",
             "packages/database-testing/src/index.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/persistence-runtime.ts",
-            "packages/runtime/src/rls-runtime.postgres.test.ts"
+            "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/provision-platform-admin.ts"
           ],
           "query": "createPersistenceRuntime",
           "satisfied": true
@@ -6391,7 +7563,9 @@
             "packages/runtime/src/config.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/persistence-runtime.ts",
-            "packages/runtime/src/rls-runtime.postgres.test.ts"
+            "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/provision-platform-admin.ts",
+            "scripts/validate-hosted-environment.ts"
           ],
           "query": "loadPersistenceConfig",
           "satisfied": true
@@ -6399,6 +7573,7 @@
         {
           "kind": "symbol",
           "matches": [
+            "apps/web/lib/persistence-recovery.test.ts",
             "apps/web/lib/persistence.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
             "packages/runtime/src/persistence-runtime.ts"
@@ -6556,13 +7731,16 @@
             "apps/web/lib/marketing-app.ts",
             "apps/web/lib/provider-events.postgres.test.ts",
             "apps/web/lib/provider-webhook.ts",
+            "apps/web/lib/staging-settlement-simulator.test.ts",
             "apps/web/lib/unified-product.postgres.test.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
             "packages/database-testing/src/counterparty-invitations.postgres.test.ts",
+            "packages/database-testing/src/financial-caps.postgres.test.ts",
             "packages/database-testing/src/flow-postgres-store.postgres.test.ts",
             "packages/database-testing/src/flow-trigger.postgres.test.ts",
             "packages/database-testing/src/notifications.postgres.test.ts",
+            "packages/database-testing/src/platform-administration.postgres.test.ts",
             "packages/database-testing/src/progressive-trust.postgres.test.ts",
             "packages/database-testing/src/rls-certification.postgres.test.ts",
             "packages/database-testing/src/schema-ownership.postgres.test.ts",
@@ -6583,7 +7761,9 @@
             "packages/database-testing/src/wave6-workspace-bootstrap.postgres.test.ts",
             "packages/database/src/trust-scope.ts",
             "packages/runtime/src/persistence-runtime.postgres.test.ts",
-            "packages/runtime/src/rls-runtime.postgres.test.ts"
+            "packages/runtime/src/rls-runtime.postgres.test.ts",
+            "scripts/provision-platform-admin.ts",
+            "scripts/rehearse-recovery.ts"
           ],
           "query": "withTrustScope",
           "satisfied": true
@@ -6878,6 +8058,86 @@
       "status": "implemented",
       "title": "Configured migration directory for deployment readiness",
       "totalProbes": 3
+    },
+    {
+      "git": {
+        "historicalCommits": [
+          "13f64af fix: patch runtime dependencies and certify framework compatibility"
+        ],
+        "reachableFromHead": true,
+        "refsContaining": [
+          "feat/staging-certified-landing-integration",
+          "feat/staging-ui-auth-deployment",
+          "feat/supabase-staging-onboarding",
+          "origin/feat/financial-performance-certification",
+          "origin/feat/staging-ui-auth-deployment"
+        ],
+        "removedFromHead": true
+      },
+      "id": "security.runtime-dependencies",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "scripts/audit-production.mjs"
+          ],
+          "query": "scripts/audit-production.mjs",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/security/RUNTIME_DEPENDENCIES.md"
+          ],
+          "query": "docs/security/RUNTIME_DEPENDENCIES.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "pnpm-workspace.yaml"
+          ],
+          "query": "pnpm-workspace.yaml",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "scripts/audit-production.test.ts"
+          ],
+          "query": "assessProductionAudit",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [],
+          "query": "auditProductionDependencies",
+          "satisfied": false
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "scripts/audit-production.test.ts"
+          ],
+          "query": "scripts/audit-production.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/domain-contracts/src/resource-bounds.test.ts"
+          ],
+          "query": "packages/domain-contracts/src/resource-bounds.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "6 of 7 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "partial",
+      "title": "Patched web runtime and verified production dependency audit",
+      "totalProbes": 7
     },
     {
       "git": {
@@ -7207,7 +8467,8 @@
             "apps/web/lib/persona-provisioning.test.ts",
             "packages/permissions/src/catalogue.test.ts",
             "packages/permissions/src/catalogue.ts",
-            "packages/permissions/src/invitation-permissions.test.ts"
+            "packages/permissions/src/invitation-permissions.test.ts",
+            "packages/permissions/src/platform-administration.test.ts"
           ],
           "query": "PERMISSION_CATALOGUE",
           "satisfied": true
@@ -7325,11 +8586,15 @@
         {
           "kind": "symbol",
           "matches": [
+            "apps/web/lib/commercial-journey.test.ts",
+            "apps/web/lib/commercial-journey.ts",
             "apps/web/lib/grant-administration.test.ts",
             "apps/web/lib/route-coverage.test.ts",
             "apps/web/lib/route-permissions.test.ts",
             "apps/web/lib/route-permissions.ts",
-            "apps/web/lib/trust-app.ts"
+            "apps/web/lib/setup-api.test.ts",
+            "apps/web/lib/trust-app.ts",
+            "apps/web/lib/workspace-advisory.test.ts"
           ],
           "query": "requirementForRoute",
           "satisfied": true
@@ -7382,6 +8647,7 @@
             "apps/web/app/api/v1/configurations/[id]/supersede/route.ts",
             "apps/web/app/api/v1/configurations/[id]/validate/route.ts",
             "apps/web/app/api/v1/configurations/route.ts",
+            "apps/web/app/api/v1/contextual-assistance/rank/route.ts",
             "apps/web/app/api/v1/contextual-assistance/route.ts",
             "apps/web/app/api/v1/contract-analysis/route.ts",
             "apps/web/app/api/v1/contract-drafts/[id]/submit/route.ts",
@@ -7391,6 +8657,7 @@
             "apps/web/app/api/v1/contract-templates/versions/[id]/publish/route.ts",
             "apps/web/app/api/v1/contract-templates/versions/route.ts",
             "apps/web/app/api/v1/contract-versions/route.ts",
+            "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
             "apps/web/app/api/v1/contracts/[id]/route.ts",
             "apps/web/app/api/v1/contracts/route.ts",
             "apps/web/app/api/v1/conversions/route.ts",
@@ -7443,6 +8710,8 @@
             "apps/web/app/api/v1/execution-workspaces/route.ts",
             "apps/web/app/api/v1/executions/[id]/transition/route.ts",
             "apps/web/app/api/v1/executions/route.ts",
+            "apps/web/app/api/v1/field-proof/[id]/route.ts",
+            "apps/web/app/api/v1/field-proof/route.ts",
             "apps/web/app/api/v1/final-settlement-accounts/[id]/close/route.ts",
             "apps/web/app/api/v1/final-settlement-accounts/[id]/route.ts",
             "apps/web/app/api/v1/final-settlement-accounts/route.ts",
@@ -7498,6 +8767,7 @@
             "apps/web/app/api/v1/model-registrations/route.ts",
             "apps/web/app/api/v1/negotiation-rounds/route.ts",
             "apps/web/app/api/v1/notifications/route.ts",
+            "apps/web/app/api/v1/operations/route.ts",
             "apps/web/app/api/v1/organizations/route.ts",
             "apps/web/app/api/v1/parties/[id]/verification-requests/route.ts",
             "apps/web/app/api/v1/parties/route.ts",
@@ -7555,6 +8825,10 @@
             "apps/web/app/api/v1/scope-items/route.ts",
             "apps/web/app/api/v1/search/route.ts",
             "apps/web/app/api/v1/settlement-assurance-indices/route.ts",
+            "apps/web/app/api/v1/setup/audit/route.ts",
+            "apps/web/app/api/v1/setup/platform/route.ts",
+            "apps/web/app/api/v1/setup/route.ts",
+            "apps/web/app/api/v1/setup/users/route.ts",
             "apps/web/app/api/v1/signature-packages/route.ts",
             "apps/web/app/api/v1/success-metrics/[id]/confirm/route.ts",
             "apps/web/app/api/v1/success-metrics/route.ts",
@@ -7573,6 +8847,7 @@
             "apps/web/lib/route-coverage.test.ts",
             "apps/web/lib/route-permissions.ts",
             "apps/web/lib/trust-app.ts",
+            "apps/web/lib/workspace-advisory-route.test.ts",
             "packages/database-testing/src/scope-propagation.postgres.test.ts",
             "packages/database/src/trust-scope.ts"
           ],
@@ -7626,8 +8901,10 @@
           "matches": [
             "apps/web/app/api/v1/contracts/route.ts",
             "apps/web/app/api/v1/flow-relay/status/route.ts",
+            "apps/web/app/api/v1/operations/route.ts",
             "apps/web/app/api/v1/providers/status/route.ts",
             "apps/web/app/api/v1/workspaces/route.ts",
+            "apps/web/lib/commercial-journey.ts",
             "apps/web/lib/financial-reads.ts",
             "apps/web/lib/flow-relay-worker.test.ts",
             "apps/web/lib/record-reads.ts",
@@ -7786,6 +9063,552 @@
       "status": "implemented",
       "title": "Supabase credential verification before session issuance",
       "totalProbes": 6
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "web.certified-landing-integration",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx"
+          ],
+          "query": "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "apps/web/src/components/assurapay/CommitmentSandbox.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/CERTIFIED_LANDING_INTEGRATION.md"
+          ],
+          "query": "docs/product/CERTIFIED_LANDING_INTEGRATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "playwright.certified-landing.config.ts"
+          ],
+          "query": "playwright.certified-landing.config.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx"
+          ],
+          "query": "CustomerOutcomes",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx"
+          ],
+          "query": "PilotAndDemo",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "CommitmentSandboxHandle",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-certified-staging-landing.spec.ts"
+          ],
+          "query": "e2e/browser-certified-staging-landing.spec.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-reference-landing-interactions.spec.ts"
+          ],
+          "query": "e2e/browser-reference-landing-interactions.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 9 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 9,
+      "status": "implemented",
+      "title": "Certified workflow-review design integrated into the main landing",
+      "totalProbes": 9
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "web.delivery-proof-preview",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/delivery-proof-preview.ts"
+          ],
+          "query": "apps/web/lib/delivery-proof-preview.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "apps/web/src/components/assurapay/CommitmentSandbox.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/DELIVERY_PROOF_WORKFLOW.md"
+          ],
+          "query": "docs/product/DELIVERY_PROOF_WORKFLOW.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/delivery-proof-preview.test.ts",
+            "apps/web/lib/delivery-proof-preview.ts",
+            "apps/web/lib/sample-workflow-guidance.test.ts",
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "evaluateSampleDeliveryProof",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "CommitmentSandbox",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/delivery-proof-preview.test.ts"
+          ],
+          "query": "apps/web/lib/delivery-proof-preview.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-commercial-account-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-commercial-account-e2e.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 7 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 7,
+      "status": "implemented",
+      "title": "Delivery proof sample: geocoded location, photo integrity, optional tracking and release checks",
+      "totalProbes": 7
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "web.governed-workspace-advisory",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/workspace-advisory.ts"
+          ],
+          "query": "apps/web/lib/workspace-advisory.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/api/v1/contextual-assistance/rank/route.ts"
+          ],
+          "query": "apps/web/app/api/v1/contextual-assistance/rank/route.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/workspace-assistance-summary.tsx"
+          ],
+          "query": "apps/web/app/components/workspace-assistance-summary.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/WORKSPACE_ADVISORY.md"
+          ],
+          "query": "docs/product/WORKSPACE_ADVISORY.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/contextual-assistance/rank/route.ts",
+            "apps/web/lib/workspace-advisory-route.test.ts",
+            "apps/web/lib/workspace-advisory.test.ts",
+            "apps/web/lib/workspace-advisory.ts"
+          ],
+          "query": "prioritizeWorkspaceFindings",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/workspace-advisory.test.ts",
+            "apps/web/lib/workspace-advisory.ts"
+          ],
+          "query": "advisoryProvider",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/components/persona-workspace-console.tsx",
+            "apps/web/app/components/workspace-assistance-summary.tsx"
+          ],
+          "query": "WorkspaceAssistanceSummary",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/workspace-advisory.test.ts"
+          ],
+          "query": "apps/web/lib/workspace-advisory.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/workspace-advisory-route.test.ts"
+          ],
+          "query": "apps/web/lib/workspace-advisory-route.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-commercial-account-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-commercial-account-e2e.spec.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-persona-workspace-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-persona-workspace-e2e.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 11 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 11,
+      "status": "implemented",
+      "title": "Governed AI prioritization for buyer and seller workspaces",
+      "totalProbes": 11
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "web.integrated-commercial-journey",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/commercial-journey.ts"
+          ],
+          "query": "apps/web/lib/commercial-journey.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/commercial-journey-stages.ts"
+          ],
+          "query": "apps/web/lib/commercial-journey-stages.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/commercial-journey/page.tsx"
+          ],
+          "query": "apps/web/app/commercial-journey/page.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/commercial-journey-console.tsx"
+          ],
+          "query": "apps/web/app/components/commercial-journey-console.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/INTEGRATED_COMMERCIAL_JOURNEY.md"
+          ],
+          "query": "docs/product/INTEGRATED_COMMERCIAL_JOURNEY.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
+            "apps/web/lib/commercial-journey.test.ts",
+            "apps/web/lib/commercial-journey.ts"
+          ],
+          "query": "readCommercialJourney",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/commercial-journey/page.tsx",
+            "apps/web/app/components/commercial-journey-console.tsx"
+          ],
+          "query": "CommercialJourneyConsole",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/commercial-journey.test.ts"
+          ],
+          "query": "apps/web/lib/commercial-journey.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-record-page-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-record-page-e2e.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 9 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 9,
+      "status": "implemented",
+      "title": "Permission-scoped commercial journey and canonical workflow tracking",
+      "totalProbes": 9
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "workflow.automated-commercial-assignment",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/commercial-assignment.ts"
+          ],
+          "query": "apps/web/lib/commercial-assignment.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/agreement-creation/src/index.ts"
+          ],
+          "query": "packages/agreement-creation/src/index.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+          ],
+          "query": "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/work-items/route.ts",
+            "apps/web/lib/commercial-assignment.test.ts",
+            "apps/web/lib/commercial-assignment.ts"
+          ],
+          "query": "assignTrackedCommercialWorkItem",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/commercial-assignment.test.ts"
+          ],
+          "query": "apps/web/lib/commercial-assignment.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/agreement-creation/src/agreement-creation.test.ts"
+          ],
+          "query": "packages/agreement-creation/src/agreement-creation.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 6 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "implemented",
+      "title": "Automatic commercial tracking assignment",
+      "totalProbes": 6
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "workflow.commercial-lineage-tracking",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "packages/flow-orchestration/src/commercial-lineage.ts"
+          ],
+          "query": "packages/flow-orchestration/src/commercial-lineage.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/flow-orchestration/src/index.ts"
+          ],
+          "query": "packages/flow-orchestration/src/index.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/flow-orchestration/src/relay.ts"
+          ],
+          "query": "packages/flow-orchestration/src/relay.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/api/v1/contracts/[id]/journey/route.ts"
+          ],
+          "query": "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/COMMERCIAL_WORK_ITEM_TRACKING.md"
+          ],
+          "query": "docs/product/COMMERCIAL_WORK_ITEM_TRACKING.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
+            "apps/web/lib/commercial-assignment.ts",
+            "packages/flow-orchestration/src/commercial-lineage.test.ts",
+            "packages/flow-orchestration/src/index.ts"
+          ],
+          "query": "startCommercialTracking",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "packages/flow-orchestration/src/commercial-lineage.test.ts",
+            "packages/flow-orchestration/src/index.ts",
+            "packages/flow-orchestration/src/relay.ts"
+          ],
+          "query": "applyCommittedCommercialEvent",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "packages/flow-orchestration/src/commercial-lineage.ts",
+            "packages/flow-orchestration/src/index.ts",
+            "packages/flow-orchestration/src/relay.ts"
+          ],
+          "query": "matchesCommercialEvent",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/flow-orchestration/src/commercial-lineage.test.ts"
+          ],
+          "query": "packages/flow-orchestration/src/commercial-lineage.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/commercial-journey.test.ts"
+          ],
+          "query": "apps/web/lib/commercial-journey.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 10 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 10,
+      "status": "implemented",
+      "title": "Committed commercial work-item lineage tracking",
+      "totalProbes": 10
     }
   ],
   "reconciliationFindings": [
@@ -8033,6 +9856,12 @@
         ]
       },
       {
+        "compositionRoot": "apps/web/lib/commercial-assignment.ts",
+        "registeredEngines": [
+          "ExecutionOrchestrationEngine"
+        ]
+      },
+      {
         "compositionRoot": "apps/web/lib/configuration-app.ts",
         "registeredEngines": [
           "ConfigurationService",
@@ -8044,6 +9873,12 @@
         "registeredEngines": [
           "CounterpartyInvitationService",
           "NotificationEngine"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/field-proof.test.ts",
+        "registeredEngines": [
+          "EvidenceManagementEngine"
         ]
       },
       {
@@ -8072,9 +9907,36 @@
         ]
       },
       {
+        "compositionRoot": "apps/web/lib/operational-reads.test.ts",
+        "registeredEngines": [
+          "PermissionService"
+        ]
+      },
+      {
         "compositionRoot": "apps/web/lib/provider-operations.ts",
         "registeredEngines": [
           "RefundPolicyService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/setup-api.test.ts",
+        "registeredEngines": [
+          "PermissionService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/setup-api.ts",
+        "registeredEngines": [
+          "PlatformAdministrationService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/staging-settlement-simulator.test.ts",
+        "registeredEngines": [
+          "EscrowFundingAssuranceEngine",
+          "FinalSettlementEngine",
+          "PaymentExecutionEngine",
+          "ReconciliationLedgerEngine"
         ]
       },
       {
@@ -8163,6 +10025,18 @@
           "ContractAuthoringEngine",
           "MarketingService",
           "RefundPolicyService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/workspace-advisory.test.ts",
+        "registeredEngines": [
+          "AiGatewayEngine"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/workspace-advisory.ts",
+        "registeredEngines": [
+          "AiGatewayEngine"
         ]
       }
     ],

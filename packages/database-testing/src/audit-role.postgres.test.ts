@@ -1,17 +1,21 @@
 import { createHash } from 'node:crypto';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { applyMigrations, PostgresTrustStore } from '@assurapay/database';
 import { auditIntegrityHash } from '@assurapay/shared';
 import type { AuditRecord } from '@assurapay/shared';
-import { createTestDatabaseInstance, migrationsDirectory } from './index';
+import { createTestDatabaseInstance, migrationsDirectory, type TestDatabase } from './index';
 
 describe('append-only audit writer privileges', () => {
+  let db: TestDatabase;
+  let role: string;
+  beforeAll(async () => {
+    db = await createTestDatabaseInstance();
+    await applyMigrations(db.sql, migrationsDirectory());
+    role = await db.provisionProbeRole!();
+    if (!/^probe_db_[a-z0-9]+$/.test(role)) throw new Error('AUDIT_PROBE_ROLE_INVALID');
+  }, 120_000);
+  afterAll(async () => { await db?.dispose(); }, 120_000);
   it('serializes concurrent audit chains without table mutation or maintenance privileges', async () => {
-    const db = await createTestDatabaseInstance();
-    try {
-      await applyMigrations(db.sql, migrationsDirectory());
-      const role = await db.provisionProbeRole!();
-      if (!/^probe_db_[a-z0-9]+$/.test(role)) throw new Error('AUDIT_PROBE_ROLE_INVALID');
       const [privileges] = await db.sql<{ update: boolean; delete: boolean; truncate: boolean }[]>`
         SELECT has_table_privilege(${role},'trust_audit_records','UPDATE') AS update,
           has_table_privilege(${role},'trust_audit_records','DELETE') AS delete,
@@ -32,6 +36,5 @@ describe('append-only audit writer privileges', () => {
         expect(records[index].previousHash).toBe(index ? records[index - 1].integrityHash : undefined);
         expect(records[index].integrityHash).toBe(auditIntegrityHash(records[index], value => createHash('sha256').update(value).digest('hex')));
       }
-    } finally { await db.dispose(); }
   });
 });

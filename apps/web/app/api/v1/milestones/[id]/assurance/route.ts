@@ -15,7 +15,8 @@ import { readAssuranceCase } from '../../../../../../lib/assurance-read-model';
  * `assurance`. Those fields are dropped rather than reproduced. See `lib/assurance-read-model.ts` for the
  * field-by-field account.
  */
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+export async function GET(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     await authorizedContextForRoute(request);
     return Response.json(await readAssuranceCase(trustStore, params.id));

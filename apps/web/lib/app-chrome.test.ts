@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -91,7 +92,7 @@ describe('there is one header, and it is the one that renders', () => {
     expect(page).not.toContain('product-model');
     expect(
       readFileSync(path.join(APP, 'components', 'app-navigation.tsx'), 'utf8'),
-    ).toContain('<BrandNavigation>');
+    ).toContain('<BrandNavigation');
   });
 
   it('keeps page-level navigation out of pages the header already covers', () => {
@@ -161,6 +162,24 @@ describe('the chrome is styled in tokens, because there is no Tailwind', () => {
 describe('the stylesheet styles things that render', () => {
   const globals = () =>
     files.find((entry) => entry.file === 'globals.css')!.source;
+
+  it('keeps shared role, navigation, and lifecycle selectors at stylesheet scope', () => {
+    // CSS nesting is valid syntax; a missing/misplaced delimiter can silently scope
+    // an entire design system to an unrelated element. Assert actual rule ancestry.
+    const sheet = postcss.parse(globals());
+    for (const selector of [
+      '.app-navigation nav[hidden]',
+      '.workspace-disclosure',
+      '.overview-cascade',
+      '.panel.commercial-home',
+      '.lifecycle-console',
+    ]) {
+      const rules = sheet.nodes.filter(
+        (node) => node.type === 'rule' && node.selector === selector,
+      );
+      expect(rules.length, selector).toBeGreaterThan(0);
+    }
+  });
 
   /** Every class token written in a `className` under `app/`. */
   function classesUsed(): Set<string> {
@@ -385,6 +404,7 @@ describe('every page opens with a category label', () => {
         entry.file.endsWith('page.tsx') &&
         !EXEMPT_PAGES.has(entry.file) &&
         !entry.source.includes('eyebrow') &&
+        !/<PageIntro\s+category=/.test(entry.source) &&
         // A page that delegates its whole body to a component inherits that component's header.
         !/return\s*(?:\(\s*)?<[A-Z]/.test(entry.source),
     );

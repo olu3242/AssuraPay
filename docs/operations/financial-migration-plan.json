@@ -1,0 +1,301 @@
+{
+  "projectRef": "gpqetmxkwrgntbfoyabr",
+  "planSha256": "039c26791e60cee24299569cea7ac771aa275efe87f6bfaa85caac4197cc758d",
+  "migrations": [
+    {
+      "id": "202608010001_initial_assurapay_schema",
+      "ordinal": 1,
+      "checksum": "912b3451446b95bb25d892403c84d5d75104f1f419a91aa5dba1257f2b70daf3"
+    },
+    {
+      "id": "202608020001_identity_sessions",
+      "ordinal": 2,
+      "checksum": "fb79f1c2fe40ee86e3cf4ba4dfb6819c8a6afe4ef48c8fef83f592eea8e7bf2e"
+    },
+    {
+      "id": "202608020002_workspaces_organizations",
+      "ordinal": 3,
+      "checksum": "dee2e90506e62b6d883aaf840a9eec336d56730af47a854efdc4adedebdb7ddf"
+    },
+    {
+      "id": "202608020003_permissions_governance",
+      "ordinal": 4,
+      "checksum": "76669e4159e97d8905eb12070c8a2424f8938873a7a38a85ca5c473ebfdcb51d"
+    },
+    {
+      "id": "202608020004_parties_verification",
+      "ordinal": 5,
+      "checksum": "4ffd7380c09fa4fae2f92bc83cbb52ba3d2ff0c353a6443418c247f3fb5e864c"
+    },
+    {
+      "id": "202608020005_legal_governance",
+      "ordinal": 6,
+      "checksum": "8869c922c36d4151023ad00553de9991504b6ba2ee76951f601e270d2377dadc"
+    },
+    {
+      "id": "202608020006_trust_rls_audit_outbox",
+      "ordinal": 7,
+      "checksum": "3671a93bcfdbef86fb9e11a206746b9a67c0acbb026deba0b8312cc68274d1d5"
+    },
+    {
+      "id": "202608030001_governance_core",
+      "ordinal": 8,
+      "checksum": "120b3eb98f361ea51f9963975309b68c4d0e3743563591183194d93c54aa73a9"
+    },
+    {
+      "id": "202608030002_agreement_creation",
+      "ordinal": 9,
+      "checksum": "ad4c6d99af223e2008c95b208dcb56bdedaf0d9597a59ce2162f2f39bf72ea32"
+    },
+    {
+      "id": "202608030003_agreement_intelligence",
+      "ordinal": 10,
+      "checksum": "f7e97470c682eb6a3c3414656dde61cfb2c275045c023a0168cf68d0c5a02c5b"
+    },
+    {
+      "id": "202608030004_performance_blueprint",
+      "ordinal": 11,
+      "checksum": "aa8d01c747033fa556cf3304b34b54b60bcda7c50c56da966fd6f7f1924dfea2"
+    },
+    {
+      "id": "202608030005_performance_readiness",
+      "ordinal": 12,
+      "checksum": "83b3d798d123cbdd45fd25ea93cc506b91e9ed1cffee7a08eb844d28a2492a7f"
+    },
+    {
+      "id": "202608030006_execution_orchestration",
+      "ordinal": 13,
+      "checksum": "525bd992baa491643fe8b5ac22c1a2ca7b44c6c1b5f53cb212dbe7a227fb54bc"
+    },
+    {
+      "id": "202608030007_completion_assurance",
+      "ordinal": 14,
+      "checksum": "31cc229ff3ff25862c0c30515e17ac2c76fc76e5c07ad9ff640980482cd7f55c"
+    },
+    {
+      "id": "202608030008_settlement_assurance",
+      "ordinal": 15,
+      "checksum": "542f7214e97d7ed324a7c8894ae524ecf4087670bbf745fa9ef9d95919c62644"
+    },
+    {
+      "id": "202608030009_settlement_execution",
+      "ordinal": 16,
+      "checksum": "ba692611ee4a959852f9671bdc757b685fb47d1657a41a025b4ad3bb62e8cfa0"
+    },
+    {
+      "id": "202608030010_enterprise_intelligence",
+      "ordinal": 17,
+      "checksum": "f194f75c9ff3f717b250d580f89d2d7ff551a799d46dcc6a2857a1204c46cf88"
+    },
+    {
+      "id": "202608030011_enterprise_analytics",
+      "ordinal": 18,
+      "checksum": "152826a9beb89702fbb178669a942672ad694dc198b50d0414eb29f629ad88e9"
+    },
+    {
+      "id": "202608030012_agent_runtime",
+      "ordinal": 19,
+      "checksum": "6dde83ad74e08a18c9fe7babb52b4e2971b549ad1693fb50895f133b7bef690e"
+    },
+    {
+      "id": "202608030013_workflow_intelligence",
+      "ordinal": 20,
+      "checksum": "8972504775311633adcacf2534643afca70d0338a7695aaa04ee9da5f4dc554c"
+    },
+    {
+      "id": "202608060001_trust_repository_store",
+      "ordinal": 21,
+      "checksum": "69a0c8eb955f80ad473490cd87565b4893b27b7bbe0bb0e56a9e55a83a624245"
+    },
+    {
+      "id": "202608070001_trust_row_level_security",
+      "ordinal": 22,
+      "checksum": "9d93bf34fbe74f37158067517efd01825b78d6fe759d78d36fe27b28537ed7a0"
+    },
+    {
+      "id": "202608070002_trust_audit_chain_per_tenant",
+      "ordinal": 23,
+      "checksum": "9fba47117fa63adfc5efedf7e53d57a074f882299c16c35ffafcc37dda67081d"
+    },
+    {
+      "id": "202608080001_trust_schema_ownership_reconciliation",
+      "ordinal": 24,
+      "checksum": "3520a7f07f631758961cc0c99c2d632b95610ac574c0a4279e2cf5716f37fe43"
+    },
+    {
+      "id": "202608090001_wave4_trust_authority",
+      "ordinal": 25,
+      "checksum": "06585d0fb8f89a1556e61ed4cc9f545bbf7e0c9a08d046e287263d40fa3f0c1a"
+    },
+    {
+      "id": "202608100001_wave4_batch_a_governed_transitions",
+      "ordinal": 26,
+      "checksum": "c96d6f9a3b67862cd3fb6ab74354052e513035d7b56d9cf8099ab8a53f788a1d"
+    },
+    {
+      "id": "202608100002_wave5_batch_b_settlement_authority",
+      "ordinal": 27,
+      "checksum": "3385459a38a6f4105b24b98d0457278cc914493bc79a167c9da29fe8b9977dc1"
+    },
+    {
+      "id": "202608110001_wave5_batch_c_settlement_ledger",
+      "ordinal": 28,
+      "checksum": "e4a54b5d6028b3b20b68a4bd428fad84662654efcccdbe4d8c72e0d73097a788"
+    },
+    {
+      "id": "202608110002_wave5_batch_d_dispute_linkage",
+      "ordinal": 29,
+      "checksum": "879db3f92d459c51bc11366405f87447723a6b696cf7e221d2c6bb554a86335f"
+    },
+    {
+      "id": "202608110003_wave5_close_batch_c_gaps",
+      "ordinal": 30,
+      "checksum": "cba1d017d0b5c74cda0f94af07a42a83dc91fe7f577a7ba5a9f295c6c0c9666c"
+    },
+    {
+      "id": "202608110004_wave6_batch_e_performance_blueprint",
+      "ordinal": 31,
+      "checksum": "7915ecfc81c52d97c533434ae0da67c5a49a2e17355aa4e710bde0828c3170d5"
+    },
+    {
+      "id": "202608110005_wave6_batch_f_agreement_creation",
+      "ordinal": 32,
+      "checksum": "8e76a28d4b4aa913dfd58309e51e642d01bf6e53da41f19e57e85b89636d0668"
+    },
+    {
+      "id": "202608110006_close_batch_b_invoice_number_gap",
+      "ordinal": 33,
+      "checksum": "9aab338f0372b8d8b60e8eaa2ca653ea605590d518382472cdfcb93533748de6"
+    },
+    {
+      "id": "202608110007_close_settlement_closure_gaps",
+      "ordinal": 34,
+      "checksum": "9dfeb6c7c68fa040de972a0e25dc4adca3846559b77ef58ba9db5978fac5c133"
+    },
+    {
+      "id": "202608110008_workspace_scoped_references",
+      "ordinal": 35,
+      "checksum": "d8d89ac64bded227f2df52356fd4379b95e3f6222a6ec2c09f65f538ec07bc4d"
+    },
+    {
+      "id": "202608110009_wave6_batch_g_performance_readiness",
+      "ordinal": 36,
+      "checksum": "7a78c40f5955be81e6508a5aa941573295f3002ceb2d3343832096bc3d2e90c0"
+    },
+    {
+      "id": "202608110010_tenant_scoped_unique_keys",
+      "ordinal": 37,
+      "checksum": "b690f6c962952ff2c50a45e27c0191c22962b6a8baa907ef4302dc5310a5dae3"
+    },
+    {
+      "id": "202608110011_wave6_batch_h_governance_core",
+      "ordinal": 38,
+      "checksum": "78682df252a76a133c443598fef08ef62bae3128423dc7eba3c125874301ef7c"
+    },
+    {
+      "id": "202608110012_wave6_batch_i_agreement_intelligence",
+      "ordinal": 39,
+      "checksum": "1057d9799fa29e48c5792ca010d15c8a7d97627e909cc7244df5e0a9bb24d2d3"
+    },
+    {
+      "id": "202608110013_workspace_slug_is_tenant_scoped",
+      "ordinal": 40,
+      "checksum": "1c1befce085a44fb905d28db7d27d7c8795b97f2240998e99e46d8001101342f"
+    },
+    {
+      "id": "202608110014_wave6_batch_k_enterprise_intelligence",
+      "ordinal": 41,
+      "checksum": "4e24878b6d6403e2ca8cdb7105f0b22e1d0caa15a1ddf22363d93c5efaf009e5"
+    },
+    {
+      "id": "202608110015_wave6_batch_l_enterprise_analytics",
+      "ordinal": 42,
+      "checksum": "948bcaa68155ce5ffdd2d7b3801c30f9de7e095beaee2beed6b2a4d840b58ec7"
+    },
+    {
+      "id": "202608110016_retire_trust_compatibility_tables",
+      "ordinal": 43,
+      "checksum": "6397497da11b2b22b071ce2aed16e3165fb734d394057ba67c47c42c10eda52e"
+    },
+    {
+      "id": "202608110017_wave6_batch_m_agent_runtime",
+      "ordinal": 44,
+      "checksum": "64cb675dd4aa0bf4f0a0dbaf2aca3b6aa5ea4f1cfa975b4034cccac5e3bda27a"
+    },
+    {
+      "id": "202608110018_money_columns_refuse_fractional_amounts",
+      "ordinal": 45,
+      "checksum": "f925596ca58f29f1291f32314a4392272b45eee8eb52c7737c04446637622a8b"
+    },
+    {
+      "id": "202608110019_retire_dead_legacy_tables",
+      "ordinal": 46,
+      "checksum": "9b797ca0c28f2ec41f1b2aea49e3b54ca7bb7367089f5881accf7eced815840f"
+    },
+    {
+      "id": "202608110020_identity_plane_is_reachable_without_a_tenant",
+      "ordinal": 47,
+      "checksum": "a23a15f9404186332fd454aac088d2d2f29a267b2da57ac49b70c59519fa47c2"
+    },
+    {
+      "id": "202608110021_trust_memberships_carry_their_tenant",
+      "ordinal": 48,
+      "checksum": "e3877c49e4691577e7b6f27950a2bd0d942c8dca12144df5b675b6bbd7c00bb4"
+    },
+    {
+      "id": "202608110022_membership_discovery_precedes_tenant_scope",
+      "ordinal": 49,
+      "checksum": "3498c2241631bfc9a11333081d6cf7fbe6035a8b46f2c410ef77a70824967ba5"
+    },
+    {
+      "id": "202608110023_fund_reservations_cannot_exceed_committed_funds",
+      "ordinal": 50,
+      "checksum": "5fc841100e84ba9d38fca3a5959e9019bd2ab419d77e9b9c8983ba0d683b6af8"
+    },
+    {
+      "id": "202608110024_release_requests_cannot_exceed_their_reservation",
+      "ordinal": 51,
+      "checksum": "84465c68262ad3034e4a5a9dcea6d76442eacc7dc9b0297cca4372a52db79290"
+    },
+    {
+      "id": "202608110025_a_release_draws_only_on_its_own_invoice",
+      "ordinal": 52,
+      "checksum": "0ea39bd0f0b94d36b9792dd6ca95638318f285b51ab9928d7baaecf4fbf7274a"
+    },
+    {
+      "id": "202608110026_assertion_nonces_are_consumed_once_across_replicas",
+      "ordinal": 53,
+      "checksum": "f65fa052258753abcc1eeade7150ed171b76d062f585249171f1727eb7c3aa74"
+    },
+    {
+      "id": "202611250001_the_settlement_chain_names_only_milestones_that_exist",
+      "ordinal": 54,
+      "checksum": "ea3384881ba544b2c3eb378d37260ab72a3b6f11a461945a72a9567e191c9336"
+    },
+    {
+      "id": "202611250002_the_flow_relay_has_a_durable_queue",
+      "ordinal": 55,
+      "checksum": "ed49d719c9da7b44d1bb95e396ad575522b5c90f8a72c3660c23019e67394b59"
+    },
+    {
+      "id": "20261204214521_governed_product_configuration",
+      "ordinal": 56,
+      "checksum": "5b2f90b49826552ea30d338d6ea664a95825f25bdd0383b769cab5cc3359cebf"
+    },
+    {
+      "id": "20261205164033_counterparty_invitation_onboarding",
+      "ordinal": 57,
+      "checksum": "1fbc558df71aa230dc7b889e4418afb5b515a94e3be2ec0113e75cd17a379be1"
+    },
+    {
+      "id": "20261205212703_server_only_data_api_boundary",
+      "ordinal": 58,
+      "checksum": "cd370fab9ad0256e7b90750b3d59ac36e82eaebb179517395b8ee12a1f3c77de"
+    },
+    {
+      "id": "20261206013816_financial_release_entitlement_caps",
+      "ordinal": 59,
+      "checksum": "41e9bc5b82b7f6ee57e8dc0892ecc184e8f435214c223fa6d41a95cce538cfe6"
+    }
+  ]
+}

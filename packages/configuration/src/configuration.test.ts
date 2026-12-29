@@ -17,6 +17,27 @@ const context: RequestContext = {
   correlationId: 'config',
 };
 describe('governed configuration versions', () => {
+  it('preserves existing organization payloads and versions a complete optional company profile', async () => {
+    const service = new ConfigurationService(new InMemoryTrustStore());
+    const existing = { businessName: 'AssuraPay Customer', industry: 'equipment', departments: ['Operations'], defaultCurrency: 'NGN' };
+    expect((await service.create(context, { kind: 'organization', name: 'Existing', payload: existing })).payload).toEqual(existing);
+    const profile = { ...existing, legalName: 'Customer Limited', registrationNumber: 'RC12345', email: 'operations@example.test', phone: '+234 803 123 4567', website: 'https://customer.example.test', address: { line1: '10 Example Street', city: 'Abuja', state: 'FCT', postalCode: '900001' }, country: 'NG', timeZone: 'Africa/Lagos', locale: 'en-NG', fiscalYearStartMonth: 1 };
+    const version = await service.create(context, { kind: 'organization', name: 'Company profile', payload: profile });
+    expect(version.payload).toEqual(profile);
+    expect(await service.effective(context, 'organization')).toEqual([]);
+    for (const state of ['VALIDATED', 'SIMULATED', 'REVIEW'] as const) await service.transition(context, version.id, state);
+    await expect(service.transition(context, version.id, 'APPROVED')).rejects.toThrow('CONFIGURATION_SELF_APPROVAL_DENIED');
+    await service.transition({ ...context, actorUserId: 'independent' }, version.id, 'APPROVED');
+    await service.transition(context, version.id, 'PUBLISHED');
+    expect((await service.effective(context, 'organization'))[0].payload).toEqual(profile);
+  });
+  it('refuses credential-like extras, unsafe company URLs and invalid localization without writing a version', async () => {
+    const store = new InMemoryTrustStore(), service = new ConfigurationService(store);
+    const base = { businessName: 'Customer', industry: 'equipment', departments: [], defaultCurrency: 'NGN' };
+    for (const change of [{ website: 'https://owner:private@example.test' }, { website: 'javascript:alert(1)' }, { website: 'https://example.test?secret=value' }, { email: 'invalid' }, { phone: 'javascript:1234567' }, { timeZone: 'Invalid/Region' }, { locale: 'invalid_locale' }, { fiscalYearStartMonth: 13 }, { country: 'Nigeria' }, { address: { line1: 'Street', secret: 'never-store' } }, { platformAdministration: { role: 'PLATFORM_ADMIN' } }])
+      await expect(service.create(context, { kind: 'organization', name: 'Invalid', payload: { ...base, ...change } })).rejects.toThrow();
+    expect(await store.list('configurationVersions')).toEqual([]);
+  });
   it('materializes scheduled agreement templates once after their effective date', async () => {
     vi.useFakeTimers();
     try {

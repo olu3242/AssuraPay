@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 export * from './enforcement';
 export * from './catalogue';
+export * from './platform-administration';
 
 import type { RequestContext, TrustPersistence } from '@assurapay/shared';
 import { maskValue, requireActiveWorkspace } from '@assurapay/shared';

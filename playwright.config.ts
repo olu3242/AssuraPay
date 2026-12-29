@@ -80,7 +80,7 @@ for (const variable of [
 
 const PROVISION_COMMAND =
   'pnpm vitest run --config vitest.postgres.config.ts e2e/e2e-database.postgres.test.ts';
-const START_COMMAND = `pnpm build && ${PROVISION_COMMAND} && pnpm exec next start apps/web --hostname 127.0.0.1 --port ${PORT}`;
+const START_COMMAND = `${PROVISION_COMMAND} && pnpm build && pnpm exec next start apps/web --hostname 127.0.0.1 --port ${PORT}`;
 const BASE_URL = `http://localhost:${PORT}`;
 
 export default defineConfig({
@@ -134,7 +134,7 @@ export default defineConfig({
     // the schema is present and compatible, so this wait is what makes the harness independent of whether
     // Playwright starts the server before or after global setup.
     url: `${BASE_URL}/api/health/ready`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI && process.env.ASSURAPAY_E2E_ISOLATED_AUTH !== 'true',
     timeout: 600_000,
     stdout: 'pipe',
     stderr: 'pipe',

@@ -5,7 +5,7 @@ test('public outcomes support keyboard, pagination, theme persistence and mobile
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/pilot');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'Do business',
   );
@@ -50,7 +50,7 @@ test('public page fits every required viewport and keeps proprietary modules out
 }) => {
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
+    await page.goto('/pilot');
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -88,7 +88,7 @@ test('public page fits every required viewport and keeps proprietary modules out
 test('pilot enquiry records a real accepted submission and requires consent', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/pilot');
   await page
     .getByRole('link', { name: 'Book a demo', exact: true })
     .first()
@@ -129,7 +129,7 @@ test('analytics sends nothing before opt-in and only constrained events after op
     if (request.url().endsWith('/api/public/conversions'))
       events.push(request.postData() ?? '');
   });
-  await page.goto('/');
+  await page.goto('/pilot');
   await page
     .getByRole('link', { name: 'Book a demo', exact: true })
     .first()

@@ -110,7 +110,7 @@ export type BatchDAggregateContract = {
   readonly collection: string;
   readonly table: string;
   readonly engine: string;
-  readonly schema: z.ZodType<Record<string, unknown>, z.ZodTypeDef, unknown>;
+  readonly schema: z.ZodType<Record<string, unknown>, unknown>;
   readonly schemaVersion: number;
 };
 

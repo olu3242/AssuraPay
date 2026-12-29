@@ -33,7 +33,7 @@ type Review = {
   acceptance?: { acceptedAt: string };
 };
 export function InvitationRecipient() {
-  const token = useRef<string>();
+  const token = useRef<string | undefined>(undefined);
   const [preview, setPreview] = useState<Preview>(),
     [review, setReview] = useState<Review>(),
     [signedIn, setSignedIn] = useState(false),

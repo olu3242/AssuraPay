@@ -58,6 +58,6 @@ export async function POST(request: Request) {
       );
     return response;
   } catch (error) {
-    return errorResponse(error);
+    return errorResponse(error, request.headers.get('x-correlation-id') ?? crypto.randomUUID());
   }
 }

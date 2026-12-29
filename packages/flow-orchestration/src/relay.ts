@@ -3,6 +3,7 @@ import { requireActiveWorkspace } from '@assurapay/shared';
 import type { FlowInstance, FlowOrchestrator, FlowRegistry, FlowState } from './index';
 import { NON_DISPATCHABLE_STATES } from './index';
 import { CANONICAL_DOMAIN_EVENTS } from './canonical-chain';
+import { COMMERCIAL_TRACKING_EVENTS, isCommercialTracking, matchesCommercialEvent, scopedTrackingRows } from './commercial-lineage';
 import { DomainEventFlowBridge } from './domain-event-bridge';
 
 /**
@@ -161,7 +162,7 @@ export class FlowSignalRelay {
       // reports an event it already relayed as ALREADY_APPLIED, and letting that overwrite
       // SIGNALLED would make the detail contradict the `signalled` count.
       for (const entry of relayed.events) {
-        const existing = events.findIndex((candidate) => candidate.eventId === entry.eventId);
+        const existing = events.findIndex((candidate) => candidate.eventId === entry.eventId && candidate.flowId === entry.flowId);
         if (existing < 0) events.push(entry);
         else if (events[existing].outcome !== 'SIGNALLED') events[existing] = entry;
       }
@@ -203,16 +204,39 @@ export class FlowSignalRelay {
     const workspaceId = context.activeWorkspaceId;
     const orchestrated = (await this.store.list<OutboxEvent>('outboxEvents'))
       .filter((event) => event.workspaceId === workspaceId)
-      .filter((event) => CANONICAL_DOMAIN_EVENTS.has(event.eventType))
+      .filter((event) => CANONICAL_DOMAIN_EVENTS.has(event.eventType) || COMMERCIAL_TRACKING_EVENTS.has(event.eventType))
       .sort((left, right) => left.occurredAt.localeCompare(right.occurredAt));
 
     const flows = await this.liveFlows(context, flowId);
     const events: RelayedEvent[] = [];
 
+    const trackingRows = scopedTrackingRows(this.store, context);
+    const trackingFlows = flows.filter(isCommercialTracking);
+    const waiting = new Map<string, Set<string>>();
+    for (const flow of trackingFlows) {
+      const definition = this.registry.get(flow.flowDefinitionId, flow.flowVersion);
+      const steps = await this.flows.steps(context, flow.id);
+      waiting.set(flow.id, new Set(definition.steps.flatMap(step =>
+        step.waitForEvent && steps.some(instance => instance.stepDefinitionId === step.id && instance.state === 'WAITING_EVENT')
+          ? [step.waitForEvent] : [])));
+    }
     for (const event of orchestrated) {
-      const candidates = flows.filter((flow) => this.correlates(flow, event));
+      // Bound tracking deliberately fans common agreement/blueprint events out to each work item.
+      // Legacy flows retain their original ambiguity and correlation rules.
+      for (const flow of trackingFlows) {
+        if (event.tenantId !== context.tenantId ||
+            !waiting.get(flow.id)?.has(event.eventType) ||
+            !(await matchesCommercialEvent(trackingRows, flow, event))) continue;
+        if (await this.flows.applyCommittedCommercialEvent(context, flow.id, event.id)) {
+          waiting.get(flow.id)?.delete(event.eventType);
+          events.push({ eventId: event.id, eventType: event.eventType, flowId: flow.id, outcome: 'SIGNALLED' });
+        }
+      }
+      if (!CANONICAL_DOMAIN_EVENTS.has(event.eventType)) continue;
+      const candidates = flows.filter((flow) => !isCommercialTracking(flow) && this.correlates(flow, event));
 
       if (candidates.length === 0) {
+        if (events.some(entry => entry.eventId === event.id && entry.outcome === 'SIGNALLED')) continue;
         events.push({ eventId: event.id, eventType: event.eventType, outcome: 'NO_MATCHING_FLOW' });
         continue;
       }

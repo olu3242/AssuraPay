@@ -1,6 +1,7 @@
 import { authorizedContextForRoute, errorResponse, readiness, settlement, trustStore } from '../../../../../../lib/trust-app';
 import { performanceFacts } from '../../../../../../lib/performance-facts';
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const context = await authorizedContextForRoute(request);
     const releases = await trustStore.list<{id:string;workspaceId:string;financialEntitlementId:string}>('releaseRequests');
