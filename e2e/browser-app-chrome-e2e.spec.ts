@@ -20,7 +20,7 @@ function uniqueEmail(label: string): string {
 }
 
 async function register(page: Page, label: string): Promise<void> {
-  await page.goto('/start');
+  await page.goto('/start?advanced=1');
   await page.getByTestId('email').fill(uniqueEmail(label));
   await page.getByTestId('display-name').fill(`Chrome ${label}`);
   await registerAndConfirm(page);
@@ -69,7 +69,7 @@ test.describe('browser-app-chrome-e2e: one header, on the right pages', () => {
       '[data-testid="app-navigation"] a[aria-current="page"]',
     );
     await expect(current).toHaveCount(1);
-    await expect(current).toHaveText('Financial Assurance');
+    await expect(current).toHaveText('Financial assurance');
   });
 
   test('offers every destination it lists, so no header link 404s', async ({

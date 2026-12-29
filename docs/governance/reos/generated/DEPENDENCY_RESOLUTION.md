@@ -36,17 +36,20 @@
 
 None.
 
-## Completed (88)
+## Completed (97)
 
 - administration.organization-setup
 - delivery.auth-runtime-remediation
+- delivery.authenticated-evidence-boundary
 - delivery.authentication-environment-convergence
 - delivery.counterparty-onboarding
 - delivery.financial-performance-certification
 - delivery.migration-integrity-convergence
 - delivery.operational-resilience
+- delivery.private-field-proof
 - delivery.release-iconography
 - delivery.repository-harmonization
+- delivery.scoped-simulated-settlement
 - delivery.unified-product-experience
 - engine:01
 - engine:02
@@ -126,3 +129,9 @@ None.
 - trust.route-permission-rollout
 - trust.session-assertion-issuance
 - trust.supabase-authentication
+- web.certified-landing-integration
+- web.delivery-proof-preview
+- web.governed-workspace-advisory
+- web.integrated-commercial-journey
+- workflow.automated-commercial-assignment
+- workflow.commercial-lineage-tracking

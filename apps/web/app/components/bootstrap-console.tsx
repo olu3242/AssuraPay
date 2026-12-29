@@ -702,6 +702,7 @@ export function BootstrapConsole({
                       <label
                         key={view.id}
                         className="account-role-option"
+                        data-persona={view.id}
                         data-selected={selectedView === view.id}
                       >
                         <input

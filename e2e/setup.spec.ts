@@ -5,7 +5,7 @@ async function setupOwner(page: Page) {
   const suffix = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
   const name = `Setup Owner ${suffix}`;
   const email = `setup-${suffix}@assurapay.test`;
-  await page.goto('/start');
+  await page.goto('/start?advanced=1');
   await page.getByTestId('email').fill(email);
   await page.getByTestId('display-name').fill(name);
   await registerAndConfirm(page);

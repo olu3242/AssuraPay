@@ -24,7 +24,7 @@ async function recoveryLink(email: string, applicationOrigin: string): Promise<s
 
 test('AC03: real recovery email, one-time reset, canonical identity and durable session revocation', async ({ page, baseURL }) => {
   const email = `recovery-${Date.now()}-${randomBytes(4).toString('hex')}@assurapay.test`;
-  await page.goto('/auth/sign-in');
+  await page.goto('/start?advanced=1');
   await page.getByTestId('email').fill(email);
   await page.getByTestId('display-name').fill('Recovery test owner');
   await registerAndConfirm(page);
@@ -57,7 +57,10 @@ test('AC03: real recovery email, one-time reset, canonical identity and durable 
   await page.getByTestId('email').fill(email); await page.getByTestId('password').fill(oldPassword);
   await page.getByTestId('sign-in').click(); await expect(page.getByTestId('outcome-error')).toBeVisible();
   await page.getByTestId('password').fill(newPassword); await page.getByTestId('sign-in').click();
-  await expect(page.getByTestId('session-user')).toHaveText(originalUser);
+  await expect(page.getByTestId('choose-buyer')).toBeVisible();
+  const restoredSession = await page.request.get('/api/v1/auth/session');
+  expect(restoredSession.ok()).toBe(true);
+  expect(await restoredSession.json()).toMatchObject({ userId: originalUser, status: 'ACTIVE' });
 });
 
 test('AC03: an absent or malformed recovery proof cannot open a reset form', async ({ page }) => {

@@ -115,7 +115,7 @@ test('theme persists and governance tabs support keyboard navigation', async ({
   await expect(
     page.getByRole('tab', { name: 'Human authorization' }),
   ).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('tabpanel')).toContainText(
+  await expect(page.locator('#governance-panel')).toContainText(
     'The final call is yours.',
   );
   await page.getByRole('tab', { name: 'Human authorization' }).blur();
@@ -159,8 +159,10 @@ test('desktop layout and primary destinations render', async ({ page }) => {
     page.getByRole('link', { name: 'Start in 2 minutes' }).first(),
   ).toHaveAttribute('href', '/start');
   await expect(
-    page.getByRole('link', { name: 'Book a 15-minute demo' }).first(),
-  ).toHaveAttribute('href', '/contact?intent=demo');
+    page
+      .locator('.ap-footer')
+      .getByRole('link', { name: 'Book a 15-minute demo' }),
+  ).toHaveAttribute('href', '#book-demo');
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -230,4 +232,121 @@ test('clear photographs, cascading stages and desktop navigation preserve option
   );
   expect(mobileHero!.width / mobileHero!.height).toBeCloseTo(1.5, 1);
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
+});
+
+test('product demo is responsive and plays on demand, with an accessible transcript', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Watch demo', exact: true }).click();
+    await expect(page).toHaveURL(/#product-demo$/);
+    const video = page.getByTestId('product-demo-video');
+    await expect(video).toBeVisible();
+    expect(await video.evaluate((el: HTMLVideoElement) => el.preload)).toBe(
+      'none',
+    );
+    expect(await video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(
+      true,
+    );
+    expect(await video.evaluate((el: HTMLVideoElement) => el.playsInline)).toBe(
+      true,
+    );
+    const box = await video.boundingBox();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
+    expect(box!.width / box!.height).toBeCloseTo(16 / 9, 1);
+    await page.getByText('Read the video transcript', { exact: true }).click();
+    await expect(page.locator('.ap-demo-transcript')).toContainText(
+      'AssuraPay holds no funds',
+    );
+    await expect(page.locator('.ap-demo-transcript')).toHaveAttribute(
+      'open',
+      '',
+    );
+    await video.evaluate(async (el: HTMLVideoElement) => {
+      el.muted = true;
+      await el.play();
+    });
+    await expect
+      .poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
+      .toBeGreaterThan(0.1);
+    expect(
+      await video.evaluate((el: HTMLVideoElement) => el.duration),
+    ).toBeCloseTo(69, 0);
+    await video.evaluate((el: HTMLVideoElement) => {
+      el.pause();
+      el.currentTime = 35;
+    });
+    await expect
+      .poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
+      .toBeCloseTo(35, 0);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('embedded assistance follows the sample lifecycle, never bypassing a blocker or approval', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const sandbox = page.getByTestId('commitment-sandbox');
+  const guidance = page.getByTestId('sample-ai-guidance');
+  await guidance.locator('summary').click();
+  await expect(guidance).toContainText('Review and accept the delivery');
+  await sandbox.locator('#commitment-role').selectOption('Sellers');
+  await sandbox.locator('.ap-delivery-preview summary').click();
+  await sandbox.getByRole('button', { name: 'Clear sample evidence' }).click();
+  await expect(guidance).toContainText('Capture delivery evidence');
+  await sandbox
+    .getByTestId('sample-proof-scenario')
+    .selectOption('outside-zone');
+  await sandbox
+    .getByRole('button', { name: 'Capture sample evidence' })
+    .click();
+  await expect(guidance).toContainText('Resolve delivery exceptions');
+  await expect(guidance).toContainText('Geocoded delivery site');
+  await sandbox.locator('#commitment-role').selectOption('Finance Teams');
+  await expect(
+    sandbox.getByRole('button', { name: 'Simulate release authorization' }),
+  ).toBeDisabled();
+  await guidance.getByRole('button', { name: 'Open Sellers view' }).click();
+  await expect(sandbox.locator('#commitment-role')).toHaveValue('Sellers');
+  await sandbox.getByRole('button', { name: 'Clear sample evidence' }).click();
+  await sandbox.getByTestId('sample-proof-scenario').selectOption('matching');
+  await sandbox
+    .getByRole('button', { name: 'Capture sample evidence' })
+    .click();
+  await guidance.getByRole('button', { name: 'Open Buyers view' }).click();
+  const checks = sandbox.locator('.ap-commitment-check input[type=checkbox]');
+  for (let i = 0; i < 3; i++) await checks.nth(i).check();
+  await sandbox
+    .getByRole('button', { name: 'Approve sample delivery evidence' })
+    .click();
+  await expect(guidance).toContainText('Request independent authorization');
+  await guidance
+    .getByRole('button', { name: 'Open Finance Teams view' })
+    .click();
+  await sandbox
+    .getByRole('button', { name: 'Simulate release authorization' })
+    .click();
+  await expect(guidance).toContainText('Review the external release');
+  await guidance
+    .getByRole('button', { name: 'Open Institutions view' })
+    .click();
+  await sandbox
+    .getByRole('button', { name: 'Simulate external settlement' })
+    .click();
+  await expect(guidance).toContainText('Review the completed sample audit');
+  await expect(sandbox.getByTestId('sample-audit-trail')).toContainText(
+    'Simulated external settlement completed',
+  );
+  await expect(guidance).toContainText('No real funds moved');
 });

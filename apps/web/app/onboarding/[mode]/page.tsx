@@ -1,4 +1,6 @@
-import { TrustConsole } from '../../components/trust-console'; export default async function OnboardingPage(props: { params: Promise<{ mode: string }> }) {
-  const params = await props.params;
-  return <TrustConsole section={params.mode === 'organization' ? 'organization' : 'workspaces'} permissions={['organization.read']} />;
+import { BootstrapConsole } from '../../components/bootstrap-console';
+
+// Existing entry URLs open the same guided, permission-aware account setup.
+export default function OnboardingPage() {
+  return <BootstrapConsole mode="onboarding" />;
 }

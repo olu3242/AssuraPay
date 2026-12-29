@@ -64,6 +64,38 @@
   },
   "capabilities": [
     {
+      "id": "web.governed-workspace-advisory",
+      "title": "Governed AI prioritization for buyer and seller workspaces",
+      "kind": "platform",
+      "priority": -40,
+      "dependsOn": [
+        "runtime.agent-registration",
+        "trust.permission-enforcement"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/workspace-advisory.ts",
+          "apps/web/app/api/v1/contextual-assistance/rank/route.ts",
+          "apps/web/app/components/workspace-assistance-summary.tsx",
+          "docs/product/WORKSPACE_ADVISORY.md"
+        ],
+        "symbols": [
+          "prioritizeWorkspaceFindings",
+          "advisoryProvider",
+          "WorkspaceAssistanceSummary"
+        ],
+        "tests": [
+          "apps/web/lib/workspace-advisory.test.ts",
+          "apps/web/lib/workspace-advisory-route.test.ts",
+          "e2e/browser-commercial-account-e2e.spec.ts",
+          "e2e/browser-persona-workspace-e2e.spec.ts"
+        ]
+      },
+      "certify": "repo:certify",
+      "requiresLiveInfrastructure": true,
+      "notes": "Staging-only OIDC inference ranks anonymized authorized signals; no protected actions. Runtime inference and full mobile hosted E2E require separate positive live evidence; no production promotion."
+    },
+    {
       "id": "administration.organization-setup",
       "title": "Audited platform administration and organized organization setup",
       "kind": "platform",
@@ -797,6 +829,228 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "MI01-MI08 source scope under AP-EG5. Reproduce missing applied migration59 separately from changed bytes. Preserve approved SQL/ledger; protect reviewed applied prefix and trusted Git history in CI/build. Signup returns to validated canonical sign-in. Independent hosted identity/session/membership evidence is required before acceptance; source, readiness and public pages cannot substitute. Branch merges, hosted recovery, live payments and production require their separately recorded authorization/evidence."
+    },
+    {
+      "id": "web.delivery-proof-preview",
+      "title": "Delivery proof sample: geocoded location, photo integrity, optional tracking and release checks",
+      "kind": "platform",
+      "priority": -20,
+      "dependsOn": [
+        "delivery.financial-performance-certification"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/delivery-proof-preview.ts",
+          "apps/web/src/components/assurapay/CommitmentSandbox.tsx",
+          "docs/product/DELIVERY_PROOF_WORKFLOW.md"
+        ],
+        "symbols": [
+          "evaluateSampleDeliveryProof",
+          "CommitmentSandbox"
+        ],
+        "tests": [
+          "apps/web/lib/delivery-proof-preview.test.ts",
+          "e2e/browser-commercial-account-e2e.spec.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Illustrative browser-only proof checks, reviewed against a fixed synthetic agreement policy. Never uses physical location, uploads a photo, calls a carrier, approves real evidence or executes a payment. Production provider integration and authenticated lifecycle certification are separate gated work."
+    },
+    {
+      "id": "delivery.authenticated-evidence-boundary",
+      "title": "Authenticated evidence intake and independent verification boundary",
+      "kind": "platform",
+      "priority": -30,
+      "dependsOn": [
+        "web.delivery-proof-preview"
+      ],
+      "evidence": {
+        "paths": [
+          "packages/execution-orchestration/src/index.ts",
+          "docs/product/AUTHENTICATED_EVIDENCE_BOUNDARY.md"
+        ],
+        "symbols": [
+          "assertEvidenceWorkBinding",
+          "validateEvidenceFiles"
+        ],
+        "tests": [
+          "packages/execution-orchestration/src/evidence-boundary.test.ts",
+          "packages/execution-orchestration/src/execution-orchestration.e2e.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Bind every new evidence intake and positive review to scoped work and deliverable; deny client authority-field injection, self-review and rejected-evidence advancement. This is reference intake, not proof of location or uploaded image authenticity. Private asset storage and trusted tracking are separately gated."
+    },
+    {
+      "id": "web.integrated-commercial-journey",
+      "title": "Permission-scoped commercial journey and canonical workflow tracking",
+      "kind": "platform",
+      "priority": -20,
+      "dependsOn": [
+        "delivery.financial-performance-certification"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/commercial-journey.ts",
+          "apps/web/lib/commercial-journey-stages.ts",
+          "apps/web/app/commercial-journey/page.tsx",
+          "apps/web/app/components/commercial-journey-console.tsx",
+          "docs/product/INTEGRATED_COMMERCIAL_JOURNEY.md"
+        ],
+        "symbols": [
+          "readCommercialJourney",
+          "CommercialJourneyConsole"
+        ],
+        "tests": [
+          "apps/web/lib/commercial-journey.test.ts",
+          "e2e/browser-record-page-e2e.spec.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Read-only contract-scoped route and shared persona UI; existing engine transitions retain authority. Hosted mobile and complete provider settlement certification require separate evidence."
+    },
+    {
+      "id": "workflow.commercial-lineage-tracking",
+      "title": "Committed commercial work-item lineage tracking",
+      "kind": "platform",
+      "priority": -15,
+      "dependsOn": [
+        "web.integrated-commercial-journey"
+      ],
+      "evidence": {
+        "paths": [
+          "packages/flow-orchestration/src/commercial-lineage.ts",
+          "packages/flow-orchestration/src/index.ts",
+          "packages/flow-orchestration/src/relay.ts",
+          "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
+          "docs/product/COMMERCIAL_WORK_ITEM_TRACKING.md"
+        ],
+        "symbols": [
+          "startCommercialTracking",
+          "applyCommittedCommercialEvent",
+          "matchesCommercialEvent"
+        ],
+        "tests": [
+          "packages/flow-orchestration/src/commercial-lineage.test.ts",
+          "apps/web/lib/commercial-journey.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Version 2 observes committed, scope- and lineage-matched events across independent requests. Existing V1 preserved. Synthetic local tests do not certify live providers or authenticated mobile workflows."
+    },
+    {
+      "id": "workflow.automated-commercial-assignment",
+      "title": "Automatic commercial tracking assignment",
+      "kind": "platform",
+      "priority": -14,
+      "dependsOn": [
+        "workflow.commercial-lineage-tracking"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/commercial-assignment.ts",
+          "packages/agreement-creation/src/index.ts",
+          "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+        ],
+        "symbols": [
+          "assignTrackedCommercialWorkItem"
+        ],
+        "tests": [
+          "apps/web/lib/commercial-assignment.test.ts",
+          "packages/agreement-creation/src/agreement-creation.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Local and isolated synthetic certification only; hosted commissioning and mobile lifecycle remain separate gates."
+    },
+    {
+      "id": "delivery.private-field-proof",
+      "title": "Private field proof and governed advisory",
+      "kind": "platform",
+      "priority": -14,
+      "dependsOn": [
+        "workflow.automated-commercial-assignment"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/field-proof.ts",
+          "apps/web/lib/private-field-storage.ts",
+          "apps/web/app/components/field-proof-controls.tsx",
+          "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+        ],
+        "symbols": [
+          "captureFieldProof",
+          "fieldEvidenceVerifier"
+        ],
+        "tests": [
+          "apps/web/lib/field-proof.test.ts",
+          "apps/web/lib/contextual-agents.test.ts",
+          "e2e/browser-record-page-e2e.spec.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Local and isolated synthetic certification only; hosted commissioning and mobile lifecycle remain separate gates."
+    },
+    {
+      "id": "delivery.scoped-simulated-settlement",
+      "title": "Isolated simulated financial lifecycle",
+      "kind": "platform",
+      "priority": -14,
+      "dependsOn": [
+        "delivery.private-field-proof",
+        "delivery.financial-performance-certification"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/staging-settlement-simulator.ts",
+          "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+        ],
+        "symbols": [
+          "stagingSettlementSimulator"
+        ],
+        "tests": [
+          "apps/web/lib/staging-settlement-simulator.test.ts",
+          "packages/settlement-execution/src/financial-closure.test.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Local and isolated synthetic certification only; hosted commissioning and mobile lifecycle remain separate gates."
+    },
+    {
+      "id": "web.certified-landing-integration",
+      "title": "Certified workflow-review design integrated into the main landing",
+      "kind": "platform",
+      "priority": -41,
+      "dependsOn": [
+        "web.integrated-commercial-journey"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+          "apps/web/src/components/assurapay/CommitmentSandbox.tsx",
+          "docs/product/CERTIFIED_LANDING_INTEGRATION.md",
+          "playwright.certified-landing.config.ts"
+        ],
+        "symbols": [
+          "CustomerOutcomes",
+          "PilotAndDemo",
+          "CommitmentSandboxHandle"
+        ],
+        "tests": [
+          "e2e/browser-certified-staging-landing.spec.ts",
+          "e2e/browser-reference-landing-interactions.spec.ts"
+        ]
+      },
+      "certify": "repo:certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Public presentation and local sample workflow only. Hosted authenticated certification is independent."
     }
   ]
 }

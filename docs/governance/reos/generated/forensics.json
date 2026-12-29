@@ -265,6 +265,73 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.authenticated-evidence-boundary",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "packages/execution-orchestration/src/index.ts"
+          ],
+          "query": "packages/execution-orchestration/src/index.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/AUTHENTICATED_EVIDENCE_BOUNDARY.md"
+          ],
+          "query": "docs/product/AUTHENTICATED_EVIDENCE_BOUNDARY.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/field-proof.ts",
+            "packages/execution-orchestration/src/index.ts"
+          ],
+          "query": "assertEvidenceWorkBinding",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "packages/execution-orchestration/src/index.ts"
+          ],
+          "query": "validateEvidenceFiles",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/execution-orchestration/src/evidence-boundary.test.ts"
+          ],
+          "query": "packages/execution-orchestration/src/evidence-boundary.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/execution-orchestration/src/execution-orchestration.e2e.test.ts"
+          ],
+          "query": "packages/execution-orchestration/src/execution-orchestration.e2e.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 6 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "implemented",
+      "title": "Authenticated evidence intake and independent verification boundary",
+      "totalProbes": 6
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.authentication-environment-convergence",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -523,6 +590,7 @@
           "kind": "symbol",
           "matches": [
             "apps/web/lib/public-boundaries.test.ts",
+            "apps/web/lib/staging-settlement-simulator.test.ts",
             "apps/web/lib/trust-app.ts",
             "packages/settlement-execution/src/financial-closure.test.ts",
             "packages/settlement-execution/src/performance-assurance-gateway.test.ts",
@@ -750,6 +818,100 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.private-field-proof",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/field-proof.ts"
+          ],
+          "query": "apps/web/lib/field-proof.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/private-field-storage.ts"
+          ],
+          "query": "apps/web/lib/private-field-storage.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/field-proof-controls.tsx"
+          ],
+          "query": "apps/web/app/components/field-proof-controls.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+          ],
+          "query": "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/field-proof/route.ts",
+            "apps/web/lib/field-proof.test.ts",
+            "apps/web/lib/field-proof.ts"
+          ],
+          "query": "captureFieldProof",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/field-proof.test.ts",
+            "apps/web/lib/field-proof.ts",
+            "apps/web/lib/trust-app.ts"
+          ],
+          "query": "fieldEvidenceVerifier",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/field-proof.test.ts"
+          ],
+          "query": "apps/web/lib/field-proof.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/contextual-agents.test.ts"
+          ],
+          "query": "apps/web/lib/contextual-agents.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-record-page-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-record-page-e2e.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 9 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 9,
+      "status": "implemented",
+      "title": "Private field proof and governed advisory",
+      "totalProbes": 9
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.release-iconography",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -789,7 +951,6 @@
         {
           "kind": "symbol",
           "matches": [
-            "apps/web/app/components/app-navigation.tsx",
             "apps/web/app/components/business-icon.tsx",
             "apps/web/app/components/configuration-console.tsx",
             "apps/web/app/components/conversion-landing.tsx",
@@ -805,6 +966,7 @@
             "apps/web/app/components/record-view.tsx",
             "apps/web/app/components/status-badge.tsx",
             "apps/web/app/components/theme.tsx",
+            "apps/web/app/components/workspace-assistance-summary.tsx",
             "apps/web/app/contact/page.tsx",
             "apps/web/app/workspace/[persona]/page.tsx",
             "apps/web/lib/iconography.test.ts"
@@ -933,6 +1095,8 @@
           "kind": "symbol",
           "matches": [
             "apps/web/app/components/lifecycle-console.tsx",
+            "apps/web/lib/commercial-journey.test.ts",
+            "apps/web/lib/commercial-journey.ts",
             "apps/web/lib/lifecycle-actions.test.ts",
             "apps/web/lib/lifecycle-actions.ts"
           ],
@@ -1040,6 +1204,66 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.scoped-simulated-settlement",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/staging-settlement-simulator.ts"
+          ],
+          "query": "apps/web/lib/staging-settlement-simulator.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+          ],
+          "query": "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/staging-settlement-simulator.test.ts",
+            "apps/web/lib/staging-settlement-simulator.ts",
+            "apps/web/lib/trust-app.ts"
+          ],
+          "query": "stagingSettlementSimulator",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/staging-settlement-simulator.test.ts"
+          ],
+          "query": "apps/web/lib/staging-settlement-simulator.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/settlement-execution/src/financial-closure.test.ts"
+          ],
+          "query": "packages/settlement-execution/src/financial-closure.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 5 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 5,
+      "status": "implemented",
+      "title": "Isolated simulated financial lifecycle",
+      "totalProbes": 5
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.unified-product-experience",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -1095,7 +1319,6 @@
         {
           "kind": "symbol",
           "matches": [
-            "apps/web/app/components/app-navigation.tsx",
             "apps/web/app/components/product-workspace-tools.tsx",
             "apps/web/lib/iconography.test.ts",
             "apps/web/lib/product-model.ts",
@@ -1199,7 +1422,9 @@
           "kind": "symbol",
           "matches": [
             "apps/web/lib/assurance-read-model.ts",
+            "apps/web/lib/commercial-assignment.ts",
             "apps/web/lib/counterparty-invitations.test.ts",
+            "apps/web/lib/field-proof.ts",
             "apps/web/lib/financial-reads.ts",
             "apps/web/lib/flow-app.ts",
             "apps/web/lib/flow-relay-queue.ts",
@@ -1211,6 +1436,7 @@
             "apps/web/lib/record-documents.ts",
             "apps/web/lib/settlement-facts.ts",
             "apps/web/lib/setup-api.ts",
+            "apps/web/lib/staging-settlement-simulator.ts",
             "packages/agent-runtime/src/index.ts",
             "packages/agent-runtime/src/registration.ts",
             "packages/agreement-atlas/src/index.ts",
@@ -1250,6 +1476,7 @@
             "packages/enterprise-analytics/src/index.ts",
             "packages/enterprise-intelligence/src/index.ts",
             "packages/execution-orchestration/src/index.ts",
+            "packages/flow-orchestration/src/commercial-lineage.ts",
             "packages/flow-orchestration/src/index.ts",
             "packages/flow-orchestration/src/operations.ts",
             "packages/flow-orchestration/src/recovery.ts",
@@ -1975,6 +2202,7 @@
             "apps/web/lib/marketing-app.ts",
             "apps/web/lib/provider-events.postgres.test.ts",
             "apps/web/lib/provider-webhook.ts",
+            "apps/web/lib/staging-settlement-simulator.test.ts",
             "apps/web/lib/unified-product.postgres.test.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
@@ -2309,8 +2537,11 @@
         ],
         "reachableFromHead": true,
         "refsContaining": [
-          "feat/financial-performance-certification",
-          "origin/feat/financial-performance-certification"
+          "feat/staging-certified-landing-integration",
+          "feat/staging-ui-auth-deployment",
+          "feat/supabase-staging-onboarding",
+          "origin/feat/financial-performance-certification",
+          "origin/feat/staging-ui-auth-deployment"
         ],
         "removedFromHead": true
       },
@@ -2826,12 +3057,15 @@
         {
           "kind": "symbol",
           "matches": [
+            "apps/web/lib/commercial-journey.test.ts",
+            "apps/web/lib/commercial-journey.ts",
             "apps/web/lib/grant-administration.test.ts",
             "apps/web/lib/route-coverage.test.ts",
             "apps/web/lib/route-permissions.test.ts",
             "apps/web/lib/route-permissions.ts",
             "apps/web/lib/setup-api.test.ts",
-            "apps/web/lib/trust-app.ts"
+            "apps/web/lib/trust-app.ts",
+            "apps/web/lib/workspace-advisory.test.ts"
           ],
           "query": "requirementForRoute",
           "satisfied": true
@@ -2884,6 +3118,7 @@
             "apps/web/app/api/v1/configurations/[id]/supersede/route.ts",
             "apps/web/app/api/v1/configurations/[id]/validate/route.ts",
             "apps/web/app/api/v1/configurations/route.ts",
+            "apps/web/app/api/v1/contextual-assistance/rank/route.ts",
             "apps/web/app/api/v1/contextual-assistance/route.ts",
             "apps/web/app/api/v1/contract-analysis/route.ts",
             "apps/web/app/api/v1/contract-drafts/[id]/submit/route.ts",
@@ -2893,6 +3128,7 @@
             "apps/web/app/api/v1/contract-templates/versions/[id]/publish/route.ts",
             "apps/web/app/api/v1/contract-templates/versions/route.ts",
             "apps/web/app/api/v1/contract-versions/route.ts",
+            "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
             "apps/web/app/api/v1/contracts/[id]/route.ts",
             "apps/web/app/api/v1/contracts/route.ts",
             "apps/web/app/api/v1/conversions/route.ts",
@@ -2945,6 +3181,8 @@
             "apps/web/app/api/v1/execution-workspaces/route.ts",
             "apps/web/app/api/v1/executions/[id]/transition/route.ts",
             "apps/web/app/api/v1/executions/route.ts",
+            "apps/web/app/api/v1/field-proof/[id]/route.ts",
+            "apps/web/app/api/v1/field-proof/route.ts",
             "apps/web/app/api/v1/final-settlement-accounts/[id]/close/route.ts",
             "apps/web/app/api/v1/final-settlement-accounts/[id]/route.ts",
             "apps/web/app/api/v1/final-settlement-accounts/route.ts",
@@ -3080,6 +3318,7 @@
             "apps/web/lib/route-coverage.test.ts",
             "apps/web/lib/route-permissions.ts",
             "apps/web/lib/trust-app.ts",
+            "apps/web/lib/workspace-advisory-route.test.ts",
             "packages/database-testing/src/scope-propagation.postgres.test.ts",
             "packages/database/src/trust-scope.ts"
           ],
@@ -3136,6 +3375,7 @@
             "apps/web/app/api/v1/operations/route.ts",
             "apps/web/app/api/v1/providers/status/route.ts",
             "apps/web/app/api/v1/workspaces/route.ts",
+            "apps/web/lib/commercial-journey.ts",
             "apps/web/lib/financial-reads.ts",
             "apps/web/lib/flow-relay-worker.test.ts",
             "apps/web/lib/record-reads.ts",
@@ -3294,14 +3534,560 @@
       "status": "implemented",
       "title": "Supabase credential verification before session issuance",
       "totalProbes": 6
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "web.certified-landing-integration",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx"
+          ],
+          "query": "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "apps/web/src/components/assurapay/CommitmentSandbox.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/CERTIFIED_LANDING_INTEGRATION.md"
+          ],
+          "query": "docs/product/CERTIFIED_LANDING_INTEGRATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "playwright.certified-landing.config.ts"
+          ],
+          "query": "playwright.certified-landing.config.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx"
+          ],
+          "query": "CustomerOutcomes",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx"
+          ],
+          "query": "PilotAndDemo",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "CommitmentSandboxHandle",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-certified-staging-landing.spec.ts"
+          ],
+          "query": "e2e/browser-certified-staging-landing.spec.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-reference-landing-interactions.spec.ts"
+          ],
+          "query": "e2e/browser-reference-landing-interactions.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 9 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 9,
+      "status": "implemented",
+      "title": "Certified workflow-review design integrated into the main landing",
+      "totalProbes": 9
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "web.delivery-proof-preview",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/delivery-proof-preview.ts"
+          ],
+          "query": "apps/web/lib/delivery-proof-preview.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "apps/web/src/components/assurapay/CommitmentSandbox.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/DELIVERY_PROOF_WORKFLOW.md"
+          ],
+          "query": "docs/product/DELIVERY_PROOF_WORKFLOW.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/delivery-proof-preview.test.ts",
+            "apps/web/lib/delivery-proof-preview.ts",
+            "apps/web/lib/sample-workflow-guidance.test.ts",
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "evaluateSampleDeliveryProof",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "CommitmentSandbox",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/delivery-proof-preview.test.ts"
+          ],
+          "query": "apps/web/lib/delivery-proof-preview.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-commercial-account-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-commercial-account-e2e.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 7 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 7,
+      "status": "implemented",
+      "title": "Delivery proof sample: geocoded location, photo integrity, optional tracking and release checks",
+      "totalProbes": 7
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "web.governed-workspace-advisory",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/workspace-advisory.ts"
+          ],
+          "query": "apps/web/lib/workspace-advisory.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/api/v1/contextual-assistance/rank/route.ts"
+          ],
+          "query": "apps/web/app/api/v1/contextual-assistance/rank/route.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/workspace-assistance-summary.tsx"
+          ],
+          "query": "apps/web/app/components/workspace-assistance-summary.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/WORKSPACE_ADVISORY.md"
+          ],
+          "query": "docs/product/WORKSPACE_ADVISORY.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/contextual-assistance/rank/route.ts",
+            "apps/web/lib/workspace-advisory-route.test.ts",
+            "apps/web/lib/workspace-advisory.test.ts",
+            "apps/web/lib/workspace-advisory.ts"
+          ],
+          "query": "prioritizeWorkspaceFindings",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/workspace-advisory.test.ts",
+            "apps/web/lib/workspace-advisory.ts"
+          ],
+          "query": "advisoryProvider",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/components/persona-workspace-console.tsx",
+            "apps/web/app/components/workspace-assistance-summary.tsx"
+          ],
+          "query": "WorkspaceAssistanceSummary",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/workspace-advisory.test.ts"
+          ],
+          "query": "apps/web/lib/workspace-advisory.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/workspace-advisory-route.test.ts"
+          ],
+          "query": "apps/web/lib/workspace-advisory-route.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-commercial-account-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-commercial-account-e2e.spec.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-persona-workspace-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-persona-workspace-e2e.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 11 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 11,
+      "status": "implemented",
+      "title": "Governed AI prioritization for buyer and seller workspaces",
+      "totalProbes": 11
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "web.integrated-commercial-journey",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/commercial-journey.ts"
+          ],
+          "query": "apps/web/lib/commercial-journey.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/commercial-journey-stages.ts"
+          ],
+          "query": "apps/web/lib/commercial-journey-stages.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/commercial-journey/page.tsx"
+          ],
+          "query": "apps/web/app/commercial-journey/page.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/commercial-journey-console.tsx"
+          ],
+          "query": "apps/web/app/components/commercial-journey-console.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/INTEGRATED_COMMERCIAL_JOURNEY.md"
+          ],
+          "query": "docs/product/INTEGRATED_COMMERCIAL_JOURNEY.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
+            "apps/web/lib/commercial-journey.test.ts",
+            "apps/web/lib/commercial-journey.ts"
+          ],
+          "query": "readCommercialJourney",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/commercial-journey/page.tsx",
+            "apps/web/app/components/commercial-journey-console.tsx"
+          ],
+          "query": "CommercialJourneyConsole",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/commercial-journey.test.ts"
+          ],
+          "query": "apps/web/lib/commercial-journey.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-record-page-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-record-page-e2e.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 9 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 9,
+      "status": "implemented",
+      "title": "Permission-scoped commercial journey and canonical workflow tracking",
+      "totalProbes": 9
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "workflow.automated-commercial-assignment",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/commercial-assignment.ts"
+          ],
+          "query": "apps/web/lib/commercial-assignment.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/agreement-creation/src/index.ts"
+          ],
+          "query": "packages/agreement-creation/src/index.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+          ],
+          "query": "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/work-items/route.ts",
+            "apps/web/lib/commercial-assignment.test.ts",
+            "apps/web/lib/commercial-assignment.ts"
+          ],
+          "query": "assignTrackedCommercialWorkItem",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/commercial-assignment.test.ts"
+          ],
+          "query": "apps/web/lib/commercial-assignment.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/agreement-creation/src/agreement-creation.test.ts"
+          ],
+          "query": "packages/agreement-creation/src/agreement-creation.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 6 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "implemented",
+      "title": "Automatic commercial tracking assignment",
+      "totalProbes": 6
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "workflow.commercial-lineage-tracking",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "packages/flow-orchestration/src/commercial-lineage.ts"
+          ],
+          "query": "packages/flow-orchestration/src/commercial-lineage.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/flow-orchestration/src/index.ts"
+          ],
+          "query": "packages/flow-orchestration/src/index.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/flow-orchestration/src/relay.ts"
+          ],
+          "query": "packages/flow-orchestration/src/relay.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/api/v1/contracts/[id]/journey/route.ts"
+          ],
+          "query": "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/COMMERCIAL_WORK_ITEM_TRACKING.md"
+          ],
+          "query": "docs/product/COMMERCIAL_WORK_ITEM_TRACKING.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
+            "apps/web/lib/commercial-assignment.ts",
+            "packages/flow-orchestration/src/commercial-lineage.test.ts",
+            "packages/flow-orchestration/src/index.ts"
+          ],
+          "query": "startCommercialTracking",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "packages/flow-orchestration/src/commercial-lineage.test.ts",
+            "packages/flow-orchestration/src/index.ts",
+            "packages/flow-orchestration/src/relay.ts"
+          ],
+          "query": "applyCommittedCommercialEvent",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "packages/flow-orchestration/src/commercial-lineage.ts",
+            "packages/flow-orchestration/src/index.ts",
+            "packages/flow-orchestration/src/relay.ts"
+          ],
+          "query": "matchesCommercialEvent",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/flow-orchestration/src/commercial-lineage.test.ts"
+          ],
+          "query": "packages/flow-orchestration/src/commercial-lineage.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/commercial-journey.test.ts"
+          ],
+          "query": "apps/web/lib/commercial-journey.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 10 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 10,
+      "status": "implemented",
+      "title": "Committed commercial work-item lineage tracking",
+      "totalProbes": 10
     }
   ],
-  "head": "2d685825f0cad66b532bf9b070a7877f249a7b09",
+  "head": "e0a1e211f2b8b00ec30a8322592264c58e7b26a2",
   "reosVersion": "1.0.0",
   "stage": "forensics",
   "summary": {
     "deferred": 0,
-    "implemented": 32,
+    "implemented": 41,
     "lost": 0,
     "missing": 0,
     "partial": 1,

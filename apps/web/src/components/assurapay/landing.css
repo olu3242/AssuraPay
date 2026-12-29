@@ -1932,6 +1932,7 @@
 }
 #assurapay-landing .ap-hero-grid {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start; /* Expanded workflow cards must not push the headline below the fold. */
   gap: clamp(32px, 5vw, 76px);
 }
 #assurapay-landing .ap-hero-pill {
@@ -2321,7 +2322,7 @@
 #assurapay-landing .ap-commitment-amount { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem; margin: .6rem 0; }
 #assurapay-landing .ap-commitment-amount strong { font-size: 1.55rem; color: var(--ap-navy); }
 #assurapay-landing .ap-commitment-amount span { color: var(--ap-primary); font-weight: 650; font-size: .78rem; }
-#assurapay-landing .ap-commitment-progress { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; margin: .8rem 0; }
+#assurapay-landing .ap-commitment-progress { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .4rem; margin: .8rem 0; }
 #assurapay-landing .ap-commitment-progress div { display: flex; align-items: center; gap: .35rem; border: 1px solid var(--ap-line); padding: .5rem; border-radius: 8px; color: var(--ap-muted); font-size: .68rem; }
 #assurapay-landing .ap-commitment-progress div[data-done="true"] { color: var(--ap-status-confirmed); }
 #assurapay-landing .ap-commitment-progress svg { flex-shrink: 0; }
@@ -2334,6 +2335,12 @@
 #assurapay-landing .ap-commitment-check small { display: block; font-size: .75rem; color: var(--ap-muted); margin-top: .25rem; }
 #assurapay-landing .ap-commitment-body .ap-button { width: 100%; margin-top: .65rem; white-space: normal; }
 #assurapay-landing .ap-commitment-body .ap-button:disabled { opacity: .5; cursor: not-allowed; }
+#assurapay-landing .ap-commitment-audit-title { margin: 1rem 0 .45rem; color: var(--ap-navy); font-size: .9rem; }
+#assurapay-landing .ap-commitment-audit { margin: 0; padding-inline-start: 1.4rem; padding-inline-end: .35rem; max-block-size: 18rem; overflow: auto; color: var(--ap-navy); font-size: .82rem; }
+#assurapay-landing .ap-commitment-audit li { display: list-item; padding: .45rem .25rem; border-top: 0; border-bottom: 1px solid var(--ap-line); font-size: .82rem; line-height: 1.45; overflow-wrap: anywhere; }
+#assurapay-landing .ap-commitment-audit strong, #assurapay-landing .ap-commitment-audit small { display: block; width: auto; color: inherit; }
+#assurapay-landing .ap-commitment-audit small { color: var(--ap-muted); margin-top: .15rem; font-size: .75rem; }
+#assurapay-landing .ap-commitment-audit:focus-visible { outline: 2px solid var(--ap-primary-strong); outline-offset: 2px; }
 #assurapay-landing .ap-commitment-body p { margin: .65rem 0; }
 #assurapay-landing .ap-commitment-custody { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; color: var(--ap-muted); font-size: .75rem; margin: .8rem 0 .4rem; }
 #assurapay-landing .ap-commitment-custody strong { color: var(--ap-status-confirmed); }
@@ -2353,4 +2360,226 @@
   #assurapay-landing .ap-boundary-grid { grid-template-columns: 1fr; }
   #assurapay-landing .ap-boundary-arrow { max-width: none; }
   #assurapay-landing .ap-boundary-arrow svg:last-child { transform: rotate(90deg); }
+}
+
+/* Sample delivery proof: compact and readable on narrow screens. */
+#assurapay-landing .ap-proof-checks { display: grid; gap: .4rem; margin: .75rem 0; }
+#assurapay-landing .ap-proof-checks h3 { margin: 0; color: var(--ap-navy); font-size: .9rem; }
+#assurapay-landing .ap-proof-checks > p { margin: 0; }
+#assurapay-landing .ap-proof-check { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: .2rem .5rem; padding: .55rem; border: 1px solid var(--ap-line); border-radius: 8px; font-size: .78rem; color: var(--ap-navy); }
+#assurapay-landing .ap-proof-check > span { font-weight: 650; color: var(--ap-muted); }
+#assurapay-landing .ap-proof-check[data-status="PASS"] > span { color: var(--ap-status-confirmed); }
+#assurapay-landing .ap-proof-check[data-status="FAIL"] > span { color: var(--ap-status-blocked); }
+#assurapay-landing .ap-proof-check > small { grid-column: 1 / -1; color: var(--ap-muted); font-size: .72rem; overflow-wrap: anywhere; }
+#assurapay-landing .ap-proof-photo { margin: .3rem 0; min-width: 0; }
+#assurapay-landing .ap-proof-photo img { display: block; width: 100%; height: auto; object-fit: contain; border-radius: 8px; }
+#assurapay-landing .ap-proof-photo figcaption { color: var(--ap-muted); font-size: .72rem; margin-top: .35rem; }
+
+/* Product demo and governed assistance use the shared landing/app theme tokens. */
+#assurapay-landing .ap-product-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  border-top: 1px solid var(--ap-line);
+  border-bottom: 1px solid var(--ap-line);
+}
+#assurapay-landing .ap-demo-copy {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+#assurapay-landing .ap-demo-copy > p {
+  color: var(--ap-muted);
+  line-height: 1.7;
+}
+#assurapay-landing .ap-demo-copy .ap-button {
+  justify-self: start;
+  white-space: normal;
+  text-align: center;
+}
+#assurapay-landing .ap-demo-secondary {
+  color: var(--ap-primary);
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-self: start;
+}
+#assurapay-landing .ap-demo-copy > small {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  color: var(--ap-muted);
+  font-size: 0.8rem;
+}
+#assurapay-landing .ap-demo-media {
+  min-width: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+#assurapay-landing .ap-demo-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: #0b1220;
+  object-fit: contain;
+  border: 1px solid var(--ap-line);
+}
+#assurapay-landing .ap-demo-transcript {
+  color: var(--ap-muted);
+  font-size: 0.875rem;
+}
+#assurapay-landing .ap-demo-transcript summary {
+  cursor: pointer;
+  color: var(--ap-primary);
+  font-weight: 650;
+  padding-block: 0.4rem;
+}
+#assurapay-landing .ap-demo-transcript p {
+  margin-top: 0.65rem;
+  overflow-wrap: anywhere;
+}
+#assurapay-landing .ap-ai-preview-link {
+  margin-top: 1rem;
+  white-space: normal;
+}
+#assurapay-landing .ap-sandbox-guidance {
+  margin: 0.65rem 0;
+  border: 1px solid var(--ap-line);
+  background: var(--ap-light-blue);
+  border-radius: 10px;
+  color: var(--ap-text);
+}
+#assurapay-landing .ap-sandbox-guidance summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem;
+  list-style: none;
+  color: var(--ap-primary-strong);
+}
+#assurapay-landing .ap-sandbox-guidance summary::-webkit-details-marker {
+  display: none;
+}
+#assurapay-landing .ap-sandbox-guidance summary span {
+  flex: 1;
+  min-width: 0;
+}
+#assurapay-landing .ap-sandbox-guidance summary strong,
+#assurapay-landing .ap-sandbox-guidance summary small {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 0.84rem;
+}
+#assurapay-landing .ap-sandbox-guidance summary small {
+  color: var(--ap-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+#assurapay-landing .ap-sandbox-guidance[open] summary > svg:last-child {
+  transform: rotate(180deg);
+}
+#assurapay-landing .ap-sandbox-guidance-body {
+  padding: 0 0.7rem 0.7rem;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+#assurapay-landing .ap-sandbox-guidance-body ul {
+  margin: 0;
+  padding-inline-start: 1.15rem;
+  color: var(--ap-status-blocked);
+}
+#assurapay-landing .ap-sandbox-guidance-body small {
+  color: var(--ap-muted);
+  font-size: 0.72rem;
+}
+#assurapay-landing .ap-sandbox-guidance-body .ap-button {
+  min-height: 38px;
+  white-space: normal;
+  width: 100%;
+}
+@media (max-width: 780px) {
+  #assurapay-landing .ap-product-demo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #assurapay-landing .ap-demo-copy .ap-button {
+    width: 100%;
+  }
+}
+
+/* Certified workflow-review design, ported to the shared application tokens. */
+#assurapay-landing .ap-role-selectors {
+  padding: 12px;
+  justify-content: flex-start;
+  border-bottom: 1px solid var(--ap-line);
+  gap: 8px;
+}
+#assurapay-landing .ap-role-selectors button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  color: var(--ap-muted);
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  font-size: .88rem;
+}
+#assurapay-landing .ap-role-selectors button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--ap-accent-text) 8%, var(--ap-surface));
+  border-color: var(--ap-accent-text);
+  color: var(--ap-accent-text);
+  font-weight: 700;
+}
+#assurapay-landing .ap-outcome-copy .ap-eyebrow,
+#assurapay-landing .ap-outcome-carousel .ap-role-checklist svg {
+  color: var(--ap-accent-text);
+}
+#assurapay-landing .ap-outcome-slide[hidden] { display: none; }
+#assurapay-landing .ap-role-checklist { display: grid; gap: 12px; list-style: none; padding: 0; margin: 0 0 24px; }
+#assurapay-landing .ap-role-checklist li { display: flex; align-items: flex-start; gap: 9px; font-size: .93rem; color: var(--ap-text); }
+#assurapay-landing .ap-role-checklist svg { color: var(--ap-primary); margin-top: 3px; }
+#assurapay-landing .ap-outcome-slide > img, #assurapay-landing .ap-story-review img {
+  width: 100%; height: auto; max-height: none; aspect-ratio: 3 / 2; object-fit: contain;
+}
+#assurapay-landing .ap-story-review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: 24px; }
+#assurapay-landing .ap-story-review p { color: var(--ap-muted); margin-block: 10px 18px; }
+#assurapay-landing .ap-story-review img { border-radius: var(--ap-radius-sm); }
+#assurapay-landing .ap-sample-order { min-width: 0; border: 1px solid var(--ap-line); border-radius: var(--ap-radius-sm); padding: 12px; background: var(--ap-surface); }
+#assurapay-landing .ap-sample-order table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .76rem; }
+#assurapay-landing .ap-sample-order th, #assurapay-landing .ap-sample-order td { text-align: left; white-space: normal; overflow-wrap: anywhere; padding: 8px 4px; border-bottom: 1px solid var(--ap-line); }
+#assurapay-landing .ap-sample-order th:first-child { width: 42%; }
+#assurapay-landing .ap-sample-receipts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+#assurapay-landing .ap-sample-receipts span { padding: 4px 8px; border-radius: 5px; background: var(--ap-soft); color: var(--ap-muted); font-size: .72rem; }
+#assurapay-landing .ap-trust { padding: 56px 0 40px; }
+#assurapay-landing .ap-trust-grid { gap: 34px clamp(22px, 5vw, 72px); }
+#assurapay-landing .ap-security-badges { align-items: stretch; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 24px; }
+#assurapay-landing .ap-trust-info {
+  display: grid; grid-template-rows: 26px minmax(3.5rem, auto) auto 1fr; align-content: start; gap: 10px;
+  padding: 20px; border: 1px solid #364766; border-radius: var(--ap-radius); background: #14243d;
+}
+#assurapay-landing .ap-trust-info h3 { display: flex; align-items: flex-start; font-size: clamp(1rem, 1.5vw, 1.3rem); line-height: 1.3; color: var(--ap-inverse-text); }
+#assurapay-landing .ap-trust-info p { color: var(--ap-inverse-muted); font-size: .9rem; line-height: 1.55; }
+#assurapay-landing .ap-trust-info ul { padding: 0; margin: 0; list-style: none; display: grid; align-content: end; gap: 8px; }
+#assurapay-landing .ap-trust-info li { display: flex; align-items: flex-start; gap: 8px; color: var(--ap-inverse-muted); font-size: .81rem; }
+#assurapay-landing .ap-trust-info li svg { color: var(--ap-inverse-confirmed); margin-top: 3px; }
+#assurapay-landing .ap-contact-choice { padding-block: 48px; }
+#assurapay-landing .ap-contact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+#assurapay-landing .ap-contact-grid article { background: var(--ap-surface); border: 1px solid var(--ap-line); padding: clamp(16px, 3vw, 28px); border-radius: var(--ap-radius); display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+#assurapay-landing .ap-contact-grid h3 { color: var(--ap-text); font-size: 1.25rem; font-weight: 750; }
+#assurapay-landing .ap-contact-grid p { color: var(--ap-muted); flex: 1; }
+#assurapay-landing .ap-contact-grid label { color: var(--ap-muted); font-size: .85rem; font-weight: 650; }
+#assurapay-landing .ap-contact-grid select { color: var(--ap-text); background: var(--ap-soft); border: 1px solid var(--ap-line); border-radius: 8px; min-height: 44px; width: 100%; padding: 8px 10px; font: inherit; }
+#assurapay-landing .ap-contact-grid .ap-button { width: 100%; justify-content: center; text-align: center; }
+@media (max-width: 800px) {
+  #assurapay-landing .ap-security-badges, #assurapay-landing .ap-contact-grid, #assurapay-landing .ap-story-review { grid-template-columns: minmax(0, 1fr); }
+  #assurapay-landing .ap-trust-info { grid-template-rows: auto; }
+  #assurapay-landing .ap-trust { padding-block: 38px; }
+  #assurapay-landing .ap-contact-choice { padding-block: 38px; }
+}
+@media (max-width: 420px) {
+  #assurapay-landing .ap-role-selectors button { flex: 1 1 40%; }
 }

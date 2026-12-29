@@ -76,6 +76,7 @@ export const ROUTE_PERMISSION_REQUIREMENTS: Readonly<
     permissionKey: 'configurations:read',
   },
   '/api/v1/contextual-assistance|GET': { access: 'identity' },
+  '/api/v1/contextual-assistance/rank|POST': { access: 'permission', permissionKey: 'contracts:read' },
   '/api/v1/record-documents|GET': { access: 'identity' },
   '/api/v1/configurations/[id]/validate|POST': {
     access: 'permission',
@@ -381,6 +382,14 @@ export const ROUTE_PERMISSION_REQUIREMENTS: Readonly<
     access: 'permission',
     permissionKey: 'contract-versions:create',
   },
+  '/api/v1/contracts/[id]/journey|POST': {
+    access: 'permission',
+    permissionKey: 'executions:create',
+  },
+  '/api/v1/contracts/[id]/journey|GET': {
+    access: 'permission',
+    permissionKey: 'contracts:read',
+  },
   '/api/v1/contracts/[id]|GET': {
     access: 'permission',
     permissionKey: 'contracts:read',
@@ -514,6 +523,18 @@ export const ROUTE_PERMISSION_REQUIREMENTS: Readonly<
     permissionKey: 'evaluation-records:create',
   },
   '/api/v1/evidence-packages/[id]/verify|POST': {
+    access: 'permission',
+    permissionKey: 'evidence-packages:verify',
+  },
+  '/api/v1/field-proof|GET': {
+    access: 'permission',
+    permissionKey: 'evidence-packages:create',
+  },
+  '/api/v1/field-proof|POST': {
+    access: 'permission',
+    permissionKey: 'evidence-packages:create',
+  },
+  '/api/v1/field-proof/[id]|GET': {
     access: 'permission',
     permissionKey: 'evidence-packages:verify',
   },

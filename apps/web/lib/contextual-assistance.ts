@@ -11,11 +11,38 @@ import type {
 type Row = {
   id: string;
   workspaceId: string;
+  tenantId?: string;
   status?: string;
   dueDate?: string;
   title?: string;
   matched?: boolean;
 };
+export type AdvisorySignal =
+  | 'invitation-pending'
+  | 'invitation-expired'
+  | 'invitation-delivery-failed'
+  | 'invitation-review'
+  | 'deadline-overdue'
+  | 'reconciliation-unmatched'
+  | 'record-failed'
+  | 'record-reversed'
+  | 'record-requested'
+  | 'record-pending'
+  | 'record-submitted'
+  | 'record-draft'
+  | 'field-proof-review'
+  | 'field-proof-recapture';
+
+export type ContextualFinding = {
+  agentId: string;
+  recordId: string;
+  title: string;
+  reason: string;
+  href: string;
+  basis: string;
+  signal: AdvisorySignal;
+};
+
 export async function contextualAssistance(
   context: RequestContext,
   permissions: readonly string[],
@@ -34,7 +61,8 @@ export async function contextualAssistance(
     advisor: ['financial-entitlements'],
     coordinator: ['milestones', 'release-requests'],
   };
-  const findings = [];
+  const findings: ContextualFinding[] = [];
+
   if (permissions.includes('contracts:read')) {
     const invitations = (
       await trustStore.list<CounterpartyInvitation>('invitations')
@@ -103,6 +131,13 @@ export async function contextualAssistance(
           agentId,
           recordId: invitation.id,
           title: 'Counterparty invitation',
+          signal: failed
+            ? 'invitation-delivery-failed'
+            : expired
+              ? 'invitation-expired'
+              : open
+                ? 'invitation-pending'
+                : 'invitation-review',
           reason,
           href: '/invitations',
           basis:
@@ -111,6 +146,57 @@ export async function contextualAssistance(
       }
     }
   }
+  // Field proof guidance is record-based. Neither raw coordinates, image bytes, content
+  // hashes nor provider references are put into the AI advisory candidate list.
+  const mayReviewField = permissions.includes('evidence-packages:verify');
+  const maySubmitField = permissions.includes('evidence-packages:create');
+  if (
+    (mayReviewField || maySubmitField) &&
+    policies.find((row) => row.payload.agentId === 'evidence')?.payload
+      .enabled !== false
+  ) {
+    const packages = (
+      await trustStore.list<
+        import('@assurapay/execution-orchestration').EvidencePackage
+      >('evidencePackages')
+    )
+      .filter(
+        (row) =>
+          row.workspaceId === context.activeWorkspaceId &&
+          (!('tenantId' in row) || row.tenantId === context.tenantId) &&
+          (mayReviewField ||
+            row.chainOfCustody?.some(
+              (entry) =>
+                entry.action === 'SUBMITTED' &&
+                entry.actorId === context.actorUserId,
+            )) &&
+          Array.isArray(row.files) &&
+          row.files.some((file) =>
+            file.reference.startsWith('field-proof:v1:'),
+          ) &&
+          ['SUBMITTED', 'REJECTED'].includes(row.status),
+      )
+      .slice(0, 6);
+    for (const pkg of packages)
+      findings.push({
+        agentId: 'evidence',
+        recordId: pkg.id,
+        title: 'Delivery photo & location',
+        signal:
+          pkg.status === 'REJECTED'
+            ? 'field-proof-recapture'
+            : 'field-proof-review',
+        reason:
+          pkg.status === 'REJECTED'
+            ? 'Review the rejection and collect new delivery evidence.'
+            : mayReviewField
+              ? 'Inspect the private photo and recorded location and tracking checks; independently decide the evidence review.'
+              : 'Your private field evidence is awaiting an independent reviewer.',
+        href: '/execution-orchestration',
+        basis:
+          'Authorized record finding. An AI recommendation cannot verify evidence, establish eligibility or authorize settlement.',
+      });
+  }
   for (const agent of CONTEXTUAL_AGENTS) {
     const policy = policies.find((row) => row.payload.agentId === agent.id);
     if (policy?.payload.enabled === false) continue;
@@ -118,7 +204,9 @@ export async function contextualAssistance(
       const type = RECORD_TYPES.find((row) => row.id === id);
       if (!type || !permissions.includes(type.permissionKey)) continue;
       const records = (await trustStore.list<Row>(type.collection)).filter(
-        (row) => row.workspaceId === context.activeWorkspaceId,
+        (row) =>
+          row.workspaceId === context.activeWorkspaceId &&
+          (!row.tenantId || row.tenantId === context.tenantId),
       );
       for (const record of records) {
         const overdue =
@@ -142,6 +230,11 @@ export async function contextualAssistance(
           agentId: agent.id,
           recordId: record.id,
           title: record.title ?? type.title,
+          signal: overdue
+            ? 'deadline-overdue'
+            : record.matched === false
+              ? 'reconciliation-unmatched'
+              : (`record-${record.status?.toLowerCase()}` as AdvisorySignal),
           reason: overdue
             ? 'Review the recorded delivery deadline.'
             : record.matched === false

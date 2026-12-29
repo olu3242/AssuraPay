@@ -92,7 +92,7 @@ test.describe('browser-approvals-e2e: the screen states its own condition', () =
     // The server route guard sends an unauthenticated visitor to credentials;
     // it never renders a private approval queue as an empty result.
     await expect(page).toHaveURL(/auth\/sign-in/);
-    await expect(page.getByTestId('bootstrap-console')).toBeVisible();
+    await expect(page.getByTestId('guided-account')).toBeVisible();
     await expect(page.getByTestId('approvals-empty')).toHaveCount(0);
     await expect(page.getByTestId('approval-entry')).toHaveCount(0);
   });

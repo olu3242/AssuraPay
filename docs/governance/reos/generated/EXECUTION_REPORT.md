@@ -6,17 +6,17 @@
 
 | Field | Value |
 | --- | --- |
-| Branch | feat/financial-performance-certification |
-| HEAD | 2d685825f0cad66b532bf9b070a7877f249a7b09 |
+| Branch | feat/staging-certified-landing-integration |
+| HEAD | e0a1e211f2b8b00ec30a8322592264c58e7b26a2 |
 | Worktree clean | no |
-| Uncommitted files | 53 |
-| Generated at | 2026-12-07T04:20:20.114Z |
+| Uncommitted files | 18 |
+| Generated at | 2026-12-29T19:26:16.129Z |
 
 ## Capability implemented
 
-`administration.organization-setup` — lifecycle **certified**
+`web.certified-landing-integration` — lifecycle **certified**
 
-## Files modified (556)
+## Files modified (626)
 
 - `.env.example`
 - `.gitattributes`
@@ -45,6 +45,7 @@
 - `apps/web/app/api/v1/auth/recover/route.ts`
 - `apps/web/app/api/v1/auth/register/route.ts`
 - `apps/web/app/api/v1/auth/reset-password/route.ts`
+- `apps/web/app/api/v1/auth/verify-email/route.ts`
 - `apps/web/app/api/v1/authorization-decisions/[id]/approve/route.ts`
 - `apps/web/app/api/v1/authorization-decisions/[id]/reject/route.ts`
 - `apps/web/app/api/v1/certification-requests/[id]/decisions/route.ts`
@@ -66,10 +67,12 @@
 - `apps/web/app/api/v1/configurations/[id]/supersede/route.ts`
 - `apps/web/app/api/v1/configurations/[id]/validate/route.ts`
 - `apps/web/app/api/v1/configurations/route.ts`
+- `apps/web/app/api/v1/contextual-assistance/rank/route.ts`
 - `apps/web/app/api/v1/contextual-assistance/route.ts`
 - `apps/web/app/api/v1/contract-drafts/[id]/submit/route.ts`
 - `apps/web/app/api/v1/contract-drafts/route.ts`
 - `apps/web/app/api/v1/contract-templates/versions/[id]/publish/route.ts`
+- `apps/web/app/api/v1/contracts/[id]/journey/route.ts`
 - `apps/web/app/api/v1/contracts/[id]/route.ts`
 - `apps/web/app/api/v1/contracts/route.ts`
 - `apps/web/app/api/v1/conversions/route.ts`
@@ -100,6 +103,7 @@
 - `apps/web/app/api/v1/drift-alerts/[id]/acknowledge/route.ts`
 - `apps/web/app/api/v1/drift-alerts/[id]/resolve/route.ts`
 - `apps/web/app/api/v1/evidence-packages/[id]/verify/route.ts`
+- `apps/web/app/api/v1/evidence-requirements/route.ts`
 - `apps/web/app/api/v1/execution-forecasts/[id]/review/route.ts`
 - `apps/web/app/api/v1/execution-workspaces/[id]/activate/route.ts`
 - `apps/web/app/api/v1/execution-workspaces/[id]/resume/route.ts`
@@ -108,6 +112,8 @@
 - `apps/web/app/api/v1/execution-workspaces/[id]/suspend/route.ts`
 - `apps/web/app/api/v1/execution-workspaces/route.ts`
 - `apps/web/app/api/v1/executions/[id]/transition/route.ts`
+- `apps/web/app/api/v1/field-proof/[id]/route.ts`
+- `apps/web/app/api/v1/field-proof/route.ts`
 - `apps/web/app/api/v1/final-settlement-accounts/[id]/close/route.ts`
 - `apps/web/app/api/v1/final-settlement-accounts/[id]/route.ts`
 - `apps/web/app/api/v1/final-settlement-accounts/route.ts`
@@ -188,11 +194,13 @@
 - `apps/web/app/api/v1/setup/users/route.ts`
 - `apps/web/app/api/v1/success-metrics/[id]/confirm/route.ts`
 - `apps/web/app/api/v1/work-items/[id]/transition/route.ts`
+- `apps/web/app/api/v1/work-items/route.ts`
 - `apps/web/app/api/v1/workspaces/[id]/activate-context/route.ts`
 - `apps/web/app/api/v1/workspaces/[id]/found/route.ts`
 - `apps/web/app/approvals/page.tsx`
 - `apps/web/app/auth/[mode]/page.tsx`
 - `apps/web/app/clauses/[[...path]]/page.tsx`
+- `apps/web/app/commercial-journey/page.tsx`
 - `apps/web/app/completion-assurance/[[...path]]/page.tsx`
 - `apps/web/app/components/access-administration.tsx`
 - `apps/web/app/components/agreement-intake-preview.tsx`
@@ -200,12 +208,14 @@
 - `apps/web/app/components/bootstrap-console.tsx`
 - `apps/web/app/components/brand-navigation.tsx`
 - `apps/web/app/components/business-icon.tsx`
+- `apps/web/app/components/commercial-journey-console.tsx`
 - `apps/web/app/components/configuration-console.tsx`
 - `apps/web/app/components/conversion-consent.tsx`
 - `apps/web/app/components/conversion-landing.tsx`
 - `apps/web/app/components/conversion-report.tsx`
 - `apps/web/app/components/conversion.css`
 - `apps/web/app/components/counterparty-invitations.tsx`
+- `apps/web/app/components/field-proof-controls.tsx`
 - `apps/web/app/components/financial-charts.tsx`
 - `apps/web/app/components/icon-reveal.tsx`
 - `apps/web/app/components/iconography.css`
@@ -214,9 +224,12 @@
 - `apps/web/app/components/lifecycle-console.tsx`
 - `apps/web/app/components/lifecycle-records.tsx`
 - `apps/web/app/components/lookup-input.tsx`
+- `apps/web/app/components/navigation-sections.ts`
 - `apps/web/app/components/operational-console.tsx`
 - `apps/web/app/components/organization-setup.module.css`
 - `apps/web/app/components/organization-setup.tsx`
+- `apps/web/app/components/overview-cascade.tsx`
+- `apps/web/app/components/page-intro.tsx`
 - `apps/web/app/components/password-recovery-console.tsx`
 - `apps/web/app/components/persona-theme-provider.tsx`
 - `apps/web/app/components/persona-workspace-console.tsx`
@@ -228,6 +241,8 @@
 - `apps/web/app/components/scoped-fetch.ts`
 - `apps/web/app/components/status-badge.tsx`
 - `apps/web/app/components/theme.tsx`
+- `apps/web/app/components/trust-console.tsx`
+- `apps/web/app/components/workspace-assistance-summary.tsx`
 - `apps/web/app/configuration/page.tsx`
 - `apps/web/app/contact/page.tsx`
 - `apps/web/app/contracts/[[...path]]/page.tsx`
@@ -250,6 +265,7 @@
 - `apps/web/app/parties/[[...path]]/page.tsx`
 - `apps/web/app/performance-blueprint/[[...path]]/page.tsx`
 - `apps/web/app/performance-readiness/[[...path]]/page.tsx`
+- `apps/web/app/pilot/page.tsx`
 - `apps/web/app/providers/page.tsx`
 - `apps/web/app/records/[type]/[id]/page.tsx`
 - `apps/web/app/records/[type]/page.tsx`
@@ -262,8 +278,10 @@
 - `apps/web/app/setup/[section]/page.tsx`
 - `apps/web/app/setup/page.tsx`
 - `apps/web/app/signature-packages/page.tsx`
+- `apps/web/app/start/page.tsx`
 - `apps/web/app/workflow-intelligence/page.tsx`
 - `apps/web/app/workspace/[persona]/page.tsx`
+- `apps/web/instrumentation.ts`
 - `apps/web/lib/agent-configuration.ts`
 - `apps/web/lib/agent-runtime-app.ts`
 - `apps/web/lib/app-chrome.test.ts`
@@ -273,6 +291,14 @@
 - `apps/web/lib/authentication-return.test.ts`
 - `apps/web/lib/authentication-return.ts`
 - `apps/web/lib/authentication-routes.test.ts`
+- `apps/web/lib/commercial-assignment.test.ts`
+- `apps/web/lib/commercial-assignment.ts`
+- `apps/web/lib/commercial-journey-stages.ts`
+- `apps/web/lib/commercial-journey.test.ts`
+- `apps/web/lib/commercial-journey.ts`
+- `apps/web/lib/commercial-tracking-access.ts`
+- `apps/web/lib/commercial-view.test.ts`
+- `apps/web/lib/commercial-view.ts`
 - `apps/web/lib/configuration-app.ts`
 - `apps/web/lib/configuration-monitor.ts`
 - `apps/web/lib/contextual-agents.test.ts`
@@ -282,6 +308,10 @@
 - `apps/web/lib/credential-inventory.ts`
 - `apps/web/lib/credential-recovery.test.ts`
 - `apps/web/lib/credential-recovery.ts`
+- `apps/web/lib/delivery-proof-preview.test.ts`
+- `apps/web/lib/delivery-proof-preview.ts`
+- `apps/web/lib/field-proof.test.ts`
+- `apps/web/lib/field-proof.ts`
 - `apps/web/lib/financial-dashboard.test.ts`
 - `apps/web/lib/financial-reads.test.ts`
 - `apps/web/lib/financial-reads.ts`
@@ -303,17 +333,20 @@
 - `apps/web/lib/marketing-notifications.ts`
 - `apps/web/lib/marketing.test.ts`
 - `apps/web/lib/marketing.ts`
+- `apps/web/lib/navigation-sections.test.ts`
 - `apps/web/lib/operational-reads.test.ts`
 - `apps/web/lib/operational-reads.ts`
 - `apps/web/lib/operational-telemetry.ts`
 - `apps/web/lib/performance-facts.test.ts`
 - `apps/web/lib/performance-facts.ts`
 - `apps/web/lib/persistence-recovery.test.ts`
+- `apps/web/lib/persistence.test.ts`
 - `apps/web/lib/persistence.ts`
 - `apps/web/lib/persona-authentication.test.ts`
 - `apps/web/lib/persona-workspaces.test.ts`
 - `apps/web/lib/persona-workspaces.ts`
 - `apps/web/lib/personas.ts`
+- `apps/web/lib/private-field-storage.ts`
 - `apps/web/lib/product-configuration.ts`
 - `apps/web/lib/product-model.ts`
 - `apps/web/lib/protected-page.ts`
@@ -330,6 +363,8 @@
 - `apps/web/lib/route-coverage.test.ts`
 - `apps/web/lib/route-permissions.test.ts`
 - `apps/web/lib/route-permissions.ts`
+- `apps/web/lib/sample-workflow-guidance.test.ts`
+- `apps/web/lib/sample-workflow-guidance.ts`
 - `apps/web/lib/server-conversion.ts`
 - `apps/web/lib/service-errors.test.ts`
 - `apps/web/lib/service-errors.ts`
@@ -338,13 +373,27 @@
 - `apps/web/lib/setup-api.test.ts`
 - `apps/web/lib/setup-api.ts`
 - `apps/web/lib/setup-contract.ts`
+- `apps/web/lib/staging-settlement-simulator.test.ts`
+- `apps/web/lib/staging-settlement-simulator.ts`
 - `apps/web/lib/trust-app.ts`
 - `apps/web/lib/unified-product.postgres.test.ts`
+- `apps/web/lib/workspace-advisory-route.test.ts`
+- `apps/web/lib/workspace-advisory.test.ts`
+- `apps/web/lib/workspace-advisory.ts`
 - `apps/web/next-env.d.ts`
+- `apps/web/next.config.js`
 - `apps/web/package.json`
+- `apps/web/public/images/acquisition-client.webp`
+- `apps/web/public/images/acquisition-delivery.webp`
+- `apps/web/public/images/acquisition-tools.webp`
+- `apps/web/public/media/assurapay-product-demo.mp4`
+- `apps/web/public/media/assurapay-product-demo.webp`
 - `apps/web/src/components/assurapay/AssuraPayLanding.tsx`
 - `apps/web/src/components/assurapay/AssuraPayTemplateCarousel.tsx`
+- `apps/web/src/components/assurapay/CommitmentSandbox.tsx`
 - `apps/web/src/components/assurapay/IntakeParser.tsx`
+- `apps/web/src/components/assurapay/ProductDemo.tsx`
+- `apps/web/src/components/assurapay/landing.css`
 - `apps/web/src/components/assurapay/templates.ts`
 - `config/supabase-project.json`
 - `config/uat-environment.json`
@@ -380,6 +429,7 @@
 - `docs/governance/execution-ledger/b8b7c4757388-delivery.counterparty-onboarding.json`
 - `docs/governance/execution-ledger/c640ad5c9467-delivery.unified-product-experience.json`
 - `docs/governance/execution-ledger/dc6154afd5f0-delivery.operational-resilience.json`
+- `docs/governance/execution-ledger/e0a1e211f2b8-web.certified-landing-integration.json`
 - `docs/governance/execution-ledger/f0d2f612e8db-delivery.counterparty-onboarding.json`
 - `docs/governance/execution-ledger/f3641cb94ffc-delivery.repository-harmonization.json`
 - `docs/governance/execution-ledger/fd54a129acf5-delivery.release-iconography.json`
@@ -402,12 +452,19 @@
 - `docs/operations/SUPABASE_REMEDIATION.md`
 - `docs/operations/financial-migration-plan.json`
 - `docs/operations/supabase-migration-plan.json`
+- `docs/product/AUTHENTICATED_EVIDENCE_BOUNDARY.md`
+- `docs/product/CERTIFIED_LANDING_INTEGRATION.md`
+- `docs/product/COMMERCIAL_WORK_ITEM_TRACKING.md`
 - `docs/product/COUNTERPARTY_ONBOARDING.md`
+- `docs/product/DELIVERY_PROOF_WORKFLOW.md`
 - `docs/product/HARMONIZATION_REPORT.md`
 - `docs/product/IMPLEMENTATION_ROADMAP.md`
+- `docs/product/INTEGRATED_COMMERCIAL_JOURNEY.md`
 - `docs/product/RC1_GAP_MATRIX.md`
 - `docs/product/RELEASE_ICONOGRAPHY_CERTIFICATION.md`
+- `docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md`
 - `docs/product/UNIFIED_PRODUCT_IMPLEMENTATION.md`
+- `docs/product/WORKSPACE_ADVISORY.md`
 - `docs/security/RUNTIME_DEPENDENCIES.md`
 - `docs/security/SETTLEMENT_EXECUTION_SECURITY.md`
 - `docs/security/SUPABASE_AUTHENTICATION.md`
@@ -416,8 +473,11 @@
 - `e2e/browser-app-chrome-e2e.spec.ts`
 - `e2e/browser-approvals-e2e.spec.ts`
 - `e2e/browser-auth-e2e.spec.ts`
+- `e2e/browser-certified-staging-landing.spec.ts`
+- `e2e/browser-commercial-account-e2e.spec.ts`
 - `e2e/browser-financial-reads-e2e.spec.ts`
 - `e2e/browser-flow-relay-e2e.spec.ts`
+- `e2e/browser-global-page-harmonization.spec.ts`
 - `e2e/browser-invitation-public.spec.ts`
 - `e2e/browser-landing-e2e.spec.ts`
 - `e2e/browser-landing-interactions.spec.ts`
@@ -425,6 +485,7 @@
 - `e2e/browser-persona-workspace-e2e.spec.ts`
 - `e2e/browser-product-workspace-e2e.spec.ts`
 - `e2e/browser-record-page-e2e.spec.ts`
+- `e2e/browser-reference-landing-interactions.spec.ts`
 - `e2e/credential-recovery.spec.ts`
 - `e2e/financial-dashboard.spec.ts`
 - `e2e/platform-setup.spec.ts`
@@ -479,6 +540,14 @@
 - `packages/domain-contracts/src/batch-l.ts`
 - `packages/domain-contracts/src/resource-bounds.test.ts`
 - `packages/domain/src/trust-foundation.e2e.test.ts`
+- `packages/execution-orchestration/src/evidence-boundary.test.ts`
+- `packages/execution-orchestration/src/execution-orchestration.e2e.test.ts`
+- `packages/execution-orchestration/src/execution-orchestration.test.ts`
+- `packages/execution-orchestration/src/index.ts`
+- `packages/flow-orchestration/src/commercial-lineage.test.ts`
+- `packages/flow-orchestration/src/commercial-lineage.ts`
+- `packages/flow-orchestration/src/index.ts`
+- `packages/flow-orchestration/src/relay.ts`
 - `packages/identity/src/credential-login.test.ts`
 - `packages/identity/src/credential-recovery.test.ts`
 - `packages/identity/src/identity.test.ts`
@@ -534,6 +603,7 @@
 - `packages/shared/src/index.ts`
 - `packages/shared/src/supabase-project.test.ts`
 - `packages/shared/src/supabase-project.ts`
+- `playwright.certified-landing.config.ts`
 - `playwright.config.ts`
 - `playwright.workflow.config.ts`
 - `pnpm-lock.yaml`
@@ -579,10 +649,10 @@
 
 | Validator | Result | Checked | Errors | Warnings |
 | --- | --- | --- | --- | --- |
-| architecture | pass | 339 | 0 | 0 |
+| architecture | pass | 342 | 0 | 0 |
 | dependencies | pass | 32 | 0 | 2 |
-| security | pass | 531 | 0 | 0 |
-| execution-contract | pass | 529 | 0 | 1 |
+| security | pass | 558 | 0 | 0 |
+| execution-contract | pass | 593 | 0 | 1 |
 
 ### Findings
 
@@ -615,8 +685,8 @@ No newly introduced violations.
 
 ## Ledger
 
-Recorded as `2d685825f0ca-administration.organization-setup` in `docs/governance/execution-ledger/`.
+Recorded as `e0a1e211f2b8-web.certified-landing-integration` in `docs/governance/execution-ledger/`.
 
 ## Commit
 
-`2d685825f0cad66b532bf9b070a7877f249a7b09`
+`e0a1e211f2b8b00ec30a8322592264c58e7b26a2`

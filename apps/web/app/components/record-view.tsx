@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { BusinessIcon } from './business-icon';
 import { RECORD_TAB_ICONS, recordIcon } from '../../lib/iconography';
 import { CounterpartyInvitations } from './counterparty-invitations';
@@ -211,6 +212,16 @@ export function RecordView({ type, id }: { type: string; id: string }) {
 
   return (
     <section data-testid="record-view">
+      {type === 'contracts' && (
+        <p>
+          <Link
+            className="button button--primary"
+            href={`/commercial-journey?contract=${encodeURIComponent(id)}`}
+          >
+            Follow this commercial journey
+          </Link>
+        </p>
+      )}
       <nav
         className="tabs"
         aria-label="Record sections"
@@ -274,7 +285,9 @@ export function RecordView({ type, id }: { type: string; id: string }) {
 
       {tab === 'related' && (
         <section data-testid="record-related">
-          {type === 'contracts' ? <CounterpartyInvitations contractId={id} /> : null}
+          {type === 'contracts' ? (
+            <CounterpartyInvitations contractId={id} />
+          ) : null}
           <article className="card">
             <h2>What this is attached to</h2>
             {parents.length === 0 ? (

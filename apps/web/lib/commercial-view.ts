@@ -9,12 +9,12 @@ export const COMMERCIAL_VIEWS = [
   {
     id: 'buyer',
     title: 'Buyer',
-    description: 'Manage agreements, track delivery and review payment status.',
+    description: 'Set terms and review delivery before authorizing payment.',
   },
   {
     id: 'seller',
     title: 'Seller',
-    description: 'Manage agreements, deliver work and track payment status.',
+    description: 'Agree terms, submit proof of delivery and track payment.',
   },
 ] as const;
 

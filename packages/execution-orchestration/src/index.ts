@@ -284,17 +284,103 @@ export type EvidencePackage = {
   createdAt: string;
 };
 
+// Existing deliverable and execution records are the authority, not request-supplied scope.
+type EvidenceDeliverable = { id: string; workspaceId: string; blueprintId: string; status: 'DRAFT' | 'CONFIRMED' };
+type EvidenceMilestone = { id: string; workspaceId: string; blueprintId: string; deliverableIds: string[]; status: 'SCHEDULED' | 'CANCELLED' };
+function exactEvidenceObject(value: unknown, keys: readonly string[]): boolean {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+}
+function evidenceText(value: unknown, max: number): value is string {
+  return typeof value === 'string' && value.length <= max && value.trim().length > 0 && !/[\u0000-\u001f\u007f]/.test(value);
+}
+
+export async function assertEvidenceWorkBinding(store: TrustPersistence, context: RequestContext, workItemId: string, deliverableId: string) {
+  const item = await get<WorkItem>(store, 'workItems', context, workItemId);
+  if (item.deliverableId !== deliverableId) throw new Error('EVIDENCE_DELIVERABLE_MISMATCH');
+  const [deliverable, execution] = await Promise.all([
+    get<EvidenceDeliverable>(store, 'deliverables', context, deliverableId),
+    get<ExecutionWorkspace>(store, 'executionWorkspaces', context, item.executionWorkspaceId),
+  ]);
+  if (deliverable.blueprintId !== execution.blueprintId || deliverable.status !== 'CONFIRMED')
+    throw new Error('EVIDENCE_DELIVERABLE_NOT_CONFIRMED');
+  const milestone = await get<EvidenceMilestone>(store, 'blueprintMilestones', context, execution.milestoneId);
+  if (milestone.blueprintId !== execution.blueprintId || milestone.status !== 'SCHEDULED' || !milestone.deliverableIds.includes(deliverableId))
+    throw new Error('EVIDENCE_MILESTONE_MISMATCH');
+  if (!['IN_PROGRESS', 'SUBMITTED'].includes(item.status) || !['ACTIVE', 'SUBMITTED'].includes(execution.status))
+    throw new Error('EVIDENCE_WORK_NOT_READY');
+  return item;
+}
+
+// A well-formed digest is a claimed reference fingerprint, not proof of uploaded bytes.
+function validateEvidenceFiles(files: unknown, requirements: readonly EvidenceRequirement[]): EvidenceFile[] {
+  if (!Array.isArray(files) || !files.length || files.length > 50) throw new Error('EVIDENCE_FILE_REQUIRED');
+  const result: EvidenceFile[] = [];
+  const seen = new Set<string>();
+  for (const file of files) {
+    if (!exactEvidenceObject(file, ['requirementId', 'reference', 'hash', 'mimeType']) ||
+        !evidenceText(file.requirementId, 128) || !evidenceText(file.reference, 2048) ||
+        typeof file.hash !== 'string' || !/^[a-f0-9]{64}$/i.test(file.hash) ||
+        typeof file.mimeType !== 'string' || !/^[a-z0-9][a-z0-9.+-]*\/[a-z0-9][a-z0-9.+-]*$/i.test(file.mimeType) || file.mimeType.length > 127)
+      throw new Error('EVIDENCE_FILE_INVALID');
+    if (!requirements.some((requirement) => requirement.id === file.requirementId))
+      throw new Error('REQUIREMENT_NOT_FOUND');
+    const hash = file.hash.toLowerCase();
+    const key = JSON.stringify([file.requirementId, file.reference, hash]);
+    if (seen.has(key)) throw new Error('EVIDENCE_FILE_DUPLICATE');
+    seen.add(key);
+    result.push({ requirementId: file.requirementId, reference: file.reference, hash, mimeType: file.mimeType.toLowerCase() });
+  }
+  const coveredIds = new Set(result.map((file) => file.requirementId));
+  if (requirements.some((requirement) => requirement.mandatory && !coveredIds.has(requirement.id)))
+    throw new Error('MANDATORY_EVIDENCE_MISSING');
+  return result;
+}
+
+export const FIELD_DELIVERY_PROOF_KIND = 'DELIVERY_PHOTO_GEO_V1';
+export type FieldEvidenceVerifier = (input: {
+  context: RequestContext; workItemId: string; deliverableId: string;
+  requirement: EvidenceRequirement; file: EvidenceFile; mode: 'submit' | 'review';
+}) => Promise<void>;
+
 export class EvidenceManagementEngine {
-  constructor(private readonly store: TrustPersistence) {}
+  constructor(private readonly store: TrustPersistence, private readonly fieldProof?: FieldEvidenceVerifier) {}
+
+  private async checkFieldProof(context: RequestContext, workItemId: string, deliverableId: string, files: EvidenceFile[], requirements: EvidenceRequirement[], mode: 'submit' | 'review') {
+    for (const file of files) {
+      const requirement = requirements.find(entry => entry.id === file.requirementId);
+      if (requirement?.kind !== FIELD_DELIVERY_PROOF_KIND) {
+        if (file.reference.startsWith('field-proof:')) throw new Error('FIELD_PROOF_REQUIREMENT_MISMATCH');
+        continue;
+      }
+      if (!this.fieldProof) throw new Error('FIELD_PROOF_STORAGE_UNCONFIGURED');
+      await this.fieldProof({ context, workItemId, deliverableId, requirement, file, mode });
+    }
+  }
+
+  private async requirements(context: RequestContext, deliverableId: string) {
+    const workspaceId = ws(context);
+    return (await this.store.list<EvidenceRequirement>('evidenceRequirements'))
+      .filter((entry) => entry.workspaceId === workspaceId && entry.deliverableId === deliverableId);
+  }
 
   async defineRequirement(
     context: RequestContext,
     input: { deliverableId: string; kind: string; description: string; mandatory: boolean },
   ) {
+    const workspaceId = ws(context);
+    if (!exactEvidenceObject(input, ['deliverableId', 'kind', 'description', 'mandatory']) ||
+        !evidenceText(input.deliverableId, 128) || !evidenceText(input.kind, 128) ||
+        !evidenceText(input.description, 4000) || typeof input.mandatory !== 'boolean')
+      throw new Error('EVIDENCE_REQUIREMENT_INVALID');
+    await get<EvidenceDeliverable>(this.store, 'deliverables', context, input.deliverableId);
     const requirement: EvidenceRequirement = {
       id: randomUUID(),
-      workspaceId: ws(context),
-      ...input,
+      workspaceId,
+      deliverableId: input.deliverableId,
+      kind: input.kind,
+      description: input.description,
+      mandatory: input.mandatory,
       createdAt: now(),
     };
     await this.store.append('evidenceRequirements', requirement);
@@ -306,21 +392,21 @@ export class EvidenceManagementEngine {
   }
 
   async submit(context: RequestContext, input: { workItemId: string; deliverableId: string; files: EvidenceFile[] }) {
-    if (!input.files.length) throw new Error('EVIDENCE_FILE_REQUIRED');
     const workspaceId = ws(context);
-    const requirements = (await this.store
-      .list<EvidenceRequirement>('evidenceRequirements'))
-      .filter((x) => x.workspaceId === workspaceId && x.deliverableId === input.deliverableId);
-    for (const file of input.files)
-      if (!requirements.some((x) => x.id === file.requirementId)) throw new Error('REQUIREMENT_NOT_FOUND');
-    const coveredIds = input.files.map((x) => x.requirementId);
-    if (requirements.some((x) => x.mandatory && !coveredIds.includes(x.id)))
-      throw new Error('MANDATORY_EVIDENCE_MISSING');
+    if (!exactEvidenceObject(input, ['workItemId', 'deliverableId', 'files']) ||
+        !evidenceText(input.workItemId, 128) || !evidenceText(input.deliverableId, 128))
+      throw new Error('EVIDENCE_SUBMISSION_INVALID');
+    await assertEvidenceWorkBinding(this.store, context, input.workItemId, input.deliverableId);
+    const requirements = await this.requirements(context, input.deliverableId);
+    const files = validateEvidenceFiles(input.files, requirements);
+    await this.checkFieldProof(context, input.workItemId, input.deliverableId, files, requirements, 'submit');
     const stamp = now();
     const pkg: EvidencePackage = {
       id: randomUUID(),
       workspaceId,
-      ...input,
+      workItemId: input.workItemId,
+      deliverableId: input.deliverableId,
+      files,
       chainOfCustody: [{ actorId: context.actorUserId, action: 'SUBMITTED', at: stamp }],
       status: 'SUBMITTED',
       createdAt: stamp,
@@ -328,24 +414,46 @@ export class EvidenceManagementEngine {
     await this.store.append('evidencePackages', pkg);
     await emit(this.store, context, 'EvidencePackageSubmitted', 'EvidencePackage', pkg.id, {
       workItemId: pkg.workItemId,
+      deliverableId: pkg.deliverableId,
       fileCount: pkg.files.length,
+      contentHash: digest(pkg.files),
     });
     return pkg;
   }
 
   async verify(context: RequestContext, input: { id: string; decision: 'VERIFIED' | 'REJECTED'; notes: string }) {
+    ws(context);
+    if (!exactEvidenceObject(input, ['id', 'decision', 'notes']) || !evidenceText(input.id, 128) ||
+        !['VERIFIED', 'REJECTED'].includes(input.decision))
+      throw new Error('EVIDENCE_REVIEW_INVALID');
+    if (!evidenceText(input.notes, 4000)) throw new Error('VERIFICATION_NOTES_REQUIRED');
     const pkg = await get<EvidencePackage>(this.store, 'evidencePackages', context, input.id);
     if (pkg.status !== 'SUBMITTED') throw new Error('EVIDENCE_PACKAGE_NOT_SUBMITTED');
-    if (!input.notes.trim()) throw new Error('VERIFICATION_NOTES_REQUIRED');
+    const submitter = pkg.chainOfCustody[0];
+    if (!submitter || submitter.action !== 'SUBMITTED' || !submitter.actorId)
+      throw new Error('EVIDENCE_CUSTODY_INVALID');
+    if (pkg.chainOfCustody.some((entry) => entry.actorId === context.actorUserId && entry.action === 'SUBMITTED'))
+      throw new Error('EVIDENCE_SELF_REVIEW_DENIED');
+    const item = await get<WorkItem>(this.store, 'workItems', context, pkg.workItemId);
+    if (item.assigneeId === context.actorUserId) throw new Error('EVIDENCE_SELF_REVIEW_DENIED');
+    if (input.decision === 'VERIFIED') {
+      await assertEvidenceWorkBinding(this.store, context, pkg.workItemId, pkg.deliverableId);
+      const requirements = await this.requirements(context, pkg.deliverableId);
+      const files = validateEvidenceFiles(pkg.files, requirements);
+      await this.checkFieldProof(context, pkg.workItemId, pkg.deliverableId, files, requirements, 'review');
+    }
     const verified: EvidencePackage = {
       ...pkg,
       status: input.decision,
       chainOfCustody: [...pkg.chainOfCustody, { actorId: context.actorUserId, action: input.decision, at: now() }],
     };
     await this.store.replace('evidencePackages', verified);
-    await emit(this.store, context, 'EvidencePackageVerified', 'EvidencePackage', pkg.id, {
+    await emit(this.store, context, input.decision === 'VERIFIED' ? 'EvidencePackageVerified' : 'EvidencePackageRejected', 'EvidencePackage', pkg.id, {
       decision: input.decision,
+      workItemId: pkg.workItemId,
+      deliverableId: pkg.deliverableId,
       contentHash: digest(pkg.files),
+      reviewNotesHash: digest(input.notes),
     });
     return verified;
   }

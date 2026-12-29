@@ -4,7 +4,7 @@ import { registerAndConfirm } from './authentication';
 test('authorized workspaces retain agreement intake and expose governed configuration', async ({
   page,
 }) => {
-  await page.goto('/start');
+  await page.goto('/start?advanced=1');
   await page.getByTestId('email').fill(`product-${Date.now()}@assurapay.test`);
   await page.getByTestId('display-name').fill('Product Owner');
   await registerAndConfirm(page);

@@ -144,7 +144,7 @@ test('platform Setup reads a real explicit assignment and immediately refuses a 
   // Validate every target before registration can send an email or the operator fixture can write.
   const databaseUrl = isolatedFixtureDatabase(baseURL);
   const suffix = randomUUID();
-  await page.goto('/start');
+  await page.goto('/start?advanced=1');
   await page
     .getByTestId('email')
     .fill(`platform-setup-${suffix}@assurapay.test`);

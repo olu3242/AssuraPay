@@ -8,7 +8,7 @@ test.use({ video: 'on' });
 
 test('FE08: eight personas report persisted pending commitments without asserting confirmed funds', async ({ page }, info) => {
   test.setTimeout(180000);
-  await page.goto('/start');
+  await page.goto('/start?advanced=1');
   await page.getByTestId('email').fill(`financial-charts-${randomUUID()}@assurapay.test`);
   await page.getByTestId('display-name').fill('Financial chart certification');
   await registerAndConfirm(page);

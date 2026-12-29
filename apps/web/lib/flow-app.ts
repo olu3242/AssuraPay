@@ -1,6 +1,7 @@
 import {
   AssuranceRouter,
   COMMERCIAL_COMMITMENT_FLOW_V1,
+  COMMERCIAL_COMMITMENT_FLOW_V2,
   FlowOrchestrator,
   FlowRegistry,
   FlowSignalRelay,
@@ -38,6 +39,7 @@ import { operationalCode } from './operational-telemetry';
  */
 export const flowRegistry = new FlowRegistry();
 flowRegistry.register(COMMERCIAL_COMMITMENT_FLOW_V1);
+flowRegistry.register(COMMERCIAL_COMMITMENT_FLOW_V2);
 
 export const assuranceRouting = new AssuranceRouter();
 
