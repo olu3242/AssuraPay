@@ -193,7 +193,7 @@ export function PersonaWorkspaceConsole({
     <div data-testid="persona-workspace">
       {commercial && (
         <section
-          className={`panel commercial-home commercial-home--${commercial}`}
+          className="panel commercial-home"
           data-testid="commercial-home"
           data-commercial-view={commercial}
         >
