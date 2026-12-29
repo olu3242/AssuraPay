@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { sampleWorkflowGuidance } from '../../../lib/sample-workflow-guidance';
 import Image from 'next/image';
 import {
   evaluateSampleDeliveryProof,
@@ -16,6 +17,8 @@ import {
   Landmark,
   LockKeyhole,
   RotateCcw,
+  Sparkles,
+  ChevronDown,
 } from 'lucide-react';
 
 /** This is a local illustrative commitment. No API, identity, provider, or money movement is involved. */
@@ -41,6 +44,7 @@ const checks = [
 
 export default function CommitmentSandbox() {
   const [lens, setLens] = useState<Lens>('Buyers');
+  const reviewPanel = useRef<HTMLDetailsElement>(null);
   const [terms, setTerms] = useState(true);
   const [evidence, setEvidence] = useState(true);
   const [scenario, setScenario] = useState<SampleScenario>('matching');
@@ -78,6 +82,15 @@ export default function CommitmentSandbox() {
   const automatedPass = terms && evaluation.passes;
   const eligible = automatedPass && accepted;
   const canAccept = automatedPass && reviewed.every(Boolean);
+  const guidance = sampleWorkflowGuidance({
+    terms,
+    evidence,
+    evaluation,
+    reviewed,
+    accepted,
+    authorized,
+    settled,
+  });
   const recordAutomaticChecks = (passes: boolean) =>
     record(
       passes
@@ -192,7 +205,47 @@ export default function CommitmentSandbox() {
           <option key={role}>{role}</option>
         ))}
       </select>
-      <details className="ap-delivery-preview">
+      <details
+        id="ai-native"
+        className="ap-sandbox-guidance"
+        data-testid="sample-ai-guidance"
+      >
+        <summary>
+          <Sparkles size={17} aria-hidden="true" />
+          <span>
+            <strong>AI-native assistance</strong>
+            <small>{guidance.title}</small>
+          </span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </summary>
+        <div className="ap-sandbox-guidance-body" aria-live="polite">
+          <p>{guidance.explanation}</p>
+          {guidance.blockers.length > 0 && (
+            <ul>
+              {guidance.blockers.map((blocker) => (
+                <li key={blocker}>{blocker}</li>
+              ))}
+            </ul>
+          )}
+          {guidance.owner && (
+            <button
+              className="ap-button ap-button-secondary"
+              type="button"
+              onClick={() => {
+                setLens(guidance.owner!);
+                if (reviewPanel.current) reviewPanel.current.open = true;
+              }}
+            >
+              Open {guidance.owner} view
+            </button>
+          )}
+          <small>
+            Rules-based sandbox preview, not a model inference. No approvals or
+            payments are executed by assistance.
+          </small>
+        </div>
+      </details>
+      <details ref={reviewPanel} className="ap-delivery-preview">
         <summary className="ap-delivery-preview-top">
           <span>
             {lens === 'Buyers'

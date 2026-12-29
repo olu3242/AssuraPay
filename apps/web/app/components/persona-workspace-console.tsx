@@ -2,6 +2,7 @@
 
 import { scopedGet } from './scoped-fetch';
 import { ProductWorkspaceTools } from './product-workspace-tools';
+import { WorkspaceAssistanceSummary } from './workspace-assistance-summary';
 import { FinancialCharts } from './financial-charts';
 import type { FinancialPosition } from '../../lib/financial-reads';
 import { useCallback, useEffect, useState } from 'react';
@@ -299,6 +300,7 @@ export function PersonaWorkspaceConsole({
         </section>
       )}
 
+      {entered && <WorkspaceAssistanceSummary key={workspace.id} />}
       <ProductWorkspaceTools held={phase.held} />
       {dashboard}
 

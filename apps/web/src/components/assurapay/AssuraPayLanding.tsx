@@ -28,15 +28,18 @@ import {
   ClipboardCheck,
   Handshake,
   ArrowRight,
+  PlayCircle,
 } from 'lucide-react';
 import IntakeParser from './IntakeParser';
 import CommitmentSandbox from './CommitmentSandbox';
+import ProductDemo from './ProductDemo';
 import AssuraPayTemplateCarousel from './AssuraPayTemplateCarousel';
 import { templates, templateText, type Template } from './templates';
 
-const demoLink =
-  '/contact?intent=demo';
+const demoLink = '/contact?intent=demo';
 const navigation = [
+  ['Product demo', '#product-demo'],
+  ['AI-native assistance', '#ai-native'],
   ['Solutions', '#solutions'],
   ['Industries', '#industries'],
   ['How it works', '#how-it-works'],
@@ -361,16 +364,23 @@ function Governance() {
     <section id="trust" className="ap-trust" aria-labelledby="trust-title">
       <div className="ap-container ap-trust-grid">
         <div className="ap-trust-copy">
-          <span className="ap-eyebrow">Intelligence with boundaries</span>
+          <span className="ap-eyebrow">AI-native intelligence · governed</span>
           <h2 id="trust-title">
             AI helps prepare.
             <br />
             <span>People authorize.</span>
           </h2>
           <p>
-            Move faster on the paperwork. Keep accountability where it
-            belongs—with the people responsible for the agreement.
+            Prepare agreements, flag evidence gaps and guide the next step.
+            Authorized people remain responsible for acceptance and release.
           </p>
+          <a
+            className="ap-button ap-button-secondary ap-ai-preview-link"
+            href="#ai-native"
+          >
+            Explore the advisory preview{' '}
+            <ArrowRight size={15} aria-hidden="true" />
+          </a>
           <div className="ap-trust-principles">
             <span>
               <ShieldCheck size={18} />
@@ -689,14 +699,18 @@ export default function AssuraPayLanding() {
                 <p className="ap-hero-description">
                   One shared workspace for buyers, sellers, enterprises, finance
                   teams and institutions to agree terms, verify delivery
-                  evidence and authorize external settlement.
+                  evidence and authorize external settlement—with governed,
+                  AI-native assistance.
                 </p>
                 <div className="ap-hero-buttons">
                   <Link href="/start" className="ap-button ap-button-primary">
                     Start in 2 minutes
                   </Link>
-                  <a className="ap-button ap-button-secondary" href={demoLink}>
-                    Book a 15-minute demo
+                  <a
+                    className="ap-button ap-button-secondary"
+                    href="#product-demo"
+                  >
+                    <PlayCircle size={19} aria-hidden="true" /> Watch demo
                   </a>
                 </div>
                 <p className="ap-hero-note">
@@ -731,6 +745,7 @@ export default function AssuraPayLanding() {
               </div>
             </div>
           </section>
+          <ProductDemo />
           <section
             id="benefits"
             className="ap-section ap-container"
@@ -1016,6 +1031,8 @@ export default function AssuraPayLanding() {
             </div>
             <nav aria-label="Footer product navigation">
               <strong>Explore</strong>
+              <a href="#product-demo">Product demo</a>
+              <a href="#ai-native">AI-native assistance</a>
               <a href="#how-it-works">How it works</a>
               <a href="#solutions">Solutions</a>
               <a href="#industries">Industries</a>
