@@ -1932,6 +1932,7 @@
 }
 #assurapay-landing .ap-hero-grid {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start; /* Expanded workflow cards must not push the headline below the fold. */
   gap: clamp(32px, 5vw, 76px);
 }
 #assurapay-landing .ap-hero-pill {
@@ -2335,9 +2336,11 @@
 #assurapay-landing .ap-commitment-body .ap-button { width: 100%; margin-top: .65rem; white-space: normal; }
 #assurapay-landing .ap-commitment-body .ap-button:disabled { opacity: .5; cursor: not-allowed; }
 #assurapay-landing .ap-commitment-audit-title { margin: 1rem 0 .45rem; color: var(--ap-navy); font-size: .9rem; }
-#assurapay-landing .ap-commitment-audit { margin: 0; padding-inline-start: 1.4rem; color: var(--ap-navy); font-size: .8rem; }
-#assurapay-landing .ap-commitment-audit li { padding: .45rem .25rem; border-bottom: 1px solid var(--ap-line); overflow-wrap: anywhere; }
-#assurapay-landing .ap-commitment-audit small { display: block; color: var(--ap-muted); margin-top: .15rem; }
+#assurapay-landing .ap-commitment-audit { margin: 0; padding-inline-start: 1.4rem; padding-inline-end: .35rem; max-block-size: 18rem; overflow: auto; color: var(--ap-navy); font-size: .82rem; }
+#assurapay-landing .ap-commitment-audit li { display: list-item; padding: .45rem .25rem; border-top: 0; border-bottom: 1px solid var(--ap-line); font-size: .82rem; line-height: 1.45; overflow-wrap: anywhere; }
+#assurapay-landing .ap-commitment-audit strong, #assurapay-landing .ap-commitment-audit small { display: block; width: auto; color: inherit; }
+#assurapay-landing .ap-commitment-audit small { color: var(--ap-muted); margin-top: .15rem; font-size: .75rem; }
+#assurapay-landing .ap-commitment-audit:focus-visible { outline: 2px solid var(--ap-primary-strong); outline-offset: 2px; }
 #assurapay-landing .ap-commitment-body p { margin: .65rem 0; }
 #assurapay-landing .ap-commitment-custody { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; color: var(--ap-muted); font-size: .75rem; margin: .8rem 0 .4rem; }
 #assurapay-landing .ap-commitment-custody strong { color: var(--ap-status-confirmed); }

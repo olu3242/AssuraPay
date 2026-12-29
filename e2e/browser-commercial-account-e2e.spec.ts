@@ -237,6 +237,28 @@ for (const size of [
       sandbox.getByRole('button', { name: 'Sample settlement recorded' }),
     ).toBeDisabled();
     const audit = sandbox.getByTestId('sample-audit-trail');
+    // The audit list must not inherit the three-column evidence-checklist grid,
+    // or the event text wraps inside a 20 px icon column.
+    expect(
+      await audit
+        .locator('li')
+        .first()
+        .evaluate((node) => getComputedStyle(node).display),
+    ).toBe('list-item');
+    expect(
+      await audit
+        .locator('li strong')
+        .first()
+        .evaluate((node) => node.getBoundingClientRect().width),
+    ).toBeGreaterThan(100);
+    if (size.width >= 900) {
+      expect(
+        await page
+          .locator('#hero-title')
+          .evaluate((node) => node.getBoundingClientRect().top + scrollY),
+      ).toBeLessThan(500);
+    }
+
     await expect(audit.locator('li').last()).toContainText(
       'Simulated external settlement completed',
     );

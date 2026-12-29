@@ -297,6 +297,8 @@ export default function CommitmentSandbox() {
               <ol
                 className="ap-commitment-audit"
                 data-testid="sample-audit-trail"
+                tabIndex={0}
+                aria-label="Sample audit events"
               >
                 {audit.map((event, index) => (
                   <li key={index}>
