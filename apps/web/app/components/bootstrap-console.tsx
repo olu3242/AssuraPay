@@ -1,4 +1,6 @@
 'use client';
+import { PageIntro } from './page-intro';
+import { AppNavigation } from './app-navigation';
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -8,6 +10,13 @@ import {
   authenticationSession,
   type AuthenticationSession,
 } from '../../lib/authentication-return';
+import { ArrowRight, Check, ShoppingBag, PackageCheck } from 'lucide-react';
+import {
+  COMMERCIAL_VIEWS,
+  readCommercialView,
+  rememberCommercialView,
+  type CommercialView,
+} from '../../lib/commercial-view';
 
 /**
  * The first surface in AssuraPay that actually calls the platform.
@@ -39,6 +48,13 @@ import {
  */
 
 type Session = AuthenticationSession;
+function analyticsConsent() {
+  try {
+    return localStorage.getItem('assurapay-conversion-consent') === 'true';
+  } catch {
+    return false;
+  }
+}
 
 /**
  * What `GET /v1/me/workspaces` actually returns: **workspaces**, not membership rows.
@@ -85,7 +101,7 @@ function slugify(value: string): string {
     .slice(0, 60);
 }
 
-/** Public wording keeps configuration and filesystem diagnostics on the server. */
+/** The route's own error text, so a refusal is legible rather than generic. */
 async function failureOf(response: Response): Promise<string> {
   const body = (await response.json().catch(() => null)) as {
     error?: string;
@@ -95,18 +111,56 @@ async function failureOf(response: Response): Promise<string> {
   return userFacingServiceFailure(body);
 }
 
-function analyticsConsent() {
-  try {
-    return localStorage.getItem('assurapay-conversion-consent') === 'true';
-  } catch {
-    return false;
-  }
-}
+type BootstrapMode = 'start' | 'sign-in' | 'register' | 'onboarding';
+
+const bootstrapCopy: Record<
+  BootstrapMode,
+  { title: string; description: string }
+> = {
+  start: {
+    title: 'Get started',
+    description: 'One account to buy or sell with confidence.',
+  },
+  'sign-in': {
+    title: 'Sign in',
+    description: 'Use your registered identity to open your workspace.',
+  },
+  register: {
+    title: 'Create your account',
+    description:
+      'Register an identity before setting up or joining a workspace.',
+  },
+  onboarding: {
+    title: 'Set up your workspace',
+    description:
+      'Sign in, found your organization and activate your workspace.',
+  },
+};
+
 export function BootstrapConsole({
+  mode = 'start',
+  advanced = false,
+  initialView,
   invitationRole,
-}: { invitationRole?: 'buyer' | 'seller' } = {}) {
+}: {
+  mode?: BootstrapMode;
+  advanced?: boolean;
+  initialView?: CommercialView;
+  invitationRole?: CommercialView;
+} = {}) {
+  const [authMode, setAuthMode] = useState<'register' | 'sign-in'>(
+    mode === 'sign-in' ? 'sign-in' : 'register',
+  );
+  const [selectedView, setSelectedView] = useState<CommercialView | undefined>(
+    initialView ?? invitationRole,
+  );
+  const [sessionLoaded, setSessionLoaded] = useState(false);
+  const [membershipsLoaded, setMembershipsLoaded] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [workspaceType, setWorkspaceType] = useState<
+    'PERSONAL' | 'ORGANIZATION'
+  >('PERSONAL');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [organizationName, setOrganizationName] = useState('');
   const [session, setSession] = useState<Session | null>(null);
@@ -114,6 +168,7 @@ export function BootstrapConsole({
   const [outcome, setOutcome] = useState<Outcome>({ kind: 'idle' });
   /** True when the deployment delivers verification by email, so the journey pauses at the inbox. */
   const [verificationPending, setVerificationPending] = useState(false);
+  const [password, setPassword] = useState('');
 
   /**
    * Obtains a single-use identity assertion for the current session.
@@ -158,6 +213,7 @@ export function BootstrapConsole({
    */
   const refreshSession = useCallback(async () => {
     const response = await fetch('/api/v1/auth/session', { cache: 'no-store' });
+    setSessionLoaded(true);
     if (!response.ok) {
       setSession(null);
       setMemberships([]);
@@ -165,7 +221,12 @@ export function BootstrapConsole({
     }
     const current = authenticationSession(await response.json());
     setSession(current);
-    if (!current) setMemberships([]);
+    if (!current) return null;
+    setSelectedView(
+      (previous) =>
+        previous ??
+        readCommercialView(current.userId, current.activeWorkspaceId),
+    );
     return current;
   }, []);
 
@@ -202,12 +263,20 @@ export function BootstrapConsole({
   }, [assertionHeaders]);
 
   useEffect(() => {
-    void refreshSession();
+    void refreshSession().catch(() => {
+      setSessionLoaded(true);
+      setOutcome({
+        kind: 'error',
+        message: 'We could not check your session. Refresh to try again.',
+      });
+    });
   }, [refreshSession]);
 
   useEffect(() => {
     if (!session) return;
+    setMembershipsLoaded(false);
     void refreshMemberships().then((failure) => {
+      setMembershipsLoaded(!failure);
       if (failure) setOutcome({ kind: 'error', message: failure });
     });
   }, [session, refreshMemberships]);
@@ -244,6 +313,18 @@ export function BootstrapConsole({
         // the workspace id `POST /v1/tenants` names, for instance — without re-requesting it.
         const body = await response.json().catch(() => null);
         const failure = after ? await after(body) : undefined;
+        if (
+          response.status === 202 &&
+          (body as { verificationRequired?: boolean } | null)
+            ?.verificationRequired
+        ) {
+          setOutcome({
+            kind: 'ok',
+            message:
+              'Registration succeeded. Check your email to confirm your account, then sign in.',
+          });
+          return;
+        }
         setOutcome(
           failure
             ? { kind: 'error', message: `${label} succeeded, but ${failure}` }
@@ -259,7 +340,7 @@ export function BootstrapConsole({
     [],
   );
 
-  /** Supabase emails the confirmation link; possession is checked again at sign-in. */
+  /** Supabase delivers email confirmation; only confirmed provider sign-in opens a session. */
   const register = () =>
     run(
       'Registration',
@@ -272,8 +353,18 @@ export function BootstrapConsole({
       async () => {
         setVerificationPending(true);
         setPassword('');
+        if (!advanced) setAuthMode('sign-in');
       },
     );
+
+  const continueToRequestedPage = (current: Session | null) => {
+    const destination = authenticationContinuation(
+      new URLSearchParams(location.search).get('next'),
+      current,
+    );
+    if (destination) location.assign(destination);
+    return Boolean(destination);
+  };
 
   const signIn = () =>
     run(
@@ -289,12 +380,9 @@ export function BootstrapConsole({
           }),
         }),
       async () => {
-        const current = await refreshSession();
-        const destination = authenticationContinuation(
-          new URLSearchParams(location.search).get('next'),
-          current,
-        );
-        if (destination) location.assign(destination);
+        setVerificationPending(false);
+        setPassword('');
+        continueToRequestedPage(await refreshSession());
       },
     );
 
@@ -347,6 +435,22 @@ export function BootstrapConsole({
    *
    * A fresh assertion per call, because an acting route consumes the one it is given.
    */
+  const activateContext = async (workspaceId: string) =>
+    fetch(
+      `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/activate-context`,
+      {
+        method: 'POST',
+        headers: await assertionHeaders(workspaceId),
+        body: JSON.stringify({}),
+      },
+    );
+
+  const openView = (workspaceId: string) => {
+    if (!session || !selectedView) return;
+    rememberCommercialView(session.userId, workspaceId, selectedView);
+    window.location.assign(`/workspace/${selectedView}`);
+  };
+
   const foundTenant = () =>
     run(
       'Tenant founding',
@@ -357,7 +461,7 @@ export function BootstrapConsole({
           body: JSON.stringify({
             name: organizationName,
             slug: slugify(organizationName),
-            workspaceType: 'ORGANIZATION',
+            workspaceType: advanced ? 'ORGANIZATION' : workspaceType,
           }),
         }),
       async (body) => {
@@ -371,7 +475,15 @@ export function BootstrapConsole({
         // reading it first would report an empty list for a workspace that had just been created.
         await refreshSession();
         const listed = await refreshMemberships();
-        return administration ?? listed;
+        if (administration || listed) return administration ?? listed;
+        if (!advanced) {
+          const activated = await activateContext(workspaceId);
+          if (!activated.ok)
+            return `workspace could not be opened: ${await failureOf(activated)}. Select the workspace to retry.`;
+          const current = await refreshSession();
+          if (!continueToRequestedPage(current)) openView(workspaceId);
+        }
+        return undefined;
       },
     );
 
@@ -381,22 +493,11 @@ export function BootstrapConsole({
       // The assertion is minted *for this workspace*: `issueAssertionForSession` refuses a workspace
       // the caller is not an active member of, so scoping it here means the refusal comes from
       // proven membership rather than from the activation route trusting a body field.
-      async () =>
-        fetch(
-          `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/activate-context`,
-          {
-            method: 'POST',
-            headers: await assertionHeaders(workspaceId),
-            body: JSON.stringify({}),
-          },
-        ),
+      () => activateContext(workspaceId),
       async () => {
         const current = await refreshSession();
-        const destination = authenticationContinuation(
-          new URLSearchParams(location.search).get('next'),
-          current,
-        );
-        if (destination) location.assign(destination);
+        if (!continueToRequestedPage(current) && !advanced)
+          openView(workspaceId);
       },
     );
 
@@ -411,156 +512,524 @@ export function BootstrapConsole({
       async () => {
         setSession(null);
         setMemberships([]);
+        setSelectedView(initialView);
+        setCreating(false);
+        setMembershipsLoaded(false);
+        setEmail('');
+        setPassword('');
+        setDisplayName('');
+        setOrganizationName('');
+        setAuthMode('sign-in');
+        if (!advanced) window.location.assign('/auth/sign-in');
       },
     );
 
+  if (!advanced) {
+    const busy = outcome.kind === 'busy';
+    const title = session ? 'Your account' : bootstrapCopy[mode].title;
+    const chosen = COMMERCIAL_VIEWS.find((view) => view.id === selectedView);
+    const showCreate = creating || memberships.length === 0;
+    return (
+      <>
+        <AppNavigation />
+        <main
+          className="shell account-shell"
+          data-testid="guided-account"
+          data-persona={invitationRole}
+        >
+          <PageIntro category="Account & workspace" title={title}>
+            {session
+              ? 'Choose your view and open the workspace you want to use.'
+              : invitationRole
+                ? 'Confirm your account to continue to your invitation.'
+                : bootstrapCopy[mode].description}
+          </PageIntro>
+          {invitationRole && (
+            <p>
+              <Link href="/invitations/claim">Return to invitation</Link>
+            </p>
+          )}
+          <ol className="account-steps" aria-label="Setup progress">
+            {['Account', 'Buyer or seller', 'Workspace'].map((step, index) => {
+              const current = session ? (selectedView ? 2 : 1) : 0;
+              return (
+                <li
+                  key={step}
+                  aria-current={current === index ? 'step' : undefined}
+                >
+                  <span>
+                    {current > index ? (
+                      <Check size={15} aria-label="Complete" />
+                    ) : (
+                      index + 1
+                    )}
+                  </span>
+                  {step}
+                </li>
+              );
+            })}
+          </ol>
+          {!sessionLoaded ? (
+            <p role="status">Checking your session…</p>
+          ) : !session ? (
+            <section className="panel account-panel">
+              <h2>
+                {verificationPending
+                  ? 'Check your email'
+                  : authMode === 'register'
+                    ? 'Create your account'
+                    : 'Welcome back'}
+              </h2>
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void (authMode === 'register' ? register() : signIn());
+                }}
+              >
+                {authMode === 'register' && (
+                  <>
+                    <label htmlFor="displayName">Full name</label>
+                    <input
+                      id="displayName"
+                      name="name"
+                      autoComplete="name"
+                      data-testid="display-name"
+                      required
+                      value={displayName}
+                      onChange={(event) => setDisplayName(event.target.value)}
+                    />
+                  </>
+                )}
+                <label htmlFor="email">Email address</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  data-testid="email"
+                  required
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    setVerificationPending(false);
+                    setPassword('');
+                  }}
+                />
+                {verificationPending && (
+                  <p role="status" data-testid="verification-pending">
+                    Open the confirmation link sent to your email, then sign in.
+                  </p>
+                )}
+                <label htmlFor="password">Password</label>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete={
+                    authMode === 'register'
+                      ? 'new-password'
+                      : 'current-password'
+                  }
+                  minLength={authMode === 'register' ? 12 : undefined}
+                  maxLength={4096}
+                  data-testid="password"
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+                {authMode === 'register' ? (
+                  <small>Use at least 12 characters.</small>
+                ) : (
+                  <Link href="/auth/forgot-password">
+                    Forgot your password?
+                  </Link>
+                )}
+                <button
+                  className="button button--primary account-primary"
+                  type="submit"
+                  disabled={busy}
+                  data-testid={authMode === 'register' ? 'register' : 'sign-in'}
+                >
+                  {busy
+                    ? 'Please wait…'
+                    : authMode === 'register'
+                      ? 'Create account'
+                      : 'Sign in'}{' '}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              </form>
+              <p className="account-alt">
+                {authMode === 'register'
+                  ? 'Already have an account?'
+                  : 'New to AssuraPay?'}{' '}
+                <button
+                  type="button"
+                  className="account-text-button"
+                  disabled={busy}
+                  onClick={() => {
+                    setAuthMode(
+                      authMode === 'register' ? 'sign-in' : 'register',
+                    );
+                    setVerificationPending(false);
+                    setPassword('');
+                    setOutcome({ kind: 'idle' });
+                  }}
+                >
+                  {authMode === 'register' ? 'Sign in' : 'Create account'}
+                </button>
+              </p>
+            </section>
+          ) : (
+            <>
+              <section
+                className="panel account-panel"
+                aria-labelledby="account-role-title"
+              >
+                <h2 id="account-role-title">How will you use AssuraPay?</h2>
+                <p className="account-muted">
+                  Choose a view. You can switch between buyer and seller at any
+                  time.
+                </p>
+                <div
+                  className="account-role-options"
+                  role="radiogroup"
+                  aria-labelledby="account-role-title"
+                >
+                  {COMMERCIAL_VIEWS.map((view) => {
+                    const Icon =
+                      view.id === 'buyer' ? ShoppingBag : PackageCheck;
+                    return (
+                      <label
+                        key={view.id}
+                        className="account-role-option"
+                        data-selected={selectedView === view.id}
+                      >
+                        <input
+                          type="radio"
+                          name="commercial-view"
+                          value={view.id}
+                          checked={selectedView === view.id}
+                          disabled={busy}
+                          onChange={() => setSelectedView(view.id)}
+                          data-testid={`choose-${view.id}`}
+                        />
+                        <Icon size={24} aria-hidden="true" />
+                        <strong>{view.title}</strong>
+                        <span>{view.description}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </section>
+              {chosen && (
+                <section
+                  className="panel account-panel"
+                  aria-labelledby="account-workspace-title"
+                >
+                  <h2 id="account-workspace-title">
+                    {showCreate ? 'Name your workspace' : 'Choose a workspace'}
+                  </h2>
+                  {!membershipsLoaded ? (
+                    <p role="status">
+                      Checking your workspaces…{' '}
+                      <button
+                        type="button"
+                        className="account-text-button"
+                        onClick={() => window.location.reload()}
+                      >
+                        Retry
+                      </button>
+                    </p>
+                  ) : (
+                    <>
+                      {!showCreate && (
+                        <>
+                          <div className="account-workspace-list">
+                            {memberships.map((workspace) => {
+                              const id = workspaceIdOf(workspace);
+                              const active = id === session.activeWorkspaceId;
+                              return (
+                                <button
+                                  key={id}
+                                  type="button"
+                                  className="account-workspace-choice"
+                                  disabled={busy}
+                                  data-testid={`open-${id}`}
+                                  onClick={() =>
+                                    active ? openView(id) : void activate(id)
+                                  }
+                                >
+                                  <span>
+                                    <strong>
+                                      {workspace.name?.trim() ||
+                                        'Unnamed workspace'}
+                                    </strong>
+                                    {active && <small>Active workspace</small>}
+                                  </span>
+                                  <span>
+                                    Open as {chosen.title}{' '}
+                                    <ArrowRight size={16} aria-hidden="true" />
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <button
+                            type="button"
+                            className="account-text-button"
+                            disabled={busy}
+                            onClick={() => setCreating(true)}
+                          >
+                            Create a new workspace
+                          </button>
+                        </>
+                      )}
+                      {showCreate && (
+                        <form
+                          onSubmit={(event) => {
+                            event.preventDefault();
+                            void foundTenant();
+                          }}
+                        >
+                          <label htmlFor="organizationName">
+                            Workspace name
+                          </label>
+                          <input
+                            id="organizationName"
+                            name="organizationName"
+                            required
+                            maxLength={100}
+                            data-testid="organization-name"
+                            value={organizationName}
+                            onChange={(event) =>
+                              setOrganizationName(event.target.value)
+                            }
+                          />
+                          <label htmlFor="workspace-type">Account type</label>
+                          <select
+                            id="workspace-type"
+                            value={workspaceType}
+                            onChange={(event) =>
+                              setWorkspaceType(
+                                event.target.value === 'ORGANIZATION'
+                                  ? 'ORGANIZATION'
+                                  : 'PERSONAL',
+                              )
+                            }
+                          >
+                            <option value="PERSONAL">Individual</option>
+                            <option value="ORGANIZATION">
+                              Business or organization
+                            </option>
+                          </select>
+                          <button
+                            className="button button--primary account-primary"
+                            type="submit"
+                            disabled={busy || !slugify(organizationName)}
+                            data-testid="create-workspace"
+                          >
+                            {busy
+                              ? 'Setting up…'
+                              : `Open ${chosen.title.toLowerCase()} workspace`}{' '}
+                            <ArrowRight size={16} aria-hidden="true" />
+                          </button>
+                          {memberships.length > 0 && (
+                            <button
+                              type="button"
+                              className="account-text-button"
+                              disabled={busy}
+                              onClick={() => setCreating(false)}
+                            >
+                              Choose an existing workspace
+                            </button>
+                          )}
+                        </form>
+                      )}
+                    </>
+                  )}
+                </section>
+              )}
+              <div className="account-footer">
+                <Link href="/start?advanced=1">
+                  Advanced workspace management
+                </Link>
+                <button
+                  type="button"
+                  className="account-text-button"
+                  data-testid="sign-out"
+                  disabled={busy}
+                  onClick={signOut}
+                >
+                  Sign out
+                </button>
+              </div>
+            </>
+          )}
+          <div aria-live="polite">
+            {outcome.kind === 'ok' && (
+              <p data-testid="outcome-ok" className="account-notice">
+                {outcome.message}
+              </p>
+            )}
+            {outcome.kind === 'error' && (
+              <p
+                role="alert"
+                data-testid="outcome-error"
+                className="account-notice account-error"
+              >
+                {outcome.message}
+              </p>
+            )}
+          </div>
+          {!session && (
+            <p className="account-footer">
+              <Link href="/start?advanced=1">Advanced account management</Link>
+            </p>
+          )}
+        </main>
+      </>
+    );
+  }
+
   return (
-    <main
-      className="shell"
-      data-testid="bootstrap-console"
-      data-persona={invitationRole}
-    >
-      <p className="eyebrow">Account & workspace</p>
-      <h1>Get started</h1>
-      <p className="lead">
-        {invitationRole
-          ? 'Verify your account and return to your commercial invitation. Your invitation remains available while you sign in.'
-          : 'Register an identity, sign in, found your organization and choose the workspace you are working in.'}
-      </p>
-      {invitationRole ? (
-        <p>
-          <Link className="button button--secondary" href="/invitations/claim">
-            Return to invitation
-          </Link>
-        </p>
-      ) : null}
-
-      <section className="panel">
-        <h2>Session</h2>
-        {session ? (
-          <dl data-testid="session-summary">
-            <dt>Signed in as</dt>
-            <dd data-testid="session-user">{session.userId}</dd>
-            <dt>Tenant</dt>
-            <dd data-testid="session-tenant">
-              {session.tenantId ?? '— none yet —'}
-            </dd>
-            <dt>Active workspace</dt>
-            <dd data-testid="session-workspace">
-              {session.activeWorkspaceId ?? '— none yet —'}
-            </dd>
-          </dl>
-        ) : (
-          <p data-testid="session-absent">Not signed in.</p>
-        )}
-      </section>
-
-      <section className="panel">
-        <h2>Identity</h2>
-        <p>
-          <Link href="/auth/forgot-password">Forgot your password?</Link>
-        </p>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          data-testid="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-        <label htmlFor="password">
-          Password (at least 12 characters for registration)
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          data-testid="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-        <label htmlFor="displayName">Display name</label>
-        <input
-          id="displayName"
-          name="displayName"
-          data-testid="display-name"
-          value={displayName}
-          onChange={(event) => setDisplayName(event.target.value)}
-        />
-        <button
-          type="button"
-          className="button button--secondary"
-          data-testid="register"
-          onClick={register}
+    <>
+      <AppNavigation />
+      <main className="shell" data-testid="bootstrap-console">
+        <PageIntro
+          category="Account & workspace"
+          title={bootstrapCopy[mode].title}
         >
-          Register
-        </button>
-        {verificationPending ? (
-          <p data-testid="verification-pending">
-            Check your email — registration is not complete until the address is
-            verified.
-          </p>
-        ) : null}
-        <button
-          type="button"
-          className="button button--primary"
-          data-testid="sign-in"
-          onClick={signIn}
-        >
-          Sign in
-        </button>
-        {session ? (
-          <button
-            type="button"
-            className="button button--secondary"
-            data-testid="sign-out"
-            onClick={signOut}
-          >
-            Sign out
-          </button>
-        ) : null}
-      </section>
+          {bootstrapCopy[mode].description}
+        </PageIntro>
 
-      {session ? (
+        <p>
+          <Link href="/start">Back to simple account setup</Link>
+        </p>
         <section className="panel">
-          <h2>Organization</h2>
-          <label htmlFor="organizationName">Organization name</label>
+          <h2>Session</h2>
+          {session ? (
+            <dl data-testid="session-summary">
+              <dt>Signed in as</dt>
+              <dd data-testid="session-user">{session.userId}</dd>
+              <dt>Tenant</dt>
+              <dd data-testid="session-tenant">
+                {session.tenantId ?? '— none yet —'}
+              </dd>
+              <dt>Active workspace</dt>
+              <dd data-testid="session-workspace">
+                {session.activeWorkspaceId ?? '— none yet —'}
+              </dd>
+            </dl>
+          ) : (
+            <p data-testid="session-absent">Not signed in.</p>
+          )}
+        </section>
+
+        <section className="panel">
+          <h2>Identity</h2>
+          <label htmlFor="email">Email</label>
           <input
-            id="organizationName"
-            name="organizationName"
-            data-testid="organization-name"
-            value={organizationName}
-            onChange={(event) => setOrganizationName(event.target.value)}
+            id="email"
+            name="email"
+            type="email"
+            data-testid="email"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setVerificationPending(false);
+              setPassword('');
+            }}
+          />
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            data-testid="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+          <Link href="/auth/forgot-password">Forgot your password?</Link>
+          <label htmlFor="displayName">Display name</label>
+          <input
+            id="displayName"
+            name="displayName"
+            data-testid="display-name"
+            value={displayName}
+            onChange={(event) => setDisplayName(event.target.value)}
           />
           <button
             type="button"
-            className="button button--primary"
-            data-testid="found-tenant"
-            onClick={foundTenant}
+            className="button button--secondary"
+            data-testid="register"
+            onClick={register}
           >
-            Found organization
+            Register
           </button>
+          {verificationPending && (
+            <p role="status" data-testid="verification-pending">
+              Confirm your email address, then sign in.
+            </p>
+          )}
+          <button
+            type="button"
+            className="button button--primary"
+            data-testid="sign-in"
+            onClick={signIn}
+          >
+            Sign in
+          </button>
+          {session ? (
+            <button
+              type="button"
+              className="button button--secondary"
+              data-testid="sign-out"
+              onClick={signOut}
+            >
+              Sign out
+            </button>
+          ) : null}
         </section>
-      ) : null}
 
-      {session ? (
-        <section className="panel">
-          <h2>Workspaces</h2>
-          {memberships.length === 0 ? (
-            <p data-testid="no-memberships">No workspace memberships yet.</p>
-          ) : (
-            <ul data-testid="memberships">
-              {memberships.map((workspace) => {
-                const id = workspaceIdOf(workspace);
-                const name =
-                  typeof workspace.name === 'string'
-                    ? workspace.name.trim()
-                    : '';
-                return (
-                  <li key={id} data-testid="membership">
-                    {/* The name first, because this list is how a person chooses where to work and a
+        {session ? (
+          <section className="panel">
+            <h2>Organization</h2>
+            <label htmlFor="organizationName">Organization name</label>
+            <input
+              id="organizationName"
+              name="organizationName"
+              data-testid="organization-name"
+              value={organizationName}
+              onChange={(event) => setOrganizationName(event.target.value)}
+            />
+            <button
+              type="button"
+              className="button button--primary"
+              data-testid="found-tenant"
+              onClick={foundTenant}
+            >
+              Found organization
+            </button>
+          </section>
+        ) : null}
+
+        {session ? (
+          <section className="panel">
+            <h2>Workspaces</h2>
+            {memberships.length === 0 ? (
+              <p data-testid="no-memberships">No workspace memberships yet.</p>
+            ) : (
+              <ul data-testid="memberships">
+                {memberships.map((workspace) => {
+                  const id = workspaceIdOf(workspace);
+                  const name =
+                    typeof workspace.name === 'string'
+                      ? workspace.name.trim()
+                      : '';
+                  return (
+                    <li key={id} data-testid="membership">
+                      {/* The name first, because this list is how a person chooses where to work and a
                         column of UUIDs does not let them. `listAuthorizedWorkspaces` returns the whole
                         workspace record, so the name was already on the wire and only this component
                         was dropping it — which is survivable with one workspace and unusable with ten.
@@ -568,49 +1037,50 @@ export function BootstrapConsole({
                         The id stays, in its own element and still exactly the id: seven browser suites
                         read `membership-workspace` as the identifier to drive the rest of their journey,
                         so putting a name in it would have been a rename disguised as a label. */}
-                    <span
-                      className="membership__name"
-                      data-testid="membership-name"
-                    >
-                      {name || 'Unnamed workspace'}
-                    </span>
-                    <span
-                      className="membership__id"
-                      data-testid="membership-workspace"
-                    >
-                      {id}
-                    </span>
-                    <button
-                      type="button"
-                      className="button button--secondary"
-                      data-testid={`activate-${id}`}
-                      onClick={() => activate(id)}
-                    >
-                      Work in this workspace
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-      ) : null}
+                      <span
+                        className="membership__name"
+                        data-testid="membership-name"
+                      >
+                        {name || 'Unnamed workspace'}
+                      </span>
+                      <span
+                        className="membership__id"
+                        data-testid="membership-workspace"
+                      >
+                        {id}
+                      </span>
+                      <button
+                        type="button"
+                        className="button button--secondary"
+                        data-testid={`activate-${id}`}
+                        onClick={() => activate(id)}
+                      >
+                        Work in this workspace
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        ) : null}
 
-      <section className="panel" aria-live="polite">
-        <h2>Result</h2>
-        {outcome.kind === 'idle' ? (
-          <p data-testid="outcome-idle">No action taken yet.</p>
-        ) : null}
-        {outcome.kind === 'busy' ? (
-          <p data-testid="outcome-busy">Working…</p>
-        ) : null}
-        {outcome.kind === 'ok' ? (
-          <p data-testid="outcome-ok">{outcome.message}</p>
-        ) : null}
-        {outcome.kind === 'error' ? (
-          <p data-testid="outcome-error">{outcome.message}</p>
-        ) : null}
-      </section>
-    </main>
+        <section className="panel" aria-live="polite">
+          <h2>Result</h2>
+          {outcome.kind === 'idle' ? (
+            <p data-testid="outcome-idle">No action taken yet.</p>
+          ) : null}
+          {outcome.kind === 'busy' ? (
+            <p data-testid="outcome-busy">Working…</p>
+          ) : null}
+          {outcome.kind === 'ok' ? (
+            <p data-testid="outcome-ok">{outcome.message}</p>
+          ) : null}
+          {outcome.kind === 'error' ? (
+            <p data-testid="outcome-error">{outcome.message}</p>
+          ) : null}
+        </section>
+      </main>
+    </>
   );
 }

@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
-import { ConversionLanding } from './components/conversion-landing';
+import AssuraPayLanding from '../src/components/assurapay/AssuraPayLanding';
+import '../src/components/assurapay/landing.css';
 
 export const metadata: Metadata = {
-  title: 'AssuraPay | Do business with confidence.',
+  title: 'AssuraPay | Do business with confidence',
   description:
-    'Protect commercial commitments, verify delivery and connect payments to agreed outcomes. Explore a qualified AssuraPay pilot.',
+    'Turn invoices, proposals and contracts into structured agreements with milestones, evidence-backed completion, authorized approvals and controlled payment workflows.',
 };
 
 export default function Home() {
-  return <ConversionLanding />;
+  return <AssuraPayLanding />;
 }

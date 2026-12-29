@@ -1,23 +1,38 @@
 'use client';
 import Link from 'next/link';
-import { BusinessIcon } from './business-icon';
-import { PILLAR_ICONS } from '../../lib/iconography';
-import { PRODUCT_PILLARS, productPillarForPath } from '../../lib/product-model';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ChevronDown,
+  LayoutDashboard,
+  ShieldCheck,
+  FileText,
+  CalendarCheck,
+  PackageCheck,
+  Landmark,
+  ClipboardCheck,
+  Sparkles,
+} from 'lucide-react';
 import { scopedGet } from './scoped-fetch';
 import { ThemeToggle } from './theme';
 import { BrandNavigation } from './brand-navigation';
+import { activeSection, SECTIONS } from './navigation-sections';
+import {
+  commercialView,
+  readCommercialView,
+  rememberCommercialView,
+  type CommercialView,
+} from '../../lib/commercial-view';
 
 /**
  * The application chrome: brand, sections, the active workspace, and the one primary action.
  *
  * ## One header, extended — not a second one
  *
- * This component renders inside the protected shell. The audit that prompted this
+ * This component already rendered on every route from `layout.tsx`. The audit that prompted this
  * change asked for a new `components/layout/AppHeader.tsx`; building it would have left two headers
  * in one application, which is the duplicate-framework outcome the working agreement forbids. So the
- * header shares its brand primitive with public invitation recipients and provides a way to change which
+ * header that exists grew the two things it was genuinely missing: a way to see and change which
  * workspace you are acting in, and the primary action.
  *
  * ## The styling is in `globals.css`, in tokens
@@ -47,36 +62,45 @@ type Session = {
   userId?: string;
 };
 
-/**
- * The sections, and why one of them is not the obvious path.
- *
- * `/performance` does not exist — the delivery plan lives at `/performance-blueprint`, and this link
- * was a dead one in the application chrome on every page until it was corrected. The audit that
- * prompted this change listed `/agreements`, `/performance` and `/workflow` as routes to refactor;
- * those are these labels, not paths. Keeping label and href side by side here is what makes that
- * mistake visible rather than repeatable.
- */
-const SECTIONS = PRODUCT_PILLARS.map((pillar) => ({
-  id: pillar.id,
-  label: pillar.title,
-  href: pillar.href,
-}));
+const sectionIcons = {
+  '/start': LayoutDashboard,
+  '/parties': ShieldCheck,
+  '/contracts': FileText,
+  '/performance-blueprint': CalendarCheck,
+  '/execution': PackageCheck,
+  '/settlements': Landmark,
+  '/approvals': ClipboardCheck,
+  '/workflow-intelligence': Sparkles,
+};
 
 export function AppNavigation() {
   const pathname = usePathname();
+  const [view, setView] = useState<CommercialView>();
   const [session, setSession] = useState<Session | null>(null);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [switching, setSwitching] = useState(false);
+  const [sectionsOpen, setSectionsOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
   const load = useCallback(async () => {
     const response = await fetch('/api/v1/auth/session', { cache: 'no-store' });
     if (!response.ok) {
       // Signed out is the ordinary case on the public routes, not an error worth showing.
       setSession(null);
+      setView(undefined);
       setWorkspaces([]);
       return;
     }
-    setSession((await response.json()) as Session);
+    const current = (await response.json()) as Session;
+    setSession(current);
+    const active = current.activeWorkspaceId ?? current.workspaceId;
+    const fromRoute = commercialView(
+      pathname.startsWith('/workspace/') ? pathname.split('/')[2] : undefined,
+    );
+    if (fromRoute && current.userId && active)
+      rememberCommercialView(current.userId, active, fromRoute);
+    setView(fromRoute ?? readCommercialView(current.userId, active));
 
     // `scopedGet` rather than a bare fetch, and the reason is a measurement rather than a
     // preference. `GET /v1/me/workspaces` is declared `access: 'identity'`, which reads like "a
@@ -96,15 +120,63 @@ export function AppNavigation() {
         ? (mine.value as Workspace[])
         : [],
     );
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
-    void load();
+    void load().catch(() => {
+      setSession(null);
+      setWorkspaces([]);
+      setView(undefined);
+    });
+    setSectionsOpen(false);
     // Re-read on navigation: activating a workspace on `/start` must be reflected here without a
     // reload, and the session is the only thing that knows it changed.
   }, [load, pathname]);
 
+  useEffect(() => {
+    if (!sectionsOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node))
+        setSectionsOpen(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [sectionsOpen]);
+
   const activeWorkspaceId = session?.activeWorkspaceId ?? session?.workspaceId;
+  const currentSection = activeSection(pathname);
+  const commercial = activeWorkspaceId && view;
+  const sections = commercial
+    ? [
+        {
+          label: 'Workspace home',
+          href: `/workspace/${view}`,
+          icon: LayoutDashboard,
+        },
+        { label: 'Agreements', href: '/contracts', icon: FileText },
+        { label: 'Invitations', href: '/invitations', icon: FileText },
+        {
+          label: view === 'buyer' ? 'Track delivery' : 'Delivery & evidence',
+          href: '/execution',
+          icon: PackageCheck,
+        },
+        { label: 'Payment status', href: '/settlements', icon: Landmark },
+        { label: 'Account & switch role', href: '/start', icon: ShieldCheck },
+        { label: 'Settings', href: '/settings', icon: ClipboardCheck },
+      ]
+    : SECTIONS.map((section) => ({
+        ...section,
+        icon: sectionIcons[section.href],
+      }));
+  const selectedHref = commercial
+    ? pathname.startsWith('/workspace/')
+      ? `/workspace/${view}`
+      : pathname === '/settings'
+        ? '/settings'
+        : sections.some((section) => section.href === currentSection)
+          ? currentSection
+          : undefined
+    : currentSection;
 
   const activate = useCallback(
     async (workspaceId: string) => {
@@ -120,7 +192,7 @@ export function AppNavigation() {
         // minted for this workspace and refused for one the caller is not an active member of.
         if (minted.ok) {
           const { assertion } = (await minted.json()) as { assertion: string };
-          const activation = await fetch(
+          const activated = await fetch(
             `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/activate-context`,
             {
               method: 'POST',
@@ -131,50 +203,46 @@ export function AppNavigation() {
               body: JSON.stringify({}),
             },
           );
-          if (activation.ok) window.location.reload();
+          if (activated.ok && view) {
+            window.location.assign('/start');
+            return;
+          }
         }
         await load();
       } finally {
         setSwitching(false);
       }
     },
-    [activeWorkspaceId, load],
+    [activeWorkspaceId, load, view],
   );
 
-  // The landing page carries its own chrome, scoped under `#preferred-landing` with its own
+  // The landing page carries its own chrome, scoped under `#assurapay-landing` with its own
   // semantic layer over these same tokens. Rendering this header there would put two brands on one
   // screen.
-  if (pathname === '/') return null;
+  if (pathname === '/' || pathname === '/pilot') return null;
 
   return (
-    <BrandNavigation>
-      <nav aria-label="Application">
-        {SECTIONS.map((section) => (
-          <Link
-            key={section.href}
-            href={section.href}
-            // Marked current for the section root and everything under it, so a record page opened
-            // from Settlements still shows where the reader is.
-            aria-current={
-              productPillarForPath(pathname) === section.id ? 'page' : undefined
-            }
-          >
-            <BusinessIcon name={PILLAR_ICONS[section.id]} size="sm" />
-            {section.label}
-          </Link>
-        ))}
-      </nav>
-
+    <BrandNavigation
+      ref={headerRef}
+      className="app-navigation"
+      data-testid="app-navigation"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setSectionsOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && sectionsOpen) {
+          setSectionsOpen(false);
+          menuButton.current?.focus();
+        }
+      }}
+    >
       <div className="app-navigation__actions">
-        {session ? (
-          <Link
-            href="/setup"
-            aria-current={pathname.startsWith('/setup') ? 'page' : undefined}
-            data-testid="setup-link"
-          >
-            <BusinessIcon name="configuration" size="sm" /> Setup
+        {session && (
+          <Link href="/setup" data-testid="setup-link">
+            Setup
           </Link>
-        ) : null}
+        )}
         {activeWorkspaceId && workspaces.length > 0 && (
           <label className="app-workspace" data-testid="workspace-switcher">
             <span className="app-workspace__label">Workspace</span>
@@ -198,10 +266,12 @@ export function AppNavigation() {
         {activeWorkspaceId && (
           <Link
             className="button button--primary app-navigation__cta"
-            href="/contracts"
+            href={commercial ? `/workspace/${view}` : '/contracts'}
             data-testid="new-agreement"
           >
-            <BusinessIcon name="create" size="sm" /> New agreement
+            {commercial
+              ? `${view === 'buyer' ? 'Buyer' : 'Seller'} home`
+              : 'Open agreements'}
           </Link>
         )}
         {/* Last in the row, and present whether or not a workspace is active: the theme is a reading
@@ -209,6 +279,42 @@ export function AppNavigation() {
             was redesigned, which is what makes the two headers one header in two places. */}
         <ThemeToggle />
       </div>
+      <button
+        ref={menuButton}
+        type="button"
+        className="app-navigation__menu"
+        aria-expanded={sectionsOpen}
+        aria-controls="application-sections"
+        onClick={() => setSectionsOpen((open) => !open)}
+      >
+        <span>
+          <small>Navigate</small>
+          {sections.find((section) => section.href === selectedHref)?.label ??
+            'Application sections'}
+        </span>
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
+      <nav
+        id="application-sections"
+        aria-label="Application"
+        data-expanded={sectionsOpen}
+        hidden={!sectionsOpen}
+      >
+        {sections.map((section) => {
+          const Icon = section.icon;
+          return (
+            <Link
+              key={section.href}
+              href={section.href}
+              onClick={() => setSectionsOpen(false)}
+              aria-current={selectedHref === section.href ? 'page' : undefined}
+            >
+              <Icon size={16} aria-hidden="true" />
+              {section.label}
+            </Link>
+          );
+        })}
+      </nav>
     </BrandNavigation>
   );
 }

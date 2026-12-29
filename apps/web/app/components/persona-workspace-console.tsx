@@ -181,19 +181,68 @@ export function PersonaWorkspaceConsole({
     (item) => item.requires !== undefined && !phase.held.has(item.requires),
   );
   const entered = phase.open.has(workspace.id);
-  const reportingAvailable = phase.held.has('financial-position:read') || phase.held.has('approvals:read');
+  const commercial =
+    workspace.id === 'buyer' || workspace.id === 'seller'
+      ? workspace.id
+      : undefined;
+  const reportingAvailable =
+    phase.held.has('financial-position:read') ||
+    phase.held.has('approvals:read');
 
   return (
     <div data-testid="persona-workspace">
-      {!entered && (
+      {commercial && (
+        <section
+          className="panel commercial-home"
+          data-testid="commercial-home"
+        >
+          <div className="commercial-home-heading">
+            <h2>Welcome to your {commercial} workspace</h2>
+            <p>
+              {commercial === 'buyer'
+                ? 'Review commitments, delivery and payment status.'
+                : 'Manage commitments, delivery evidence and payment status.'}
+            </p>
+            <Link
+              href={`/start?role=${commercial === 'buyer' ? 'seller' : 'buyer'}`}
+              className="button button--secondary"
+            >
+              Switch to {commercial === 'buyer' ? 'seller' : 'buyer'}
+            </Link>
+          </div>
+          <p className="account-muted">
+            Your selected view changes navigation, not permissions.
+          </p>
+          {!entered && (
+            <div data-testid="commercial-access-pending">
+              <h3>Your workspace is ready</h3>
+              <p>
+                Live controls appear once you have the relevant access. Manage
+                your account or ask your workspace administrator.
+              </p>
+            </div>
+          )}
+        </section>
+      )}
+      {!entered && !commercial && (
         <section className="card" data-testid="workspace-not-yours">
-          <h2>{reportingAvailable ? 'Your operational actions here are restricted' : 'You do not have authority in this workspace'}</h2>
+          <h2>
+            {reportingAvailable
+              ? 'Your operational actions here are restricted'
+              : 'You do not have authority in this workspace'}
+          </h2>
           {/* Named rather than hidden. Someone following a link needs to know they lack the authority, not to
               meet a blank page. */}
           <p>
-            {reportingAvailable ? 'Your authorized reporting is shown below. Additional operations require their own permissions.' : <>Nothing here is available to you yet. Ask a workspace administrator
-            for the role this work needs, or switch to a workspace you hold
-            authority in.</>}
+            {reportingAvailable ? (
+              'Your authorized reporting is shown below. Additional operations require their own permissions.'
+            ) : (
+              <>
+                Nothing here is available to you yet. Ask a workspace
+                administrator for the role this work needs, or switch to a
+                workspace you hold authority in.
+              </>
+            )}
           </p>
         </section>
       )}
@@ -202,17 +251,23 @@ export function PersonaWorkspaceConsole({
       {dashboard}
 
       {reachable.length > 0 && (
-        <section className="grid" data-testid="workspace-modules">
-          {reachable.map((item) => (
-            <article className="card" key={item.href}>
-              <h2>
-                <Link href={item.href} className="icon-label">
-                  <BusinessIcon name={routeIcon(item.href)} />
-                  {item.label}
-                </Link>
-              </h2>
-            </article>
-          ))}
+        <section
+          className="workspace-module-list"
+          data-testid="workspace-modules"
+        >
+          <h2>Workspace tools</h2>
+          <div className="grid">
+            {reachable.map((item) => (
+              <article className="card" key={item.href}>
+                <h2>
+                  <Link href={item.href} className="icon-label">
+                    <BusinessIcon name={routeIcon(item.href)} />
+                    {item.label}
+                  </Link>
+                </h2>
+              </article>
+            ))}
+          </div>
         </section>
       )}
 
@@ -242,25 +297,28 @@ export function PersonaWorkspaceSwitcher({
     );
   }, []);
   return (
-    <nav
-      aria-label="Workspace"
-      className="workspace-switcher"
-      data-testid="workspace-switcher"
-    >
-      {PERSONA_WORKSPACES.filter((entry) => allowed.includes(entry.id)).map(
-        (entry) => (
-          <Link
-            key={entry.id}
-            href={`/workspace/${entry.id}`}
-            aria-current={entry.id === current ? 'page' : undefined}
-            data-persona={entry.id}
-          >
-            <BusinessIcon name={PERSONA_ICONS[entry.id]} size="sm" />{' '}
-            {entry.title}
-          </Link>
-        ),
-      )}
-    </nav>
+    <details className="workspace-disclosure">
+      <summary>Workspace views</summary>
+      <nav
+        aria-label="Workspace"
+        className="workspace-switcher"
+        data-testid="persona-workspace-switcher"
+      >
+        {PERSONA_WORKSPACES.filter((entry) => allowed.includes(entry.id)).map(
+          (entry) => (
+            <Link
+              key={entry.id}
+              href={`/workspace/${entry.id}`}
+              aria-current={entry.id === current ? 'page' : undefined}
+              data-persona={entry.id}
+            >
+              <BusinessIcon name={PERSONA_ICONS[entry.id]} size="sm" />{' '}
+              {entry.title}
+            </Link>
+          ),
+        )}
+      </nav>
+    </details>
   );
 }
 
@@ -354,7 +412,16 @@ function WorkspaceDashboard({ held }: { held: Set<string> }) {
     };
   }, [mayReadPosition, mayReadApprovals]);
 
-  if (!mayReadPosition && !mayReadApprovals) return <section className="panel"><h2>Financial overview</h2><p>Your current permissions do not include financial reporting. No financial amounts are displayed.</p></section>;
+  if (!mayReadPosition && !mayReadApprovals)
+    return (
+      <section className="panel">
+        <h2>Financial overview</h2>
+        <p>
+          Your current permissions do not include financial reporting. No
+          financial amounts are displayed.
+        </p>
+      </section>
+    );
 
   return (
     <section className="grid" data-testid="workspace-dashboard">
@@ -418,7 +485,9 @@ function WorkspaceDashboard({ held }: { held: Set<string> }) {
           </p>
         </article>
       )}
-      {mayReadPosition && Array.isArray(positions) && positions.length > 0 ? <FinancialCharts positions={positions} held={held} /> : null}
+      {mayReadPosition && Array.isArray(positions) && positions.length > 0 ? (
+        <FinancialCharts positions={positions} held={held} />
+      ) : null}
     </section>
   );
 }

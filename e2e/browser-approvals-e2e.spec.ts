@@ -42,7 +42,7 @@ async function foundWorkspace(page: Page, label: string): Promise<string> {
   // The bootstrap journey, because there is no other way to reach an active workspace context: a
   // permission is evaluated against a workspace-scoped grant, and forced row-level security returns
   // nothing to a caller without one.
-  await page.goto('/start');
+  await page.goto('/start?advanced=1');
   await page.getByTestId('email').fill(uniqueEmail(label));
   await page.getByTestId('display-name').fill(`Approvals ${label}`);
   await registerAndConfirm(page);

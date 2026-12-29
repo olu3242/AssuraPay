@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import '@fontsource-variable/inter';
 import './globals.css';
 import './components/conversion.css';
 import './components/iconography.css';

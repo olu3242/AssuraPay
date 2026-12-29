@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --hostname localhost",
-    "build": "tsx ../../scripts/verify-migration-history.ts && tsx ../../scripts/validate-hosted-environment.ts && next build && node ../../scripts/verify-runtime-package.mjs",
+    "build": "cd ../.. && node --import tsx scripts/verify-migration-history.ts && node --import tsx scripts/validate-hosted-environment.ts && next build apps/web && node scripts/verify-runtime-package.mjs",
     "start": "next start --hostname localhost"
   },
   "dependencies": {
@@ -41,6 +41,7 @@
     "lucide-react": "^0.468.0",
     "next": "15.5.29",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@fontsource-variable/inter": "6.0.1"
   }
 }

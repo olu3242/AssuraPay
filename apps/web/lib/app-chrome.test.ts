@@ -91,7 +91,7 @@ describe('there is one header, and it is the one that renders', () => {
     expect(page).not.toContain('product-model');
     expect(
       readFileSync(path.join(APP, 'components', 'app-navigation.tsx'), 'utf8'),
-    ).toContain('<BrandNavigation>');
+    ).toContain('<BrandNavigation');
   });
 
   it('keeps page-level navigation out of pages the header already covers', () => {
