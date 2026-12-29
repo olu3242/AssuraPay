@@ -313,6 +313,18 @@ export function PersonaWorkspaceConsole({
           canRank={phase.held.has('contracts:read')}
         />
       )}
+      {phase.held.has('contracts:read') && (
+        <section className="card">
+          <h2>Commercial journey</h2>
+          <p>
+            Follow an agreement, delivery proof, approvals and external
+            settlement in one place.
+          </p>
+          <Link className="button button--primary" href="/commercial-journey">
+            Open commercial journey
+          </Link>
+        </section>
+      )}
       <ProductWorkspaceTools held={phase.held} />
       {dashboard}
 

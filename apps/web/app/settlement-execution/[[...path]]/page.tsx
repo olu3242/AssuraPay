@@ -3,7 +3,13 @@ import {
   withPageIdentity,
 } from '../../../lib/protected-page';
 import { LifecycleConsole } from '../../components/lifecycle-console';
-async function LifecyclePage() {
+async function LifecyclePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ contract?: string | string[] }>;
+}) {
+  const { contract } = await searchParams;
+  const contractId = typeof contract === 'string' ? contract : undefined;
   return (
     <main className="shell">
       <p className="eyebrow">AssuraPay workspace</p>
@@ -12,7 +18,11 @@ async function LifecyclePage() {
         Prepare authorized instructions and reconcile provider-confirmed
         outcomes.
       </p>
-      <LifecycleConsole stage="finance" />
+      <LifecycleConsole
+        stage="finance"
+        contractId={contractId}
+        key={contractId ?? 'standalone'}
+      />
     </main>
   );
 }

@@ -882,6 +882,35 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "Bind every new evidence intake and positive review to scoped work and deliverable; deny client authority-field injection, self-review and rejected-evidence advancement. This is reference intake, not proof of location or uploaded image authenticity. Private asset storage and trusted tracking are separately gated."
+    },
+    {
+      "id": "web.integrated-commercial-journey",
+      "title": "Permission-scoped commercial journey and canonical workflow tracking",
+      "kind": "platform",
+      "priority": -20,
+      "dependsOn": [
+        "delivery.financial-performance-certification"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/lib/commercial-journey.ts",
+          "apps/web/lib/commercial-journey-stages.ts",
+          "apps/web/app/commercial-journey/page.tsx",
+          "apps/web/app/components/commercial-journey-console.tsx",
+          "docs/product/INTEGRATED_COMMERCIAL_JOURNEY.md"
+        ],
+        "symbols": [
+          "readCommercialJourney",
+          "CommercialJourneyConsole"
+        ],
+        "tests": [
+          "apps/web/lib/commercial-journey.test.ts",
+          "e2e/browser-record-page-e2e.spec.ts"
+        ]
+      },
+      "certify": "certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Read-only contract-scoped route and shared persona UI; existing engine transitions retain authority. Hosted mobile and complete provider settlement certification require separate evidence."
     }
   ]
 }

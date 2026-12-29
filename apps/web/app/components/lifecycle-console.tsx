@@ -13,6 +13,10 @@ import { LookupInput } from './lookup-input';
 import { BusinessIcon } from './business-icon';
 import { actionIcon } from '../../lib/iconography';
 import { LifecycleRecords } from './lifecycle-records';
+import Link from 'next/link';
+import type { CommercialJourney } from '../../lib/commercial-journey';
+import { journeyReferenceOptions } from '../../lib/commercial-journey-stages';
+import type { ScopedResult } from './scoped-fetch';
 
 type Values = Record<string, unknown>;
 const initial = (fields: ActionField[]): Values =>
@@ -87,16 +91,19 @@ function Fields({
   values,
   onChange,
   prefix,
+  suggestions,
 }: {
   fields: ActionField[];
   values: Values;
   onChange: (next: Values) => void;
   prefix: string;
+  suggestions?: (field: string) => { id: string; label: string }[];
 }) {
   return (
     <>
       {fields.map((field) => {
         const id = `${prefix}-${field.key}`;
+        const linked = suggestions?.(field.key) ?? [];
         const update = (value: unknown) =>
           onChange({ ...values, [field.key]: value });
         if (field.kind === 'object')
@@ -219,6 +226,26 @@ function Fields({
                 onChange={(event) => update(event.target.value)}
               />
             )}
+            {linked.length > 0 && (
+              <label className="journey-reference">
+                Select a linked {field.label.toLowerCase()}
+                <select
+                  value={
+                    linked.some((record) => record.id === values[field.key])
+                      ? String(values[field.key])
+                      : ''
+                  }
+                  onChange={(event) => update(event.target.value)}
+                >
+                  <option value="">Choose from this commitment…</option>
+                  {linked.map((record) => (
+                    <option key={record.id} value={record.id}>
+                      {record.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {field.kind === 'list' ? (
               <small id={`${id}-hint`}>One value per line.</small>
             ) : null}
@@ -232,11 +259,18 @@ function Fields({
 function ActionForm({
   action,
   onReceipt,
+  journey,
 }: {
   action: LifecycleAction;
+  journey?: CommercialJourney;
   onReceipt: (receipt: { title: string; id: string }) => void;
 }) {
-  const [values, setValues] = useState<Values>(() => initial(action.fields));
+  const [values, setValues] = useState<Values>(() => ({
+    ...initial(action.fields),
+    ...(journey && action.fields.some((field) => field.key === 'contractId')
+      ? { contractId: journey.contract.id }
+      : {}),
+  }));
   const [presets, setPresets] = useState<{
     performanceTemplates: {
       id: string;
@@ -445,6 +479,11 @@ function ActionForm({
           fields={action.fields}
           values={values}
           prefix={action.id}
+          suggestions={
+            journey
+              ? (field) => journeyReferenceOptions(journey, action, field)
+              : undefined
+          }
           onChange={(next) => {
             setValues(next);
             key.current = undefined;
@@ -505,11 +544,40 @@ function ActionForm({
   );
 }
 
-export function LifecycleConsole({ stage }: { stage: LifecycleStage }) {
-  const actions = LIFECYCLE_ACTIONS.filter((action) => action.stage === stage);
-  const [selected, setSelected] = useState(actions[0]?.id ?? '');
+export function LifecycleConsole({
+  stage,
+  contractId,
+}: {
+  stage: LifecycleStage;
+  contractId?: string;
+}) {
+  const [context, setContext] = useState<ScopedResult<CommercialJourney>>();
   const [receipts, setReceipts] = useState<{ title: string; id: string }[]>([]);
-  const active = actions.find((action) => action.id === selected);
+  useEffect(() => {
+    let current = true;
+    if (contractId)
+      void scopedGet<CommercialJourney>(
+        `/api/v1/contracts/${encodeURIComponent(contractId)}/journey`,
+      ).then((result) => {
+        if (current) setContext(result);
+      });
+    return () => {
+      current = false;
+    };
+  }, [contractId, receipts.length]);
+  const journey =
+    context?.kind === 'ok' && context.value.contract.id === contractId
+      ? context.value
+      : undefined;
+  const actions = LIFECYCLE_ACTIONS.filter(
+    (action) =>
+      action.stage === stage &&
+      (!contractId ||
+        (action.id !== 'create-contract' &&
+          journey?.availableActions.includes(action.id))),
+  );
+  const [selected, setSelected] = useState('');
+  const active = actions.find((action) => action.id === selected) ?? actions[0];
   const recordTypes: Record<LifecycleStage, string[]> = {
     agreements: ['contracts'],
     planning: [
@@ -537,10 +605,42 @@ export function LifecycleConsole({ stage }: { stage: LifecycleStage }) {
   };
   return (
     <section className="lifecycle-console" data-testid={`lifecycle-${stage}`}>
+      {contractId && (
+        <section className="card journey-heading">
+          <Link
+            href={`/commercial-journey?contract=${encodeURIComponent(contractId)}`}
+          >
+            Return to commercial journey
+          </Link>
+          {!context ? (
+            <p role="status">Loading commitment context…</p>
+          ) : journey ? (
+            <>
+              <h2>{journey.contract.label}</h2>
+              <p>
+                Choose an authorized action and select linked references from
+                this commitment. The engine still validates every submission.
+              </p>
+            </>
+          ) : (
+            <p role="alert">
+              This commitment context is unavailable or restricted. Return to
+              the journey or open the unfiltered workspace.
+            </p>
+          )}
+          {journey && !actions.length && (
+            <p>
+              No actions in this stage are available with your current
+              permissions.
+            </p>
+          )}
+        </section>
+      )}
       <label htmlFor={`stage-${stage}`}>Choose the next action</label>
       <select
         id={`stage-${stage}`}
-        value={selected}
+        value={active?.id ?? ''}
+        disabled={!actions.length}
         onChange={(event) => setSelected(event.target.value)}
       >
         {actions.map((action) => (
@@ -551,8 +651,9 @@ export function LifecycleConsole({ stage }: { stage: LifecycleStage }) {
       </select>
       {active ? (
         <ActionForm
-          key={active.id}
+          key={`${active.id}:${journey?.contract.id ?? 'standalone'}`}
           action={active}
+          journey={journey}
           onReceipt={(receipt) =>
             setReceipts((current) =>
               current.some((entry) => entry.id === receipt.id)
@@ -578,7 +679,12 @@ export function LifecycleConsole({ stage }: { stage: LifecycleStage }) {
           </ul>
         </aside>
       ) : null}
-      <LifecycleRecords types={recordTypes[stage]} revision={receipts.length} />
+      {!contractId && (
+        <LifecycleRecords
+          types={recordTypes[stage]}
+          revision={receipts.length}
+        />
+      )}
     </section>
   );
 }

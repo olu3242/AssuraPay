@@ -1370,3 +1370,25 @@ textarea {
 @media (max-width: 640px) {
   .workspace-advisory .button { width: 100%; min-height: 44px; white-space: normal; }
 }
+
+/* Commercial journey uses the same persona and theme tokens as the workspace. */
+.journey-console, .journey-stages { display: grid; gap: 1rem; min-width: 0; }
+.journey-selector { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+.journey-selector > div { flex: 1 1 17rem; min-width: 0; }
+.journey-selector select { width: 100%; max-width: 100%; }
+.journey-heading { border-inline-start: 4px solid var(--ap-accent); }
+.journey-heading h2, .journey-record-group h3, .journey-stage li { overflow-wrap: anywhere; }
+.journey-stage > summary { display: flex; align-items: center; gap: .75rem; cursor: pointer; min-height: 2.75rem; }
+.journey-stage > summary::after { content: '+'; margin-inline-start: auto; color: var(--ap-accent-text); font-size: 1.25rem; }
+.journey-stage[open] > summary::after { content: '−'; }
+.journey-step { display: grid; place-items: center; border: 1px solid var(--ap-line); width: 2rem; height: 2rem; flex: 0 0 2rem; border-radius: 50%; color: var(--ap-accent-text); font-weight: 650; }
+.journey-record-group { border-top: 1px solid var(--ap-line); padding-block: .75rem; min-width: 0; }
+.journey-record-group h3 { margin: 0 0 .35rem; font-size: 1rem; }
+.journey-record-group p { color: var(--ap-muted); margin: .25rem 0; }
+.journey-record-group ul { padding: 0; margin: 0; list-style: none; }
+.journey-record-group li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1rem; justify-content: space-between; padding: .45rem 0; }
+.journey-status { color: var(--ap-muted); text-transform: capitalize; }
+@media (max-width: 520px) {
+  .journey-selector > button, .journey-stage > a.button { width: 100%; }
+  .journey-record-group li { flex-direction: column; }
+}

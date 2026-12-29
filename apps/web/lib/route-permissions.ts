@@ -382,6 +382,10 @@ export const ROUTE_PERMISSION_REQUIREMENTS: Readonly<
     access: 'permission',
     permissionKey: 'contract-versions:create',
   },
+  '/api/v1/contracts/[id]/journey|GET': {
+    access: 'permission',
+    permissionKey: 'contracts:read',
+  },
   '/api/v1/contracts/[id]|GET': {
     access: 'permission',
     permissionKey: 'contracts:read',

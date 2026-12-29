@@ -15,6 +15,7 @@ export const SECTIONS = [
     href: '/contracts',
     roots: [
       'contracts',
+      'commercial-journey',
       'agreement-intelligence',
       'clauses',
       'signature-packages',

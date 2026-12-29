@@ -230,6 +230,53 @@ test.describe('browser-record-page-e2e: a real record, read and walked', () => {
       'Equipment procurement',
     );
 
+    // The new journey is backed by that same authorized contract (not a sample).
+    await page
+      .getByRole('link', { name: 'Follow this commercial journey' })
+      .click();
+    await expect(page.getByTestId('commercial-journey')).toBeVisible();
+    await expect(
+      page
+        .getByTestId('commercial-journey')
+        .getByRole('heading', { name: /REC-/ }),
+    ).toBeVisible();
+    await page
+      .getByText('Reconciliation, exceptions & audit', { exact: true })
+      .click();
+    await expect(
+      page.getByRole('heading', { name: 'Reconciliation record', exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole('link', { name: 'Open agreements', exact: true })
+      .click();
+    await expect(
+      page.getByRole('link', { name: 'Return to commercial journey' }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByTestId('lifecycle-agreements')
+        .getByRole('heading', { name: /REC-/ }),
+    ).toBeVisible();
+    await page.locator('#stage-agreements').selectOption('draft');
+    await expect(page.locator('#draft-contractId')).toHaveValue(contract.id);
+    await page
+      .getByRole('link', { name: 'Return to commercial journey' })
+      .click();
+    await expect(
+      page
+        .getByTestId('commercial-journey')
+        .getByRole('heading', { name: /REC-/ }),
+    ).toBeVisible();
+    // Verify narrow viewport layout without relying on a hosted account.
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await page.goto(`/records/contracts/${contract.id}`);
+    await expect(page.getByTestId('record-details')).toBeVisible();
+
     // The Related tab states the absence rather than rendering nothing.
     await page.getByTestId('record-tab-related').click();
     await expect(page.getByTestId('record-no-parents')).toBeVisible();
