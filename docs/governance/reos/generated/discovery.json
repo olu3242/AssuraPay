@@ -5,7 +5,7 @@
       "directory": "apps/web",
       "framework": "next",
       "name": "@assurapay/web",
-      "routes": 39,
+      "routes": 41,
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
         "@assurapay/agreement-atlas",
@@ -1297,8 +1297,28 @@
     },
     {
       "category": "product",
+      "path": "docs/product/AUTHENTICATED_EVIDENCE_BOUNDARY.md",
+      "title": "Authenticated delivery evidence boundary"
+    },
+    {
+      "category": "product",
+      "path": "docs/product/CERTIFIED_LANDING_INTEGRATION.md",
+      "title": "Certified landing-review integration"
+    },
+    {
+      "category": "product",
+      "path": "docs/product/COMMERCIAL_WORK_ITEM_TRACKING.md",
+      "title": "Commercial work-item tracking (V2)"
+    },
+    {
+      "category": "product",
       "path": "docs/product/COUNTERPARTY_ONBOARDING.md",
       "title": "Counterparty Invitation & Onboarding"
+    },
+    {
+      "category": "product",
+      "path": "docs/product/DELIVERY_PROOF_WORKFLOW.md",
+      "title": "Delivery proof and governed release"
     },
     {
       "category": "product",
@@ -1317,6 +1337,11 @@
     },
     {
       "category": "product",
+      "path": "docs/product/INTEGRATED_COMMERCIAL_JOURNEY.md",
+      "title": "Commercial journey: integrated workspace"
+    },
+    {
+      "category": "product",
       "path": "docs/product/MVP_SCOPE.md",
       "title": "MVP Scope"
     },
@@ -1332,8 +1357,18 @@
     },
     {
       "category": "product",
+      "path": "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md",
+      "title": "AssuraPay protected staging — field proof and financial simulation"
+    },
+    {
+      "category": "product",
       "path": "docs/product/UNIFIED_PRODUCT_IMPLEMENTATION.md",
       "title": "Unified product, configuration and conversion implementation"
+    },
+    {
+      "category": "product",
+      "path": "docs/product/WORKSPACE_ADVISORY.md",
+      "title": "Governed workspace advisory — protected Preview"
     },
     {
       "category": "runtime",
@@ -2441,7 +2476,7 @@
       "moduleType": null,
       "name": "@assurapay/agreement-creation",
       "sourceFiles": 3,
-      "sourceLines": 2736,
+      "sourceLines": 2746,
       "testFiles": [
         "packages/agreement-creation/src/agreement-creation.e2e.test.ts",
         "packages/agreement-creation/src/agreement-creation.integration.test.ts",
@@ -2835,8 +2870,9 @@
       "moduleType": null,
       "name": "@assurapay/execution-orchestration",
       "sourceFiles": 1,
-      "sourceLines": 526,
+      "sourceLines": 628,
       "testFiles": [
+        "packages/execution-orchestration/src/evidence-boundary.test.ts",
         "packages/execution-orchestration/src/execution-orchestration.e2e.test.ts",
         "packages/execution-orchestration/src/execution-orchestration.integration.test.ts",
         "packages/execution-orchestration/src/execution-orchestration.test.ts",
@@ -2847,7 +2883,7 @@
         "integration": 1,
         "performance": 0,
         "security": 0,
-        "unit": 2
+        "unit": 3
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -2870,10 +2906,11 @@
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/flow-orchestration",
-      "sourceFiles": 6,
-      "sourceLines": 1102,
+      "sourceFiles": 7,
+      "sourceLines": 1581,
       "testFiles": [
         "packages/flow-orchestration/src/canonical-chain.test.ts",
+        "packages/flow-orchestration/src/commercial-lineage.test.ts",
         "packages/flow-orchestration/src/flow-orchestration.test.ts",
         "packages/flow-orchestration/src/flow-trigger-coverage.test.ts",
         "packages/flow-orchestration/src/operations.test.ts",
@@ -2886,7 +2923,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 7
+        "unit": 8
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -3435,103 +3472,24 @@
   "reosVersion": "1.0.0",
   "repository": {
     "git": {
-      "branch": "feat/financial-performance-certification",
+      "branch": "feat/staging-certified-landing-integration",
       "branches": [
-        "feat/financial-performance-certification",
-        "feat/gap-harmonization",
+        "feat/global-ui-harmonization-reference",
+        "feat/staging-certified-landing-integration",
+        "feat/staging-ui-auth-deployment",
+        "feat/supabase-staging-onboarding",
         "main",
-        "origin",
-        "origin/assess/engines-31-50-certification-gap-matrix",
-        "origin/chore/git-component-convergence",
-        "origin/chore/post-merge-governance-artifacts-batch-a",
-        "origin/claude/git-pull-cqc04u",
-        "origin/claude/implementation-02q40a",
-        "origin/docs/assurapay-e2e-sop-runbook",
-        "origin/feat/a1-batch-a-relational-repositories",
-        "origin/feat/a1-domain-store-durability",
-        "origin/feat/agentic-autonomy",
-        "origin/feat/agentic-os-persona-convergence",
-        "origin/feat/agreement-intake-e2e-v2",
-        "origin/feat/agreement-three-path-intake",
-        "origin/feat/ai-runtime-atlas-convergence",
-        "origin/feat/assurapay-full-production-convergence",
-        "origin/feat/b1-batch-b-settlement-authority",
-        "origin/feat/c1-batch-c-settlement-ledger",
-        "origin/feat/d1-batch-d-dispute-linkage",
-        "origin/feat/e1-post-wave5-followups",
-        "origin/feat/email-notifications",
-        "origin/feat/engines-01-05-trust-foundation",
-        "origin/feat/engines-06-10-governance-core",
-        "origin/feat/engines-61-70-agent-runtime",
-        "origin/feat/escrow-agreement-convergence-e2e",
-        "origin/feat/f1-batch-e-performance-blueprint",
         "origin/feat/financial-performance-certification",
-        "origin/feat/flow-orchestration-os",
-        "origin/feat/flow-os-operations",
-        "origin/feat/flow-os-recovery-operator",
-        "origin/feat/flow-relay-worker",
-        "origin/feat/g1-batch-f-agreement-creation",
-        "origin/feat/gap-harmonization",
-        "origin/feat/global-design-system",
-        "origin/feat/h1-batch-h-governance-core",
-        "origin/feat/i1-batch-i-agreement-intelligence",
-        "origin/feat/j1-retire-file-domain-store",
-        "origin/feat/k1-batch-k-enterprise-intelligence",
-        "origin/feat/l1-batch-l-enterprise-analytics",
-        "origin/feat/m1-batch-m-agent-runtime",
-        "origin/feat/multi-currency-governed-fx",
-        "origin/feat/n1-close-the-durability-capability",
-        "origin/feat/p1-persistence-completion",
-        "origin/feat/persistence-async-domain-repository",
-        "origin/feat/persistence-async-repository-interface",
-        "origin/feat/persistence-domain-store-durable-environment-gate",
-        "origin/feat/persistence-postgres-trust-store",
-        "origin/feat/persistence-production-runtime-wiring",
-        "origin/feat/persistence-rls-certification",
-        "origin/feat/persistence-schema-ownership-reconciliation",
-        "origin/feat/persona-test-provisioning",
-        "origin/feat/production-mvp-completion",
-        "origin/feat/rc1-phase-e-certification-engine",
-        "origin/feat/rc1-phase-e-certification-engine-guard",
-        "origin/feat/rc1-phases-b-d-convergence",
-        "origin/feat/rc1-production-e2e-convergence",
-        "origin/feat/record-pages",
-        "origin/feat/reos-product-experiment-layer",
-        "origin/feat/ui-speak-the-users-language",
-        "origin/fix/wave5-codex-followups",
-        "origin/fix/windows-domain-store-path-certification",
-        "origin/main",
-        "origin/wip/persistence-async-migration",
-        "origin/wip/persistence-async-repository-interface"
+        "origin/feat/staging-ui-auth-deployment",
+        "origin/main"
       ],
       "clean": false,
       "dirtyFiles": [
-        ".env.example",
-        "apps/web/app/api/v1/setup/audit/route.ts",
-        "apps/web/app/api/v1/setup/platform/route.ts",
-        "apps/web/app/api/v1/setup/route.ts",
-        "apps/web/app/api/v1/setup/users/route.ts",
-        "apps/web/app/components/access-administration.tsx",
-        "apps/web/app/components/app-navigation.tsx",
-        "apps/web/app/components/bootstrap-console.tsx",
-        "apps/web/app/components/configuration-console.tsx",
-        "apps/web/app/components/organization-setup.module.css",
-        "apps/web/app/components/organization-setup.tsx",
-        "apps/web/app/configuration/page.tsx",
-        "apps/web/app/setup/[section]/page.tsx",
-        "apps/web/app/setup/page.tsx",
-        "apps/web/lib/authentication-return.test.ts",
-        "apps/web/lib/authentication-return.ts",
-        "apps/web/lib/credential-inventory.ts",
-        "apps/web/lib/iconography.ts",
-        "apps/web/lib/persona-workspaces.ts",
-        "apps/web/lib/product-model.ts",
-        "apps/web/lib/protected-page.ts",
-        "apps/web/lib/route-permissions.ts",
-        "apps/web/lib/setup-api.test.ts",
-        "apps/web/lib/setup-api.ts",
-        "apps/web/lib/setup-contract.ts",
-        "docs/DATA_SCHEMA.md",
+        "apps/web/instrumentation.ts",
+        "apps/web/lib/persistence.test.ts",
+        "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+        "apps/web/src/components/assurapay/CommitmentSandbox.tsx",
+        "apps/web/src/components/assurapay/landing.css",
         "docs/governance/reos/capability-registry.json",
         "docs/governance/reos/generated/CERTIFICATION_REPORT.md",
         "docs/governance/reos/generated/DEPENDENCY_RESOLUTION.md",
@@ -3541,27 +3499,13 @@
         "docs/governance/reos/generated/discovery.json",
         "docs/governance/reos/generated/execution-manifest.json",
         "docs/governance/reos/generated/forensics.json",
-        "docs/operations/ORGANIZATION_SETUP.md",
-        "e2e/platform-setup.spec.ts",
-        "e2e/setup-return.spec.ts",
-        "e2e/setup.spec.ts",
-        "packages/configuration/src/configuration.test.ts",
-        "packages/configuration/src/index.ts",
-        "packages/database-testing/package.json",
-        "packages/database-testing/src/platform-administration.postgres.test.ts",
-        "packages/identity/src/index.ts",
-        "packages/identity/src/platform-administration-input.test.ts",
-        "packages/permissions/src/index.ts",
-        "packages/permissions/src/platform-administration.test.ts",
-        "packages/permissions/src/platform-administration.ts",
-        "packages/shared/src/identity-contracts.ts",
-        "packages/shared/src/index.ts",
-        "pnpm-lock.yaml",
-        "scripts/provision-platform-admin.test.ts",
-        "scripts/provision-platform-admin.ts"
+        "docs/product/CERTIFIED_LANDING_INTEGRATION.md",
+        "e2e/browser-certified-staging-landing.spec.ts",
+        "e2e/browser-reference-landing-interactions.spec.ts",
+        "playwright.certified-landing.config.ts"
       ],
-      "head": "2d685825f0cad66b532bf9b070a7877f249a7b09",
-      "headShort": "2d68582",
+      "head": "e0a1e211f2b8b00ec30a8322592264c58e7b26a2",
+      "headShort": "e0a1e21",
       "reflogAvailable": true,
       "remotes": [
         "origin"
@@ -3569,7 +3513,7 @@
       "tags": [
         "rc-engine-60"
       ],
-      "upstream": "origin/feat/financial-performance-certification"
+      "upstream": null
     },
     "name": "assurapay",
     "packageManager": "pnpm@11.3.0",
@@ -3667,6 +3611,12 @@
         ]
       },
       {
+        "compositionRoot": "apps/web/lib/commercial-assignment.ts",
+        "registeredEngines": [
+          "ExecutionOrchestrationEngine"
+        ]
+      },
+      {
         "compositionRoot": "apps/web/lib/configuration-app.ts",
         "registeredEngines": [
           "ConfigurationService",
@@ -3678,6 +3628,12 @@
         "registeredEngines": [
           "CounterpartyInvitationService",
           "NotificationEngine"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/field-proof.test.ts",
+        "registeredEngines": [
+          "EvidenceManagementEngine"
         ]
       },
       {
@@ -3727,6 +3683,15 @@
         "compositionRoot": "apps/web/lib/setup-api.ts",
         "registeredEngines": [
           "PlatformAdministrationService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/staging-settlement-simulator.test.ts",
+        "registeredEngines": [
+          "EscrowFundingAssuranceEngine",
+          "FinalSettlementEngine",
+          "PaymentExecutionEngine",
+          "ReconciliationLedgerEngine"
         ]
       },
       {
@@ -3816,6 +3781,18 @@
           "MarketingService",
           "RefundPolicyService"
         ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/workspace-advisory.test.ts",
+        "registeredEngines": [
+          "AiGatewayEngine"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/workspace-advisory.ts",
+        "registeredEngines": [
+          "AiGatewayEngine"
+        ]
       }
     ],
     "unregisteredEngines": []
@@ -3827,17 +3804,17 @@
       "integration": 15,
       "performance": 2,
       "security": 3,
-      "unit": 132
+      "unit": 134
     },
-    "files": 167
+    "files": 169
   },
   "totals": {
     "applications": 1,
-    "documents": 170,
+    "documents": 177,
     "engines": 60,
     "migrations": 59,
     "packages": 31,
-    "testFiles": 167
+    "testFiles": 169
   },
   "workflows": [
     {

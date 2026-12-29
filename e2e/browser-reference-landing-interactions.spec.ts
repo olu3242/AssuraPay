@@ -115,7 +115,7 @@ test('theme persists and governance tabs support keyboard navigation', async ({
   await expect(
     page.getByRole('tab', { name: 'Human authorization' }),
   ).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('tabpanel')).toContainText(
+  await expect(page.locator('#governance-panel')).toContainText(
     'The final call is yours.',
   );
   await page.getByRole('tab', { name: 'Human authorization' }).blur();
@@ -159,8 +159,10 @@ test('desktop layout and primary destinations render', async ({ page }) => {
     page.getByRole('link', { name: 'Start in 2 minutes' }).first(),
   ).toHaveAttribute('href', '/start');
   await expect(
-    page.getByRole('link', { name: 'Book a 15-minute demo' }).first(),
-  ).toHaveAttribute('href', '/contact?intent=demo');
+    page
+      .locator('.ap-footer')
+      .getByRole('link', { name: 'Book a 15-minute demo' }),
+  ).toHaveAttribute('href', '#book-demo');
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

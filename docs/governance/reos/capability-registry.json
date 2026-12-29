@@ -1022,6 +1022,35 @@
       "certify": "certify",
       "requiresLiveInfrastructure": false,
       "notes": "Local and isolated synthetic certification only; hosted commissioning and mobile lifecycle remain separate gates."
+    },
+    {
+      "id": "web.certified-landing-integration",
+      "title": "Certified workflow-review design integrated into the main landing",
+      "kind": "platform",
+      "priority": -41,
+      "dependsOn": [
+        "web.integrated-commercial-journey"
+      ],
+      "evidence": {
+        "paths": [
+          "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+          "apps/web/src/components/assurapay/CommitmentSandbox.tsx",
+          "docs/product/CERTIFIED_LANDING_INTEGRATION.md",
+          "playwright.certified-landing.config.ts"
+        ],
+        "symbols": [
+          "CustomerOutcomes",
+          "PilotAndDemo",
+          "CommitmentSandboxHandle"
+        ],
+        "tests": [
+          "e2e/browser-certified-staging-landing.spec.ts",
+          "e2e/browser-reference-landing-interactions.spec.ts"
+        ]
+      },
+      "certify": "repo:certify",
+      "requiresLiveInfrastructure": false,
+      "notes": "Public presentation and local sample workflow only. Hosted authenticated certification is independent."
     }
   ]
 }

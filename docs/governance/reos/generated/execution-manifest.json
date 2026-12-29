@@ -4,7 +4,7 @@
       "directory": "apps/web",
       "framework": "next",
       "name": "@assurapay/web",
-      "routes": 39,
+      "routes": 41,
       "workspaceDependencies": [
         "@assurapay/agent-runtime",
         "@assurapay/agreement-atlas",
@@ -275,17 +275,34 @@
     },
     {
       "blocks": [
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
-        "security.runtime-dependencies"
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement",
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "delivery.counterparty-onboarding"
       ],
       "id": "delivery.auth-runtime-remediation",
-      "lifecycle": "implemented",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [],
+      "dependsOn": [
+        "web.delivery-proof-preview"
+      ],
+      "id": "delivery.authenticated-evidence-boundary",
+      "lifecycle": "certified",
       "status": "implemented"
     },
     {
@@ -296,37 +313,53 @@
         "security.runtime-dependencies"
       ],
       "id": "delivery.authentication-environment-convergence",
-      "lifecycle": "implemented",
+      "lifecycle": "certified",
       "status": "implemented"
     },
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
-        "security.runtime-dependencies"
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement",
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "delivery.release-iconography"
       ],
       "id": "delivery.counterparty-onboarding",
-      "lifecycle": "implemented",
+      "lifecycle": "certified",
       "status": "implemented"
     },
     {
       "blocks": [
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
-        "security.runtime-dependencies"
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement",
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "delivery.auth-runtime-remediation"
       ],
       "id": "delivery.financial-performance-certification",
-      "lifecycle": "implemented",
+      "lifecycle": "certified",
       "status": "implemented"
     },
     {
@@ -335,7 +368,7 @@
         "delivery.authentication-environment-convergence"
       ],
       "id": "delivery.migration-integrity-convergence",
-      "lifecycle": "implemented",
+      "lifecycle": "certified",
       "status": "implemented"
     },
     {
@@ -348,62 +381,107 @@
         "delivery.financial-performance-certification"
       ],
       "id": "delivery.operational-resilience",
-      "lifecycle": "implemented",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.scoped-simulated-settlement"
+      ],
+      "dependsOn": [
+        "workflow.automated-commercial-assignment"
+      ],
+      "id": "delivery.private-field-proof",
+      "lifecycle": "certified",
       "status": "implemented"
     },
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
-        "security.runtime-dependencies"
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement",
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "delivery.unified-product-experience"
       ],
       "id": "delivery.release-iconography",
-      "lifecycle": "implemented",
+      "lifecycle": "certified",
       "status": "implemented"
     },
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
-        "security.runtime-dependencies"
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "runtime.migration-directory",
         "trust.supabase-authentication"
       ],
       "id": "delivery.repository-harmonization",
-      "lifecycle": "implemented",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [],
+      "dependsOn": [
+        "delivery.financial-performance-certification",
+        "delivery.private-field-proof"
+      ],
+      "id": "delivery.scoped-simulated-settlement",
+      "lifecycle": "certified",
       "status": "implemented"
     },
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
-        "security.runtime-dependencies"
+        "delivery.scoped-simulated-settlement",
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "delivery.repository-harmonization"
       ],
       "id": "delivery.unified-product-experience",
-      "lifecycle": "implemented",
+      "lifecycle": "certified",
       "status": "implemented"
     },
     {
@@ -470,7 +548,7 @@
       ],
       "dependsOn": [],
       "id": "engine:01",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -538,7 +616,7 @@
         "engine:01"
       ],
       "id": "engine:02",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -605,7 +683,7 @@
         "engine:02"
       ],
       "id": "engine:03",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -671,7 +749,7 @@
         "engine:03"
       ],
       "id": "engine:04",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -736,7 +814,7 @@
         "engine:04"
       ],
       "id": "engine:05",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -871,7 +949,7 @@
         "engine:06"
       ],
       "id": "engine:08",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1051,7 +1129,7 @@
         "engine:10"
       ],
       "id": "engine:11",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1109,7 +1187,7 @@
         "engine:11"
       ],
       "id": "engine:12",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1166,7 +1244,7 @@
         "engine:12"
       ],
       "id": "engine:13",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1222,7 +1300,7 @@
         "engine:13"
       ],
       "id": "engine:14",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1277,7 +1355,7 @@
         "engine:14"
       ],
       "id": "engine:15",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1331,7 +1409,7 @@
         "engine:15"
       ],
       "id": "engine:16",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1384,7 +1462,7 @@
         "engine:16"
       ],
       "id": "engine:17",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1436,7 +1514,7 @@
         "engine:17"
       ],
       "id": "engine:18",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1487,7 +1565,7 @@
         "engine:18"
       ],
       "id": "engine:19",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1537,7 +1615,7 @@
         "engine:19"
       ],
       "id": "engine:20",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1586,7 +1664,7 @@
         "engine:20"
       ],
       "id": "engine:21",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1634,7 +1712,7 @@
         "engine:21"
       ],
       "id": "engine:22",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1681,7 +1759,7 @@
         "engine:22"
       ],
       "id": "engine:23",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1727,7 +1805,7 @@
         "engine:23"
       ],
       "id": "engine:24",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1772,7 +1850,7 @@
         "engine:24"
       ],
       "id": "engine:25",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1816,7 +1894,7 @@
         "engine:25"
       ],
       "id": "engine:26",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1859,7 +1937,7 @@
         "engine:26"
       ],
       "id": "engine:27",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1901,7 +1979,7 @@
         "engine:27"
       ],
       "id": "engine:28",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1942,7 +2020,7 @@
         "engine:28"
       ],
       "id": "engine:29",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -1982,7 +2060,7 @@
         "engine:29"
       ],
       "id": "engine:30",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2021,7 +2099,7 @@
         "engine:30"
       ],
       "id": "engine:31",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2059,7 +2137,7 @@
         "engine:31"
       ],
       "id": "engine:32",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2096,7 +2174,7 @@
         "engine:32"
       ],
       "id": "engine:33",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2132,7 +2210,7 @@
         "engine:33"
       ],
       "id": "engine:34",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2167,7 +2245,7 @@
         "engine:34"
       ],
       "id": "engine:35",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2201,7 +2279,7 @@
         "engine:35"
       ],
       "id": "engine:36",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2234,7 +2312,7 @@
         "engine:36"
       ],
       "id": "engine:37",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2266,7 +2344,7 @@
         "engine:37"
       ],
       "id": "engine:38",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2297,7 +2375,7 @@
         "engine:38"
       ],
       "id": "engine:39",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2327,7 +2405,7 @@
         "engine:39"
       ],
       "id": "engine:40",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2356,7 +2434,7 @@
         "engine:40"
       ],
       "id": "engine:41",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2384,7 +2462,7 @@
         "engine:41"
       ],
       "id": "engine:42",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2411,7 +2489,7 @@
         "engine:42"
       ],
       "id": "engine:43",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2437,7 +2515,7 @@
         "engine:43"
       ],
       "id": "engine:44",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2462,7 +2540,7 @@
         "engine:44"
       ],
       "id": "engine:45",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2486,7 +2564,7 @@
         "engine:45"
       ],
       "id": "engine:46",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2509,7 +2587,7 @@
         "engine:46"
       ],
       "id": "engine:47",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2531,7 +2609,7 @@
         "engine:47"
       ],
       "id": "engine:48",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2552,7 +2630,7 @@
         "engine:48"
       ],
       "id": "engine:49",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2572,7 +2650,7 @@
         "engine:49"
       ],
       "id": "engine:50",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2591,7 +2669,7 @@
         "engine:50"
       ],
       "id": "engine:51",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2609,7 +2687,7 @@
         "engine:51"
       ],
       "id": "engine:52",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2626,7 +2704,7 @@
         "engine:52"
       ],
       "id": "engine:53",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2642,7 +2720,7 @@
         "engine:53"
       ],
       "id": "engine:54",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2657,7 +2735,7 @@
         "engine:54"
       ],
       "id": "engine:55",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2671,7 +2749,7 @@
         "engine:55"
       ],
       "id": "engine:56",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2684,7 +2762,7 @@
         "engine:56"
       ],
       "id": "engine:57",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2696,7 +2774,7 @@
         "engine:57"
       ],
       "id": "engine:58",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2707,7 +2785,7 @@
         "engine:58"
       ],
       "id": "engine:59",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2716,7 +2794,7 @@
         "engine:59"
       ],
       "id": "engine:60",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2728,19 +2806,22 @@
         "persistence.schema-ownership-reconciliation"
       ],
       "id": "persistence.async-domain-repository-interface",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.domain-store-durability",
@@ -2751,13 +2832,18 @@
         "persistence.schema-ownership-reconciliation",
         "runtime.migration-directory",
         "security.runtime-dependencies",
-        "trust.supabase-authentication"
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "persistence.repository-conformance"
       ],
       "id": "persistence.async-repository-interface",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2766,7 +2852,7 @@
         "persistence.domain-store-environment-gate"
       ],
       "id": "persistence.domain-store-durability",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2777,19 +2863,22 @@
         "persistence.async-domain-repository-interface"
       ],
       "id": "persistence.domain-store-environment-gate",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.domain-store-durability",
@@ -2799,25 +2888,33 @@
         "persistence.schema-ownership-reconciliation",
         "runtime.migration-directory",
         "security.runtime-dependencies",
-        "trust.supabase-authentication"
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "persistence.async-repository-interface"
       ],
       "id": "persistence.postgres-repository",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.domain-store-durability",
@@ -2826,25 +2923,33 @@
         "persistence.schema-ownership-reconciliation",
         "runtime.migration-directory",
         "security.runtime-dependencies",
-        "trust.supabase-authentication"
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "persistence.postgres-repository"
       ],
       "id": "persistence.production-runtime-wiring",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
@@ -2856,13 +2961,18 @@
         "persistence.schema-ownership-reconciliation",
         "runtime.migration-directory",
         "security.runtime-dependencies",
-        "trust.supabase-authentication"
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "trust.permission-enforcement"
       ],
       "id": "persistence.repository-conformance",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2877,7 +2987,7 @@
         "persistence.production-runtime-wiring"
       ],
       "id": "persistence.rls-certification",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -2890,20 +3000,23 @@
         "persistence.rls-certification"
       ],
       "id": "persistence.schema-ownership-reconciliation",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
       "blocks": [
         "administration.organization-setup",
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
@@ -2926,7 +3039,13 @@
         "trust.route-permission-integration",
         "trust.route-permission-rollout",
         "trust.session-assertion-issuance",
-        "trust.supabase-authentication"
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.governed-workspace-advisory",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [],
       "id": "reos.execution-os",
@@ -2934,33 +3053,43 @@
       "status": "implemented"
     },
     {
-      "blocks": [],
+      "blocks": [
+        "web.governed-workspace-advisory"
+      ],
       "dependsOn": [
         "trust.permission-enforcement"
       ],
       "id": "runtime.agent-registration",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "security.runtime-dependencies",
-        "trust.supabase-authentication"
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "persistence.production-runtime-wiring"
       ],
       "id": "runtime.migration-directory",
-      "lifecycle": "implemented",
+      "lifecycle": "certified",
       "status": "implemented"
     },
     {
@@ -2992,20 +3121,23 @@
         "trust.session-assertion-issuance"
       ],
       "id": "trust.grant-administration-api",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
       "blocks": [
         "administration.organization-setup",
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
@@ -3026,26 +3158,35 @@
         "trust.route-permission-integration",
         "trust.route-permission-rollout",
         "trust.session-assertion-issuance",
-        "trust.supabase-authentication"
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.governed-workspace-advisory",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "reos.execution-os"
       ],
       "id": "trust.identity-assertions",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
       "blocks": [
         "administration.organization-setup",
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
@@ -3065,26 +3206,35 @@
         "trust.route-permission-integration",
         "trust.route-permission-rollout",
         "trust.session-assertion-issuance",
-        "trust.supabase-authentication"
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.governed-workspace-advisory",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "trust.identity-assertions"
       ],
       "id": "trust.identity-gateway",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
       "blocks": [
         "administration.organization-setup",
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
         "persistence.async-domain-repository-interface",
         "persistence.async-repository-interface",
@@ -3103,13 +3253,19 @@
         "trust.route-permission-integration",
         "trust.route-permission-rollout",
         "trust.session-assertion-issuance",
-        "trust.supabase-authentication"
+        "trust.supabase-authentication",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.governed-workspace-advisory",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "trust.identity-gateway"
       ],
       "id": "trust.permission-enforcement",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -3123,7 +3279,7 @@
         "trust.route-permission-integration"
       ],
       "id": "trust.permission-grant-catalogue",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -3138,7 +3294,7 @@
         "trust.permission-enforcement"
       ],
       "id": "trust.route-permission-integration",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -3151,7 +3307,7 @@
         "trust.permission-grant-catalogue"
       ],
       "id": "trust.route-permission-rollout",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
@@ -3163,27 +3319,105 @@
         "trust.route-permission-rollout"
       ],
       "id": "trust.session-assertion-issuance",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "status": "implemented"
     },
     {
       "blocks": [
         "delivery.auth-runtime-remediation",
+        "delivery.authenticated-evidence-boundary",
         "delivery.authentication-environment-convergence",
         "delivery.counterparty-onboarding",
         "delivery.financial-performance-certification",
         "delivery.migration-integrity-convergence",
         "delivery.operational-resilience",
+        "delivery.private-field-proof",
         "delivery.release-iconography",
         "delivery.repository-harmonization",
+        "delivery.scoped-simulated-settlement",
         "delivery.unified-product-experience",
-        "security.runtime-dependencies"
+        "security.runtime-dependencies",
+        "web.certified-landing-integration",
+        "web.delivery-proof-preview",
+        "web.integrated-commercial-journey",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
       ],
       "dependsOn": [
         "runtime.migration-directory"
       ],
       "id": "trust.supabase-authentication",
-      "lifecycle": "implemented",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [],
+      "dependsOn": [
+        "web.integrated-commercial-journey"
+      ],
+      "id": "web.certified-landing-integration",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.authenticated-evidence-boundary"
+      ],
+      "dependsOn": [
+        "delivery.financial-performance-certification"
+      ],
+      "id": "web.delivery-proof-preview",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [],
+      "dependsOn": [
+        "runtime.agent-registration",
+        "trust.permission-enforcement"
+      ],
+      "id": "web.governed-workspace-advisory",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement",
+        "web.certified-landing-integration",
+        "workflow.automated-commercial-assignment",
+        "workflow.commercial-lineage-tracking"
+      ],
+      "dependsOn": [
+        "delivery.financial-performance-certification"
+      ],
+      "id": "web.integrated-commercial-journey",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement"
+      ],
+      "dependsOn": [
+        "workflow.commercial-lineage-tracking"
+      ],
+      "id": "workflow.automated-commercial-assignment",
+      "lifecycle": "certified",
+      "status": "implemented"
+    },
+    {
+      "blocks": [
+        "delivery.private-field-proof",
+        "delivery.scoped-simulated-settlement",
+        "workflow.automated-commercial-assignment"
+      ],
+      "dependsOn": [
+        "web.integrated-commercial-journey"
+      ],
+      "id": "workflow.commercial-lineage-tracking",
+      "lifecycle": "certified",
       "status": "implemented"
     }
   ],
@@ -3193,7 +3427,7 @@
       "declaredStatus": "Conditionally implemented",
       "divergent": true,
       "id": "01",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Identity & Digital Trust",
       "observedStatus": "implemented",
       "packageDirectory": "packages/identity",
@@ -3204,7 +3438,7 @@
       "declaredStatus": "Conditionally implemented",
       "divergent": true,
       "id": "02",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Organization & Multi-Tenant",
       "observedStatus": "implemented",
       "packageDirectory": "packages/organizations",
@@ -3215,7 +3449,7 @@
       "declaredStatus": "Conditionally implemented",
       "divergent": true,
       "id": "03",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Roles, Permissions & Governance",
       "observedStatus": "implemented",
       "packageDirectory": "packages/permissions",
@@ -3226,7 +3460,7 @@
       "declaredStatus": "Conditionally implemented",
       "divergent": true,
       "id": "04",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Party Verification",
       "observedStatus": "implemented",
       "packageDirectory": "packages/parties",
@@ -3237,7 +3471,7 @@
       "declaredStatus": "Conditionally implemented",
       "divergent": true,
       "id": "05",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Legal Governance",
       "observedStatus": "implemented",
       "packageDirectory": "packages/legal",
@@ -3270,7 +3504,7 @@
       "declaredStatus": "Conditionally implemented",
       "divergent": true,
       "id": "08",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Audit & Evidence Ledger",
       "observedStatus": "implemented",
       "packageDirectory": "packages/audit-ledger",
@@ -3303,7 +3537,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "11",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Contract Authoring",
       "observedStatus": "implemented",
       "packageDirectory": "packages/agreement-creation",
@@ -3314,7 +3548,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "12",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Clause Intelligence",
       "observedStatus": "implemented",
       "packageDirectory": "packages/agreement-creation",
@@ -3325,7 +3559,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "13",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Negotiation",
       "observedStatus": "implemented",
       "packageDirectory": "packages/agreement-creation",
@@ -3336,7 +3570,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "14",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Approval Workflow",
       "observedStatus": "implemented",
       "packageDirectory": "packages/agreement-creation",
@@ -3347,7 +3581,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "15",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Digital Execution",
       "observedStatus": "implemented",
       "packageDirectory": "packages/agreement-creation",
@@ -3358,7 +3592,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "16",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "AI Contract Analysis",
       "observedStatus": "implemented",
       "packageDirectory": "packages/agreement-intelligence",
@@ -3369,7 +3603,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "17",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Contract Risk",
       "observedStatus": "implemented",
       "packageDirectory": "packages/agreement-intelligence",
@@ -3380,7 +3614,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "18",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Contract Version",
       "observedStatus": "implemented",
       "packageDirectory": "packages/agreement-intelligence",
@@ -3391,7 +3625,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "19",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Contract Repository",
       "observedStatus": "implemented",
       "packageDirectory": "packages/agreement-intelligence",
@@ -3402,7 +3636,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "20",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Agreement Intelligence",
       "observedStatus": "implemented",
       "packageDirectory": "packages/agreement-intelligence",
@@ -3413,7 +3647,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "21",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Performance Blueprint",
       "observedStatus": "implemented",
       "packageDirectory": "packages/performance-blueprint",
@@ -3424,7 +3658,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "22",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Scope Definition",
       "observedStatus": "implemented",
       "packageDirectory": "packages/performance-blueprint",
@@ -3435,7 +3669,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "23",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Deliverables",
       "observedStatus": "implemented",
       "packageDirectory": "packages/performance-blueprint",
@@ -3446,7 +3680,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "24",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Milestone Planning",
       "observedStatus": "implemented",
       "packageDirectory": "packages/performance-blueprint",
@@ -3457,7 +3691,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "25",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Definition of Done",
       "observedStatus": "implemented",
       "packageDirectory": "packages/performance-blueprint",
@@ -3468,7 +3702,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "26",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Acceptance Criteria",
       "observedStatus": "implemented",
       "packageDirectory": "packages/performance-readiness",
@@ -3479,7 +3713,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "27",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Success Metrics",
       "observedStatus": "implemented",
       "packageDirectory": "packages/performance-readiness",
@@ -3490,7 +3724,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "28",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Dependency Intelligence",
       "observedStatus": "implemented",
       "packageDirectory": "packages/performance-readiness",
@@ -3501,7 +3735,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "29",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Payment Trigger",
       "observedStatus": "implemented",
       "packageDirectory": "packages/performance-readiness",
@@ -3512,7 +3746,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "30",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Performance Baseline",
       "observedStatus": "implemented",
       "packageDirectory": "packages/performance-readiness",
@@ -3523,7 +3757,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "31",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Execution Orchestration",
       "observedStatus": "implemented",
       "packageDirectory": "packages/execution-orchestration",
@@ -3534,7 +3768,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "32",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Progress Measurement",
       "observedStatus": "implemented",
       "packageDirectory": "packages/execution-orchestration",
@@ -3545,7 +3779,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "33",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Evidence Management",
       "observedStatus": "implemented",
       "packageDirectory": "packages/execution-orchestration",
@@ -3556,7 +3790,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "34",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Validation & Acceptance Testing",
       "observedStatus": "implemented",
       "packageDirectory": "packages/execution-orchestration",
@@ -3567,7 +3801,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "35",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Quality Assurance",
       "observedStatus": "implemented",
       "packageDirectory": "packages/execution-orchestration",
@@ -3578,7 +3812,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "36",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Inspection & Field Verification",
       "observedStatus": "implemented",
       "packageDirectory": "packages/completion-assurance",
@@ -3589,7 +3823,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "37",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Issue, Risk & Corrective Action",
       "observedStatus": "implemented",
       "packageDirectory": "packages/completion-assurance",
@@ -3600,7 +3834,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "38",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Change Control",
       "observedStatus": "implemented",
       "packageDirectory": "packages/completion-assurance",
@@ -3611,7 +3845,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "39",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Acceptance & Decision",
       "observedStatus": "implemented",
       "packageDirectory": "packages/completion-assurance",
@@ -3622,7 +3856,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "40",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Completion Certification",
       "observedStatus": "implemented",
       "packageDirectory": "packages/completion-assurance",
@@ -3633,7 +3867,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "41",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Payment Eligibility",
       "observedStatus": "implemented",
       "packageDirectory": "packages/settlement-assurance",
@@ -3644,7 +3878,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "42",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Financial Entitlement",
       "observedStatus": "implemented",
       "packageDirectory": "packages/settlement-assurance",
@@ -3655,7 +3889,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "43",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Invoice & Claim Management",
       "observedStatus": "implemented",
       "packageDirectory": "packages/settlement-assurance",
@@ -3666,7 +3900,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "44",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Escrow & Funding Assurance",
       "observedStatus": "implemented",
       "packageDirectory": "packages/settlement-assurance",
@@ -3677,7 +3911,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "45",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Conditional Release Orchestration",
       "observedStatus": "implemented",
       "packageDirectory": "packages/settlement-assurance",
@@ -3688,7 +3922,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "46",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Financial Approval & Authority",
       "observedStatus": "implemented",
       "packageDirectory": "packages/settlement-execution",
@@ -3699,7 +3933,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "47",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Payment Execution & Treasury Integration",
       "observedStatus": "implemented",
       "packageDirectory": "packages/settlement-execution",
@@ -3710,7 +3944,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "48",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Reconciliation & Financial Ledger",
       "observedStatus": "implemented",
       "packageDirectory": "packages/settlement-execution",
@@ -3721,7 +3955,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "49",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Dispute, Claim & Appeal Resolution",
       "observedStatus": "implemented",
       "packageDirectory": "packages/settlement-execution",
@@ -3732,7 +3966,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "50",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Final Settlement & Financial Closure",
       "observedStatus": "implemented",
       "packageDirectory": "packages/settlement-execution",
@@ -3743,7 +3977,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "51",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Execution Assurance Index",
       "observedStatus": "implemented",
       "packageDirectory": "packages/enterprise-intelligence",
@@ -3754,7 +3988,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "52",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Settlement Assurance Index",
       "observedStatus": "implemented",
       "packageDirectory": "packages/enterprise-intelligence",
@@ -3765,7 +3999,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "53",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Enterprise KPI",
       "observedStatus": "implemented",
       "packageDirectory": "packages/enterprise-intelligence",
@@ -3776,7 +4010,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "54",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Executive Dashboard",
       "observedStatus": "implemented",
       "packageDirectory": "packages/enterprise-intelligence",
@@ -3787,7 +4021,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "55",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Predictive Execution Intelligence",
       "observedStatus": "implemented",
       "packageDirectory": "packages/enterprise-intelligence",
@@ -3798,7 +4032,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "56",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Financial & Payment Intelligence",
       "observedStatus": "implemented",
       "packageDirectory": "packages/enterprise-analytics",
@@ -3809,7 +4043,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "57",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Vendor & Customer Performance",
       "observedStatus": "implemented",
       "packageDirectory": "packages/enterprise-analytics",
@@ -3820,7 +4054,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "58",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Portfolio Analytics",
       "observedStatus": "implemented",
       "packageDirectory": "packages/enterprise-analytics",
@@ -3831,7 +4065,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "59",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "Renewal & Relationship Intelligence",
       "observedStatus": "implemented",
       "packageDirectory": "packages/enterprise-analytics",
@@ -3842,7 +4076,7 @@
       "declaredStatus": null,
       "divergent": false,
       "id": "60",
-      "lifecycle": "implemented",
+      "lifecycle": "released",
       "name": "AI Decision Support & Continuous Improvement",
       "observedStatus": "implemented",
       "packageDirectory": "packages/enterprise-analytics",
@@ -4091,22 +4325,25 @@
     }
   ],
   "identity": {
-    "branch": "feat/financial-performance-certification",
+    "branch": "feat/staging-certified-landing-integration",
     "clean": false,
-    "head": "2d685825f0cad66b532bf9b070a7877f249a7b09",
+    "head": "e0a1e211f2b8b00ec30a8322592264c58e7b26a2",
     "repository": "assurapay",
     "version": "0.1.0"
   },
   "implementedCapabilities": [
     "administration.organization-setup",
     "delivery.auth-runtime-remediation",
+    "delivery.authenticated-evidence-boundary",
     "delivery.authentication-environment-convergence",
     "delivery.counterparty-onboarding",
     "delivery.financial-performance-certification",
     "delivery.migration-integrity-convergence",
     "delivery.operational-resilience",
+    "delivery.private-field-proof",
     "delivery.release-iconography",
     "delivery.repository-harmonization",
+    "delivery.scoped-simulated-settlement",
     "delivery.unified-product-experience",
     "engine:01",
     "engine:02",
@@ -4185,19 +4422,25 @@
     "trust.route-permission-integration",
     "trust.route-permission-rollout",
     "trust.session-assertion-issuance",
-    "trust.supabase-authentication"
+    "trust.supabase-authentication",
+    "web.certified-landing-integration",
+    "web.delivery-proof-preview",
+    "web.governed-workspace-advisory",
+    "web.integrated-commercial-journey",
+    "workflow.automated-commercial-assignment",
+    "workflow.commercial-lineage-tracking"
   ],
   "lifecycleSummary": {
-    "certified": 1,
+    "certified": 21,
     "deferred": 1,
-    "implemented": 85,
+    "implemented": 0,
     "implementing": 4,
     "missing": 0,
     "planned": 0,
-    "released": 2,
+    "released": 76,
     "validated": 0
   },
-  "manifestDigest": "8c3225742f2b",
+  "manifestDigest": "6b5633c11979",
   "missingCapabilities": [],
   "packages": [
     {
@@ -4292,7 +4535,7 @@
       "moduleType": null,
       "name": "@assurapay/agreement-creation",
       "sourceFiles": 3,
-      "sourceLines": 2736,
+      "sourceLines": 2746,
       "testFiles": [
         "packages/agreement-creation/src/agreement-creation.e2e.test.ts",
         "packages/agreement-creation/src/agreement-creation.integration.test.ts",
@@ -4686,8 +4929,9 @@
       "moduleType": null,
       "name": "@assurapay/execution-orchestration",
       "sourceFiles": 1,
-      "sourceLines": 526,
+      "sourceLines": 628,
       "testFiles": [
+        "packages/execution-orchestration/src/evidence-boundary.test.ts",
         "packages/execution-orchestration/src/execution-orchestration.e2e.test.ts",
         "packages/execution-orchestration/src/execution-orchestration.integration.test.ts",
         "packages/execution-orchestration/src/execution-orchestration.test.ts",
@@ -4698,7 +4942,7 @@
         "integration": 1,
         "performance": 0,
         "security": 0,
-        "unit": 2
+        "unit": 3
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -4721,10 +4965,11 @@
       "main": "src/index.ts",
       "moduleType": null,
       "name": "@assurapay/flow-orchestration",
-      "sourceFiles": 6,
-      "sourceLines": 1102,
+      "sourceFiles": 7,
+      "sourceLines": 1581,
       "testFiles": [
         "packages/flow-orchestration/src/canonical-chain.test.ts",
+        "packages/flow-orchestration/src/commercial-lineage.test.ts",
         "packages/flow-orchestration/src/flow-orchestration.test.ts",
         "packages/flow-orchestration/src/flow-trigger-coverage.test.ts",
         "packages/flow-orchestration/src/operations.test.ts",
@@ -4737,7 +4982,7 @@
         "integration": 0,
         "performance": 0,
         "security": 0,
-        "unit": 7
+        "unit": 8
       },
       "workspaceDependencies": [
         "@assurapay/database",
@@ -5549,6 +5794,73 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.authenticated-evidence-boundary",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "packages/execution-orchestration/src/index.ts"
+          ],
+          "query": "packages/execution-orchestration/src/index.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/AUTHENTICATED_EVIDENCE_BOUNDARY.md"
+          ],
+          "query": "docs/product/AUTHENTICATED_EVIDENCE_BOUNDARY.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/field-proof.ts",
+            "packages/execution-orchestration/src/index.ts"
+          ],
+          "query": "assertEvidenceWorkBinding",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "packages/execution-orchestration/src/index.ts"
+          ],
+          "query": "validateEvidenceFiles",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/execution-orchestration/src/evidence-boundary.test.ts"
+          ],
+          "query": "packages/execution-orchestration/src/evidence-boundary.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/execution-orchestration/src/execution-orchestration.e2e.test.ts"
+          ],
+          "query": "packages/execution-orchestration/src/execution-orchestration.e2e.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 6 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "implemented",
+      "title": "Authenticated evidence intake and independent verification boundary",
+      "totalProbes": 6
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.authentication-environment-convergence",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -5807,6 +6119,7 @@
           "kind": "symbol",
           "matches": [
             "apps/web/lib/public-boundaries.test.ts",
+            "apps/web/lib/staging-settlement-simulator.test.ts",
             "apps/web/lib/trust-app.ts",
             "packages/settlement-execution/src/financial-closure.test.ts",
             "packages/settlement-execution/src/performance-assurance-gateway.test.ts",
@@ -6034,6 +6347,100 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.private-field-proof",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/field-proof.ts"
+          ],
+          "query": "apps/web/lib/field-proof.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/private-field-storage.ts"
+          ],
+          "query": "apps/web/lib/private-field-storage.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/field-proof-controls.tsx"
+          ],
+          "query": "apps/web/app/components/field-proof-controls.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+          ],
+          "query": "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/field-proof/route.ts",
+            "apps/web/lib/field-proof.test.ts",
+            "apps/web/lib/field-proof.ts"
+          ],
+          "query": "captureFieldProof",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/field-proof.test.ts",
+            "apps/web/lib/field-proof.ts",
+            "apps/web/lib/trust-app.ts"
+          ],
+          "query": "fieldEvidenceVerifier",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/field-proof.test.ts"
+          ],
+          "query": "apps/web/lib/field-proof.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/contextual-agents.test.ts"
+          ],
+          "query": "apps/web/lib/contextual-agents.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-record-page-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-record-page-e2e.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 9 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 9,
+      "status": "implemented",
+      "title": "Private field proof and governed advisory",
+      "totalProbes": 9
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.release-iconography",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -6073,7 +6480,6 @@
         {
           "kind": "symbol",
           "matches": [
-            "apps/web/app/components/app-navigation.tsx",
             "apps/web/app/components/business-icon.tsx",
             "apps/web/app/components/configuration-console.tsx",
             "apps/web/app/components/conversion-landing.tsx",
@@ -6089,6 +6495,7 @@
             "apps/web/app/components/record-view.tsx",
             "apps/web/app/components/status-badge.tsx",
             "apps/web/app/components/theme.tsx",
+            "apps/web/app/components/workspace-assistance-summary.tsx",
             "apps/web/app/contact/page.tsx",
             "apps/web/app/workspace/[persona]/page.tsx",
             "apps/web/lib/iconography.test.ts"
@@ -6217,6 +6624,8 @@
           "kind": "symbol",
           "matches": [
             "apps/web/app/components/lifecycle-console.tsx",
+            "apps/web/lib/commercial-journey.test.ts",
+            "apps/web/lib/commercial-journey.ts",
             "apps/web/lib/lifecycle-actions.test.ts",
             "apps/web/lib/lifecycle-actions.ts"
           ],
@@ -6324,6 +6733,66 @@
         "refsContaining": [],
         "removedFromHead": false
       },
+      "id": "delivery.scoped-simulated-settlement",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/staging-settlement-simulator.ts"
+          ],
+          "query": "apps/web/lib/staging-settlement-simulator.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+          ],
+          "query": "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/staging-settlement-simulator.test.ts",
+            "apps/web/lib/staging-settlement-simulator.ts",
+            "apps/web/lib/trust-app.ts"
+          ],
+          "query": "stagingSettlementSimulator",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/staging-settlement-simulator.test.ts"
+          ],
+          "query": "apps/web/lib/staging-settlement-simulator.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/settlement-execution/src/financial-closure.test.ts"
+          ],
+          "query": "packages/settlement-execution/src/financial-closure.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 5 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 5,
+      "status": "implemented",
+      "title": "Isolated simulated financial lifecycle",
+      "totalProbes": 5
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
       "id": "delivery.unified-product-experience",
       "kind": "platform",
       "onDefaultBranch": false,
@@ -6379,7 +6848,6 @@
         {
           "kind": "symbol",
           "matches": [
-            "apps/web/app/components/app-navigation.tsx",
             "apps/web/app/components/product-workspace-tools.tsx",
             "apps/web/lib/iconography.test.ts",
             "apps/web/lib/product-model.ts",
@@ -6483,7 +6951,9 @@
           "kind": "symbol",
           "matches": [
             "apps/web/lib/assurance-read-model.ts",
+            "apps/web/lib/commercial-assignment.ts",
             "apps/web/lib/counterparty-invitations.test.ts",
+            "apps/web/lib/field-proof.ts",
             "apps/web/lib/financial-reads.ts",
             "apps/web/lib/flow-app.ts",
             "apps/web/lib/flow-relay-queue.ts",
@@ -6495,6 +6965,7 @@
             "apps/web/lib/record-documents.ts",
             "apps/web/lib/settlement-facts.ts",
             "apps/web/lib/setup-api.ts",
+            "apps/web/lib/staging-settlement-simulator.ts",
             "packages/agent-runtime/src/index.ts",
             "packages/agent-runtime/src/registration.ts",
             "packages/agreement-atlas/src/index.ts",
@@ -6534,6 +7005,7 @@
             "packages/enterprise-analytics/src/index.ts",
             "packages/enterprise-intelligence/src/index.ts",
             "packages/execution-orchestration/src/index.ts",
+            "packages/flow-orchestration/src/commercial-lineage.ts",
             "packages/flow-orchestration/src/index.ts",
             "packages/flow-orchestration/src/operations.ts",
             "packages/flow-orchestration/src/recovery.ts",
@@ -7259,6 +7731,7 @@
             "apps/web/lib/marketing-app.ts",
             "apps/web/lib/provider-events.postgres.test.ts",
             "apps/web/lib/provider-webhook.ts",
+            "apps/web/lib/staging-settlement-simulator.test.ts",
             "apps/web/lib/unified-product.postgres.test.ts",
             "packages/database-testing/src/approval-inbox.postgres.test.ts",
             "packages/database-testing/src/atlas.postgres.test.ts",
@@ -7593,8 +8066,11 @@
         ],
         "reachableFromHead": true,
         "refsContaining": [
-          "feat/financial-performance-certification",
-          "origin/feat/financial-performance-certification"
+          "feat/staging-certified-landing-integration",
+          "feat/staging-ui-auth-deployment",
+          "feat/supabase-staging-onboarding",
+          "origin/feat/financial-performance-certification",
+          "origin/feat/staging-ui-auth-deployment"
         ],
         "removedFromHead": true
       },
@@ -8110,12 +8586,15 @@
         {
           "kind": "symbol",
           "matches": [
+            "apps/web/lib/commercial-journey.test.ts",
+            "apps/web/lib/commercial-journey.ts",
             "apps/web/lib/grant-administration.test.ts",
             "apps/web/lib/route-coverage.test.ts",
             "apps/web/lib/route-permissions.test.ts",
             "apps/web/lib/route-permissions.ts",
             "apps/web/lib/setup-api.test.ts",
-            "apps/web/lib/trust-app.ts"
+            "apps/web/lib/trust-app.ts",
+            "apps/web/lib/workspace-advisory.test.ts"
           ],
           "query": "requirementForRoute",
           "satisfied": true
@@ -8168,6 +8647,7 @@
             "apps/web/app/api/v1/configurations/[id]/supersede/route.ts",
             "apps/web/app/api/v1/configurations/[id]/validate/route.ts",
             "apps/web/app/api/v1/configurations/route.ts",
+            "apps/web/app/api/v1/contextual-assistance/rank/route.ts",
             "apps/web/app/api/v1/contextual-assistance/route.ts",
             "apps/web/app/api/v1/contract-analysis/route.ts",
             "apps/web/app/api/v1/contract-drafts/[id]/submit/route.ts",
@@ -8177,6 +8657,7 @@
             "apps/web/app/api/v1/contract-templates/versions/[id]/publish/route.ts",
             "apps/web/app/api/v1/contract-templates/versions/route.ts",
             "apps/web/app/api/v1/contract-versions/route.ts",
+            "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
             "apps/web/app/api/v1/contracts/[id]/route.ts",
             "apps/web/app/api/v1/contracts/route.ts",
             "apps/web/app/api/v1/conversions/route.ts",
@@ -8229,6 +8710,8 @@
             "apps/web/app/api/v1/execution-workspaces/route.ts",
             "apps/web/app/api/v1/executions/[id]/transition/route.ts",
             "apps/web/app/api/v1/executions/route.ts",
+            "apps/web/app/api/v1/field-proof/[id]/route.ts",
+            "apps/web/app/api/v1/field-proof/route.ts",
             "apps/web/app/api/v1/final-settlement-accounts/[id]/close/route.ts",
             "apps/web/app/api/v1/final-settlement-accounts/[id]/route.ts",
             "apps/web/app/api/v1/final-settlement-accounts/route.ts",
@@ -8364,6 +8847,7 @@
             "apps/web/lib/route-coverage.test.ts",
             "apps/web/lib/route-permissions.ts",
             "apps/web/lib/trust-app.ts",
+            "apps/web/lib/workspace-advisory-route.test.ts",
             "packages/database-testing/src/scope-propagation.postgres.test.ts",
             "packages/database/src/trust-scope.ts"
           ],
@@ -8420,6 +8904,7 @@
             "apps/web/app/api/v1/operations/route.ts",
             "apps/web/app/api/v1/providers/status/route.ts",
             "apps/web/app/api/v1/workspaces/route.ts",
+            "apps/web/lib/commercial-journey.ts",
             "apps/web/lib/financial-reads.ts",
             "apps/web/lib/flow-relay-worker.test.ts",
             "apps/web/lib/record-reads.ts",
@@ -8578,6 +9063,552 @@
       "status": "implemented",
       "title": "Supabase credential verification before session issuance",
       "totalProbes": 6
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "web.certified-landing-integration",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx"
+          ],
+          "query": "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "apps/web/src/components/assurapay/CommitmentSandbox.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/CERTIFIED_LANDING_INTEGRATION.md"
+          ],
+          "query": "docs/product/CERTIFIED_LANDING_INTEGRATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "playwright.certified-landing.config.ts"
+          ],
+          "query": "playwright.certified-landing.config.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx"
+          ],
+          "query": "CustomerOutcomes",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx"
+          ],
+          "query": "PilotAndDemo",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "CommitmentSandboxHandle",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-certified-staging-landing.spec.ts"
+          ],
+          "query": "e2e/browser-certified-staging-landing.spec.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-reference-landing-interactions.spec.ts"
+          ],
+          "query": "e2e/browser-reference-landing-interactions.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 9 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 9,
+      "status": "implemented",
+      "title": "Certified workflow-review design integrated into the main landing",
+      "totalProbes": 9
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "web.delivery-proof-preview",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/delivery-proof-preview.ts"
+          ],
+          "query": "apps/web/lib/delivery-proof-preview.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "apps/web/src/components/assurapay/CommitmentSandbox.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/DELIVERY_PROOF_WORKFLOW.md"
+          ],
+          "query": "docs/product/DELIVERY_PROOF_WORKFLOW.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/delivery-proof-preview.test.ts",
+            "apps/web/lib/delivery-proof-preview.ts",
+            "apps/web/lib/sample-workflow-guidance.test.ts",
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "evaluateSampleDeliveryProof",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/src/components/assurapay/AssuraPayLanding.tsx",
+            "apps/web/src/components/assurapay/CommitmentSandbox.tsx"
+          ],
+          "query": "CommitmentSandbox",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/delivery-proof-preview.test.ts"
+          ],
+          "query": "apps/web/lib/delivery-proof-preview.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-commercial-account-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-commercial-account-e2e.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 7 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 7,
+      "status": "implemented",
+      "title": "Delivery proof sample: geocoded location, photo integrity, optional tracking and release checks",
+      "totalProbes": 7
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "web.governed-workspace-advisory",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/workspace-advisory.ts"
+          ],
+          "query": "apps/web/lib/workspace-advisory.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/api/v1/contextual-assistance/rank/route.ts"
+          ],
+          "query": "apps/web/app/api/v1/contextual-assistance/rank/route.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/workspace-assistance-summary.tsx"
+          ],
+          "query": "apps/web/app/components/workspace-assistance-summary.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/WORKSPACE_ADVISORY.md"
+          ],
+          "query": "docs/product/WORKSPACE_ADVISORY.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/contextual-assistance/rank/route.ts",
+            "apps/web/lib/workspace-advisory-route.test.ts",
+            "apps/web/lib/workspace-advisory.test.ts",
+            "apps/web/lib/workspace-advisory.ts"
+          ],
+          "query": "prioritizeWorkspaceFindings",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/lib/workspace-advisory.test.ts",
+            "apps/web/lib/workspace-advisory.ts"
+          ],
+          "query": "advisoryProvider",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/components/persona-workspace-console.tsx",
+            "apps/web/app/components/workspace-assistance-summary.tsx"
+          ],
+          "query": "WorkspaceAssistanceSummary",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/workspace-advisory.test.ts"
+          ],
+          "query": "apps/web/lib/workspace-advisory.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/workspace-advisory-route.test.ts"
+          ],
+          "query": "apps/web/lib/workspace-advisory-route.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-commercial-account-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-commercial-account-e2e.spec.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-persona-workspace-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-persona-workspace-e2e.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 11 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 11,
+      "status": "implemented",
+      "title": "Governed AI prioritization for buyer and seller workspaces",
+      "totalProbes": 11
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "web.integrated-commercial-journey",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/commercial-journey.ts"
+          ],
+          "query": "apps/web/lib/commercial-journey.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/commercial-journey-stages.ts"
+          ],
+          "query": "apps/web/lib/commercial-journey-stages.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/commercial-journey/page.tsx"
+          ],
+          "query": "apps/web/app/commercial-journey/page.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/components/commercial-journey-console.tsx"
+          ],
+          "query": "apps/web/app/components/commercial-journey-console.tsx",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/INTEGRATED_COMMERCIAL_JOURNEY.md"
+          ],
+          "query": "docs/product/INTEGRATED_COMMERCIAL_JOURNEY.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
+            "apps/web/lib/commercial-journey.test.ts",
+            "apps/web/lib/commercial-journey.ts"
+          ],
+          "query": "readCommercialJourney",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/commercial-journey/page.tsx",
+            "apps/web/app/components/commercial-journey-console.tsx"
+          ],
+          "query": "CommercialJourneyConsole",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/commercial-journey.test.ts"
+          ],
+          "query": "apps/web/lib/commercial-journey.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "e2e/browser-record-page-e2e.spec.ts"
+          ],
+          "query": "e2e/browser-record-page-e2e.spec.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 9 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 9,
+      "status": "implemented",
+      "title": "Permission-scoped commercial journey and canonical workflow tracking",
+      "totalProbes": 9
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "workflow.automated-commercial-assignment",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/lib/commercial-assignment.ts"
+          ],
+          "query": "apps/web/lib/commercial-assignment.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/agreement-creation/src/index.ts"
+          ],
+          "query": "packages/agreement-creation/src/index.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md"
+          ],
+          "query": "docs/product/STAGING_FIELD_PROOF_AND_SIMULATION.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/work-items/route.ts",
+            "apps/web/lib/commercial-assignment.test.ts",
+            "apps/web/lib/commercial-assignment.ts"
+          ],
+          "query": "assignTrackedCommercialWorkItem",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/commercial-assignment.test.ts"
+          ],
+          "query": "apps/web/lib/commercial-assignment.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/agreement-creation/src/agreement-creation.test.ts"
+          ],
+          "query": "packages/agreement-creation/src/agreement-creation.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 6 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 6,
+      "status": "implemented",
+      "title": "Automatic commercial tracking assignment",
+      "totalProbes": 6
+    },
+    {
+      "git": {
+        "historicalCommits": [],
+        "reachableFromHead": true,
+        "refsContaining": [],
+        "removedFromHead": false
+      },
+      "id": "workflow.commercial-lineage-tracking",
+      "kind": "platform",
+      "onDefaultBranch": false,
+      "probes": [
+        {
+          "kind": "path",
+          "matches": [
+            "packages/flow-orchestration/src/commercial-lineage.ts"
+          ],
+          "query": "packages/flow-orchestration/src/commercial-lineage.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/flow-orchestration/src/index.ts"
+          ],
+          "query": "packages/flow-orchestration/src/index.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "packages/flow-orchestration/src/relay.ts"
+          ],
+          "query": "packages/flow-orchestration/src/relay.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "apps/web/app/api/v1/contracts/[id]/journey/route.ts"
+          ],
+          "query": "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "path",
+          "matches": [
+            "docs/product/COMMERCIAL_WORK_ITEM_TRACKING.md"
+          ],
+          "query": "docs/product/COMMERCIAL_WORK_ITEM_TRACKING.md",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "apps/web/app/api/v1/contracts/[id]/journey/route.ts",
+            "apps/web/lib/commercial-assignment.ts",
+            "packages/flow-orchestration/src/commercial-lineage.test.ts",
+            "packages/flow-orchestration/src/index.ts"
+          ],
+          "query": "startCommercialTracking",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "packages/flow-orchestration/src/commercial-lineage.test.ts",
+            "packages/flow-orchestration/src/index.ts",
+            "packages/flow-orchestration/src/relay.ts"
+          ],
+          "query": "applyCommittedCommercialEvent",
+          "satisfied": true
+        },
+        {
+          "kind": "symbol",
+          "matches": [
+            "packages/flow-orchestration/src/commercial-lineage.ts",
+            "packages/flow-orchestration/src/index.ts",
+            "packages/flow-orchestration/src/relay.ts"
+          ],
+          "query": "matchesCommercialEvent",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "packages/flow-orchestration/src/commercial-lineage.test.ts"
+          ],
+          "query": "packages/flow-orchestration/src/commercial-lineage.test.ts",
+          "satisfied": true
+        },
+        {
+          "kind": "test",
+          "matches": [
+            "apps/web/lib/commercial-journey.test.ts"
+          ],
+          "query": "apps/web/lib/commercial-journey.test.ts",
+          "satisfied": true
+        }
+      ],
+      "rationale": "All 10 evidence probes satisfied at HEAD.",
+      "satisfiedProbes": 10,
+      "status": "implemented",
+      "title": "Committed commercial work-item lineage tracking",
+      "totalProbes": 10
     }
   ],
   "reconciliationFindings": [
@@ -8825,6 +9856,12 @@
         ]
       },
       {
+        "compositionRoot": "apps/web/lib/commercial-assignment.ts",
+        "registeredEngines": [
+          "ExecutionOrchestrationEngine"
+        ]
+      },
+      {
         "compositionRoot": "apps/web/lib/configuration-app.ts",
         "registeredEngines": [
           "ConfigurationService",
@@ -8836,6 +9873,12 @@
         "registeredEngines": [
           "CounterpartyInvitationService",
           "NotificationEngine"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/field-proof.test.ts",
+        "registeredEngines": [
+          "EvidenceManagementEngine"
         ]
       },
       {
@@ -8885,6 +9928,15 @@
         "compositionRoot": "apps/web/lib/setup-api.ts",
         "registeredEngines": [
           "PlatformAdministrationService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/staging-settlement-simulator.test.ts",
+        "registeredEngines": [
+          "EscrowFundingAssuranceEngine",
+          "FinalSettlementEngine",
+          "PaymentExecutionEngine",
+          "ReconciliationLedgerEngine"
         ]
       },
       {
@@ -8973,6 +10025,18 @@
           "ContractAuthoringEngine",
           "MarketingService",
           "RefundPolicyService"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/workspace-advisory.test.ts",
+        "registeredEngines": [
+          "AiGatewayEngine"
+        ]
+      },
+      {
+        "compositionRoot": "apps/web/lib/workspace-advisory.ts",
+        "registeredEngines": [
+          "AiGatewayEngine"
         ]
       }
     ],

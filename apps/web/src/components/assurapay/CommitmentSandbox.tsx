@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { sampleWorkflowGuidance } from '../../../lib/sample-workflow-guidance';
 import Image from 'next/image';
 import {
@@ -42,9 +42,35 @@ const checks = [
   ['Field photo & GPS', 'Review photo contents and agreed delivery location'],
 ] as const;
 
-export default function CommitmentSandbox() {
+export type CommitmentSandboxHandle = { openBuyerReview: () => void };
+
+export default function CommitmentSandbox({
+  ref,
+}: {
+  ref?: Ref<CommitmentSandboxHandle>;
+}) {
   const [lens, setLens] = useState<Lens>('Buyers');
   const reviewPanel = useRef<HTMLDetailsElement>(null);
+  useImperativeHandle(
+    ref,
+    () => ({
+      openBuyerReview: () => {
+        setLens('Buyers');
+        if (reviewPanel.current) {
+          reviewPanel.current.open = true;
+          reviewPanel.current.scrollIntoView({
+            block: 'start',
+            behavior: 'auto',
+          });
+          reviewPanel.current
+            .querySelector('summary')
+            ?.focus({ preventScroll: true });
+        }
+      },
+    }),
+    [],
+  );
+
   const [terms, setTerms] = useState(true);
   const [evidence, setEvidence] = useState(true);
   const [scenario, setScenario] = useState<SampleScenario>('matching');
@@ -268,6 +294,41 @@ export default function CommitmentSandbox() {
                 Review the automated checks, then confirm all three acceptance
                 items.
               </p>
+              <div
+                className="ap-sample-order"
+                data-testid="sample-order-review"
+              >
+                <h3>Order PO-8841</h3>
+                <table aria-label="Sample commercial order line items">
+                  <thead>
+                    <tr>
+                      <th scope="col">Item</th>
+                      <th scope="col">Ordered / received</th>
+                      <th scope="col">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Commercial compressor units</td>
+                      <td>
+                        {SAMPLE_DELIVERY_POLICY.orderedQuantity} /{' '}
+                        {proof?.deliveredQuantity ?? 0}
+                      </td>
+                      <td>$48,500.00</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div className="ap-sample-receipts">
+                  <span>
+                    {proof ? 'Sample photo attached' : 'Photo missing'}
+                  </span>
+                  <span>
+                    {proof
+                      ? `Packing slip #${proof.packingSlip}`
+                      : 'Packing slip missing'}
+                  </span>
+                </div>
+              </div>
               {proofChecks}
               {checks.map(([title, detail], index) => (
                 <label className="ap-commitment-check" key={title}>
@@ -496,13 +557,8 @@ export default function CommitmentSandbox() {
           )}
         </div>
       </details>
-      <p className="ap-commitment-custody">
-        <LockKeyhole size={15} /> <strong>$0 custody</strong> · AssuraPay does
-        not hold funds.
-      </p>
       <p className="ap-story-note">
-        Interactive sandbox · illustrative records only. No bank connection or
-        live transaction.
+        Illustrative records only · No live transaction.
       </p>
     </section>
   );

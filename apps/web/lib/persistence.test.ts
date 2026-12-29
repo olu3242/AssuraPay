@@ -130,7 +130,9 @@ describe('shutdown releases the pool', () => {
     );
     expect(instrumentation).toContain('registerPersistenceShutdown');
     // Node runtime only: the edge runtime has no process signals.
-    expect(instrumentation).toContain('NEXT_RUNTIME');
+    expect(instrumentation).toMatch(
+      /if \(process\.env\.NEXT_RUNTIME === 'nodejs'\) \{[\s\S]*?await import\('\.\/lib\/shutdown'\)/,
+    );
   });
 
   it('marks readiness false before closing the pool', () => {
